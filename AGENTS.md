@@ -1,0 +1,48 @@
+# AGENTS — instruções para agentes de programação
+
+Este repositório é documentado para que qualquer agente trabalhe **sem depender de conversas anteriores**.
+Leia os documentos antes de propor ou alterar algo.
+
+## Onde está cada coisa
+
+| Preciso saber… | Leia |
+|---|---|
+| O que o produto é e o que está no escopo | [PRODUCT.md](PRODUCT.md) |
+| Entidades, estados e regras de progresso | [DOMAIN.md](DOMAIN.md) |
+| Stack, estrutura, API, auth, dados, deploy, ADRs | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Direção visual (e o status do design system) | [DESIGN.md](DESIGN.md) |
+| Etapa atual e critérios de pronto | [ROADMAP.md](ROADMAP.md) |
+
+## Regras invioláveis
+
+1. **Log de eventos.** Nunca persista "quantidade atual" ou "progresso" como coluna (a única exceção são os
+   `GoalSnapshot`s). Tudo é derivado de entries e de datas de conclusão.
+2. **Sem dupla contagem.** Progresso de período usa somente eventos cujo dia lógico está na janela do período.
+3. **Snapshots são imutáveis.** Só são refeitos quando o período é reaberto e revisado de novo.
+4. **Encerrar objetivo nunca exclui nem cancela tarefas** sem uma decisão explícita do usuário.
+5. **Dias lógicos** (`YYYY-MM-DD`, com fuso e `day_start`) para tudo que conta progresso. Instantes em ms UTC.
+6. **Domínio puro e testado.** Regras de negócio ficam em `packages/domain`, sem IO e sem React. Toda regra
+   nova ganha exemplo numérico no DOMAIN.md e um teste correspondente.
+7. **Operações compostas na D1 via `batch()`** (atômico). Nunca dependa de transação interativa.
+8. **Toda query filtra por `user_id`.**
+9. **Nada de interface visual antes do design system do geg-labs** (ver DESIGN.md), salvo decisão explícita
+   do usuário.
+10. **Não adicione bibliotecas ou abstrações sem necessidade clara.** Justifique novas dependências no PR.
+
+## Convenções
+
+- TypeScript `strict`; pnpm workspaces; Vitest; ESLint + Prettier.
+- Documentação e termos de produto em **português**. Código (identificadores, tabelas, rotas) em **inglês**.
+  Glossário:
+  - tarefa = `task`; objetivo = `goal`; item de objetivo = `goal_item`; compromisso = `commitment`;
+  - registro = `entry`; revisão/fechamento = `review`; resultado = `outcome`; pulado = `skipped`.
+- IDs UUIDv7 gerados no cliente.
+- Commits pequenos e descritivos (estilo Conventional Commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`).
+
+## Manter a documentação viva
+
+- Toda decisão nova ou alteração de regra **atualiza o documento correspondente no mesmo commit**.
+  Decisões técnicas entram como ADR em ARCHITECTURE.md §10.
+- Ao concluir uma etapa, marque-a no ROADMAP.md.
+- Questões em aberto ficam em DOMAIN.md §8 (ou na seção equivalente) até serem decididas com o usuário.
+- Em caso de ambiguidade nas regras de negócio, **pergunte ao usuário** em vez de assumir.

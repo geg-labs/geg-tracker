@@ -1,0 +1,50 @@
+# DESIGN — geg-tracker
+
+> **Status: aguardando o design system do geg-labs.** Nenhum trabalho visual (tokens, componentes, telas)
+> deve começar antes de o DS estar disponível e conectado a este repositório. Este documento registra apenas
+> a direção e os princípios.
+
+## Identidade
+
+- **Nome**: geg-tracker. **Ecossistema**: geg-labs.
+- **Ícone**: [`assets/icon.png`](assets/icon.png). Três barras brancas (um gráfico de barras) com sombra longa
+  diagonal, sobre um fundo laranja terracota com textura topográfica (curvas orgânicas em tons próximos).
+  - A textura topográfica é candidata a **motivo visual do ecossistema geg-labs** (cada app com sua cor e o
+    mesmo padrão). A decisão é do DS.
+- **Cor primária**: laranja queimado/terracota, aproximadamente `#D98242`. Transmite iniciativa, realização e
+  movimento, de forma acolhedora.
+
+## Direção visual
+
+- Moderna, minimalista, acolhedora, organizada, com personalidade própria.
+- Base em **tons neutros**. O laranja fica reservado para ações principais, destaques e identidade.
+- **Verde** para conclusão, sucesso e indicadores positivos.
+- Boa hierarquia visual, alta legibilidade, densidade de informação adequada (a referência é a densidade do
+  Sheets, não a de dashboards "cheios de cards").
+- Evitar:
+  - aparência corporativa;
+  - excesso de cards, bordas e decoração;
+  - visual genérico de interface gerada por IA.
+
+## Princípios de interface
+
+- **Desktop/web**: planejamento, tabelas, análises e visualizações amplas. Mais informação por tela.
+- **Mobile (Android)**: execução cotidiana. Registrar um hábito ou concluir uma tarefa em 1–2 toques a
+  partir de Hoje.
+- As mesmas funcionalidades nas duas plataformas; a organização pode diferir.
+- **Estados de dados visíveis**:
+  - no heatmap, *sem registro*, *zero* e *pulado* devem ser visualmente distintos;
+  - previsões sempre rotuladas como estimativa;
+  - snapshot divergente sinalizado.
+- **Progresso**: sempre deixar claro se um número é **do período** ou **acumulado**.
+- **Formulários progressivos**: campos opcionais (três datas, unidade, recorrência, lembrete) ficam recolhidos
+  até serem usados. Criar um objetivo simples é um passo só.
+- **Fechamento mensal**: fluxo guiado em etapas, com progresso visível, salvamento automático do rascunho
+  e tom acolhedor (revisão, não cobrança).
+
+## Integração com o design system (quando existir)
+
+- Tokens (cor, tipografia, espaçamento, raio, sombra) virão do DS do geg-labs e serão consumidos pelo
+  NativeWind.
+- Componentes de visualização próprios (heatmap, barras, ritmo, sparkline) usam apenas tokens, para
+  que possam ser promovidos ao DS.
