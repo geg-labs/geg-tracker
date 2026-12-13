@@ -326,6 +326,30 @@ Elas confirmaram várias propostas acima e trouxeram estas:
 - **Proposta**: complementa a proposta 12. Oferecer `tipografia.numeros: 'texto-tabular'` (ou documentar que a
   classe `.geg-num` aplica `tabular-nums` na fonte do texto).
 
+## Protótipo com componentes reais (Hoje no celular)
+
+A tela Hoje foi montada em React com `@geg-labs/react` de verdade (`GegProvider`, `Cabecalho`, `Grupo`,
+`Item`, `Caixa`, `Etiqueta`, `Anel`, `ProgressoOnda`, `NavegacaoInferior`, `Segmentado`), em vez de HTML
+desenhado com os tokens. O que precisou de componente ou CSS local confirma as propostas 1, 3, 4, 5 e 15.
+Surgiram duas propostas novas:
+
+## 20. Título do `Item` em duas linhas
+
+- **Tipo**: melhoria · **Prioridade**: P2 · **Reuso**: alto.
+- **Caso de uso**: nomes de tarefa ("Enviar proposta do cliente Rocha") são cortados com reticências numa
+  linha de 390 px que ainda tem caixa e etiqueta de prazo. Numa lista de tarefas, o título é a informação
+  principal.
+- **O que há hoje**: `.geg-item-texto b` tem `white-space: nowrap` + `text-overflow: ellipsis`, sem opção.
+- **Proposta**: `linhasTitulo?: 1 | 2` em `Item` (2 = `-webkit-line-clamp: 2`).
+
+## 21. Linha do tempo do dia
+
+- **Tipo**: novo · **Prioridade**: P3 · **Reuso**: médio (agenda, rotina, entregas).
+- **Caso de uso**: a variante C da lista de tarefas põe o que tem hora numa linha vertical com o horário à
+  esquerda, um marcador "agora" e pontos preenchidos para o que já foi feito. O resto vem em grupos abaixo.
+- **Proposta**: `LinhaDoTempo { itens: { hora; conteudo; feito? }[]; agora?: string }`, onde `conteudo` pode
+  ser um `Item`. Usa `primaria` no marcador "agora" e `icone-inicio` nos pontos feitos.
+
 ## O que o DS já resolveu bem (validação)
 
 - `tabelas.divisorias: 'zebra'` e `tabelas.cabecalho: 'destacado'` cobrem a planilha do H3 sem
@@ -358,3 +382,4 @@ Elas confirmaram várias propostas acima e trouxeram estas:
 |---|---|
 | 2026-12-13 | Primeira versão, a partir da exploração de 3 direções de interface. |
 | 2026-12-13 | Exploração 2 (híbridos B×C): propostas 13–19 e lista do que o DS já resolve. |
+| 2026-12-13 | Protótipo da tela Hoje com componentes reais: propostas 20–21; confirma 1, 3, 4, 5 e 15. |
