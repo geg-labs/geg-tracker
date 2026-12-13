@@ -234,6 +234,109 @@ Origem: exploração das 3 direções de interface (A · Diário de bordo, B · 
   - documentar o alcance de `numeros`;
   - expor a classe `.geg-num` (ou o hook `useNumeros()`) para conteúdo de produto.
 
+## Exploração 2 — híbridos B × C
+
+**Pedido do usuário**: combinar a estética do **B (Ritmo)** com a arquitetura de informação do **C (Mesa)**.
+Resultou em três propostas com as mesmas 4 telas (Hoje e Hábitos no celular; Hoje e Mesa do mês no desktop),
+na página "Híbridos B×C" do canvas:
+
+- **H1** · Ritmo organizado;
+- **H2** · Mesa acolhedora;
+- **H3** · Planilha calorosa.
+
+Elas confirmaram várias propostas acima e trouxeram estas:
+
+## 13. Cabeçalho expressivo com altura por tela
+
+- **Tipo**: melhoria · **Prioridade**: P1 · **Reuso**: alto.
+- **Caso de uso**: a identidade do B depende do cabeçalho expressivo, mas cada tela pede uma altura:
+  - **alto** no Hoje do celular (H1);
+  - **compacto**, ≈100 px com a onda do dia (H2);
+  - **faixa** de 52 px com onda fina (H3, e o desktop das três).
+- **O que há hoje**: `cabecalho.estilo` (`expressivo`/`tonal`/`neutro`) e `cabecalho.desktop`
+  (`alto`/`faixa`/`resumo`) valem para o **perfil inteiro**. `Cabecalho` não tem prop para mudar estilo ou
+  altura numa tela específica.
+- **Proposta**:
+  - `Cabecalho` aceita `estilo?` e `altura?: 'alto' | 'compacto' | 'faixa'`, sobrepondo o perfil;
+  - a onda (`ProgressoOnda` com `sobre="cabecalho"`, proposta 3) encaixa como `children` em qualquer altura.
+
+## 14. Densidade por tela
+
+- **Tipo**: melhoria / doc · **Prioridade**: P2 · **Reuso**: alto.
+- **Caso de uso**: o usuário pediu que **telas diferentes tenham densidades diferentes**. Por exemplo:
+  - Hoje confortável;
+  - Hábitos e Mesa do mês compactas;
+  - identidade igual em todas.
+- **O que há hoje**:
+  - `forma.densidade` e `tabelas.densidade` vêm do perfil;
+  - o `GegProvider` pode ser aninhado (ele aplica as variáveis num `div.geg-app`), mas isso não está
+    documentado como forma de variar a densidade numa região;
+  - não se sabe se o provider aninhado herda o resto do perfil.
+- **Proposta**:
+  - prop `densidade?` em `Conteudo`/`Grupo` (aplica só as variáveis de espaço);
+  - ou documentar oficialmente o provider aninhado com um perfil parcial.
+
+## 15. Lista agrupada com cabeçalho de grupo e métricas
+
+- **Tipo**: novo · **Prioridade**: P1 · **Reuso**: alto.
+- **Caso de uso**: nas três propostas, o Hoje é uma lista agrupada por objetivo.
+  - O cabeçalho do grupo traz o nome, um mini progresso (onda com marcador de esperado) e um valor
+    (“38% de 42%”, “faltam 17 pág/dia”).
+  - As linhas trazem uma caixa de conclusão, o título, metadados e um valor à direita.
+  - O mesmo padrão aparece como linha de grupo (`colspan`) nas tabelas de H2/H3.
+- **O que há hoje**:
+  - `Grupo` e `TituloSecao` separam seções com espaçamento, mas não há cabeçalho de grupo com conteúdo à
+    direita nem fundo tonal;
+  - `Item` serve para a linha (`inicio`/`fim`).
+- **Proposta**: `ListaAgrupada` / `CabecalhoGrupo` com `titulo`, `fim?: ReactNode`, `tom?: 'tonal' | 'plano'`
+  e `recolhivel?`. É a contraparte mobile da proposta 6.
+
+## 16. Navegação com contadores e selos
+
+- **Tipo**: melhoria · **Prioridade**: P2 · **Reuso**: alto.
+- **Caso de uso**:
+  - na `Lateral` (H2/H3): “Hoje 7”, “Hábitos 6”, “Fechamentos [nov]”, para avisar de um fechamento
+    pendente;
+  - na `NavegacaoInferior`: um ponto em Revisão.
+- **O que há hoje**: `DestinoNav` tem só `valor`, `rotulo`, `icone` e `href`.
+- **Proposta**: `contador?: number` e `selo?: { texto: string; tom: 'aviso' | 'info' }` em `DestinoNav`.
+
+## 17. Captura rápida fixa (alternativa ao botão flutuante)
+
+- **Tipo**: variante · **Prioridade**: P2 · **Reuso**: médio.
+- **Caso de uso**: em H3, a captura é um campo sempre visível acima da navegação (celular) ou no cabeçalho
+  (desktop), em vez do botão “+”.
+- **Proposta**: complementa a proposta 5.
+  - `Campo` com `variante: 'captura'` (ícone +, enviar com enter, posição fixa acima da `NavegacaoInferior`);
+  - `BotaoFlutuante` e `Folha` ficam para o modo “+”.
+
+## 18. Onda em espaço pequeno (célula de tabela, cabeçalho de grupo)
+
+- **Tipo**: melhoria · **Prioridade**: P2 · **Reuso**: alto.
+- **Caso de uso**: a onda aparece com 56–120 px de largura e 10 px de altura dentro de células e de
+  cabeçalhos de grupo, sempre com o marcador de esperado.
+- **Proposta**: reforça as propostas 2 e 3. Adicionar `largura` fixa, `marcador` e um modo `mini`, sem rótulo
+  visível e com `aria-label` vindo do valor.
+
+## 19. Números tabulares na fonte do texto
+
+- **Tipo**: doc · **Prioridade**: P3.
+- **Caso de uso**: a direção escolhida mantém Plus Jakarta Sans também nos números, para não perder o calor.
+  Basta `font-variant-numeric: tabular-nums` nas colunas e nas métricas.
+- **Proposta**: complementa a proposta 12. Oferecer `tipografia.numeros: 'texto-tabular'` (ou documentar que a
+  classe `.geg-num` aplica `tabular-nums` na fonte do texto).
+
+## O que o DS já resolveu bem (validação)
+
+- `tabelas.divisorias: 'zebra'` e `tabelas.cabecalho: 'destacado'` cobrem a planilha do H3 sem
+  componente local.
+- `cabecalho.desktop: 'faixa'` é exatamente a faixa usada nos desktops.
+- `GraficoMeta` com `esperado` cobre o principal número do tracker.
+- `Anel` (inclusive `ondulado`) serve como base visual do check-in.
+- `Segmentado` serve para Hoje / Semana / Atrasadas.
+- A paleta gerada a partir de `#D98242`, com o override do tom escuro, passou em contraste em todos os papéis
+  usados.
+
 ---
 
 ## Observações gerais (sem proposta fechada)
@@ -254,3 +357,4 @@ Origem: exploração das 3 direções de interface (A · Diário de bordo, B · 
 | Data | Mudança |
 |---|---|
 | 2026-12-13 | Primeira versão, a partir da exploração de 3 direções de interface. |
+| 2026-12-13 | Exploração 2 (híbridos B×C): propostas 13–19 e lista do que o DS já resolve. |

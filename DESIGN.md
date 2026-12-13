@@ -1,9 +1,12 @@
 # DESIGN — geg-tracker
 
-> **Status: design system disponível ([geg-design](https://github.com/geg-labs/geg-design)); exploração de
-> direção de arte em andamento.** Três direções (A · Diário de bordo, B · Ritmo, C · Mesa de trabalho) estão no
-> canvas <https://claude.ai/artifact/RhLdsKJEsmxpX9BXxC8hMn>, aguardando a escolha do usuário. As limitações
-> encontradas no DS ficam em [DESIGN_FEEDBACK.md](DESIGN_FEEDBACK.md). Tom escuro da marca: `#A36031`.
+> **Status: design system disponível ([geg-design](https://github.com/geg-labs/geg-design)); direção em
+> definição.** Na exploração 1 (canvas <https://claude.ai/artifact/RhLdsKJEsmxpX9BXxC8hMn>), o usuário escolheu
+> a **estética do B (Ritmo)** com a **arquitetura de informação do C (Mesa de trabalho)**. A página "Híbridos B×C"
+> do mesmo canvas tem três equilíbrios (H1 Ritmo organizado, H2 Mesa acolhedora, H3 Planilha calorosa),
+> aguardando a escolha. Princípios já decididos: superfícies planas, listas agrupadas e divisórias em vez de
+> cartões e sombras; densidade pode variar por tela; marca `#D98242` (ícone, cabeçalho, onda) e tom escuro
+> `#A36031` (ações e texto). Limitações do DS: [DESIGN_FEEDBACK.md](DESIGN_FEEDBACK.md).
 
 ## Identidade
 
