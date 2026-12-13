@@ -11,6 +11,7 @@ Leia os documentos antes de propor ou alterar algo.
 | Entidades, estados e regras de progresso | [DOMAIN.md](DOMAIN.md) |
 | Stack, estrutura, API, auth, dados, deploy, ADRs | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Direção visual (e o status do design system) | [DESIGN.md](DESIGN.md) |
+| Propostas de evolução do design system (geg-design) | [DESIGN_FEEDBACK.md](DESIGN_FEEDBACK.md) |
 | Etapa atual e critérios de pronto | [ROADMAP.md](ROADMAP.md) |
 
 ## Regras invioláveis

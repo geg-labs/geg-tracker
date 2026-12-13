@@ -1,0 +1,256 @@
+# DESIGN_FEEDBACK — propostas para o GEG Labs Design System
+
+Este arquivo reúne o que o geg-tracker encontrou ao usar o
+[geg-design](https://github.com/geg-labs/geg-design) como vocabulário visual. Para cada item:
+
+- o caso de uso real;
+- o que a biblioteca oferece hoje;
+- a proposta;
+- se ela é reutilizável em outros apps.
+
+**Regras**:
+
+- Nada aqui foi aplicado ao repositório compartilhado. Cada item vira uma issue no geg-design só depois da
+  aprovação do Gabriel.
+- Enquanto isso, o geg-tracker resolve com componentes locais em `src/ui/`, feitos só com papéis de cor
+  (`var(--geg-*)` / `useTema().cores`).
+
+Versão analisada: geg-design `main` (clone de 13/12/2026), pacotes `@geg-labs/core`, `@geg-labs/react` e
+`@geg-labs/native`.
+
+Origem: exploração das 3 direções de interface (A · Diário de bordo, B · Ritmo, C · Mesa de trabalho), no canvas
+<https://claude.ai/artifact/RhLdsKJEsmxpX9BXxC8hMn>.
+
+## Legenda
+
+| Campo | Valores |
+|---|---|
+| Tipo | **novo** componente · **variante** de um existente · **melhoria** de API/comportamento · **doc** |
+| Prioridade | **P1** bloqueia uma tela do MVP · **P2** o app contorna com componente local · **P3** desejável |
+| Reuso | apps do ecossistema que provavelmente usariam |
+
+---
+
+## 1. Matriz de hábitos (itens × dias)
+
+- **Tipo**: novo · **Prioridade**: P1 (direções A, B e C) · **Reuso**: alto (qualquer app com hábitos,
+  presença, checklists recorrentes).
+- **Caso de uso**: ver 4–8 hábitos lado a lado ao longo da semana (mobile) ou do mês (desktop). Cada célula
+  tem um **estado categórico**, não um valor:
+  - cumprido;
+  - parcial;
+  - sem registro;
+  - zero;
+  - pulado;
+  - futuro;
+  - hoje.
+
+  Tocar numa célula registra ou abre o registro. Ver `C-Hoje`, `C-Habitos` e `C-Desktop`.
+- **O que há hoje**:
+  - `CalendarioMes` e `CalendarioLongo` desenham **uma série** de valores numéricos (intensidade);
+  - não existe uma grade com várias linhas rotuladas;
+  - não existe uma forma de distinguir estados que não sejam intensidade (o DESIGN.md do tracker exige que
+    *sem registro*, *zero* e *pulado* sejam visualmente distintos).
+- **Proposta**: `MatrizDias` / `GraficoMatriz`.
+
+  ```ts
+  { linhas: { id, rotulo, celulas: EstadoDia[] , resumo?: string }[], inicio: Date, hoje?: number, aoTocar?(linha, dia) }
+  ```
+
+  - `EstadoDia = 'cumprido' | 'parcial' | 'vazio' | 'zero' | 'pulado' | 'futuro'`;
+  - o padrão hachurado para *pulado* vem do DS;
+  - legenda opcional;
+  - modo compacto (7 colunas) e estendido (28–31 colunas, com rolagem horizontal e rótulo fixo);
+  - acessível como tabela (`role="grid"`).
+
+## 2. Progresso com referência "esperado" e progresso duplo (período × acumulado)
+
+- **Tipo**: variante · **Prioridade**: P1 · **Reuso**: alto (finanças, metas, orçamento).
+- **Caso de uso**: todo objetivo mostra **quanto do período** foi feito, **quanto deveria** ter sido feito até
+  hoje (ritmo) e, nas cadeias, **o acumulado** do ano. O usuário precisa ver os dois números sem confundi-los.
+  Ver `A-Objetivo`, `B-Desktop` e `C-Desktop`.
+- **O que há hoje**:
+  - `GraficoMeta` aceita `esperado`, o que é ótimo;
+  - `Progresso`, `ProgressoOnda` e `Anel` aceitam só `valor`;
+  - nenhum deles aceita uma segunda série (acumulado).
+- **Proposta**:
+  - `marcador?: number` (fração "esperado hoje") em `Progresso`, `ProgressoOnda` e `Anel`, desenhado como um
+    traço fino na cor `texto`;
+  - em `GraficoMeta`, `acumulado?: { valor, meta, rotulo }`, como uma segunda trilha fina sob a principal;
+  - recomendação no doc `dados.md`: *nunca rotular sem dizer se é período ou acumulado*.
+
+## 3. `ProgressoOnda` em tamanhos e superfícies diferentes
+
+- **Tipo**: melhoria · **Prioridade**: P2 · **Reuso**: médio.
+- **Caso de uso**:
+  - a onda é a assinatura do progresso, e no tracker ela aparece em três contextos:
+    - linha fina numa lista (A);
+    - barra grossa **dentro do cabeçalho expressivo**, sobre `cabecalho-fim` (B);
+    - mini, ao lado de um número (C);
+  - nos mockups, a onda sobre o cabeçalho usa `sobre-cabecalho` como traço e um trilho translúcido.
+- **O que há hoje**: só `valor`, `rotulo` e `assenta`. Não há espessura, cor de contexto nem largura fixa.
+- **Proposta**:
+  - `espessura?: 'fina' | 'media' | 'grossa'`;
+  - `sobre?: 'superficie' | 'cabecalho'`, que troca para os papéis `sobre-cabecalho` / `cabecalho-chip-tonal`;
+  - documentar que, no cabeçalho, ela conta como um dos usos permitidos da cobrinha.
+
+## 4. Check-in de hábito (botão com estado e progresso parcial)
+
+- **Tipo**: novo · **Prioridade**: P1 (B) / P2 (A, C) · **Reuso**: alto.
+- **Caso de uso**:
+  - registrar um hábito em 1 toque a partir de Hoje;
+  - o botão mostra o estado do dia: vazio, parcial com anel (ex.: 1,5 de 2,5 L) ou concluído;
+  - toque longo abre o registro detalhado (valor, escala, nota);
+  - deve funcionar com os 4 tipos de valor: booleano, quantidade, duração e escala.
+
+  Ver `B-Hoje`, que tem 4 check-ins grandes.
+- **O que há hoje**:
+  - `Anel` desenha o progresso (inclusive `ondulado`), mas não é interativo;
+  - `Chip` e `BotaoIcone` não têm estado de progresso.
+- **Proposta**: `CheckIn`.
+
+  ```ts
+  { rotulo, estado: 'vazio' | 'parcial' | 'feito' | 'pulado', valor?: number, meta?: number, conteudo?: ReactNode, aoTocar, aoSegurar? }
+  ```
+
+  - dois tamanhos: 64 px (mobile, foco) e 36 px (linha de lista);
+  - micro-animação de conclusão dentro de `movimento`;
+  - `aria-pressed` e rótulo com o valor.
+
+## 5. Captura rápida (FAB) e folha inferior
+
+- **Tipo**: novo · **Prioridade**: P1 (B) · **Reuso**: alto.
+- **Caso de uso**:
+  - um botão flutuante abre uma **folha inferior** (bottom sheet) para criar uma tarefa, um registro ou uma
+    nota em segundos;
+  - no desktop, o mesmo vira um campo "Capturar…" no topo da lista.
+
+  Ver `B-Hoje` e `B-Desktop`.
+- **O que há hoje**:
+  - não há um botão de ação flutuante;
+  - `Dialogo` é modal central;
+  - `Menu` é ancorado.
+- **Proposta**:
+  - `BotaoFlutuante`, posicionado acima da `NavegacaoInferior` e respeitando a área segura;
+  - `Folha`, um diálogo ancorado embaixo no mobile e centralizado no desktop, com puxador e arrastar para
+    fechar no native.
+
+  No `NavegacaoInferior`, uma opção `acao` reserva o espaço do FAB (padrão usado em A, com o "+" integrado à
+  barra).
+
+## 6. Tabela agrupada com linhas-filhas
+
+- **Tipo**: melhoria · **Prioridade**: P1 (C) · **Reuso**: alto (qualquer app de planejamento).
+- **Caso de uso**:
+  - na "Mesa do mês", cada objetivo é uma linha de grupo com métricas, e as tarefas dele são linhas-filhas
+    recuadas;
+  - grupos recolhíveis;
+  - cabeçalho fixo;
+  - células com mini-barra.
+
+  Ver `C-Desktop` e `C-Hoje`, onde o mobile usa grupos com uma faixa de cabeçalho.
+- **O que há hoje**: `Tabela` tem colunas, ordenação, seleção e divisórias. Não tem agrupamento, linha-filha,
+  recolher, rodapé de totais nem célula editável.
+- **Proposta**:
+  - `grupos?: { chave(l): string; cabecalho(grupo, linhas): ReactNode; recolhivel?: boolean }`;
+  - `filhas?(l): T[]`;
+  - `edicao?: { coluna, aoSalvar }`, para edição inline de número e data.
+
+  Para o mobile, documentar o padrão "Lista agrupada" com `TituloSecao` compacto + `Item` (hoje só existe
+  `Grupo` com espaçamento de seção).
+
+## 7. Calendário com início de semana configurável e estados
+
+- **Tipo**: melhoria · **Prioridade**: P2 · **Reuso**: alto.
+- **Caso de uso**:
+  - as regras do tracker contam semanas **de segunda a domingo** (`weekly_count`);
+  - o calendário do fechamento mostra o **mês passado** inteiro com dias cumpridos, não o "mês atual com
+    futuro tracejado".
+
+  Ver `A-Desktop`.
+- **O que há hoje**: `cenaCalendarioMes` fixa o domingo como primeiro dia (`getDay()`, cabeçalho
+  `D S T Q Q S S`) e trata `hoje` por padrão como o último dia.
+- **Proposta**:
+  - `inicioSemana?: 0 | 1`, com padrão vindo de um novo campo do perfil (`localidade.inicioSemana`);
+  - `hoje: null` para meses encerrados;
+  - aceitar os mesmos estados categóricos da proposta 1.
+
+## 8. `Estrutura` contida (não baseada no viewport)
+
+- **Tipo**: melhoria · **Prioridade**: P3 · **Reuso**: médio (playgrounds, previews, apps embutidos).
+- **Caso de uso**:
+  - mostrar o app em molduras de celular e desktop lado a lado (documentação, onboarding, testes visuais);
+  - no desktop do tracker, a direção B usa **duas colunas** (Hoje + detalhe), que não cabem no
+    `Conteudo` de largura única.
+- **O que há hoje**: `Estrutura` alterna lateral e navegação inferior por media query do viewport e define
+  `minHeight: 100dvh`.
+- **Proposta**:
+  - alternar por **container query**;
+  - aceitar `alturaMinima` relativa ao contêiner (o prop já existe; falta a troca de navegação respeitar o
+    contêiner);
+  - `compor-telas.md` já recomenda "uma ferramenta ganha um painel de detalhe" no desktop, mas não há
+    componente nem exemplo de mestre-detalhe (lista + painel). Propor um `Painel`/`Dividido` simples ou um
+    exemplo oficial.
+
+## 9. Passos para fluxos longos e variáveis
+
+- **Tipo**: variante · **Prioridade**: P2 · **Reuso**: médio (onboarding, checkout, revisões).
+- **Caso de uso**: o fechamento guiado tem **um passo por objetivo**, de 3 a 12 por mês, mais resumo e
+  próximo mês. Ver `B-Fechamento`.
+- **O que há hoje**: `Passos` recebe `passos: string[]` e desenha rótulos, o que só funciona com 3–5 passos
+  curtos.
+- **Proposta**: `variante: 'segmentos'` (barra segmentada sem rótulos, com texto "2 de 5" ao lado). Para muitos
+  passos, os segmentos viram uma barra contínua.
+
+## 10. Opção grande de escolha única (cartão-radio)
+
+- **Tipo**: variante · **Prioridade**: P2 · **Reuso**: alto.
+- **Caso de uso**:
+  - escolher o resultado (concluído / parcial / não concluído) e o destino (levar o restante, recomeçar,
+    encerrar) com alvos grandes no mobile;
+  - um selo "sugerido" mostra o resultado calculado automaticamente.
+- **O que há hoje**: `Radio` (pequeno) e `Segmentado` (rótulos curtos, até ~4).
+- **Proposta**: `Radio` com `variante: 'cartao'`, mais `descricao?` e `selo?`.
+
+## 11. KPI comparado ao esperado
+
+- **Tipo**: melhoria · **Prioridade**: P3 · **Reuso**: médio.
+- **Caso de uso**:
+  - "38%, esperado 42%";
+  - "R$ 33/dia necessários";
+  - no tracker, a comparação é contra o ritmo, não contra o período anterior.
+- **O que há hoje**: `Kpi` tem `delta` e `tendencia` (sobe/desce), pensados para variação temporal.
+- **Proposta**: `referencia?: { rotulo: string; valor: string; estado?: 'adiantado' | 'no-ritmo' | 'atras' }`.
+
+## 12. Números tabulares com fonte mono ou serifada
+
+- **Tipo**: doc / melhoria · **Prioridade**: P3 · **Reuso**: médio.
+- **Caso de uso**: a direção A usa números serifados (Source Serif 4) em destaque; a C usa JetBrains Mono em
+  tabelas e matrizes.
+- **O que há hoje**: `tipografia.numeros` existe no perfil e as fontes estão em `@geg-labs/fonts`. Falta:
+  - deixar claro se `numeros` afeta só `Kpi`/gráficos ou também `Tabela`/`Item`;
+  - um utilitário de classe para "número tabular" em texto livre.
+- **Proposta**:
+  - documentar o alcance de `numeros`;
+  - expor a classe `.geg-num` (ou o hook `useNumeros()`) para conteúdo de produto.
+
+---
+
+## Observações gerais (sem proposta fechada)
+
+- **Contraste da marca `#D98242` no tema claro**: o tema gerado escurece a primária para `#984E08`. Para usar
+  o tom escuro oficial do app (`#A36031`), o tracker sobrescreve:
+  - claro: `primaria`, `primaria-texto`, `icone-inicio` e `icone-fim`;
+  - escuro: `icone-inicio` e `icone-fim`.
+
+  Isso passou em `verificarContraste`. O gradiente de cabeçalho `#D98242 → #A36031` **com texto branco
+  falha** (2,9:1). Seria útil o DS aceitar um "tom escuro da marca" como entrada do perfil
+  (`marca.escura`), em vez de sobrescrever papéis um a um.
+- **Hachura para "pulado"**: aparece em três lugares (matriz, calendário, legenda). Vale um token/padrão
+  oficial (`--geg-padrao-pulado`) em vez de cada app inventar o seu.
+
+## Histórico
+
+| Data | Mudança |
+|---|---|
+| 2026-12-13 | Primeira versão, a partir da exploração de 3 direções de interface. |

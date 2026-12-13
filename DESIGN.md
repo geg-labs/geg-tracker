@@ -1,8 +1,9 @@
 # DESIGN — geg-tracker
 
-> **Status: aguardando o design system do geg-labs.** Nenhum trabalho visual (tokens, componentes, telas)
-> deve começar antes de o DS estar disponível e conectado a este repositório. Este documento registra apenas
-> a direção e os princípios.
+> **Status: design system disponível ([geg-design](https://github.com/geg-labs/geg-design)); exploração de
+> direção de arte em andamento.** Três direções (A · Diário de bordo, B · Ritmo, C · Mesa de trabalho) estão no
+> canvas <https://claude.ai/artifact/RhLdsKJEsmxpX9BXxC8hMn>, aguardando a escolha do usuário. As limitações
+> encontradas no DS ficam em [DESIGN_FEEDBACK.md](DESIGN_FEEDBACK.md). Tom escuro da marca: `#A36031`.
 
 ## Identidade
 
