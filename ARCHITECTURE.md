@@ -121,9 +121,18 @@ Fronteiras:
   Domínio próprio pode ser adicionado depois, sem mudança de arquitetura.
 - **Android**: APK gerado pelo EAS Build (perfil `preview`) e instalado manualmente. Sem Play Store no MVP.
 - **Ambientes**: `dev` local (`wrangler dev` + D1 local) e `prod`. Um ambiente de staging só se fizer falta.
+- **Recursos Cloudflare**:
+  - D1 `geg-tracker`, provisionado via conector MCP (id em `apps/api/wrangler.jsonc`);
+  - R2 `geg-tracker-backups`, a criar na etapa 7. O R2 precisa ser ativado no dashboard da conta.
+- **Deploy**: `.github/workflows/deploy.yml`, disparado por push na `main` ou manualmente. Aplica as
+  migrações no D1 remoto e roda `wrangler deploy`.
+  - Secrets necessários: `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit + D1: Edit) e `CLOUDFLARE_ACCOUNT_ID`.
+  - Alternativa local: `pnpm --filter @geg/api deploy`, após `wrangler login`.
+- **Compatibility date**: `2026-08-01`. O workerd embutido no Miniflare dos testes não aceita datas posteriores
+  a 2026-08-22. Avançar só quando as ferramentas locais suportarem.
 - **Testes**:
   - `packages/domain`: Vitest, cobrindo todos os exemplos de DOMAIN §6;
-  - `apps/api`: Vitest com `@cloudflare/vitest-pool-workers` (D1 real em memória).
+  - `apps/api`: Vitest com `@cloudflare/vitest-plugin` (workerd + D1 em memória, migrações aplicadas no setup).
 - **Qualidade**: TypeScript `strict`, ESLint, Prettier. CI no GitHub Actions (typecheck, lint, testes).
 - **Custos**: os planos gratuitos de Workers, D1 e R2 bastam para uso pessoal. O EAS Build gratuito basta
   para builds ocasionais.
@@ -142,3 +151,9 @@ Fronteiras:
 | 8 | Só Android no mobile | Sem custo de conta Apple; push gratuito via FCM |
 | 9 | Backup JSON versionado + R2 diário + Time Travel | Portabilidade e recuperação sem depender de um único mecanismo |
 | 10 | UI aguarda o design system do geg-labs | Evita retrabalho visual; domínio e API avançam antes |
+| 11 | `packages/domain` recebe "fatos" simples (`TaskFacts`, `EntryFacts`, `GoalItemInput`…), não linhas do ORM | Domínio testável sem banco; a API converte linhas em fatos |
+| 12 | `node-linker=hoisted` no pnpm | Exigido pelo Expo/Metro em monorepos (etapa 3) |
+| 13 | Recursos Cloudflare provisionados pelo conector MCP; deploy de código via GitHub Actions | O conector não faz bundle nem upload de assets; o Actions dá deploy reproduzível |
+| 14 | Testes da API com `@cloudflare/vitest-plugin` (sucessor do `vitest-pool-workers`) | Testa no runtime real (workerd) com D1 |
+| 15 | Sessão em cookie `__Host-geg_session` (web) ou Bearer (app); o banco guarda só o SHA-256 do token | O prefixo `__Host-` impede sobrescrita por subdomínios; um vazamento do banco não expõe sessões válidas |
+| 16 | R2 adiado até a etapa 7 | O R2 exige ativação na conta; até lá, o D1 Time Travel (30 dias) cobre a recuperação |

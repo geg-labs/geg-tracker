@@ -185,16 +185,21 @@ Seja `W` a janela do período do objetivo.
 - Progresso do item = `min(numerador / denominador, 1)`. O valor bruto (ex.: 6/5 = 120%) é exibido,
   mas o limite vale na agregação.
 - Denominador 0 → item **não aplicável**, excluído da média.
+- **Item cancelado** (tarefa `cancelled` com `cancelled_day` ≤ fim de `W`) → **não aplicável**, excluído da
+  média. Uma tarefa cancelada depois da janela continua contando normalmente naquele período.
 - **Item resolvido antes do período**: se o evento que conclui o item (`completed_day`) for anterior a `W`
   (por exemplo, por um registro retroativo), o item é marcado como "concluído antes do período" e excluído
   da média do período.
 
 ### 5.2 Denominador de subtarefas no período
-`denominador = subtarefas abertas no início de W (ou na vinculação, se posterior)
-              + subtarefas criadas durante W
-              − subtarefas canceladas durante W que estavam no conjunto acima`
+Entram no denominador as subtarefas que, durante a janela `W`, estavam pendentes ou foram concluídas:
+- criadas até o fim de `W`;
+- **não** concluídas antes do início de `W`;
+- **não** canceladas até o fim de `W`.
 
-Subtarefas concluídas antes de W não entram. Subtarefas concluídas em W entram no numerador.
+O numerador conta as concluídas dentro de `W`. Equivale a "abertas no início de W + criadas durante W −
+canceladas durante W". Uma subtarefa cancelada **depois** de `W` continua no denominador daquele período.
+A janela é sempre a do período inteiro, mesmo que o item tenha sido vinculado no meio dele (ver §8).
 
 ### 5.3 Progresso do objetivo no período
 Média ponderada (`weight`) do progresso dos itens aplicáveis. Pesos iguais por padrão.
@@ -217,7 +222,13 @@ avaliar se o anual deve agregar o progresso dos mensais.*
 - **Dias elegíveis**:
   - `daily`: todos os dias do período até hoje;
   - `weekdays`: apenas os dias listados;
-  - `weekly_count`: avaliado por semana (cumprida se dias com registro ≥ N).
+  - `weekly_count`: a unidade é a **semana** (segunda a domingo) ∩ período.
+    - Meta proporcional da semana = `ceil(N × dias não pulados da semana dentro do período / 7)`.
+    - A semana é cumprida se os dias cumpridos ≥ essa meta.
+    - Uma semana em andamento só entra na conta quando já foi cumprida, para não aparecer como falha antes
+      de terminar.
+    - Aderência = semanas cumpridas ÷ semanas elegíveis.
+  - `period_total`: não tem aderência diária; o progresso é o total do período ÷ a meta.
 - Dias **pulados** saem dos elegíveis.
 - Dias **sem registro** e com **zero** contam como não cumpridos. A diferença entre eles aparece no heatmap
   e na taxa de registro.
@@ -327,3 +338,6 @@ Vinculada a jan.
 - Previsão para tarefas de conclusão: mantida fora do MVP.
 - Períodos personalizados: modelo previsto (`custom`), sem interface no MVP.
 - Recorrência de tarefas com subtarefas (checklists repetidas): fora do MVP.
+- **Item vinculado no meio do período**: eventos do período anteriores à vinculação contam?
+  *Implementado: sim, a janela é sempre o período inteiro.* Ex.: criar em 15/jan o objetivo "ler 200
+  páginas", tendo lido 50 páginas entre 1 e 14/jan, conta as 50. Revisar se isso não refletir o uso real.

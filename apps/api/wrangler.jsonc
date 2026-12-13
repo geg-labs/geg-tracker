@@ -1,6 +1,7 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "geg-tracker",
+  // R2 (binding BACKUPS, bucket geg-tracker-backups) entra na etapa 7 — ver ROADMAP.md.
   "main": "src/index.ts",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -9,9 +10,8 @@
     {
       "binding": "DB",
       "database_name": "geg-tracker",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "086b95c1-ec0f-4961-b4d3-46e5c0e94794",
       "migrations_dir": "migrations",
     },
   ],
-  "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "geg-tracker-backups" }],
 }

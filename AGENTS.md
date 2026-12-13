@@ -39,6 +39,32 @@ Leia os documentos antes de propor ou alterar algo.
 - IDs UUIDv7 gerados no cliente.
 - Commits pequenos e descritivos (estilo Conventional Commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`).
 
+## Comandos
+
+```bash
+pnpm install                              # dependências (Node 22, pnpm 10)
+pnpm typecheck && pnpm lint && pnpm test  # o mesmo que o CI roda
+pnpm format                               # Prettier
+pnpm --filter @geg/domain test            # só o motor de domínio
+pnpm --filter @geg/api dev                # API local (wrangler dev + D1 local) em :8787
+pnpm --filter @geg/api db:generate        # gera migração a partir de apps/api/src/db/schema.ts
+pnpm --filter @geg/api db:migrate:local   # aplica migrações no D1 local
+pnpm --filter @geg/api create-user -- --local   # cria usuário (senha digitada no terminal)
+```
+
+- **Mudou o schema?** Edite `apps/api/src/db/schema.ts`, rode `db:generate` e faça o commit da migração
+  gerada. Nunca edite migrações já aplicadas.
+- O deploy (migrações remotas + `wrangler deploy`) roda pelo GitHub Actions a cada push na `main`
+  (`.github/workflows/deploy.yml`).
+
+## Estrutura
+
+```
+apps/api/          Worker Hono: rotas (src/routes), auth (src/auth), schema D1 (src/db), testes (test/)
+packages/domain/   Motor de progresso puro: time, period, tracker, pace, snapshot, progress/*
+packages/schemas/  Zod compartilhado (primitivos, DTOs, backup) + uuidv7()
+```
+
 ## Manter a documentação viva
 
 - Toda decisão nova ou alteração de regra **atualiza o documento correspondente no mesmo commit**.
