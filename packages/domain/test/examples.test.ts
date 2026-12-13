@@ -1,0 +1,289 @@
+/**
+ * Exemplos de referência do DOMAIN.md §6. Cada `describe` corresponde a um exemplo;
+ * alterar uma regra exige atualizar o DOMAIN.md e este arquivo no mesmo commit.
+ */
+import { describe, expect, it } from 'vitest';
+import {
+  adherence,
+  buildSnapshot,
+  chainCumulativeProgress,
+  dailyMean,
+  dailyRecords,
+  defaultQuantityCommitment,
+  goalPeriodProgress,
+  isFulfilled,
+  itemProgress,
+  logicalDay,
+  pace,
+  periodWindow,
+  recordingRate,
+  snapshotDiverges,
+  targetOn,
+  type EntryFacts,
+  type GoalItemInput,
+  type TaskFacts,
+  type TrackerTargetFacts,
+} from '../src';
+import { binaryTask, series, subtask, value } from './helpers';
+
+const DEC = periodWindow('month', '2025-12');
+const JAN = periodWindow('month', '2026-01');
+
+const taskItem = (task: TaskFacts, extra: Partial<GoalItemInput> = {}): GoalItemInput =>
+  ({ id: `item-${task.id}`, kind: 'task', task, ...extra }) as GoalItemInput;
+
+describe('E1 — continuação com tarefas', () => {
+  const selecionar = binaryTask('selecionar', { completedDay: '2025-12-05' });
+  const identidade = binaryTask('identidade', { completedDay: '2025-12-12' });
+  const site = binaryTask('site');
+  const publicar = binaryTask('publicar');
+  const dez = [selecionar, identidade, site, publicar];
+
+  it('dezembro fecha em 50%', () => {
+    expect(
+      goalPeriodProgress(
+        dez.map((t) => taskItem(t)),
+        DEC,
+      ).value,
+    ).toBe(0.5);
+  });
+
+  it('janeiro começa em 0% e o acumulado da cadeia continua 50%', () => {
+    const jan = [site, publicar].map((t) => taskItem(t));
+    expect(goalPeriodProgress(jan, JAN).value).toBe(0);
+    expect(
+      chainCumulativeProgress(
+        dez.map((task) => ({ task })),
+        '2026-01-01',
+      ),
+    ).toBe(0.5);
+  });
+
+  it('concluir "Desenvolver site" em 10/jan → janeiro 50%, acumulado 75%, dezembro intacto', () => {
+    const siteDone = { ...site, status: 'done' as const, completedDay: '2026-01-10' };
+    const jan = [siteDone, publicar].map((t) => taskItem(t));
+    expect(goalPeriodProgress(jan, JAN).value).toBe(0.5);
+    const chain = [selecionar, identidade, siteDone, publicar].map((task) => ({ task }));
+    expect(chainCumulativeProgress(chain, '2026-01-10')).toBe(0.75);
+    // Recalcular dezembro ao vivo não muda: a conclusão caiu fora da janela.
+    expect(
+      goalPeriodProgress(
+        [selecionar, identidade, siteDone, publicar].map((t) => taskItem(t)),
+        DEC,
+      ).value,
+    ).toBe(0.5);
+  });
+});
+
+describe('E2 — quantitativo', () => {
+  const aulas: TaskFacts = {
+    id: 'aulas',
+    kind: 'quantity',
+    status: 'open',
+    createdDay: '2025-12-01',
+    target: 20,
+  };
+  const dezEntries = series('2025-12-01', 12);
+  const janEntries = series('2026-01-05', 3);
+  const entries = [...dezEntries, ...janEntries];
+
+  it('compromisso padrão de janeiro = 20 − 12 = 8', () => {
+    expect(defaultQuantityCommitment(aulas, dezEntries, JAN.start)).toBe(8);
+  });
+
+  it('3 aulas em janeiro → 37,5% no mês e 75% acumulado', () => {
+    const item = taskItem(aulas, { entries, commitment: 8 });
+    expect(goalPeriodProgress([item], JAN).value).toBe(0.375);
+    expect(chainCumulativeProgress([{ task: aulas, entries }], '2026-01-31')).toBe(0.75);
+  });
+});
+
+describe('E3 — compromisso editado', () => {
+  const aulas: TaskFacts = {
+    id: 'aulas',
+    kind: 'quantity',
+    status: 'open',
+    createdDay: '2025-12-01',
+    target: 20,
+  };
+  const dezEntries = series('2025-12-01', 12);
+
+  it('3 aulas com compromisso 5 → 60%', () => {
+    const item = taskItem(aulas, {
+      entries: [...dezEntries, ...series('2026-01-05', 3)],
+      commitment: 5,
+    });
+    expect(goalPeriodProgress([item], JAN).value).toBeCloseTo(0.6);
+  });
+
+  it('6 aulas → bruto 120%, agregado 100%, tarefa ainda aberta (18/20)', () => {
+    const entries = [...dezEntries, ...series('2026-01-05', 6)];
+    const p = itemProgress(taskItem(aulas, { entries, commitment: 5 }), JAN);
+    expect(p).toMatchObject({ status: 'applicable', raw: 1.2, value: 1 });
+    expect(chainCumulativeProgress([{ task: aulas, entries }], '2026-01-31')).toBe(0.9);
+  });
+});
+
+describe('E4 — subtarefas no meio do mês', () => {
+  const parent = binaryTask('portfolio');
+  const A = subtask('A', { completedDay: '2025-12-03' });
+  const B = subtask('B', { completedDay: '2025-12-08' });
+  const C = subtask('C');
+  const D = subtask('D');
+
+  it('denominador inicial 2 → cria E (3) → cancela D (2) → conclui C: 50%', () => {
+    expect(itemProgress(taskItem(parent, { subtasks: [A, B, C, D] }), JAN)).toMatchObject({
+      numerator: 0,
+      denominator: 2,
+    });
+    const E = subtask('E', { createdDay: '2026-01-10' });
+    expect(itemProgress(taskItem(parent, { subtasks: [A, B, C, D, E] }), JAN)).toMatchObject({
+      denominator: 3,
+    });
+    const Dc = subtask('D', { cancelledDay: '2026-01-15' });
+    const Cd = subtask('C', { completedDay: '2026-01-20' });
+    const final = itemProgress(taskItem(parent, { subtasks: [A, B, Cd, Dc, E] }), JAN);
+    expect(final).toMatchObject({ numerator: 1, denominator: 2, value: 0.5 });
+  });
+});
+
+describe('E5 — retroativo em mês revisado (alternativa a E1)', () => {
+  const selecionar = binaryTask('selecionar', { completedDay: '2025-12-05' });
+  const identidade = binaryTask('identidade', { completedDay: '2025-12-12' });
+  const site = binaryTask('site');
+  const publicar = binaryTask('publicar');
+
+  const snapshotDez = buildSnapshot(
+    goalPeriodProgress(
+      [selecionar, identidade, site, publicar].map((t) => taskItem(t)),
+      DEC,
+    ),
+    0.5,
+  );
+  const siteRetro = { ...site, status: 'done' as const, completedDay: '2025-12-28' };
+
+  it('o snapshot de dezembro continua 50% e a divergência é detectada (ao vivo 75%)', () => {
+    expect(snapshotDez.periodProgress).toBe(0.5);
+    const live = goalPeriodProgress(
+      [selecionar, identidade, siteRetro, publicar].map((t) => taskItem(t)),
+      DEC,
+    );
+    expect(live.value).toBe(0.75);
+    expect(snapshotDiverges(snapshotDez, buildSnapshot(live, 0.75))).toBe(true);
+  });
+
+  it('em janeiro o item vira "concluído antes do período": 0/1 = 0%; acumulado 75%', () => {
+    const jan = goalPeriodProgress([taskItem(siteRetro), taskItem(publicar)], JAN);
+    expect(jan.items[0]!.progress).toEqual({
+      status: 'not_applicable',
+      reason: 'resolved_before_period',
+    });
+    expect(jan.value).toBe(0);
+    const chain = [selecionar, identidade, siteRetro, publicar].map((task) => ({ task }));
+    expect(chainCumulativeProgress(chain, '2026-01-05')).toBe(0.75);
+  });
+});
+
+describe('E6 — meta de tracker alterada', () => {
+  const targets: TrackerTargetFacts[] = [
+    { effectiveFrom: '2026-01-01', frequency: { type: 'daily' }, dailyGoal: 3 },
+    { effectiveFrom: '2026-01-16', frequency: { type: 'daily' }, dailyGoal: 2 },
+  ];
+  const records = dailyRecords({ aggregation: 'sum' }, [
+    value('2026-01-10', 2),
+    value('2026-01-20', 2),
+  ]);
+
+  it('10/jan com 2 frutas não cumpre (meta 3); 20/jan cumpre (meta 2)', () => {
+    expect(isFulfilled(records.get('2026-01-10'), targetOn(targets, '2026-01-10'))).toBe(false);
+    expect(isFulfilled(records.get('2026-01-20'), targetOn(targets, '2026-01-20'))).toBe(true);
+  });
+});
+
+describe('E7 — pulado × zero × sem registro', () => {
+  const week = { start: '2026-01-05', end: '2026-01-11' };
+  const daily: TrackerTargetFacts[] = [
+    { effectiveFrom: '2026-01-01', frequency: { type: 'daily' } },
+  ];
+
+  it('aderência 4/6 e taxa de registro 6/7', () => {
+    const entries: EntryFacts[] = [
+      value('2026-01-05'),
+      value('2026-01-06'),
+      value('2026-01-07'),
+      value('2026-01-08'),
+      { day: '2026-01-09', state: 'zero', value: 0 },
+      { day: '2026-01-10', state: 'skipped' },
+      // 2026-01-11 sem registro
+    ];
+    const records = dailyRecords({ aggregation: 'sum' }, entries);
+    const a = adherence(records, daily, week);
+    expect(a).toMatchObject({ fulfilled: 4, eligible: 6 });
+    expect(a.rate).toBeCloseTo(4 / 6);
+    expect(recordingRate(records, week)).toBeCloseTo(6 / 7);
+  });
+
+  it('média de frutas 3, 2, 0, (vazio), 3 = 2,0', () => {
+    const records = dailyRecords({ aggregation: 'sum' }, [
+      value('2026-01-05', 3),
+      value('2026-01-06', 2),
+      { day: '2026-01-07', state: 'zero', value: 0 },
+      value('2026-01-09', 3),
+    ]);
+    expect(dailyMean(records, { start: '2026-01-05', end: '2026-01-09' })).toBe(2);
+  });
+});
+
+describe('E8 — virada do dia', () => {
+  const tz = 'America/Sao_Paulo'; // UTC−3, sem horário de verão
+  it('01:30 de 03/mar pertence a 02/mar; 04:00 pertence a 03/mar', () => {
+    expect(logicalDay(Date.parse('2026-03-03T01:30:00-03:00'), tz, '04:00')).toBe('2026-03-02');
+    expect(logicalDay(Date.parse('2026-03-03T04:00:00-03:00'), tz, '04:00')).toBe('2026-03-03');
+  });
+});
+
+describe('E9 — ritmo', () => {
+  it('30 aulas em 30 dias; no dia 15, 9 feitas', () => {
+    const p = pace({
+      target: 30,
+      realized: 9,
+      start: '2026-04-01',
+      end: '2026-04-30',
+      today: '2026-04-15',
+    });
+    expect(p.expected).toBe(15);
+    expect(p.expectedRatio).toBe(0.5);
+    expect(p.realizedRatio).toBeCloseTo(0.3);
+    expect(p.currentRate).toBeCloseTo(0.6);
+    expect(p.requiredRate).toBeCloseTo(1.4);
+    expect(p.forecast).toBeCloseTo(18);
+    expect(p.estimatedCompletion).toBe('2026-05-20'); // hoje + 35 dias
+  });
+});
+
+describe('E10 — objetivo misto', () => {
+  it('(1 + 0,6 + 0,8) / 3 = 80%', () => {
+    const parceiro = binaryTask('parceiro', { completedDay: '2026-01-08' });
+    const aulas: TaskFacts = {
+      id: 'aulas',
+      kind: 'quantity',
+      status: 'open',
+      createdDay: '2026-01-01',
+      target: 10,
+    };
+    const pratica: GoalItemInput = {
+      id: 'pratica',
+      kind: 'tracker',
+      tracker: { id: 'ingles', aggregation: 'sum' },
+      entries: series('2026-01-01', 20),
+      targets: [{ effectiveFrom: '2026-01-01', frequency: { type: 'daily' } }],
+      commitment: 25,
+    };
+    const items = [
+      taskItem(parceiro),
+      taskItem(aulas, { entries: series('2026-01-02', 6), commitment: 10 }),
+      pratica,
+    ];
+    expect(goalPeriodProgress(items, JAN).value).toBeCloseTo(0.8);
+  });
+});
