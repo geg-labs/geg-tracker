@@ -1,0 +1,340 @@
+/**
+ * Schema D1 (Drizzle). Espelha DOMAIN.md §3. Regras:
+ * - toda tabela de dados do usuário tem `user_id` (multiusuário futuro);
+ * - IDs UUIDv7 gerados no cliente; instantes em ms UTC (`*_at`); dias lógicos `YYYY-MM-DD` (`*_day`);
+ * - nenhum "valor atual" ou "progresso" persistido, exceto em `goal_snapshots` (imutáveis).
+ */
+import { sql } from 'drizzle-orm';
+import {
+  check,
+  index,
+  integer,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+  type AnySQLiteColumn,
+} from 'drizzle-orm/sqlite-core';
+
+const timestamps = {
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+};
+
+const owner = () =>
+  text('user_id')
+    .notNull()
+    .references(() => users.id);
+
+export const users = sqliteTable('users', {
+  id: text('id').primaryKey(),
+  username: text('username').notNull().unique(),
+  name: text('name').notNull(),
+  timezone: text('timezone').notNull().default('America/Sao_Paulo'),
+  dayStart: text('day_start').notNull().default('04:00'),
+  passwordHash: text('password_hash').notNull(),
+  passwordSalt: text('password_salt').notNull(),
+  passwordIterations: integer('password_iterations').notNull(),
+  ...timestamps,
+});
+
+export const categories = sqliteTable(
+  'categories',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    parentId: text('parent_id').references((): AnySQLiteColumn => categories.id),
+    name: text('name').notNull(),
+    color: text('color'),
+    icon: text('icon'),
+    sortOrder: integer('sort_order').notNull().default(0),
+    archivedAt: integer('archived_at'),
+    deletedAt: integer('deleted_at'),
+    ...timestamps,
+  },
+  (t) => [index('categories_user_parent_idx').on(t.userId, t.parentId)],
+);
+
+export const tasks = sqliteTable(
+  'tasks',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    parentTaskId: text('parent_task_id').references((): AnySQLiteColumn => tasks.id),
+    categoryId: text('category_id').references(() => categories.id),
+    title: text('title').notNull(),
+    description: text('description'),
+    priority: text('priority', { enum: ['none', 'low', 'medium', 'high'] })
+      .notNull()
+      .default('none'),
+    kind: text('kind', { enum: ['binary', 'quantity'] }).notNull(),
+    unit: text('unit'),
+    target: real('target'),
+    status: text('status', { enum: ['open', 'done', 'cancelled'] })
+      .notNull()
+      .default('open'),
+    createdDay: text('created_day').notNull(),
+    completedAt: integer('completed_at'),
+    completedDay: text('completed_day'),
+    cancelledAt: integer('cancelled_at'),
+    cancelledDay: text('cancelled_day'),
+    plannedDate: text('planned_date'),
+    targetDate: text('target_date'),
+    deadline: text('deadline'),
+    /** JSON: { freq, interval, by_weekday?, by_monthday?, until? } */
+    recurrence: text('recurrence', { mode: 'json' }),
+    archivedAt: integer('archived_at'),
+    deletedAt: integer('deleted_at'),
+    ...timestamps,
+  },
+  (t) => [
+    index('tasks_user_status_idx').on(t.userId, t.status),
+    index('tasks_user_completed_day_idx').on(t.userId, t.completedDay),
+    index('tasks_user_planned_idx').on(t.userId, t.plannedDate),
+    index('tasks_parent_idx').on(t.parentTaskId),
+    check('tasks_status_check', sql`${t.status} in ('open', 'done', 'cancelled')`),
+    check('tasks_kind_check', sql`${t.kind} in ('binary', 'quantity')`),
+  ],
+);
+
+export const taskOccurrences = sqliteTable(
+  'task_occurrences',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    taskId: text('task_id')
+      .notNull()
+      .references(() => tasks.id),
+    occurrenceDay: text('occurrence_day').notNull(),
+    status: text('status', { enum: ['done', 'skipped'] }).notNull(),
+    completedDay: text('completed_day'),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex('task_occurrences_task_day_uq').on(t.taskId, t.occurrenceDay)],
+);
+
+export const trackers = sqliteTable(
+  'trackers',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    categoryId: text('category_id').references(() => categories.id),
+    name: text('name').notNull(),
+    description: text('description'),
+    unit: text('unit'),
+    valueType: text('value_type', { enum: ['boolean', 'number', 'duration', 'scale'] }).notNull(),
+    aggregation: text('aggregation', { enum: ['sum', 'last'] })
+      .notNull()
+      .default('sum'),
+    archivedAt: integer('archived_at'),
+    deletedAt: integer('deleted_at'),
+    ...timestamps,
+  },
+  (t) => [index('trackers_user_idx').on(t.userId)],
+);
+
+export const trackerTargets = sqliteTable(
+  'tracker_targets',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    trackerId: text('tracker_id')
+      .notNull()
+      .references(() => trackers.id),
+    effectiveFrom: text('effective_from').notNull(),
+    /** JSON: { type: 'daily' } | { type: 'weekdays', days } | { type: 'weekly_count', count } | { type: 'period_total', total } */
+    frequency: text('frequency', { mode: 'json' }).notNull(),
+    dailyGoal: real('daily_goal'),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex('tracker_targets_tracker_from_uq').on(t.trackerId, t.effectiveFrom)],
+);
+
+export const entries = sqliteTable(
+  'entries',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    taskId: text('task_id').references(() => tasks.id),
+    trackerId: text('tracker_id').references(() => trackers.id),
+    day: text('day').notNull(),
+    state: text('state', { enum: ['value', 'zero', 'skipped'] }).notNull(),
+    value: real('value'),
+    note: text('note'),
+    deletedAt: integer('deleted_at'),
+    ...timestamps,
+  },
+  (t) => [
+    index('entries_user_day_idx').on(t.userId, t.day),
+    index('entries_tracker_day_idx').on(t.trackerId, t.day),
+    index('entries_task_day_idx').on(t.taskId, t.day),
+    check('entries_one_target_check', sql`(${t.taskId} is null) <> (${t.trackerId} is null)`),
+    check('entries_state_check', sql`${t.state} in ('value', 'zero', 'skipped')`),
+  ],
+);
+
+export const goals = sqliteTable(
+  'goals',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    title: text('title').notNull(),
+    description: text('description'),
+    motivation: text('motivation'),
+    periodType: text('period_type', { enum: ['month', 'year'] }).notNull(),
+    periodKey: text('period_key').notNull(),
+    categoryId: text('category_id').references(() => categories.id),
+    priority: text('priority', { enum: ['none', 'low', 'medium', 'high'] })
+      .notNull()
+      .default('none'),
+    parentGoalId: text('parent_goal_id').references((): AnySQLiteColumn => goals.id),
+    continuedFromId: text('continued_from_id').references((): AnySQLiteColumn => goals.id),
+    status: text('status', { enum: ['planned', 'active', 'closed'] })
+      .notNull()
+      .default('planned'),
+    outcome: text('outcome', { enum: ['achieved', 'partial', 'not_achieved', 'abandoned'] }),
+    outcomeNote: text('outcome_note'),
+    deletedAt: integer('deleted_at'),
+    ...timestamps,
+  },
+  (t) => [
+    index('goals_user_period_idx').on(t.userId, t.periodType, t.periodKey),
+    index('goals_continued_from_idx').on(t.continuedFromId),
+    index('goals_parent_idx').on(t.parentGoalId),
+  ],
+);
+
+export const goalItems = sqliteTable(
+  'goal_items',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    goalId: text('goal_id')
+      .notNull()
+      .references(() => goals.id),
+    taskId: text('task_id').references(() => tasks.id),
+    trackerId: text('tracker_id').references(() => trackers.id),
+    commitment: real('commitment'),
+    weight: real('weight').notNull().default(1),
+    linkedAt: integer('linked_at').notNull(),
+    removedAt: integer('removed_at'),
+    ...timestamps,
+  },
+  (t) => [
+    index('goal_items_goal_idx').on(t.goalId),
+    index('goal_items_task_idx').on(t.taskId),
+    index('goal_items_tracker_idx').on(t.trackerId),
+    check('goal_items_one_target_check', sql`(${t.taskId} is null) <> (${t.trackerId} is null)`),
+  ],
+);
+
+export const periodReviews = sqliteTable(
+  'period_reviews',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    periodType: text('period_type', { enum: ['month', 'year'] }).notNull(),
+    periodKey: text('period_key').notNull(),
+    status: text('status', { enum: ['draft', 'completed'] })
+      .notNull()
+      .default('draft'),
+    currentStep: integer('current_step').notNull().default(1),
+    draftData: text('draft_data', { mode: 'json' }),
+    notes: text('notes'),
+    completedAt: integer('completed_at'),
+    autoClosed: integer('auto_closed', { mode: 'boolean' }).notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex('period_reviews_period_uq').on(t.userId, t.periodType, t.periodKey)],
+);
+
+/** Imutável: só é substituído quando o período é reaberto e revisado de novo. */
+export const goalSnapshots = sqliteTable(
+  'goal_snapshots',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    goalId: text('goal_id')
+      .notNull()
+      .references(() => goals.id),
+    reviewId: text('review_id')
+      .notNull()
+      .references(() => periodReviews.id),
+    periodProgress: real('period_progress'),
+    cumulativeProgress: real('cumulative_progress'),
+    items: text('items', { mode: 'json' }).notNull(),
+    outcome: text('outcome', {
+      enum: ['achieved', 'partial', 'not_achieved', 'abandoned'],
+    }).notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('goal_snapshots_goal_idx').on(t.goalId, t.reviewId)],
+);
+
+export const reminders = sqliteTable(
+  'reminders',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    targetType: text('target_type', { enum: ['task', 'tracker'] }).notNull(),
+    targetId: text('target_id').notNull(),
+    /** JSON: horário diário ou deslocamento relativo a planned_date/deadline. */
+    rule: text('rule', { mode: 'json' }).notNull(),
+    enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+    lastSentAt: integer('last_sent_at'),
+    ...timestamps,
+  },
+  (t) => [index('reminders_user_enabled_idx').on(t.userId, t.enabled)],
+);
+
+export const pushDevices = sqliteTable('push_devices', {
+  id: text('id').primaryKey(),
+  userId: owner(),
+  expoPushToken: text('expo_push_token').notNull().unique(),
+  platform: text('platform').notNull(),
+  lastSeenAt: integer('last_seen_at').notNull(),
+  ...timestamps,
+});
+
+export const activityLog = sqliteTable(
+  'activity_log',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    entity: text('entity').notNull(),
+    entityId: text('entity_id').notNull(),
+    action: text('action').notNull(),
+    changes: text('changes', { mode: 'json' }),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('activity_log_entity_idx').on(t.entity, t.entityId)],
+);
+
+/** O id é o SHA-256 (hex) do token; o token em si nunca é armazenado. */
+export const sessions = sqliteTable(
+  'sessions',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    client: text('client', { enum: ['web', 'app'] }).notNull(),
+    createdAt: integer('created_at').notNull(),
+    lastUsedAt: integer('last_used_at').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+  },
+  (t) => [index('sessions_user_idx').on(t.userId)],
+);
+
+export const loginAttempts = sqliteTable(
+  'login_attempts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    ip: text('ip').notNull(),
+    username: text('username').notNull(),
+    success: integer('success', { mode: 'boolean' }).notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [
+    index('login_attempts_ip_idx').on(t.ip, t.at),
+    index('login_attempts_username_idx').on(t.username, t.at),
+  ],
+);

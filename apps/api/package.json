@@ -1,0 +1,32 @@
+{
+  "name": "@geg/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc -p . && tsc -p tsconfig.scripts.json",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "create-user": "tsx scripts/create-user.ts"
+  },
+  "dependencies": {
+    "@geg/domain": "workspace:*",
+    "@geg/schemas": "workspace:*",
+    "@hono/zod-validator": "^0.9.1",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "@types/node": "^22.20.8",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16",
+    "wrangler": "^4.173.1"
+  }
+}
