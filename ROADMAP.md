@@ -16,12 +16,82 @@ antes do fim do primeiro mês de uso.
 | 0 | **Refinamento e docs** ✅ | PRODUCT, DOMAIN, ARCHITECTURE, DESIGN, ROADMAP, AGENTS | Docs revisados pelo usuário |
 | 1 | **Fundação** ✅ | Monorepo pnpm, TS strict, lint, CI; Worker Hono + D1 + Drizzle; schema inicial; auth (script de usuário, login, sessão, rate limit); D1 remoto provisionado; workflow de deploy | Login via API testado (testes + `wrangler dev`); CI verde. *Tela de login e Worker servindo assets ficam para a etapa 3* |
 | 2 | **Motor de domínio** ✅ | `packages/domain`: dia lógico, janelas, progresso de itens/objetivos/acumulado, aderência, ritmo, snapshot | Todos os exemplos E1–E10 do DOMAIN §6 como testes passando |
-| 3 | **Tarefas e categorias** | App Expo (Expo Router, NativeWind) servido pelo Worker; tela de login; CRUD de categorias (2 níveis) e tarefas; subtarefas; três datas; status; arquivar; recorrência com ocorrências virtuais; tabela web + lista mobile | Cadastro e conclusão de tarefas reais no web e no Android |
+| 3 | **Tarefas e categorias** | App Expo (Expo Router, NativeWind) servido pelo Worker; tela de login; CRUD de categorias (2 níveis) e tarefas; subtarefas; três datas; status; arquivar; recorrência com ocorrências virtuais; tabela web + lista mobile. *Proposta em validação: áreas com cor e ícone; busca, visões e agrupamento por área; nível `planned_week`* | Cadastro e conclusão de tarefas reais no web e no Android |
 | 4 | **Registros e trackers** | Entries; trackers com tipos/agregação/metas versionadas; pulado/zero; registro retroativo; heatmap SVG | Hábitos atuais registrados diariamente; heatmap correto para E6–E8 |
 | 5 | **Objetivos** | Mensais e anuais; itens com compromisso; objetivo simples em um passo; progresso do período e acumulado; objetivos planejados de meses futuros | Objetivos do mês configurados e progresso batendo com o domínio |
-| 6 | **Hoje + lembretes** | Página Hoje; registro rápido; push Android (EAS, devices, cron) | Uso diário só pelo celular; lembrete chegando |
+| 6 | **Hoje + lembretes** | Página Hoje; registro rápido; push Android (EAS, devices, cron). *Proposta em validação: grupos sem duplicação, próximos prazos, aviso de replanejar, sugestões explicáveis* | Uso diário só pelo celular; lembrete chegando |
+| 6b | **Semana** *(proposta, a validar)* | Início com Hoje/Semana; foco da semana; prazos da semana; distribuição nos dias; objetivos abaixo do ritmo; colunas no desktop | Semana real planejada no app e distribuída nos dias |
 | 7 | **Backup e importação** | Download/restauração JSON; ativar R2 + bucket `geg-tracker-backups`; backup diário no R2; script de importação CSV | Restauração testada num banco vazio; dados do Notion/Sheets importados |
 | — | **🎯 MVP em uso** | — | Notion deixa de ser a ferramenta principal |
 | 8 | **Fechamento mensal** | PeriodReview (rascunho/etapas); outcomes e destinos; snapshots; aviso de divergência; reabertura; fechamento automático após N dias | Primeiro mês real fechado no app |
 | 9 | **Estatísticas e previsão** | Página de estatísticas; ritmo e previsão linear; comparação entre meses; prazos (alvo × obrigatório) | Indicadores do PRODUCT §8 disponíveis |
 | 10 | **Pós-MVP** | Revisão semanal, fechamento anual, pesos na UI, períodos personalizados, visualizações salvas, CSV/Markdown, previsões não lineares, offline | Priorizar conforme o uso real |
+
+Detalhes das propostas 3, 6 e 6b: [PROPOSTA_PLANEJAMENTO.md](PROPOSTA_PLANEJAMENTO.md).
+
+## Futuro: planejamento e tempo
+
+Registro, não compromisso. Nada aqui entra antes do MVP em uso. Cada item depende dos níveis de planejamento
+(sem plano → semana → dia → horário) da proposta e não muda as regras de progresso: um bloco de tempo nunca
+conclui uma tarefa nem conta progresso.
+
+### F1. Calendário e time blocking
+
+- **Depende de**: etapa 6b (Semana).
+- **Abordagem possível**:
+  - entidade `TimeBlock { task_id?, start_at, end_at, origin: 'manual' | 'google', external_event_id? }`, em
+    instantes UTC;
+  - vários blocos por tarefa;
+  - bloco sem tarefa ("foco", "estudo") permitido;
+  - duração estimada opcional em `tasks.estimate_minutes`;
+  - visão de dia e semana com horas, arrastar e soltar a partir do foco da semana.
+- **Decisões pendentes**:
+  - bloco passado sem conclusão vira aviso ou some?
+  - arrastar no celular ou só no desktop?
+
+### F2. Google Calendar (em 3 fases)
+
+1. **Leitura**: escopo `calendar.readonly`. Mostrar eventos como ocupação na Semana e no dia, sem copiar para
+   o banco além de um cache curto.
+2. **Escrita**: escopo `calendar.events`, mexendo só em eventos criados pelo tracker. Eles são marcados com
+   `extendedProperties.private.gegTracker = <time_block_id>`.
+3. **Sincronização**: mudanças no Google refletem no `TimeBlock` (webhook ou polling incremental com
+   `syncToken`).
+
+Princípios:
+
+- **Tokens**: OAuth criptografados no D1 (chave em secret do Worker), com refresh no servidor.
+- **Sem duplicatas**: `external_event_id` único por usuário.
+- **Exclusão**: apagar no tracker apaga o evento só se ele foi criado pelo tracker.
+- **Independência**: o app funciona inteiro sem a integração; desconectar remove tokens e cache.
+
+**Decisões pendentes**: um calendário dedicado ("GEG Tracker") ou o principal? Quais calendários ler?
+
+### F3. Capacidade semanal
+
+- **Depende de**: F1 (estimativas).
+- **Abordagem possível**:
+  - disponibilidade definida pelo usuário por dia da semana, com margem (ex.: 70% do tempo livre);
+  - a Semana compara as horas estimadas planejadas com a capacidade, por dia e por área;
+  - sem estimativa, conta tarefas, como hoje.
+- **Decisões pendentes**: a capacidade desconta os eventos do Google (F2)?
+
+### F4. Planejamento × ritmo dos objetivos
+
+- **Depende de**: etapa 5 (objetivos) e 6b.
+- **Abordagem possível**:
+  - destacar objetivos abaixo do ritmo sem tarefas na semana (já no protótipo);
+  - sugerir trazer tarefas ligadas a eles;
+  - estimar se o planejado da semana cobre o que falta.
+
+  Só avisos: nunca reorganiza sem autorização.
+
+### F5. Sugestões inteligentes
+
+- **Depende de**: etapa 6 (fórmula base).
+- **Abordagem possível**:
+  - novos fatores na mesma função determinística: ritmo do objetivo, capacidade restante do dia, área pouco
+    atendida na semana, tarefas adiadas várias vezes;
+  - cada fator com peso fixo e documentado;
+  - a linha sempre mostra o motivo.
+- **Princípio**: sem modelo opaco; a mesma entrada dá a mesma sugestão.

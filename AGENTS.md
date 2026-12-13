@@ -12,6 +12,7 @@ Leia os documentos antes de propor ou alterar algo.
 | Stack, estrutura, API, auth, dados, deploy, ADRs | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Direção visual (e o status do design system) | [DESIGN.md](DESIGN.md) |
 | Propostas de evolução do design system (geg-design) | [DESIGN_FEEDBACK.md](DESIGN_FEEDBACK.md) |
+| Proposta de planejamento (Hoje, Semana, Tarefas, áreas) — **em validação** | [PROPOSTA_PLANEJAMENTO.md](PROPOSTA_PLANEJAMENTO.md) |
 | Etapa atual e critérios de pronto | [ROADMAP.md](ROADMAP.md) |
 
 ## Regras invioláveis

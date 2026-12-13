@@ -350,6 +350,92 @@ Surgiram duas propostas novas:
 - **Proposta**: `LinhaDoTempo { itens: { hora; conteudo; feito? }[]; agora?: string }`, onde `conteudo` pode
   ser um `Item`. Usa `primaria` no marcador "agora" e `icone-inicio` nos pontos feitos.
 
+## Protótipo 2 (Hoje, Semana, Tarefas e Áreas)
+
+Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd>.
+
+- **Componentes do DS usados**: `Cabecalho`, `Grupo`, `Item`, `Caixa`, `Chip`, `Campo`, `Selecao`, `Menu`,
+  `Segmentado`, `Abas`, `Lateral`, `NavegacaoInferior`, `ProgressoOnda`, `Anel`, `Etiqueta`, `Vazio`,
+  `IconeApp` e as classes da `Tabela`.
+- **Ficaram locais**: folha inferior, cabeçalho de grupo com ícone, tabela agrupada e faixa da semana.
+- **Ajuste de CSS**: `.geg-item-texto span` estiliza todo `span` dentro do título do `Item` como linha de meta.
+  Um marcador inline no título (prioridade `!!`) precisou de override. Vale restringir o seletor a
+  `.geg-item-texto > span`.
+
+## 22. Cores de entidade (áreas, categorias, etiquetas)
+
+- **Tipo**: novo · **Prioridade**: P1 · **Reuso**: alto (qualquer app com categorias, projetos, etiquetas).
+- **Caso de uso**: cada área do tracker tem uma cor da paleta do Notion ou livre. A cor aparece no ícone em
+  círculo, na tag, no fio do cartão da Semana e nas barras por área, sem competir com a marca nem com os
+  estados.
+- **O que há hoje**:
+  - paletas categóricas só para gráficos;
+  - nada que gere tons de UI com contraste garantido a partir de uma cor arbitrária.
+- **Proposta**: `tonsDeEntidade(cor, modo, superficie) → { suave, forte, texto }`, com variáveis
+  `--geg-entidade-*` aplicáveis por elemento. O protótipo (`areas.ts`) usa:
+  - só o matiz OKLCH, croma ≤ 0,13;
+  - `forte` ≥ 3:1 e `texto` ≥ 4,5:1 sobre a superfície e sobre o suave, ajustando a luminosidade.
+
+  Opcional: a paleta "Notion" como paleta categórica nomeada. Documentar a regra de convivência dos três
+  sistemas (marca, entidade, estado).
+
+## 23. Cabeçalho de grupo com ícone e nível de ênfase
+
+- **Tipo**: melhoria · **Prioridade**: P1 · **Reuso**: alto. Amplia a 15.
+- **Caso de uso**: no Hoje, "Atrasadas", "Tem prazo hoje", "Planejei para hoje" e "Se sobrar tempo" precisam
+  de hierarquia sem virar cartões. Cada grupo tem um ícone num círculo tingido pelo tom semântico, um título
+  com peso decrescente e uma contagem à direita.
+- **Proposta**: `CabecalhoGrupo { icone?, titulo, fim?, tom?: 'erro' | 'aviso' | 'primaria' | 'neutro' |
+  'contorno', enfase?: 1 | 2 | 3, recolhivel? }`. Duas formas de agrupar foram testadas:
+  - fio lateral de 2 px;
+  - faixa de fundo de ponta a ponta.
+
+  Ambas podem virar `Grupo.destaque?: 'fio' | 'faixa'`.
+
+## 24. Tabela com linhas de grupo e células editáveis
+
+- **Tipo**: melhoria · **Prioridade**: P1 · **Reuso**: alto. Reforça a 6.
+- **Caso de uso**: repositório de tarefas no desktop, estilo database.
+  - Grupos por área como linha de grupo (`th colspan` com o cabeçalho da proposta 23).
+  - Coluna de título flexível e as demais fixas (`table-layout: fixed`), com reticências.
+  - Colunas que somem quando o painel de detalhe abre, e coluna oculta opcional (data alvo).
+- **O que há hoje**: `Tabela` com ordenação e seleção, sem grupos e sem largura por coluna.
+- **Proposta**:
+  - em `Tabela`: `grupos?: { chave; cabecalho: ReactNode; linhas }[]`, `colunas[].largura?`,
+    `colunas[].oculta?`, `colunas[].corta?`;
+  - um `PainelDetalhe` lateral que encolhe a tabela.
+
+## 25. Folha inferior (bottom sheet) e painel lateral
+
+- **Tipo**: novo · **Prioridade**: P1 · **Reuso**: alto. Reforça a 5.
+- **Caso de uso**: detalhe da tarefa, replanejar as que ficaram, escolher do repositório para a semana.
+  - No celular, folha que sobe com alça.
+  - No desktop, painel lateral.
+  - O `Dialogo` atual vai para um portal no `body`, o que impede prender a folha à moldura do protótipo e a
+    um contêiner.
+- **Proposta**: `Folha { aberta, titulo, aoFechar, lado?: 'baixo' | 'direita', container? }`, com foco
+  preso, Esc e a mesma animação de `painel` do perfil de movimento.
+
+## 26. Seletor de data relativa
+
+- **Tipo**: novo · **Prioridade**: P2 · **Reuso**: alto (planejar, adiar, lembrar).
+- **Caso de uso**: planejar uma tarefa com "Hoje", "Amanhã", "Esta semana (sem dia)", "Próxima semana",
+  "Escolher dia…" e "Tirar do plano". Os prazos exibem "amanhã", "em 2 dias", "qui, 17", "24 dez".
+- **Proposta**:
+  - `MenuData { opcoes?: ('hoje' | 'amanha' | 'semana' | 'proxima-semana' | 'dia' | 'nenhum')[]; aoEscolher }`;
+  - uma função do core `dataRelativa(dia, hoje, { inicioSemana })` com os rótulos em pt-BR.
+
+## 27. Faixa de semana e início de semana configurável
+
+- **Tipo**: novo · **Prioridade**: P2 · **Reuso**: médio. Reforça a 7.
+- **Caso de uso**: a Semana do tracker começa no **domingo**.
+  - Faixa de 7 dias (letra, número, pontos para planejadas, losango para prazo, hoje com contorno).
+  - Tocar filtra.
+  - No desktop, 7 colunas.
+- **Proposta**:
+  - `FaixaSemana { dias: { data; marcas?: number; destaque?: boolean }[]; valor?; aoMudar? }`;
+  - `inicioSemana: 0 | 1` no perfil, usado também por `CalendarioMes` e `CalendarioLongo`.
+
 ## O que o DS já resolveu bem (validação)
 
 - `tabelas.divisorias: 'zebra'` e `tabelas.cabecalho: 'destacado'` cobrem a planilha do H3 sem
@@ -383,3 +469,4 @@ Surgiram duas propostas novas:
 | 2026-12-13 | Primeira versão, a partir da exploração de 3 direções de interface. |
 | 2026-12-13 | Exploração 2 (híbridos B×C): propostas 13–19 e lista do que o DS já resolve. |
 | 2026-12-13 | Protótipo da tela Hoje com componentes reais: propostas 20–21; confirma 1, 3, 4, 5 e 15. |
+| 2026-12-13 | Protótipo 2 (Hoje, Semana, Tarefas, Áreas): propostas 22–27; confirma 5, 6, 7 e 15. |

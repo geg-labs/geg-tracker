@@ -1,13 +1,14 @@
 # DESIGN — geg-tracker
 
 > **Status: design system disponível ([geg-design](https://github.com/geg-labs/geg-design)); direção em
-> definição.** Na exploração 1 (canvas <https://claude.ai/artifact/RhLdsKJEsmxpX9BXxC8hMn>), o usuário escolheu
-> a **estética do B (Ritmo)** com a **arquitetura de informação do C (Mesa de trabalho)**. A página "Híbridos B×C"
-> do mesmo canvas tem três equilíbrios (H1 Ritmo organizado, H2 Mesa acolhedora, H3 Planilha calorosa).
-> Da comparação ficaram: cabeçalho do H1 (sem o cartão "Agora") e hábitos do H2 (check-in com os últimos 7
-> dias); H3 descartado na tela Hoje. A tela Hoje no celular segue em protótipo com os componentes reais
-> (<https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd>), com três formas de listar as tarefas em teste
-> (por objetivo, por compromisso, linha do dia). A tela de hábitos será refinada depois. Princípios já decididos: superfícies planas, listas agrupadas e divisórias em vez de
+> validação.** Na exploração 1 (canvas <https://claude.ai/artifact/RhLdsKJEsmxpX9BXxC8hMn>), o usuário escolheu
+> a **estética do B (Ritmo)** com a **arquitetura de informação do C (Mesa de trabalho)**; dos híbridos ficaram
+> o cabeçalho do H1 e os hábitos do H2. O protótipo 2, com os componentes reais
+> (<https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd>), cobre Hoje, Semana, Tarefas (celular e desktop) e
+> Áreas, com a navegação Início (Hoje/Semana) · Tarefas · Mês · Hábitos · Revisão. As regras estão em
+> [PROPOSTA_PLANEJAMENTO.md](PROPOSTA_PLANEJAMENTO.md), em validação. A tela de hábitos será refinada depois.
+> Três sistemas de cor convivem: marca do app, cor das áreas (só ícone, tag e gráficos) e estados (sempre com
+> texto e ícone). Princípios já decididos: superfícies planas, listas agrupadas e divisórias em vez de
 > cartões e sombras; densidade pode variar por tela; marca `#D98242` (ícone, cabeçalho, onda) e tom escuro
 > `#A36031` (ações e texto). Limitações do DS: [DESIGN_FEEDBACK.md](DESIGN_FEEDBACK.md).
 
