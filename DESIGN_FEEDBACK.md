@@ -436,6 +436,25 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   - `FaixaSemana { dias: { data; marcas?: number; destaque?: boolean }[]; valor?; aoMudar? }`;
   - `inicioSemana: 0 | 1` no perfil, usado também por `CalendarioMes` e `CalendarioLongo`.
 
+## 28. Menu de escolha com indicador próprio por opção
+
+- **Tipo**: variante de `Menu` · **Prioridade**: P1 · **Reuso**: alto (status, prioridade, qualquer enum
+  com glifo).
+- **Caso de uso**: o status Compacto e a prioridade abrem um menu em que cada opção mostra o próprio
+  indicador (o círculo do status, o número colorido) e marca a atual. O `Menu` só aceita `icone` do conjunto
+  e não tem estado selecionado; o tracker reusa as classes `.geg-menu`/`.geg-menu-item` num componente local.
+- **Proposta**: `ItemMenu.inicio?: ReactNode` e `MenuEscolha<T> { valor; opcoes: { v; rotulo; inicio? }[];
+  aoMudar }` com `role=menuitemradio` e `aria-checked`.
+
+## 29. Indicador de nível numérico com escala de cor
+
+- **Tipo**: novo, genérico · **Prioridade**: P2 · **Reuso**: médio (prioridade, severidade, esforço).
+- **Caso de uso**: prioridade 0–4 com uma cor por nível, separada da marca e das cores de categoria, com
+  contraste garantido por tema (número ≥ 4,5:1, marca ≥ 3:1).
+- **Proposta**: `tonsDeNivel(matiz, croma, modo, superficie)` no core (o mesmo algoritmo de `tonsDaArea`) e
+  `Nivel { valor; escala; estilo: 'quadrado' | 'numero' | 'marca' }` no react. O estilo é decidido na tela
+  Tarefas do tracker.
+
 ## O que o DS já resolveu bem (validação)
 
 - `tabelas.divisorias: 'zebra'` e `tabelas.cabecalho: 'destacado'` cobrem a planilha do H3 sem
@@ -470,3 +489,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-13 | Exploração 2 (híbridos B×C): propostas 13–19 e lista do que o DS já resolve. |
 | 2026-12-13 | Protótipo da tela Hoje com componentes reais: propostas 20–21; confirma 1, 3, 4, 5 e 15. |
 | 2026-12-13 | Protótipo 2 (Hoje, Semana, Tarefas, Áreas): propostas 22–27; confirma 5, 6, 7 e 15. |
+| 2026-12-14 | Tela Tarefas, componente a componente: propostas 28–29. |
