@@ -148,6 +148,7 @@ O usuário escolhe, nas configurações do app, como a lista mostra:
   Parada usa um cinza mais claro no tema claro.
 - **Destaque de "Fazendo"**: nenhum (padrão) ou fundo na linha.
 - **Cor de "Fazendo"**: marca (padrão), âmbar ou neutro.
+- **Nome da área**: só na dica ao passar o mouse (padrão) ou numa coluna "Área" no desktop.
 
 As duas opções editam pelo mesmo menu e têm o mesmo nome acessível; só muda a aparência. No status compacto,
 a coluna de status sai da direita e o círculo vai para o início da linha.
@@ -194,8 +195,8 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 | 2 | Prioridade 0–4 | **Número no quadrado tingido** (aprovado, padrão): número na cor do nível sobre fundo suave da mesma cor, 20 px, coluna fixa antes do status; toque abre o menu com os 5 níveis e "Sem prioridade". Alternativa por preferência: **pílula** com número + nome do nível ("1 Muito alta") |
 | 3 | Destaque de "Fazendo" | **Nenhum** (aprovado, padrão): só a pílula. "Fundo na linha" é preferência do usuário e usa o tom suave da cor de Fazendo |
 | 3b | Cor de "Fazendo" | **Marca** (aprovado, padrão). Âmbar (`aviso`) e neutro forte ficam como preferência do usuário. O azul (`info`) foi descartado por ficar fora da paleta quente do app |
-| 4 | Área | *em avaliação*: A · ícone sem fundo, B · ícone em círculo suave, C · ícone + nome (coluna "Área" só no desktop) |
-| 5 | Progresso | — |
+| 4 | Área | **Só o ícone** (aprovado, padrão), na cor da área e sem fundo. O nome aparece numa dica ao passar o mouse ou focar, e o leitor de tela sempre o lê. Mostrar o nome numa coluna "Área" (só no desktop) é preferência do usuário |
+| 5 | Progresso | *em avaliação*: A · barra + %, B · contagem "2/5", C · anel + contagem, D · onda + %; cor da marca ou neutra. Só em objetivos e tarefas com subtarefas; no celular vai numa linha abaixo do título |
 | 6 | Linha de tarefa e de objetivo | — |
 | 7 | Controles (visualização, busca, filtros, ordem, modo) | — |
 | 8 | Tela completa (mobile, desktop, claro, escuro) | — |
@@ -210,7 +211,7 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 | `tasks.planned_week?` | domingo da semana (ver PROPOSTA_PLANEJAMENTO) |
 | `goal_items.sort_order` | ordem manual da tarefa dentro do objetivo |
 | GoalItem | no máximo um objetivo mensal por tarefa, por período |
-| Preferências do usuário | níveis e N da visualização Principais; limite de "rápida"; exibição da prioridade (`number` padrão ou `pill`), do status (`pill` padrão ou `compact`) do destaque de Fazendo (`none` padrão ou `row`) e da cor de Fazendo (`brand` padrão, `amber` ou `neutral`) |
+| Preferências do usuário | níveis e N da visualização Principais; limite de "rápida"; exibição da prioridade (`number` padrão ou `pill`), do status (`pill` padrão ou `compact`) do destaque de Fazendo (`none` padrão ou `row`) da cor de Fazendo (`brand` padrão, `amber` ou `neutral`) e do nome da área (`tooltip` padrão ou `column`) |
 
 **Regras de progresso**: não mudam. Só `done` conta como concluída; `cancelled` sai do denominador. `doing`
 e `paused` são pendentes.
