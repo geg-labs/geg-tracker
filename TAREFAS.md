@@ -139,6 +139,16 @@ Todas mostram os mesmos dados, e cada item aparece uma vez.
   semana planejada, tempo de pendência, duração estimada, objetivo, marca de rápida.
 - **Nome da área**: aparece em filtros, detalhes e tooltips, não em cada linha.
 
+### Preferências de exibição
+
+O usuário escolhe, nas configurações do app, como a lista mostra:
+
+- **Prioridade**: número no quadrado tingido (padrão) ou pílula com número e nome do nível.
+- **Status**: pílula com texto à direita (padrão) ou círculo compacto à esquerda, sem texto.
+
+As duas opções editam pelo mesmo menu e têm o mesmo nome acessível; só muda a aparência. No status compacto,
+a coluna de status sai da direita e o círculo vai para o início da linha.
+
 ### Sistemas de cor (separados e distinguíveis lado a lado)
 
 1. identidade do app;
@@ -177,8 +187,8 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 | # | Componente | Decisão |
 |---|---|---|
 | 1 | Status | **A · Pílula** (aprovado; o usuário preferiu a pílula ao Compacto, escolhido antes): ponto + texto numa coluna à direita, depois da prioridade; toque abre o menu com os 5 estados. Não iniciada = cinza ("A fazer" no celular); Fazendo = azul (`info`); Parada = neutra com anel; Concluída = check na cor da marca, sem fundo; Cancelada = texto riscado, sem fundo. Concluir = escolher "Concluída" no menu |
-| 2 | Prioridade 0–4 | *em avaliação* (adiantada a pedido do usuário: "cores nas prioridades para ficar mais fácil de ver") |
-| 3 | Destaque de "Fazendo" | — |
+| 2 | Prioridade 0–4 | **Número no quadrado tingido** (aprovado, padrão): número na cor do nível sobre fundo suave da mesma cor, 20 px, coluna fixa antes do status; toque abre o menu com os 5 níveis e "Sem prioridade". Alternativa por preferência: **pílula** com número + nome do nível ("1 Muito alta") |
+| 3 | Destaque de "Fazendo" | *em avaliação*: fundo na linha, fio lateral, status reforçado, título marcado ou nenhum |
 | 4 | Área | — |
 | 5 | Progresso | — |
 | 6 | Linha de tarefa e de objetivo | — |
@@ -195,7 +205,7 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 | `tasks.planned_week?` | domingo da semana (ver PROPOSTA_PLANEJAMENTO) |
 | `goal_items.sort_order` | ordem manual da tarefa dentro do objetivo |
 | GoalItem | no máximo um objetivo mensal por tarefa, por período |
-| Preferências do usuário | níveis e N da visualização Principais; limite de "rápida" |
+| Preferências do usuário | níveis e N da visualização Principais; limite de "rápida"; exibição da prioridade (`number` padrão ou `pill`) e do status (`pill` padrão ou `compact`) |
 
 **Regras de progresso**: não mudam. Só `done` conta como concluída; `cancelled` sai do denominador. `doing`
 e `paused` são pendentes.
