@@ -144,7 +144,9 @@ Todas mostram os mesmos dados, e cada item aparece uma vez.
 O usuário escolhe, nas configurações do app, como a lista mostra:
 
 - **Prioridade**: número no quadrado tingido (padrão) ou pílula com número e nome do nível.
-- **Status**: pílula com texto à direita (padrão) ou círculo compacto à esquerda, sem texto.
+- **Status**: pílula com texto à direita (padrão) ou círculo compacto à esquerda, sem texto. No compacto,
+  Cancelada usa um cinza mais claro no tema claro.
+- **Destaque de "Fazendo"**: nenhum (padrão) ou fundo na linha.
 
 As duas opções editam pelo mesmo menu e têm o mesmo nome acessível; só muda a aparência. No status compacto,
 a coluna de status sai da direita e o círculo vai para o início da linha.
@@ -157,7 +159,7 @@ a coluna de status sai da direita e o círculo vai para o início da linha.
 4. estados de status e prazo.
 
 - **Marca** (laranja): só no "Concluída" e em controles do app.
-- **Status em andamento**: azul semântico (`info`), para não disputar com a marca nem com a prioridade 2.
+- **Status em andamento**: cor em avaliação (marca, âmbar ou neutro forte), sempre dentro da paleta quente do app.
 - **Prioridade**: escala própria em OKLCH: 0 roxo · 1 vermelho · 2 laranja · 3 ocre · 4 cinza-azulado; vazia
   = "–" neutro. Cada nível tem um tom de número (≥ 4,5:1 sobre a superfície e sobre o fundo suave) e um tom
   de marca (≥ 3:1), calculados por tema. Medido: número 5,5–5,9:1 no claro e 7,2–7,3:1 no escuro; marca
@@ -188,7 +190,8 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 |---|---|---|
 | 1 | Status | **A · Pílula** (aprovado; o usuário preferiu a pílula ao Compacto, escolhido antes): ponto + texto numa coluna à direita, depois da prioridade; toque abre o menu com os 5 estados. Não iniciada = cinza ("A fazer" no celular); Fazendo = azul (`info`); Parada = neutra com anel; Concluída = check na cor da marca, sem fundo; Cancelada = texto riscado, sem fundo. Concluir = escolher "Concluída" no menu |
 | 2 | Prioridade 0–4 | **Número no quadrado tingido** (aprovado, padrão): número na cor do nível sobre fundo suave da mesma cor, 20 px, coluna fixa antes do status; toque abre o menu com os 5 níveis e "Sem prioridade". Alternativa por preferência: **pílula** com número + nome do nível ("1 Muito alta") |
-| 3 | Destaque de "Fazendo" | *em avaliação*: fundo na linha, fio lateral, status reforçado, título marcado ou nenhum |
+| 3 | Destaque de "Fazendo" | **Nenhum** (aprovado, padrão): só a pílula. "Fundo na linha" é preferência do usuário e usa o tom suave da cor de Fazendo |
+| 3b | Cor de "Fazendo" | *em avaliação*: marca (laranja), âmbar (`aviso`) ou neutro forte. O azul (`info`) foi descartado por ficar fora da paleta quente do app |
 | 4 | Área | — |
 | 5 | Progresso | — |
 | 6 | Linha de tarefa e de objetivo | — |
@@ -205,7 +208,7 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 | `tasks.planned_week?` | domingo da semana (ver PROPOSTA_PLANEJAMENTO) |
 | `goal_items.sort_order` | ordem manual da tarefa dentro do objetivo |
 | GoalItem | no máximo um objetivo mensal por tarefa, por período |
-| Preferências do usuário | níveis e N da visualização Principais; limite de "rápida"; exibição da prioridade (`number` padrão ou `pill`) e do status (`pill` padrão ou `compact`) |
+| Preferências do usuário | níveis e N da visualização Principais; limite de "rápida"; exibição da prioridade (`number` padrão ou `pill`), do status (`pill` padrão ou `compact`) e do destaque de Fazendo (`none` padrão ou `row`) |
 
 **Regras de progresso**: não mudam. Só `done` conta como concluída; `cancelled` sai do denominador. `doing`
 e `paused` são pendentes.
