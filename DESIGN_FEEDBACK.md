@@ -455,6 +455,25 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   `Nivel { valor; escala; estilo: 'quadrado' | 'numero' | 'marca' }` no react. O estilo é decidido na tela
   Tarefas do tracker.
 
+## 30. Variante preenchida dos ícones
+
+- **Tipo**: variante de componente existente (`Icone`) · **Prioridade**: P2 · **Reuso**: alto (áreas, avatares,
+  estados selecionados).
+- **Caso de uso**: o usuário quer escolher ícones de área preenchidos em vez de só contorno, como no Notion.
+- **Situação**: o conjunto do DS só tem traço. O tracker desenhou localmente versões cheias de 7 ícones
+  (heart, folder, leaf, book, globe, img, gear), com os detalhes recortados na cor do fundo.
+- **Proposta**: `Icone { variante?: 'contorno' | 'cheio' }`, com um caminho cheio por ícone no core e a cor de
+  recorte configurável (`--geg-icone-recorte`, padrão `--geg-superficie`) para quando o ícone fica sobre um
+  círculo tingido.
+
+## 31. Ligaduras da fonte do texto
+
+- **Tipo**: ajuste global (tipografia) · **Prioridade**: P1 · **Reuso**: todo o texto.
+- **Problema**: a Plus Jakarta Sans aplica a ligadura "fi"/"fl", que cola o pingo do i no f ("Definir",
+  "fixos") e fica estranha em títulos de tarefa.
+- **Proposta**: `font-variant-ligatures: no-common-ligatures` no `.geg-app`. O tracker aplica isso só nas suas
+  páginas enquanto o DS não decide.
+
 ## O que o DS já resolveu bem (validação)
 
 - `tabelas.divisorias: 'zebra'` e `tabelas.cabecalho: 'destacado'` cobrem a planilha do H3 sem
@@ -490,3 +509,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-13 | Protótipo da tela Hoje com componentes reais: propostas 20–21; confirma 1, 3, 4, 5 e 15. |
 | 2026-12-13 | Protótipo 2 (Hoje, Semana, Tarefas, Áreas): propostas 22–27; confirma 5, 6, 7 e 15. |
 | 2026-12-14 | Tela Tarefas, componente a componente: propostas 28–29. |
+| 2026-12-14 | Tela Tarefas, linha de tarefa: propostas 30 (ícone preenchido) e 31 (ligaduras). |

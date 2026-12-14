@@ -71,7 +71,9 @@ Pontos a melhorar observados:
 Áreas da vida, objetivos anuais, objetivos mensais, tarefas e subtarefas (um nível), conforme o DOMAIN.
 
 - **Objetivo mensal**: o que escolhi focar no mês para avançar nos objetivos anuais. É formado por um conjunto
-  de tarefas.
+  de tarefas. **Não aparece como linha na tela Tarefas** (decisão do usuário): objetivos ficam na tela Mês. Na
+  tabela, a tarefa que pertence a um objetivo é marcada pelo ícone da área num círculo, com o nome do objetivo
+  na dica, e há filtro por objetivo.
 - **Tarefas**: podem ser independentes, sem objetivo.
 - **Um objetivo mensal por tarefa** em cada período, para a hierarquia nunca duplicar uma tarefa. *(Decisão
   do usuário; muda a regra atual do GoalItem.)*
@@ -90,6 +92,8 @@ Pontos a melhorar observados:
 
   Pendente = `todo`, `doing`, `paused`. Concluir é mudar o status para Concluída, sem caixa de seleção
   separada.
+- **Status da tarefa com subtarefas: derivado delas** (decisão do usuário; regra e exemplos no DOMAIN §8). Na
+  linha ele aparece igual, mas não se edita direto: muda pelas subtarefas.
 - **Independentes entre si**: prioridade, prazo real (`deadline`), data planejada (`planned_date`), semana
   planejada (`planned_week`) e data alvo (`target_date`).
 - **Rápida**: marcada manualmente (`is_quick`) ou com estimativa (`estimate_minutes`, opcional) abaixo de um
@@ -102,9 +106,8 @@ Todas mostram os mesmos dados, e cada item aparece uma vez.
 
 | Visualização | Regra de inclusão |
 |---|---|
-| **Principais** (padrão) | pendente **e** (prioridade ∈ níveis escolhidos **ou** atrasada **ou** prazo em ≤ N dias). Inicial: níveis {0, 1}, N = 7. Configurável. Objetivos entram pela própria prioridade |
-| **Todas** | todas as tarefas e objetivos pendentes |
-| **Objetivos** | objetivos mensais do mês, expansíveis, com as tarefas na ordem manual. Feita para escolher em qual avançar |
+| **Principais** (padrão) | pendente **e** (prioridade ∈ níveis escolhidos **ou** atrasada **ou** prazo em ≤ N dias). Inicial: níveis {0, 1}, N = 7. Configurável |
+| **Todas** | todas as tarefas pendentes |
 | **Prioritárias** | só por prioridade (níveis escolhidos), sem a regra de prazo. Candidata a filtro rápido em vez de visualização própria (decidir na etapa de controles) |
 | **Rápidas** | `is_quick` **ou** `estimate_minutes` ≤ limite (inicial 15 min) |
 | **Prazos** | só com prazo, cronológica, em blocos: atrasadas · hoje · próximos 7 dias · depois |
@@ -117,24 +120,24 @@ Todas mostram os mesmos dados, e cada item aparece uma vez.
 
 ## 5. Hierarquia e lista plana
 
+A tabela lista **só tarefas**; objetivos mensais não são linhas (ficam na tela Mês).
+
 - **Modo hierárquico**:
-  - objetivos expansíveis, com as tarefas dentro na ordem manual;
-  - tarefas independentes no nível principal;
-  - subtarefas expansíveis;
-  - indentação discreta.
-- **Ordenação global** (prioridade, prazo, pendência): age só no nível principal, nunca reordena o interior
-  de um objetivo.
-- **Filtro que encontra uma tarefa dentro de um objetivo**: o objetivo aparece **como contexto** (atenuado e
-  marcado como tal), mesmo que ele próprio não passe no filtro.
-- **Modo lista plana**:
-  - todas as tarefas num nível só, ordenáveis por prioridade, prazo ou tempo de pendência;
-  - o objetivo aparece como referência discreta;
-  - sem duplicação.
-- **Visualização Objetivos**: continua hierárquica em qualquer modo.
+  - tarefas no nível principal;
+  - subtarefas expansíveis (chevron à esquerda, só quando há subtarefas), **fechadas ao abrir a tela**;
+  - recuo de 22 px por nível no desktop e 16 px no celular.
+- **Ordenação global** (prioridade, prazo, pendência): age só no nível principal, nunca reordena as subtarefas.
+- **Filtro que encontra uma subtarefa**: a tarefa-mãe aparece **como contexto** (atenuada e marcada como tal),
+  mesmo que ela própria não passe no filtro.
+- **Modo lista plana**: tarefas e subtarefas num nível só, ordenáveis por prioridade, prazo ou tempo de
+  pendência; a tarefa-mãe aparece como referência discreta; sem duplicação.
+- **Tarefa de objetivo**: em qualquer modo, ícone da área em círculo e o objetivo na dica; filtro por objetivo
+  nos controles.
 
 ## 6. Propriedades
 
-- **Sempre identificáveis na linha**: ícone da área, nome, prioridade, status, progresso (quando houver).
+- **Sempre identificáveis na linha**: ícone da área (em círculo se a tarefa é de um objetivo), nome, prioridade,
+  status, progresso (quando há subtarefas).
 - **Consultáveis** (colunas opcionais no desktop, divulgação progressiva no mobile): prazo, data planejada,
   semana planejada, tempo de pendência, duração estimada, objetivo, marca de rápida.
 - **Nome da área**: aparece em filtros, detalhes e tooltips, não em cada linha.
@@ -153,6 +156,8 @@ O usuário escolhe, nas configurações do app, como a lista mostra:
   amplitude, reta em 100%).
 - **Número do progresso**: nenhum (padrão), porcentagem ou fração (`2/5`).
 - **Cor do progresso**: da área (padrão) ou neutra clara.
+- **Ícone da área**: contorno (padrão) ou preenchido.
+- **Fundo de "Concluída"**: nenhum, neutro (padrão) ou verde.
 
 As duas opções editam pelo mesmo menu e têm o mesmo nome acessível; só muda a aparência. No status compacto,
 a coluna de status sai da direita e o círculo vai para o início da linha.
@@ -175,13 +180,13 @@ a coluna de status sai da direita e o círculo vai para o início da linha.
 ## 7. Interações
 
 - **Detalhe e hierarquia**:
-  - abrir o detalhe de tarefa ou objetivo;
-  - expandir e recolher objetivos e subtarefas.
+  - abrir o detalhe da tarefa (o objetivo abre na tela Mês);
+  - expandir e recolher subtarefas.
 - **Propriedades direto na lista**:
   - prioridade e status (concluir = status Concluída);
   - as mesmas propriedades editáveis também no detalhe.
 - **Organização**:
-  - reordenar manualmente dentro do objetivo;
+  - reordenar subtarefas manualmente (a ordem das tarefas dentro do objetivo fica na tela Mês);
   - criar tarefa rapidamente;
   - planejar para hoje, outro dia ou uma semana;
   - associar ou mover para um objetivo;
@@ -201,7 +206,7 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 | 3b | Cor de "Fazendo" | **Marca** (aprovado, padrão). Âmbar (`aviso`) e neutro forte ficam como preferência do usuário. O azul (`info`) foi descartado por ficar fora da paleta quente do app |
 | 4 | Área | **Só o ícone** (aprovado, padrão), na cor da área e sem fundo. O nome aparece numa dica ao passar o mouse ou focar, e o leitor de tela sempre o lê. Mostrar o nome numa coluna "Área" (só no desktop) é preferência do usuário |
 | 5 | Progresso | **Barra fina, sem número, na cor da área** (aprovado, padrão). Só em objetivos e tarefas com subtarefas; no celular vai numa linha abaixo do título. Estilo, número e cor são preferências do usuário. Barra tingida tem a mesma altura da fina (4 px). Segmentada: um segmento por item até 6; acima disso, 6 segmentos com os preenchidos arredondados, nunca cheia antes de 100% nem vazia depois do primeiro item (7/18 → 2 de 6). Descartados: contagem sozinha, anel, onda animada e fio na linha |
-| 6 | Linha de tarefa e de objetivo | *em avaliação*: hierarquia expansível (objetivo → tarefas na ordem manual → subtarefas), com chevron à esquerda só quando há filhos, recuo de 22 px por nível no desktop e 16 px no celular, e progresso derivado dos filhos. Diferenciar objetivo de tarefa sem etiqueta: A · tipografia (objetivo em negrito), B · ícone da área em círculo suave, C · faixa de grupo. Em aberto: status do objetivo persistido ou derivado dos filhos |
+| 6 | Linha de tarefa | **Aprovado**. A tabela lista só tarefas; objetivos mensais ficam na tela Mês. Tarefa de objetivo = ícone da área num círculo no tom suave da área, objetivo na dica (escolhida a variante B, aplicada à tarefa e não a uma linha de objetivo). Subtarefas expansíveis, fechadas ao abrir; status da tarefa-mãe derivado das subtarefas, sem edição direta. Novas preferências: ícone da área em contorno (padrão) ou preenchido; fundo de Concluída nenhum, neutro (padrão) ou verde. Tipografia sem ligaduras comuns (o "fi" da Plus Jakarta Sans colava o pingo do i no f) |
 | 7 | Controles (visualização, busca, filtros, ordem, modo) | — |
 | 8 | Tela completa (mobile, desktop, claro, escuro) | — |
 
@@ -209,18 +214,19 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 
 | Mudança | Proposta |
 |---|---|
-| `tasks.status` | `todo` / `doing` / `paused` / `done` / `cancelled`. Qualquer pendente → `done` ou `cancelled`; reabrir → `todo`. Substitui `open` e o "em andamento" derivado |
+| `tasks.status` | `todo` / `doing` / `paused` / `done` / `cancelled`. Qualquer pendente → `done` ou `cancelled`; reabrir → `todo`. Substitui `open` e o "em andamento" derivado. Em tarefa com subtarefas, é derivado delas e não se edita (DOMAIN §8) |
 | `tasks.priority`, `goals.priority` | inteiro 0–4 ou nulo |
 | `tasks.estimate_minutes?`, `tasks.is_quick` | novos |
 | `tasks.planned_week?` | domingo da semana (ver PROPOSTA_PLANEJAMENTO) |
 | `goal_items.sort_order` | ordem manual da tarefa dentro do objetivo |
 | GoalItem | no máximo um objetivo mensal por tarefa, por período |
-| Preferências do usuário | níveis e N da visualização Principais; limite de "rápida"; exibição da prioridade (`number` padrão ou `pill`), do status (`pill` padrão ou `compact`) do destaque de Fazendo (`none` padrão ou `row`) da cor de Fazendo (`brand` padrão, `amber` ou `neutral`) do nome da área (`tooltip` padrão ou `column`) e do progresso: estilo (`thin` padrão, `tinted`, `segmented`, `wave`), número (`none` padrão, `percent`, `fraction`) e cor (`area` padrão ou `neutral`) |
+| Preferências do usuário | níveis e N da visualização Principais; limite de "rápida"; exibição da prioridade (`number` padrão ou `pill`), do status (`pill` padrão ou `compact`) do destaque de Fazendo (`none` padrão ou `row`) da cor de Fazendo (`brand` padrão, `amber` ou `neutral`) do nome da área (`tooltip` padrão ou `column`) do progresso: estilo (`thin` padrão, `tinted`, `segmented`, `wave`), número (`none` padrão, `percent`, `fraction`) e cor (`area` padrão ou `neutral`); estilo do ícone da área (`outline` padrão ou `filled`); fundo de Concluída (`none`, `neutral` padrão ou `green`) |
 
 **Regras de progresso**: não mudam. Só `done` conta como concluída; `cancelled` sai do denominador. `doing`
 e `paused` são pendentes.
 
-**Exemplo**: um objetivo com 4 tarefas (`done`, `doing`, `paused`, `cancelled`) tem progresso 1 de 3 = 33%.
+**Exemplo**: um objetivo com 4 tarefas (`done`, `doing`, `paused`, `cancelled`) tem progresso 1 de 3 = 33%. O
+mesmo vale para a barra de uma tarefa com subtarefas.
 
 ## 10. Futuro da tela
 
