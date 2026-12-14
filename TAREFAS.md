@@ -149,6 +149,10 @@ O usuário escolhe, nas configurações do app, como a lista mostra:
 - **Destaque de "Fazendo"**: nenhum (padrão) ou fundo na linha.
 - **Cor de "Fazendo"**: marca (padrão), âmbar ou neutro.
 - **Nome da área**: só na dica ao passar o mouse (padrão) ou numa coluna "Área" no desktop.
+- **Barra de progresso**: fina (padrão), tingida (trilho no tom suave), segmentada ou onda suave (parada, metade da
+  amplitude, reta em 100%).
+- **Número do progresso**: nenhum (padrão), porcentagem ou fração (`2/5`).
+- **Cor do progresso**: da área (padrão) ou neutra clara.
 
 As duas opções editam pelo mesmo menu e têm o mesmo nome acessível; só muda a aparência. No status compacto,
 a coluna de status sai da direita e o círculo vai para o início da linha.
@@ -196,7 +200,7 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 | 3 | Destaque de "Fazendo" | **Nenhum** (aprovado, padrão): só a pílula. "Fundo na linha" é preferência do usuário e usa o tom suave da cor de Fazendo |
 | 3b | Cor de "Fazendo" | **Marca** (aprovado, padrão). Âmbar (`aviso`) e neutro forte ficam como preferência do usuário. O azul (`info`) foi descartado por ficar fora da paleta quente do app |
 | 4 | Área | **Só o ícone** (aprovado, padrão), na cor da área e sem fundo. O nome aparece numa dica ao passar o mouse ou focar, e o leitor de tela sempre o lê. Mostrar o nome numa coluna "Área" (só no desktop) é preferência do usuário |
-| 5 | Progresso | *em avaliação*: **barra na cor da área** (decidido; contagem sozinha e anel descartados). Estilos em comparação: fina, tingida, segmentada, onda suave (parada, metade da amplitude) e fio na linha; número `%`, `2/5` ou nenhum. Só em objetivos e tarefas com subtarefas; no celular vai numa linha abaixo do título |
+| 5 | Progresso | **Barra fina, sem número, na cor da área** (aprovado, padrão). Só em objetivos e tarefas com subtarefas; no celular vai numa linha abaixo do título. Estilo, número e cor são preferências do usuário. Barra tingida tem a mesma altura da fina (4 px). Segmentada: um segmento por item até 6; acima disso, 6 segmentos com os preenchidos arredondados, nunca cheia antes de 100% nem vazia depois do primeiro item (7/18 → 2 de 6). Descartados: contagem sozinha, anel, onda animada e fio na linha |
 | 6 | Linha de tarefa e de objetivo | — |
 | 7 | Controles (visualização, busca, filtros, ordem, modo) | — |
 | 8 | Tela completa (mobile, desktop, claro, escuro) | — |
@@ -211,7 +215,7 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 | `tasks.planned_week?` | domingo da semana (ver PROPOSTA_PLANEJAMENTO) |
 | `goal_items.sort_order` | ordem manual da tarefa dentro do objetivo |
 | GoalItem | no máximo um objetivo mensal por tarefa, por período |
-| Preferências do usuário | níveis e N da visualização Principais; limite de "rápida"; exibição da prioridade (`number` padrão ou `pill`), do status (`pill` padrão ou `compact`) do destaque de Fazendo (`none` padrão ou `row`) da cor de Fazendo (`brand` padrão, `amber` ou `neutral`) e do nome da área (`tooltip` padrão ou `column`) |
+| Preferências do usuário | níveis e N da visualização Principais; limite de "rápida"; exibição da prioridade (`number` padrão ou `pill`), do status (`pill` padrão ou `compact`) do destaque de Fazendo (`none` padrão ou `row`) da cor de Fazendo (`brand` padrão, `amber` ou `neutral`) do nome da área (`tooltip` padrão ou `column`) e do progresso: estilo (`thin` padrão, `tinted`, `segmented`, `wave`), número (`none` padrão, `percent`, `fraction`) e cor (`area` padrão ou `neutral`) |
 
 **Regras de progresso**: não mudam. Só `done` conta como concluída; `cancelled` sai do denominador. `doing`
 e `paused` são pendentes.
