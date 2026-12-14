@@ -146,7 +146,7 @@ Todas mostram os mesmos dados, e cada item aparece uma vez.
 3. prioridade;
 4. estados de status e prazo.
 
-- **Marca** (laranja): só no check de Concluída e em controles do app.
+- **Marca** (laranja): só no "Concluída" e em controles do app.
 - **Status em andamento**: azul semântico (`info`), para não disputar com a marca nem com a prioridade 2.
 - **Prioridade**: escala própria em OKLCH: 0 roxo · 1 vermelho · 2 laranja · 3 ocre · 4 cinza-azulado; vazia
   = "–" neutro. Cada nível tem um tom de número (≥ 4,5:1 sobre a superfície e sobre o fundo suave) e um tom
@@ -176,7 +176,7 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 
 | # | Componente | Decisão |
 |---|---|---|
-| 1 | Status | **C · Compacto** (aprovado): círculo de 16 px que abre um menu com os 5 estados; sem texto na linha. Não iniciada = aro pontilhado; Fazendo = meio círculo azul (`info`); Parada = meio círculo neutro; Concluída = círculo cheio da marca com check; Cancelada = círculo cheio neutro com X. Concluir = escolher "Concluída" no menu (2 toques) |
+| 1 | Status | **A · Pílula** (aprovado; o usuário preferiu a pílula ao Compacto, escolhido antes): ponto + texto numa coluna à direita, depois da prioridade; toque abre o menu com os 5 estados. Não iniciada = cinza ("A fazer" no celular); Fazendo = azul (`info`); Parada = neutra com anel; Concluída = check na cor da marca, sem fundo; Cancelada = texto riscado, sem fundo. Concluir = escolher "Concluída" no menu |
 | 2 | Prioridade 0–4 | *em avaliação* (adiantada a pedido do usuário: "cores nas prioridades para ficar mais fácil de ver") |
 | 3 | Destaque de "Fazendo" | — |
 | 4 | Área | — |
