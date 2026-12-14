@@ -233,21 +233,17 @@ export function App() {
   });
   const [tarefas, setTarefas] = useState(TAREFAS);
   const mudar: Mudar = (id, campo) => setTarefas((ts) => mapear(ts, id, campo));
-  const [opc, setOpc] = useState<OpcoesInteracao>({ seletor: 'menu', filtro: 'etapas', ordem: 'menu' });
-  const o = <K extends keyof OpcoesInteracao>(k: K, rotulo: string, opcoes: { valor: OpcoesInteracao[K]; rotulo: string }[]) => (
-    <span className="pref">{rotulo} <Segmentado rotulo={rotulo} valor={opc[k]} aoMudar={(x) => setOpc((v) => ({ ...v, [k]: x }))} opcoes={opcoes} /></span>
-  );
+  const opc: OpcoesInteracao = { seletor: 'folha', filtro: 'etapas', ordem: 'menu' };
   const p = { prefs, setPrefs };
 
   return (
     <GegProvider perfil={PERFIL} tema={tema} className="pagina">
       <div data-anim={prefs.anim}>
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela Tarefas · componente 7 de 8 · interação</p>
+        <p className="sobre">GEG Tracker · tela Tarefas · componente 7 de 8 · aprovado</p>
         <h1>Controles</h1>
         <p>
-          A aparência A está escolhida. Agora é a interação: escolha abaixo a animação, o seletor de visualização do
-          celular, o formato do filtro e o de ordenar/modo. Tudo funciona nas duas molduras.
+          Controles aprovados: abas e ferramentas no computador; no celular, folhas que sobem de baixo.
         </p>
       </header>
 
@@ -255,11 +251,6 @@ export function App() {
         <Segmentado rotulo="Tema" valor={tema} aoMudar={(x) => setTema(x as 'claro' | 'escuro')} opcoes={[{ valor: 'claro', rotulo: 'Claro' }, { valor: 'escuro', rotulo: 'Escuro' }]} />
       </div>
 
-      <section className="prefs prefs--opc" aria-label="Opções de interação">
-        <b>Opções de interação</b>
-        <Pref k="anim" rotulo="Animações" opcoes={[{ valor: 'origem', rotulo: 'Ligadas' }, { valor: 'nenhuma', rotulo: 'Desligadas' }]} {...p} />
-        {o('seletor', 'Visualização no celular', [{ valor: 'menu', rotulo: 'Menu' }, { valor: 'abas', rotulo: 'Abas' }, { valor: 'folha', rotulo: 'Folha' }])}
-      </section>
 
       <details className="prefs">
         <summary>Preferências de exibição da tabela (aprovadas)</summary>
@@ -275,13 +266,14 @@ export function App() {
         <Pref k="numero" rotulo="Número do progresso" classe="pref--num" opcoes={[{ valor: 'nenhum', rotulo: 'Sem número' }, { valor: 'pct', rotulo: '40%' }, { valor: 'cont', rotulo: '2/5' }]} {...p} />
         <Pref k="corProg" rotulo="Cor do progresso" opcoes={[{ valor: 'area', rotulo: 'Da área' }, { valor: 'neutra', rotulo: 'Neutra clara' }]} {...p} />
         <Pref k="cabecalhos" rotulo="Títulos das colunas" opcoes={[{ valor: 'ocultos', rotulo: 'Ocultos' }, { valor: 'visiveis', rotulo: 'Visíveis' }]} {...p} />
+          <Pref k="anim" rotulo="Animações" opcoes={[{ valor: 'origem', rotulo: 'Ligadas' }, { valor: 'nenhuma', rotulo: 'Desligadas' }]} {...p} />
       </details>
 
       <section className="variante">
         <div className="variante-texto">
           <h2>O que cada opção faz</h2>
           <p><b>Animações</b> · painéis e menus crescem a partir do botão que os abriu; dá para desligar todas (preferência do app).</p>
-          <p><b>Visualização no celular</b> · Menu: lista curta com ícone e quantas tarefas · Abas: as mesmas do computador, roláveis, sem abrir nada · Folha: sobe de baixo, com alvos grandes.</p>
+          <p><b>Visualização no celular</b> · folha que sobe de baixo, com ícone e quantas tarefas em cada uma.</p>
           <p><b>Filtro</b> · em etapas: primeiro o tipo (área, objetivo, prioridade, status), depois as opções, com o hover na cor de cada uma. <b>Ordenar</b> · um menu com a ordem, o modo e, em Principais, o que entra.</p>
           <p>No celular, filtro e ordem sempre abrem como folha que sobe de baixo. A busca abre por cima da barra sem empurrar os ícones.</p>
         </div>

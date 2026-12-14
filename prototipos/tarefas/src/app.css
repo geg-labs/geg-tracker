@@ -376,3 +376,7 @@ details.prefs[open] { display: flex; }
 .painel { --raio-op: calc(var(--geg-raio-cartao) + 2px - 6px); }
 .folha { --raio-op: 10px; }
 .op { border-radius: var(--raio-op, 8px); }
+
+/* hover tingido discreto, igual ao da tabela (38% no claro, 30% no escuro) */
+:is(.op, .fg-area, .fg-quadro, .fg-status)[style*="--op-hover"]:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--op-hover) 38%, transparent); }
+.geg-app[data-tema=escuro] :is(.op, .fg-area, .fg-quadro, .fg-status)[style*="--op-hover"]:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--op-hover) 30%, transparent); }

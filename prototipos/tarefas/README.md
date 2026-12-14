@@ -1,6 +1,6 @@
 # Protótipo de referência — tabela da tela Tarefas
 
-**Aprovado pelo usuário "exatamente assim" para o app** (componentes 1–6 do [TAREFAS.md](../../TAREFAS.md) §8).
+**Aprovado pelo usuário "exatamente assim" para o app** (componentes 1–7 do [TAREFAS.md](../../TAREFAS.md) §8).
 Ao implementar a tela no app, reproduza a aparência e o comportamento daqui com os dados reais.
 
 - Página publicada: <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72>
@@ -18,7 +18,7 @@ Ao implementar a tela no app, reproduza a aparência e o comportamento daqui com
 | `src/progresso.tsx` | Barra fina, tingida, segmentada e onda suave |
 | `src/areas.ts` | `tonsDaArea` (suave, forte ≥ 3:1, texto ≥ 4,5:1) |
 | `src/icones.tsx` | Ícones de área preenchidos (proposta 30) |
-| `src/controles.tsx`, `src/visoes.ts` | Componente 7 (controles), **em avaliação**: opções de interação (animação, seletor, filtro, ordem), regras das visualizações, filtros, ordem e modos |
+| `src/controles.tsx`, `src/visoes.ts` | Componente 7 (controles), **aprovado**: abas e ferramentas no desktop, folhas no celular, filtro em etapas, ordenar em menu; regras das visualizações, filtros, ordem e modos |
 | `src/dados.ts` | Dados de exemplo e as regras `progDe` e `statusDe` (status da mãe derivado das subtarefas) |
 | `src/perfil.json` | Perfil do geg-design do tracker |
 
