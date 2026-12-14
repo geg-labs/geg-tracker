@@ -4,6 +4,10 @@
 > aprovado, depois entra na lista montada, até chegar à tela final. Página de trabalho:
 > <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72>. Nada daqui está implementado no app; as mudanças de modelo (§9) esperam a
 > tela validada.
+>
+> **A tabela de tarefas (componentes 1–6) está aprovada "exatamente assim" para o app.** O código-fonte da
+> referência fica em [`prototipos/tarefas/`](prototipos/tarefas/README.md): ao implementar, reproduza a aparência
+> e o comportamento de lá (padrões, preferências, dica, hover, alinhamento), com os dados reais.
 
 ## 1. Propósito
 
@@ -147,8 +151,9 @@ A tabela lista **só tarefas**; objetivos mensais não são linhas (ficam na tel
 O usuário escolhe, nas configurações do app, como a lista mostra:
 
 - **Prioridade**: número no quadrado tingido (padrão) ou pílula com número e nome do nível.
-- **Status**: pílula com texto à direita (padrão) ou círculo compacto à esquerda, sem texto. No compacto,
+- **Status**: pílula com texto à direita (padrão) ou círculo compacto, sem texto. No compacto,
   Parada usa um cinza mais claro no tema claro.
+- **Posição do status compacto**: no início da linha (padrão) ou depois da prioridade.
 - **Destaque de "Fazendo"**: nenhum (padrão) ou fundo na linha.
 - **Cor de "Fazendo"**: marca (padrão), âmbar ou neutro.
 - **Nome da área**: só na dica ao passar o mouse (padrão) ou numa coluna "Área" no desktop.
@@ -160,7 +165,19 @@ O usuário escolhe, nas configurações do app, como a lista mostra:
 - **Fundo de "Concluída"**: nenhum, neutro (padrão) ou verde.
 
 As duas opções editam pelo mesmo menu e têm o mesmo nome acessível; só muda a aparência. No status compacto,
-a coluna de status sai da direita e o círculo vai para o início da linha.
+a coluna de status sai da direita e o círculo vai para o início da linha ou fica depois da prioridade, conforme a
+preferência.
+
+### Dica da área e hover da linha
+
+- **Dica da área** (passar o mouse ou focar o ícone; Esc fecha): cartão claro no estilo do menu do DS, com o ícone
+  e o nome da área **na cor de texto da área**. Se a tarefa é de um objetivo, abaixo de um divisor vem o rótulo
+  "OBJETIVO DO MÊS" (pequeno, caixa alta, com um marcador redondo igual ao círculo do ícone) e o título do
+  objetivo em negrito. O leitor de tela lê "Área · objetivo do mês: título".
+- **Hover da linha**: fundo arredondado no tom suave da área da linha, bem leve (38% no claro, 30% no escuro),
+  só em dispositivos com mouse. Linha sem área usa o neutro tonal.
+- **Alinhamento**: o chevron das subtarefas e o espaço reservado nas linhas sem subtarefas têm a mesma largura,
+  então ícones e títulos ficam na mesma coluna em todas as linhas.
 
 ### Sistemas de cor (separados e distinguíveis lado a lado)
 
@@ -206,7 +223,7 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 | 3b | Cor de "Fazendo" | **Marca** (aprovado, padrão). Âmbar (`aviso`) e neutro forte ficam como preferência do usuário. O azul (`info`) foi descartado por ficar fora da paleta quente do app |
 | 4 | Área | **Só o ícone** (aprovado, padrão), na cor da área e sem fundo. O nome aparece numa dica ao passar o mouse ou focar, e o leitor de tela sempre o lê. Mostrar o nome numa coluna "Área" (só no desktop) é preferência do usuário |
 | 5 | Progresso | **Barra fina, sem número, na cor da área** (aprovado, padrão). Só em objetivos e tarefas com subtarefas; no celular vai numa linha abaixo do título. Estilo, número e cor são preferências do usuário. Barra tingida tem a mesma altura da fina (4 px). Segmentada: um segmento por item até 6; acima disso, 6 segmentos com os preenchidos arredondados, nunca cheia antes de 100% nem vazia depois do primeiro item (7/18 → 2 de 6). Descartados: contagem sozinha, anel, onda animada e fio na linha |
-| 6 | Linha de tarefa | **Aprovado**. A tabela lista só tarefas; objetivos mensais ficam na tela Mês. Tarefa de objetivo = ícone da área num círculo no tom suave da área, objetivo na dica (escolhida a variante B, aplicada à tarefa e não a uma linha de objetivo). Subtarefas expansíveis, fechadas ao abrir; status da tarefa-mãe derivado das subtarefas, sem edição direta. Novas preferências: ícone da área em contorno (padrão) ou preenchido; fundo de Concluída nenhum, neutro (padrão) ou verde. Tipografia sem ligaduras comuns (o "fi" da Plus Jakarta Sans colava o pingo do i no f) |
+| 6 | Linha de tarefa | **Aprovado**. A tabela lista só tarefas; objetivos mensais ficam na tela Mês. Tarefa de objetivo = ícone da área num círculo no tom suave da área, objetivo na dica (escolhida a variante B, aplicada à tarefa e não a uma linha de objetivo). Subtarefas expansíveis, fechadas ao abrir; status da tarefa-mãe derivado das subtarefas, sem edição direta. Novas preferências: ícone da área em contorno (padrão) ou preenchido; fundo de Concluída nenhum, neutro (padrão) ou verde. Tipografia sem ligaduras comuns (o "fi" da Plus Jakarta Sans colava o pingo do i no f). Ajustes finais: dica rica da área (nome na cor da área, objetivo estilizado), hover no tom da área, status compacto opcionalmente depois da prioridade. **Tabela aprovada "exatamente assim" para o app**; referência em `prototipos/tarefas/` |
 | 7 | Controles (visualização, busca, filtros, ordem, modo) | — |
 | 8 | Tela completa (mobile, desktop, claro, escuro) | — |
 
@@ -220,7 +237,7 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 | `tasks.planned_week?` | domingo da semana (ver PROPOSTA_PLANEJAMENTO) |
 | `goal_items.sort_order` | ordem manual da tarefa dentro do objetivo |
 | GoalItem | no máximo um objetivo mensal por tarefa, por período |
-| Preferências do usuário | níveis e N da visualização Principais; limite de "rápida"; exibição da prioridade (`number` padrão ou `pill`), do status (`pill` padrão ou `compact`) do destaque de Fazendo (`none` padrão ou `row`) da cor de Fazendo (`brand` padrão, `amber` ou `neutral`) do nome da área (`tooltip` padrão ou `column`) do progresso: estilo (`thin` padrão, `tinted`, `segmented`, `wave`), número (`none` padrão, `percent`, `fraction`) e cor (`area` padrão ou `neutral`); estilo do ícone da área (`outline` padrão ou `filled`); fundo de Concluída (`none`, `neutral` padrão ou `green`) |
+| Preferências do usuário | níveis e N da visualização Principais; limite de "rápida"; exibição da prioridade (`number` padrão ou `pill`), do status (`pill` padrão ou `compact`) do destaque de Fazendo (`none` padrão ou `row`) da cor de Fazendo (`brand` padrão, `amber` ou `neutral`) do nome da área (`tooltip` padrão ou `column`) do progresso: estilo (`thin` padrão, `tinted`, `segmented`, `wave`), número (`none` padrão, `percent`, `fraction`) e cor (`area` padrão ou `neutral`); estilo do ícone da área (`outline` padrão ou `filled`); fundo de Concluída (`none`, `neutral` padrão ou `green`); posição do status compacto (`start` padrão ou `after_priority`) |
 
 **Regras de progresso**: não mudam. Só `done` conta como concluída; `cancelled` sai do denominador. `doing`
 e `paused` são pendentes.

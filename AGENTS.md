@@ -14,6 +14,7 @@ Leia os documentos antes de propor ou alterar algo.
 | Propostas de evolução do design system (geg-design) | [DESIGN_FEEDBACK.md](DESIGN_FEEDBACK.md) |
 | Proposta de planejamento (Hoje, Semana, Tarefas, áreas) — **em validação** | [PROPOSTA_PLANEJAMENTO.md](PROPOSTA_PLANEJAMENTO.md) |
 | Especificação da tela Tarefas (visualizações, hierarquia, componentes) — **em construção** | [TAREFAS.md](TAREFAS.md) |
+| Referência visual aprovada da tabela de tarefas (código do protótipo) | [prototipos/tarefas/](prototipos/tarefas/README.md) |
 | Etapa atual e critérios de pronto | [ROADMAP.md](ROADMAP.md) |
 
 ## Regras invioláveis
@@ -66,6 +67,7 @@ pnpm --filter @geg/api create-user -- --local   # cria usuário (senha digitada 
 apps/api/          Worker Hono: rotas (src/routes), auth (src/auth), schema D1 (src/db), testes (test/)
 packages/domain/   Motor de progresso puro: time, period, tracker, pace, snapshot, progress/*
 packages/schemas/  Zod compartilhado (primitivos, DTOs, backup) + uuidv7()
+prototipos/        Protótipos de referência aprovados (fora do workspace, do lint e do CI)
 ```
 
 ## Manter a documentação viva

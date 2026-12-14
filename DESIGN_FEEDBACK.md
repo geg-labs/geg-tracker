@@ -474,6 +474,24 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 - **Proposta**: `font-variant-ligatures: no-common-ligatures` no `.geg-app`. O tracker aplica isso só nas suas
   páginas enquanto o DS não decide.
 
+## 32. Dica com conteúdo rico
+
+- **Tipo**: variante de componente existente (`Dica`) · **Prioridade**: P2 · **Reuso**: alto (ícones de
+  categoria, avatares, indicadores com contexto).
+- **Caso de uso**: no ícone da área, a dica mostra o nome na cor da área e, se a tarefa for de um objetivo, um
+  bloco "Objetivo do mês" com o título.
+- **Situação**: a `Dica` só aceita texto e usa fundo escuro. O tracker fez localmente uma dica clara no estilo do
+  `.geg-menu` (superfície, borda, sombra de menu), com `role=tooltip`, `aria-describedby`, hover/foco e Esc.
+- **Proposta**: `Dica { conteudo?: ReactNode; variante?: 'escura' | 'cartao' }`, mantendo o mesmo
+  posicionamento e acessibilidade.
+
+## 33. Hover de linha tingido por categoria
+
+- **Tipo**: variante de componente existente (linha de `Tabela`/lista) · **Prioridade**: P3 · **Reuso**: médio.
+- **Caso de uso**: o fundo de hover de cada linha usa o tom suave da área dela, bem leve.
+- **Proposta**: variável `--geg-linha-hover` na linha, com padrão neutro, que o produto pode sobrescrever por
+  linha.
+
 ## O que o DS já resolveu bem (validação)
 
 - `tabelas.divisorias: 'zebra'` e `tabelas.cabecalho: 'destacado'` cobrem a planilha do H3 sem
@@ -510,3 +528,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-13 | Protótipo 2 (Hoje, Semana, Tarefas, Áreas): propostas 22–27; confirma 5, 6, 7 e 15. |
 | 2026-12-14 | Tela Tarefas, componente a componente: propostas 28–29. |
 | 2026-12-14 | Tela Tarefas, linha de tarefa: propostas 30 (ícone preenchido) e 31 (ligaduras). |
+| 2026-12-14 | Tabela de tarefas aprovada: propostas 32 (dica rica) e 33 (hover tingido). |

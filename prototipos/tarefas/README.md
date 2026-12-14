@@ -1,0 +1,31 @@
+# Protótipo de referência — tabela da tela Tarefas
+
+**Aprovado pelo usuário "exatamente assim" para o app** (componentes 1–6 do [TAREFAS.md](../../TAREFAS.md) §8).
+Ao implementar a tela no app, reproduza a aparência e o comportamento daqui com os dados reais.
+
+- Página publicada: <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72>
+- Especificação e decisões: [TAREFAS.md](../../TAREFAS.md) (§6 preferências, §8 decisões, §9 modelo)
+- Propostas ao design system nascidas daqui: [DESIGN_FEEDBACK.md](../../DESIGN_FEEDBACK.md) 28–33
+
+## O que está aqui
+
+| Arquivo | Conteúdo |
+|---|---|
+| `src/App.tsx` | Linha (`No`), lista, dica da área (`DicaArea`), status derivado, preferências e seus padrões (estado inicial de `prefs` em `App`) |
+| `src/app.css` | Colunas, alinhamento, hover no tom da área, fundos de Fazendo/Concluída, dica |
+| `src/status.tsx` | Pílula e glifo compacto dos 5 status, com o menu de escolha |
+| `src/prioridade.tsx` | Escala de cor 0–4 e seletor |
+| `src/progresso.tsx` | Barra fina, tingida, segmentada e onda suave |
+| `src/areas.ts` | `tonsDaArea` (suave, forte ≥ 3:1, texto ≥ 4,5:1) |
+| `src/icones.tsx` | Ícones de área preenchidos (proposta 30) |
+| `src/dados.ts` | Dados de exemplo e as regras `progDe` e `statusDe` (status da mãe derivado das subtarefas) |
+| `src/perfil.json` | Perfil do geg-design do tracker |
+
+## Como rodar
+
+Fora do workspace pnpm, do lint e do CI. Precisa do repositório `geg-labs/geg-design` ao lado:
+
+```bash
+ln -s /caminho/para/geg-design/examples/web/node_modules node_modules
+npx vite build   # gera dist/; React vem da CDN pelo import map do index.html
+```
