@@ -345,3 +345,6 @@ Vinculada a jan.
   (`todo`, `doing`, `paused`, `done`, `cancelled`), prioridade numérica 0–4 ou vazia (tarefas e objetivos,
   independentes) e no máximo um objetivo mensal por tarefa em cada período. Não implementado: entra no modelo
   só depois da tela validada, com exemplos e testes.
+- **Status do objetivo na tela Tarefas**: o objetivo tem status próprio, persistido como o da tarefa, ou
+  derivado dos filhos? Ex.: "Fechar o mês" com 4 de 4 tarefas concluídas continuaria "Fazendo" se persistido;
+  derivado, passaria a "Concluído" sozinho. A decidir com o usuário (TAREFAS.md §8, linha 6).

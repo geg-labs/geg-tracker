@@ -201,7 +201,7 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 | 3b | Cor de "Fazendo" | **Marca** (aprovado, padrão). Âmbar (`aviso`) e neutro forte ficam como preferência do usuário. O azul (`info`) foi descartado por ficar fora da paleta quente do app |
 | 4 | Área | **Só o ícone** (aprovado, padrão), na cor da área e sem fundo. O nome aparece numa dica ao passar o mouse ou focar, e o leitor de tela sempre o lê. Mostrar o nome numa coluna "Área" (só no desktop) é preferência do usuário |
 | 5 | Progresso | **Barra fina, sem número, na cor da área** (aprovado, padrão). Só em objetivos e tarefas com subtarefas; no celular vai numa linha abaixo do título. Estilo, número e cor são preferências do usuário. Barra tingida tem a mesma altura da fina (4 px). Segmentada: um segmento por item até 6; acima disso, 6 segmentos com os preenchidos arredondados, nunca cheia antes de 100% nem vazia depois do primeiro item (7/18 → 2 de 6). Descartados: contagem sozinha, anel, onda animada e fio na linha |
-| 6 | Linha de tarefa e de objetivo | — |
+| 6 | Linha de tarefa e de objetivo | *em avaliação*: hierarquia expansível (objetivo → tarefas na ordem manual → subtarefas), com chevron à esquerda só quando há filhos, recuo de 22 px por nível no desktop e 16 px no celular, e progresso derivado dos filhos. Diferenciar objetivo de tarefa sem etiqueta: A · tipografia (objetivo em negrito), B · ícone da área em círculo suave, C · faixa de grupo. Em aberto: status do objetivo persistido ou derivado dos filhos |
 | 7 | Controles (visualização, busca, filtros, ordem, modo) | — |
 | 8 | Tela completa (mobile, desktop, claro, escuro) | — |
 
