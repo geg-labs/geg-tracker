@@ -196,7 +196,7 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 | 3 | Destaque de "Fazendo" | **Nenhum** (aprovado, padrão): só a pílula. "Fundo na linha" é preferência do usuário e usa o tom suave da cor de Fazendo |
 | 3b | Cor de "Fazendo" | **Marca** (aprovado, padrão). Âmbar (`aviso`) e neutro forte ficam como preferência do usuário. O azul (`info`) foi descartado por ficar fora da paleta quente do app |
 | 4 | Área | **Só o ícone** (aprovado, padrão), na cor da área e sem fundo. O nome aparece numa dica ao passar o mouse ou focar, e o leitor de tela sempre o lê. Mostrar o nome numa coluna "Área" (só no desktop) é preferência do usuário |
-| 5 | Progresso | *em avaliação*: A · barra + %, B · contagem "2/5", C · anel + contagem, D · onda + %; cor da marca ou neutra. Só em objetivos e tarefas com subtarefas; no celular vai numa linha abaixo do título |
+| 5 | Progresso | *em avaliação*: **barra na cor da área** (decidido; contagem sozinha e anel descartados). Estilos em comparação: fina, tingida, segmentada, onda suave (parada, metade da amplitude) e fio na linha; número `%`, `2/5` ou nenhum. Só em objetivos e tarefas com subtarefas; no celular vai numa linha abaixo do título |
 | 6 | Linha de tarefa e de objetivo | — |
 | 7 | Controles (visualização, busca, filtros, ordem, modo) | — |
 | 8 | Tela completa (mobile, desktop, claro, escuro) | — |
