@@ -18,7 +18,7 @@ Ao implementar a tela no app, reproduza a aparência e o comportamento daqui com
 | `src/progresso.tsx` | Barra fina, tingida, segmentada e onda suave |
 | `src/areas.ts` | `tonsDaArea` (suave, forte ≥ 3:1, texto ≥ 4,5:1) |
 | `src/icones.tsx` | Ícones de área preenchidos (proposta 30) |
-| `src/controles.tsx`, `src/visoes.ts` | Componente 7 (controles), **em avaliação**: variantes A e B, regras das visualizações, filtros, ordem e modos |
+| `src/controles.tsx`, `src/visoes.ts` | Componente 7 (controles), **em avaliação**: opções de interação (animação, seletor, filtro, ordem), regras das visualizações, filtros, ordem e modos |
 | `src/dados.ts` | Dados de exemplo e as regras `progDe` e `statusDe` (status da mãe derivado das subtarefas) |
 | `src/perfil.json` | Perfil do geg-design do tracker |
 

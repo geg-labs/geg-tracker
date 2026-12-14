@@ -492,6 +492,23 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 - **Proposta**: variável `--geg-linha-hover` na linha, com padrão neutro, que o produto pode sobrescrever por
   linha.
 
+## 34. Animação de menus e painéis que nasce do gatilho
+
+- **Tipo**: ajuste global (movimento) · **Prioridade**: P1 · **Reuso**: todo menu, popover e folha.
+- **Problema**: a animação `geg-entra` (sobe com fade) em todos os menus ficou pesada no seletor de
+  visualização e nos menus de linha.
+- **Proposta**: entrada por escala .94 → 1 a partir do canto do gatilho (`transform-origin` conforme o
+  alinhamento), 140 ms; alternativa só opacidade, 110 ms; tokens `--geg-mov-menu` e `--geg-mov-folha`;
+  `prefers-reduced-motion` zera tudo. O tracker sobrescreve localmente enquanto o usuário escolhe.
+
+## 35. Folha inferior e busca expansível sobreposta
+
+- **Tipo**: componentes novos (`Folha`, `BuscaExpansivel`) · **Prioridade**: P2 · **Reuso**: alto no celular.
+- **Caso de uso**: filtro, ordem e seletor de visualização no celular; busca na barra de ferramentas.
+- **Proposta**: `Folha` (sobe de baixo, alça, título, "Pronto", véu, foco preso, Esc); `BuscaExpansivel` que
+  abre por cima da barra a partir do ícone, sem deslocar os vizinhos, com "Cancelar" no celular. O tracker fez
+  as duas localmente.
+
 ## O que o DS já resolveu bem (validação)
 
 - `tabelas.divisorias: 'zebra'` e `tabelas.cabecalho: 'destacado'` cobrem a planilha do H3 sem
@@ -529,3 +546,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-14 | Tela Tarefas, componente a componente: propostas 28–29. |
 | 2026-12-14 | Tela Tarefas, linha de tarefa: propostas 30 (ícone preenchido) e 31 (ligaduras). |
 | 2026-12-14 | Tabela de tarefas aprovada: propostas 32 (dica rica) e 33 (hover tingido). |
+| 2026-12-14 | Controles da tela Tarefas: propostas 34 (animação de menus) e 35 (folha e busca expansível). |

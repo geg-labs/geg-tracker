@@ -1,7 +1,7 @@
 import { cloneElement, useEffect, useId, useState, type CSSProperties, type ReactElement } from 'react';
-import { Botao, Dica, GegProvider, Icone, Segmentado, Vazio, useGeg } from '@geg-labs/react';
-import { Controles, type EstadoControles, type Variante } from './controles';
-import { CONFIG_INICIAL, SEM_FILTRO, montar, nFiltros, rotuloFechada, rotuloPrazo, type Bloco, type Linha } from './visoes';
+import { Dica, GegProvider, Icone, Segmentado, useGeg } from '@geg-labs/react';
+import { Controles, type EstadoControles, type OpcoesInteracao } from './controles';
+import { CONFIG_INICIAL, SEM_FILTRO, VISOES, montar, nFiltros, rotuloFechada, rotuloPrazo, type Bloco, type Linha, type Visao } from './visoes';
 import perfil from './perfil.json';
 import { AREAS, TAREFAS, progDe, statusDe, type Area, type Prioridade, type Status, type Tarefa } from './dados';
 import { tonsDaArea } from './areas';
@@ -16,12 +16,13 @@ type Largura = 'celular' | 'desktop';
 type CorFazendo = 'marca' | 'ambar' | 'neutro';
 type Destaque = 'nenhum' | 'fundo';
 type NomeAreaPref = 'oculto' | 'coluna';
+type Cabecalhos = 'ocultos' | 'visiveis';
 type FundoConcluida = 'nenhum' | 'neutro' | 'verde';
 type PosCompacto = 'inicio' | 'fim';
 
 type Prefs = {
   prio: EstiloPrio; status: EstiloStatus; destaque: Destaque; fazendo: CorFazendo; nomeArea: NomeAreaPref;
-  icone: EstiloIcone; posCompacto: PosCompacto; barra: EstiloBarra; numero: NumProg; corProg: CorProg; fundoOk: FundoConcluida;
+  icone: EstiloIcone; posCompacto: PosCompacto; barra: EstiloBarra; numero: NumProg; corProg: CorProg; fundoOk: FundoConcluida; cabecalhos: Cabecalhos;
 };
 
 /** Dica rica da área (a Dica do DS só aceita texto): nome na cor da área e, se houver, o objetivo do mês.
@@ -114,6 +115,7 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
   const aberto = temFilhos && abertos.has(t.id) !== !!contexto;
   const filhos: Linha[] = l.filhos ?? (t.filhos ?? []).map((f) => ({ t: f, mae: t }));
   const data = c.data && <DataLinha t={t} mae={mae} tipo={c.data} />;
+  const ctx = contexto ? <span className="ln-ctx">{l.filhos!.length} de {t.filhos!.length} subtarefas</span> : null;
   const refMae = mae && nivel === 0 ? <span className="ln-mae" title={mae.titulo}>em {mae.titulo}</span> : null;
   const s = statusDe(t);
   const status = temFilhos
@@ -132,10 +134,10 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
         <IconeArea a={area} objetivo={t.objetivo} estilo={prefs.icone} />
         {larg === 'celular' ? (
           <span className="ln-corpo">
-            <span className="ln-titulo">{t.titulo}{contexto && <span className="ln-ctx">contexto</span>}</span>
+            <span className="ln-titulo">{t.titulo}{ctx}</span>
             {(prog || data || refMae) && <span className="ln-meta">{prog && indicador}{data}{refMae}</span>}
           </span>
-        ) : <span className="ln-titulo"><span className="ln-titulo-txt">{t.titulo}</span>{contexto && <span className="ln-ctx">contexto</span>}{refMae}</span>}
+        ) : <span className="ln-titulo"><span className="ln-titulo-txt">{t.titulo}</span>{ctx}{refMae}</span>}
         {prefs.nomeArea === 'coluna' && larg === 'desktop' && <NomeArea a={area} />}
         {larg === 'desktop' && <span className="ln-prog">{indicador}</span>}
         {larg === 'desktop' && data}
@@ -156,7 +158,7 @@ function Lista({ blocos, c }: { blocos: Bloco[]; c: Ctx }) {
   const { larg, prefs } = c;
   return (
     <div className="lista" data-larg={larg} data-cor={prefs.fazendo} data-num={prefs.numero} data-destaque={prefs.destaque} data-fok={prefs.fundoOk} data-status={prefs.status}>
-      {larg === 'desktop' && (
+      {larg === 'desktop' && prefs.cabecalhos === 'visiveis' && (
         <div className="lista-cab" aria-hidden="true">
           <span className="c-exp" />
           {prefs.status === 'compacto' && prefs.posCompacto === 'inicio' && <span className="c-status-c" />}
@@ -180,7 +182,7 @@ function Lista({ blocos, c }: { blocos: Bloco[]; c: Ctx }) {
 }
 
 /** Tela: controles + lista, com estado próprio (cada moldura é independente). */
-function Tela({ larg, variante, prefs, tarefas, mudar }: { larg: Largura; variante: Variante; prefs: Prefs; tarefas: Tarefa[]; mudar: Mudar }) {
+function Tela({ larg, opc, prefs, tarefas, mudar }: { larg: Largura; opc: OpcoesInteracao; prefs: Prefs; tarefas: Tarefa[]; mudar: Mudar }) {
   const [e, setE] = useState<EstadoControles>({ visao: 'principais', filtros: SEM_FILTRO, ordem: 'prioridade', modo: 'arvore', cfg: CONFIG_INICIAL });
   const [recentes, setRecentes] = useState<Set<string>>(() => new Set());
   const [abertos, setAbertos] = useState<Set<string>>(() => new Set());
@@ -196,12 +198,16 @@ function Tela({ larg, variante, prefs, tarefas, mudar }: { larg: Largura; varian
   const { blocos, total } = montar(tarefas, { ...e, recentes });
   const data = e.visao === 'concluidas' ? 'fechada' : e.visao === 'prazos' || e.ordem === 'prazo' ? 'prazo' : undefined;
   const filtrado = nFiltros(e.filtros) > 0 || !!e.filtros.busca;
+  const contagens = Object.fromEntries(VISOES.map((v) => [v.valor, montar(tarefas, { ...e, visao: v.valor, filtros: SEM_FILTRO, recentes: new Set() }).total])) as Record<Visao, number>;
+  const recuo = prefs.status === 'compacto' && prefs.posCompacto === 'inicio' ? 80 : 50;
   return (
-    <div className="tela">
-      <Controles variante={variante} larg={larg} e={e} mudar={mudarE} total={total} tarefas={tarefas} />
+    <div className="tela" style={{ '--recuo-titulo': `${recuo}px` } as CSSProperties}>
+      <Controles larg={larg} e={e} mudar={mudarE} contagens={contagens} tarefas={tarefas} opc={opc} />
       {total === 0 ? (
-        <Vazio titulo={filtrado ? 'Nada com esses filtros' : 'Nada por aqui'} texto={filtrado ? 'Tente tirar algum filtro ou mudar a busca.' : 'Quando houver tarefas nesta visualização, elas aparecem aqui.'}
-          acoes={filtrado ? <Botao variante="secundario" tamanho="pequeno" aoPressionar={() => mudarE({ filtros: SEM_FILTRO })}>Limpar filtros</Botao> : undefined} />
+        <p className="vazio">
+          {filtrado ? 'Nenhuma tarefa com esses filtros.' : 'Nenhuma tarefa aqui.'}
+          {filtrado && <button type="button" onClick={() => mudarE({ filtros: SEM_FILTRO })}>Limpar filtros</button>}
+        </p>
       ) : <Lista blocos={blocos} c={{ larg, prefs, mudar: mudarT, abertos, alternar, data }} />}
     </div>
   );
@@ -223,28 +229,39 @@ export function App() {
   const [tema, setTema] = useState<'claro' | 'escuro'>('escuro');
   const [prefs, setPrefs] = useState<Prefs>({
     prio: 'numero', status: 'pilula', destaque: 'nenhum', fazendo: 'marca', nomeArea: 'oculto',
-    icone: 'contorno', posCompacto: 'inicio', barra: 'fina', numero: 'nenhum', corProg: 'area', fundoOk: 'neutro',
+    icone: 'contorno', posCompacto: 'inicio', barra: 'fina', numero: 'nenhum', corProg: 'area', fundoOk: 'neutro', cabecalhos: 'ocultos',
   });
   const [tarefas, setTarefas] = useState(TAREFAS);
   const mudar: Mudar = (id, campo) => setTarefas((ts) => mapear(ts, id, campo));
-  const [variante, setVariante] = useState<Variante>('a');
+  const [opc, setOpc] = useState<OpcoesInteracao>({ anim: 'origem', seletor: 'menu', filtro: 'lista', ordem: 'menu' });
+  const o = <K extends keyof OpcoesInteracao>(k: K, rotulo: string, opcoes: { valor: OpcoesInteracao[K]; rotulo: string }[]) => (
+    <span className="pref">{rotulo} <Segmentado rotulo={rotulo} valor={opc[k]} aoMudar={(x) => setOpc((v) => ({ ...v, [k]: x }))} opcoes={opcoes} /></span>
+  );
   const p = { prefs, setPrefs };
 
   return (
     <GegProvider perfil={PERFIL} tema={tema} className="pagina">
+      <div data-anim={opc.anim}>
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela Tarefas · componente 7 de 8</p>
+        <p className="sobre">GEG Tracker · tela Tarefas · componente 7 de 8 · interação</p>
         <h1>Controles</h1>
         <p>
-          Visualização, busca, filtros, ordem, modo (árvore ou lista plana) e a configuração de Principais. As duas
-          variantes usam as mesmas regras; muda só onde cada controle fica. A tabela é a aprovada.
+          A aparência A está escolhida. Agora é a interação: escolha abaixo a animação, o seletor de visualização do
+          celular, o formato do filtro e o de ordenar/modo. Tudo funciona nas duas molduras.
         </p>
       </header>
 
       <div className="controles">
-        <Segmentado rotulo="Variante" valor={variante} aoMudar={(x) => setVariante(x as Variante)} opcoes={[{ valor: 'a', rotulo: 'A · Abas + ferramentas' }, { valor: 'b', rotulo: 'B · Seletor + chips' }]} />
         <Segmentado rotulo="Tema" valor={tema} aoMudar={(x) => setTema(x as 'claro' | 'escuro')} opcoes={[{ valor: 'claro', rotulo: 'Claro' }, { valor: 'escuro', rotulo: 'Escuro' }]} />
       </div>
+
+      <section className="prefs prefs--opc" aria-label="Opções de interação">
+        <b>Opções de interação</b>
+        {o('anim', 'Animação', [{ valor: 'origem', rotulo: 'Cresce do botão' }, { valor: 'opacidade', rotulo: 'Só aparece' }, { valor: 'nenhuma', rotulo: 'Nenhuma' }])}
+        {o('seletor', 'Visualização no celular', [{ valor: 'menu', rotulo: 'Menu' }, { valor: 'abas', rotulo: 'Abas' }, { valor: 'folha', rotulo: 'Folha' }])}
+        {o('filtro', 'Filtro', [{ valor: 'lista', rotulo: 'Lista' }, { valor: 'grade', rotulo: 'Grade' }, { valor: 'etapas', rotulo: 'Etapas' }])}
+        {o('ordem', 'Ordenar e modo', [{ valor: 'menu', rotulo: 'Menu' }, { valor: 'barra', rotulo: 'Na barra' }, { valor: 'segmentos', rotulo: 'Ícones' }])}
+      </section>
 
       <details className="prefs">
         <summary>Preferências de exibição da tabela (aprovadas)</summary>
@@ -259,47 +276,30 @@ export function App() {
         <Pref k="barra" rotulo="Barra de progresso" classe="pref--barra" opcoes={[{ valor: 'fina', rotulo: 'Fina' }, { valor: 'tingida', rotulo: 'Tingida' }, { valor: 'segmentada', rotulo: 'Segmentada' }, { valor: 'onda', rotulo: 'Onda suave' }]} {...p} />
         <Pref k="numero" rotulo="Número do progresso" classe="pref--num" opcoes={[{ valor: 'nenhum', rotulo: 'Sem número' }, { valor: 'pct', rotulo: '40%' }, { valor: 'cont', rotulo: '2/5' }]} {...p} />
         <Pref k="corProg" rotulo="Cor do progresso" opcoes={[{ valor: 'area', rotulo: 'Da área' }, { valor: 'neutra', rotulo: 'Neutra clara' }]} {...p} />
+        <Pref k="cabecalhos" rotulo="Títulos das colunas" opcoes={[{ valor: 'ocultos', rotulo: 'Ocultos' }, { valor: 'visiveis', rotulo: 'Visíveis' }]} {...p} />
       </details>
 
       <section className="variante">
         <div className="variante-texto">
-          {variante === 'a' ? (
-            <>
-              <h2>A · Abas + ferramentas</h2>
-              <p>
-                No desktop, as visualizações ficam em abas e as ferramentas à direita: busca (ícone que vira campo),
-                Filtrar, Ordenar e Exibição. Os filtros ativos aparecem como chips removíveis só quando existem.{' '}
-                <b>Mais limpa</b>; filtrar fica a um clique.
-              </p>
-            </>
-          ) : (
-            <>
-              <h2>B · Seletor + chips</h2>
-              <p>
-                A visualização é um seletor no título (igual ao celular) e os filtros ficam sempre à vista, como chips
-                que abrem cada lista: Área, Objetivo, Prioridade, Status. A busca é um campo fixo.{' '}
-                <b>Filtrar é mais rápido</b>; a tela ganha uma linha.
-              </p>
-            </>
-          )}
-          <p>
-            Nas duas, <b>Prioritárias vira filtro rápido</b> (os níveis de Principais, sem a regra de prazo), não uma
-            visualização. No celular a visualização é um seletor no título, com busca, filtro e exibição em ícones.
-            Prazos e Concluídas agrupam por data e mostram a coluna de data. A busca que acha uma subtarefa mostra a
-            mãe como contexto. Uma tarefa concluída fica na lista até você trocar de visualização.
-          </p>
+          <h2>O que cada opção faz</h2>
+          <p><b>Animação</b> · Cresce do botão: o painel nasce do canto do botão que o abriu, rápido · Só aparece: surge sem movimento · Nenhuma.</p>
+          <p><b>Visualização no celular</b> · Menu: lista curta com ícone e quantas tarefas · Abas: as mesmas do computador, roláveis, sem abrir nada · Folha: sobe de baixo, com alvos grandes.</p>
+          <p><b>Filtro</b> · Lista: uma linha por opção, com o ícone ou a cor de cada uma · Grade: ícones das áreas, quadrados de prioridade e status lado a lado, mais compacta · Etapas: primeiro escolhe o tipo, depois as opções; a menor.</p>
+          <p><b>Ordenar e modo</b> · Menu: um botão com a ordem atual abre ordem e modo juntos · Na barra: ordem num botão e o modo num ícone que alterna · Ícones: um painel pequeno com dois seletores de ícone.</p>
+          <p>No celular, filtro e ordem sempre abrem como folha que sobe de baixo. A busca abre por cima da barra sem empurrar os ícones.</p>
         </div>
         <div className="molduras">
           <figure>
-            <figcaption>Celular · 375 px</figcaption>
-            <div className="moldura moldura--celular"><Tela key={`c${variante}`} larg="celular" variante={variante} prefs={prefs} tarefas={tarefas} mudar={mudar} /></div>
+            <figcaption>Celular · 375 × 720</figcaption>
+            <div className="moldura moldura--celular"><div className="rolagem"><Tela larg="celular" opc={opc} prefs={prefs} tarefas={tarefas} mudar={mudar} /></div></div>
           </figure>
           <figure>
             <figcaption>Desktop</figcaption>
-            <div className="moldura moldura--desktop"><Tela key={`d${variante}`} larg="desktop" variante={variante} prefs={prefs} tarefas={tarefas} mudar={mudar} /></div>
+            <div className="moldura moldura--desktop"><Tela larg="desktop" opc={opc} prefs={prefs} tarefas={tarefas} mudar={mudar} /></div>
           </figure>
         </div>
       </section>
+      </div>
     </GegProvider>
   );
 }
