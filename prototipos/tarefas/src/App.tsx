@@ -1,6 +1,6 @@
 import { cloneElement, useEffect, useId, useState, type CSSProperties, type ReactElement } from 'react';
 import { Dica, GegProvider, Icone, Segmentado, useGeg } from '@geg-labs/react';
-import { Controles, type EstadoControles, type OpcoesInteracao } from './controles';
+import { Controles, type Anim, type EstadoControles, type OpcoesInteracao } from './controles';
 import { CONFIG_INICIAL, SEM_FILTRO, VISOES, montar, nFiltros, rotuloFechada, rotuloPrazo, type Bloco, type Linha, type Visao } from './visoes';
 import perfil from './perfil.json';
 import { AREAS, TAREFAS, progDe, statusDe, type Area, type Prioridade, type Status, type Tarefa } from './dados';
@@ -22,7 +22,7 @@ type PosCompacto = 'inicio' | 'fim';
 
 type Prefs = {
   prio: EstiloPrio; status: EstiloStatus; destaque: Destaque; fazendo: CorFazendo; nomeArea: NomeAreaPref;
-  icone: EstiloIcone; posCompacto: PosCompacto; barra: EstiloBarra; numero: NumProg; corProg: CorProg; fundoOk: FundoConcluida; cabecalhos: Cabecalhos;
+  icone: EstiloIcone; posCompacto: PosCompacto; barra: EstiloBarra; numero: NumProg; corProg: CorProg; fundoOk: FundoConcluida; cabecalhos: Cabecalhos; anim: Anim;
 };
 
 /** Dica rica da área (a Dica do DS só aceita texto): nome na cor da área e, se houver, o objetivo do mês.
@@ -199,7 +199,7 @@ function Tela({ larg, opc, prefs, tarefas, mudar }: { larg: Largura; opc: Opcoes
   const data = e.visao === 'concluidas' ? 'fechada' : e.visao === 'prazos' || e.ordem === 'prazo' ? 'prazo' : undefined;
   const filtrado = nFiltros(e.filtros) > 0 || !!e.filtros.busca;
   const contagens = Object.fromEntries(VISOES.map((v) => [v.valor, montar(tarefas, { ...e, visao: v.valor, filtros: SEM_FILTRO, recentes: new Set() }).total])) as Record<Visao, number>;
-  const recuo = prefs.status === 'compacto' && prefs.posCompacto === 'inicio' ? 80 : 50;
+  const recuo = prefs.status === 'compacto' && prefs.posCompacto === 'inicio' ? 52 : 22;
   return (
     <div className="tela" style={{ '--recuo-titulo': `${recuo}px` } as CSSProperties}>
       <Controles larg={larg} e={e} mudar={mudarE} contagens={contagens} tarefas={tarefas} opc={opc} />
@@ -229,11 +229,11 @@ export function App() {
   const [tema, setTema] = useState<'claro' | 'escuro'>('escuro');
   const [prefs, setPrefs] = useState<Prefs>({
     prio: 'numero', status: 'pilula', destaque: 'nenhum', fazendo: 'marca', nomeArea: 'oculto',
-    icone: 'contorno', posCompacto: 'inicio', barra: 'fina', numero: 'nenhum', corProg: 'area', fundoOk: 'neutro', cabecalhos: 'ocultos',
+    icone: 'contorno', posCompacto: 'inicio', barra: 'fina', numero: 'nenhum', corProg: 'area', fundoOk: 'nenhum', cabecalhos: 'ocultos', anim: 'origem',
   });
   const [tarefas, setTarefas] = useState(TAREFAS);
   const mudar: Mudar = (id, campo) => setTarefas((ts) => mapear(ts, id, campo));
-  const [opc, setOpc] = useState<OpcoesInteracao>({ anim: 'origem', seletor: 'menu', filtro: 'lista', ordem: 'menu' });
+  const [opc, setOpc] = useState<OpcoesInteracao>({ seletor: 'menu', filtro: 'etapas', ordem: 'menu' });
   const o = <K extends keyof OpcoesInteracao>(k: K, rotulo: string, opcoes: { valor: OpcoesInteracao[K]; rotulo: string }[]) => (
     <span className="pref">{rotulo} <Segmentado rotulo={rotulo} valor={opc[k]} aoMudar={(x) => setOpc((v) => ({ ...v, [k]: x }))} opcoes={opcoes} /></span>
   );
@@ -241,7 +241,7 @@ export function App() {
 
   return (
     <GegProvider perfil={PERFIL} tema={tema} className="pagina">
-      <div data-anim={opc.anim}>
+      <div data-anim={prefs.anim}>
       <header className="topo">
         <p className="sobre">GEG Tracker · tela Tarefas · componente 7 de 8 · interação</p>
         <h1>Controles</h1>
@@ -257,10 +257,8 @@ export function App() {
 
       <section className="prefs prefs--opc" aria-label="Opções de interação">
         <b>Opções de interação</b>
-        {o('anim', 'Animação', [{ valor: 'origem', rotulo: 'Cresce do botão' }, { valor: 'opacidade', rotulo: 'Só aparece' }, { valor: 'nenhuma', rotulo: 'Nenhuma' }])}
+        <Pref k="anim" rotulo="Animações" opcoes={[{ valor: 'origem', rotulo: 'Ligadas' }, { valor: 'nenhuma', rotulo: 'Desligadas' }]} {...p} />
         {o('seletor', 'Visualização no celular', [{ valor: 'menu', rotulo: 'Menu' }, { valor: 'abas', rotulo: 'Abas' }, { valor: 'folha', rotulo: 'Folha' }])}
-        {o('filtro', 'Filtro', [{ valor: 'lista', rotulo: 'Lista' }, { valor: 'grade', rotulo: 'Grade' }, { valor: 'etapas', rotulo: 'Etapas' }])}
-        {o('ordem', 'Ordenar e modo', [{ valor: 'menu', rotulo: 'Menu' }, { valor: 'barra', rotulo: 'Na barra' }, { valor: 'segmentos', rotulo: 'Ícones' }])}
       </section>
 
       <details className="prefs">
@@ -282,10 +280,9 @@ export function App() {
       <section className="variante">
         <div className="variante-texto">
           <h2>O que cada opção faz</h2>
-          <p><b>Animação</b> · Cresce do botão: o painel nasce do canto do botão que o abriu, rápido · Só aparece: surge sem movimento · Nenhuma.</p>
+          <p><b>Animações</b> · painéis e menus crescem a partir do botão que os abriu; dá para desligar todas (preferência do app).</p>
           <p><b>Visualização no celular</b> · Menu: lista curta com ícone e quantas tarefas · Abas: as mesmas do computador, roláveis, sem abrir nada · Folha: sobe de baixo, com alvos grandes.</p>
-          <p><b>Filtro</b> · Lista: uma linha por opção, com o ícone ou a cor de cada uma · Grade: ícones das áreas, quadrados de prioridade e status lado a lado, mais compacta · Etapas: primeiro escolhe o tipo, depois as opções; a menor.</p>
-          <p><b>Ordenar e modo</b> · Menu: um botão com a ordem atual abre ordem e modo juntos · Na barra: ordem num botão e o modo num ícone que alterna · Ícones: um painel pequeno com dois seletores de ícone.</p>
+          <p><b>Filtro</b> · em etapas: primeiro o tipo (área, objetivo, prioridade, status), depois as opções, com o hover na cor de cada uma. <b>Ordenar</b> · um menu com a ordem, o modo e, em Principais, o que entra.</p>
           <p>No celular, filtro e ordem sempre abrem como folha que sobe de baixo. A busca abre por cima da barra sem empurrar os ícones.</p>
         </div>
         <div className="molduras">

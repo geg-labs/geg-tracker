@@ -6,7 +6,7 @@ import type { NomeIcone } from '@geg-labs/core';
 import { AREAS, type Area, type Status, type Tarefa } from './dados';
 import { tonsDaArea } from './areas';
 import { GlifoStatus, rotuloStatus } from './status';
-import { IndicadorPrio, NIVEIS } from './prioridade';
+import { IndicadorPrio, NIVEIS, tonsPrio } from './prioridade';
 import { IconeDeArea } from './icones';
 import { ORDENS, VISOES, SEM_FILTRO, nFiltros, type ConfigPrincipais, type Filtros, type Modo, type Ordem, type PrioFiltro, type Visao } from './visoes';
 
@@ -14,11 +14,11 @@ export interface EstadoControles { visao: Visao; filtros: Filtros; ordem: Ordem;
 export type MudarControles = (m: Partial<EstadoControles>) => void;
 
 /** Opções de interação em avaliação. */
-export type Anim = 'origem' | 'opacidade' | 'nenhuma';
+export type Anim = 'origem' | 'nenhuma';
 export type FormaSeletor = 'menu' | 'abas' | 'folha';
 export type FormaFiltro = 'lista' | 'grade' | 'etapas';
 export type FormaOrdem = 'menu' | 'barra' | 'segmentos';
-export interface OpcoesInteracao { anim: Anim; seletor: FormaSeletor; filtro: FormaFiltro; ordem: FormaOrdem }
+export interface OpcoesInteracao { seletor: FormaSeletor; filtro: FormaFiltro; ordem: FormaOrdem }
 
 const alternar = <T,>(xs: T[], x: T) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
 const rotuloVisao = (v: Visao) => VISOES.find((x) => x.valor === v)!.rotulo;
@@ -79,9 +79,9 @@ function Painel({ rotulo, gatilho, children, alinhar = 'direita', largura = 300,
 }
 
 /** Linha de opção (filtro, ordem, visualização): visual à esquerda, texto, extra, marca à direita. */
-function Op({ inicio, rotulo, extra, marcado, aoPressionar, radio }: { inicio?: ReactNode; rotulo: ReactNode; extra?: ReactNode; marcado?: boolean; aoPressionar: () => void; radio?: boolean }) {
+function Op({ inicio, rotulo, extra, marcado, aoPressionar, radio, tom }: { inicio?: ReactNode; rotulo: ReactNode; extra?: ReactNode; marcado?: boolean; aoPressionar: () => void; radio?: boolean; tom?: string }) {
   return (
-    <button type="button" className="op" aria-pressed={radio ? undefined : !!marcado} aria-current={radio && marcado ? 'true' : undefined} data-marcado={marcado ? '' : undefined} onClick={aoPressionar}>
+    <button type="button" className="op" style={tom ? ({ '--op-hover': tom } as CSSProperties) : undefined} aria-pressed={radio ? undefined : !!marcado} aria-current={radio && marcado ? 'true' : undefined} data-marcado={marcado ? '' : undefined} onClick={aoPressionar}>
       {inicio !== undefined && <span className="op-ini">{inicio}</span>}
       <span className="op-txt">{rotulo}</span>
       {extra}
@@ -109,6 +109,17 @@ function IcArea({ a, circulo, tam = 15 }: { a: Area; circulo?: boolean; tam?: nu
 const Glifo = ({ s }: { s: Status }) => <span className="ic-status"><GlifoStatus s={s} tam={15} /></span>;
 const Quadros = ({ niveis }: { niveis: number[] }) => <span className="quadros">{[...niveis].sort().map((n) => <IndicadorPrio key={n} p={n as 0} />)}</span>;
 
+/** Tons suaves para o hover de cada opção: área, prioridade, status. */
+function useTons() {
+  const { modo, tema } = useGeg();
+  const sup = tema.cores.superficie;
+  return {
+    area: (a: Area) => tonsDaArea(a.cor, modo, sup).suave,
+    prio: (p: PrioFiltro) => (p === 'vazia' ? undefined : tonsPrio(Number(p) as 0, modo, sup).suave),
+    status: (s: Status) => (s === 'doing' ? 'var(--geg-primaria-suave)' : undefined),
+  };
+}
+
 /* ------------------------------------------------------------------ filtros */
 interface PropsFiltro { f: Filtros; mudar: (f: Filtros) => void; objetivos: { titulo: string; area: Area }[]; cfg: ConfigPrincipais; visao: Visao }
 
@@ -118,15 +129,15 @@ function SoPrioritarias({ f, mudar, cfg }: PropsFiltro) {
 function Canceladas({ f, mudar, visao }: PropsFiltro) {
   return visao === 'concluidas' ? <Op inicio={<Glifo s="cancelled" />} rotulo="Incluir canceladas" marcado={f.canceladas} aoPressionar={() => mudar({ ...f, canceladas: !f.canceladas })} /> : null;
 }
-const OpsArea = ({ f, mudar }: PropsFiltro) => <>{AREAS.map((a) => <Op key={a.id} inicio={<IcArea a={a} />} rotulo={a.nome} marcado={f.areas.includes(a.id)} aoPressionar={() => mudar({ ...f, areas: alternar(f.areas, a.id) })} />)}</>;
-const OpsObjetivo = ({ f, mudar, objetivos }: PropsFiltro) => (
+const OpsArea = ({ f, mudar }: PropsFiltro) => { const t = useTons(); return <>{AREAS.map((a) => <Op key={a.id} tom={t.area(a)} inicio={<IcArea a={a} />} rotulo={a.nome} marcado={f.areas.includes(a.id)} aoPressionar={() => mudar({ ...f, areas: alternar(f.areas, a.id) })} />)}</>; };
+const OpsObjetivo = ({ f, mudar, objetivos }: PropsFiltro) => { const t = useTons(); return (
   <>
-    {objetivos.map((o) => <Op key={o.titulo} inicio={<IcArea a={o.area} circulo />} rotulo={o.titulo} marcado={f.objetivos.includes(o.titulo)} aoPressionar={() => mudar({ ...f, objetivos: alternar(f.objetivos, o.titulo) })} />)}
+    {objetivos.map((o) => <Op key={o.titulo} tom={t.area(o.area)} inicio={<IcArea a={o.area} circulo />} rotulo={o.titulo} marcado={f.objetivos.includes(o.titulo)} aoPressionar={() => mudar({ ...f, objetivos: alternar(f.objetivos, o.titulo) })} />)}
     <Op inicio={<span className="ic-vazio" />} rotulo="Sem objetivo" marcado={f.objetivos.includes('')} aoPressionar={() => mudar({ ...f, objetivos: alternar(f.objetivos, '') })} />
   </>
-);
-const OpsPrio = ({ f, mudar }: PropsFiltro) => <>{PRIOS.map((p) => <Op key={p} inicio={<IndicadorPrio p={prioDe(p)} />} rotulo={rotuloPrioF(p)} marcado={f.prios.includes(p)} aoPressionar={() => mudar({ ...f, prios: alternar(f.prios, p) })} />)}</>;
-const OpsStatus = ({ f, mudar }: PropsFiltro) => <>{STATUS_PEND.map((s) => <Op key={s} inicio={<Glifo s={s} />} rotulo={rotuloStatus(s)} marcado={f.status.includes(s)} aoPressionar={() => mudar({ ...f, status: alternar(f.status, s) })} />)}</>;
+); };
+const OpsPrio = ({ f, mudar }: PropsFiltro) => { const t = useTons(); return <>{PRIOS.map((p) => <Op key={p} tom={t.prio(p)} inicio={<IndicadorPrio p={prioDe(p)} />} rotulo={rotuloPrioF(p)} marcado={f.prios.includes(p)} aoPressionar={() => mudar({ ...f, prios: alternar(f.prios, p) })} />)}</>; };
+const OpsStatus = ({ f, mudar }: PropsFiltro) => { const t = useTons(); return <>{STATUS_PEND.map((s) => <Op key={s} tom={t.status(s)} inicio={<Glifo s={s} />} rotulo={rotuloStatus(s)} marcado={f.status.includes(s)} aoPressionar={() => mudar({ ...f, status: alternar(f.status, s) })} />)}</>; };
 
 /** Lista: linhas com visual e marca; no desktop em duas colunas. */
 function FiltroLista(p: PropsFiltro & { celular?: boolean }) {
@@ -150,13 +161,15 @@ function FiltroLista(p: PropsFiltro & { celular?: boolean }) {
 /** Grade: áreas em ícones, prioridades em quadrados, status em glifos; objetivos em lista curta. */
 function FiltroGrade(p: PropsFiltro) {
   const { f, mudar } = p;
+  const t = useTons();
+  const tom = (c?: string) => (c ? ({ '--op-hover': c } as CSSProperties) : undefined);
   return (
     <div className="fg">
       <Grupo classe="grp--topo"><SoPrioritarias {...p} /><Canceladas {...p} /></Grupo>
       <Grupo titulo="Área">
         <div className="fg-areas">
           {AREAS.map((a) => (
-            <button key={a.id} type="button" className="fg-area" aria-pressed={f.areas.includes(a.id)} onClick={() => mudar({ ...f, areas: alternar(f.areas, a.id) })}>
+            <button key={a.id} type="button" className="fg-area" style={tom(t.area(a))} aria-pressed={f.areas.includes(a.id)} onClick={() => mudar({ ...f, areas: alternar(f.areas, a.id) })}>
               <IcArea a={a} circulo tam={22} /><span>{a.nome}</span>
             </button>
           ))}
@@ -166,7 +179,7 @@ function FiltroGrade(p: PropsFiltro) {
         <div className="fg-linha">
           {PRIOS.map((x) => (
             <Dica key={x} texto={rotuloPrioF(x)}>
-              <button type="button" className="fg-quadro" aria-label={rotuloPrioF(x)} aria-pressed={f.prios.includes(x)} onClick={() => mudar({ ...f, prios: alternar(f.prios, x) })}>
+              <button type="button" className="fg-quadro" style={tom(t.prio(x))} aria-label={rotuloPrioF(x)} aria-pressed={f.prios.includes(x)} onClick={() => mudar({ ...f, prios: alternar(f.prios, x) })}>
                 <IndicadorPrio p={prioDe(x)} />
               </button>
             </Dica>
@@ -177,7 +190,7 @@ function FiltroGrade(p: PropsFiltro) {
         <Grupo titulo="Status">
           <div className="fg-linha">
             {STATUS_PEND.map((s) => (
-              <button key={s} type="button" className="fg-status" aria-pressed={f.status.includes(s)} onClick={() => mudar({ ...f, status: alternar(f.status, s) })}>
+              <button key={s} type="button" className="fg-status" style={tom(t.status(s))} aria-pressed={f.status.includes(s)} onClick={() => mudar({ ...f, status: alternar(f.status, s) })}>
                 <Glifo s={s} />{rotuloStatus(s)}
               </button>
             ))}
@@ -277,7 +290,7 @@ function Busca({ valor, aoMudar, celular, direita }: { valor: string; aoMudar: (
 const BotaoOrdem = forwardRef<HTMLButtonElement, { ordem: Ordem; modo?: Modo; compacto?: boolean; aoPressionar?: () => void }>(function BotaoOrdem({ ordem, modo, compacto, ...r }, ref) {
   const nome = `Ordenar: ${rotuloOrdem(ordem)}${modo ? `; ${modo === 'arvore' ? 'em árvore' : 'lista plana'}` : ''}`;
   if (compacto) return <BotaoIcone ref={ref} {...r} icone="sort" rotulo={nome} tamanhoIcone={18} />;
-  return <Botao ref={ref} {...r} variante="fantasma" neutro tamanho="pequeno" icone="sort" aria-label={nome}>{rotuloOrdem(ordem)}</Botao>;
+  return <Botao ref={ref} {...r} variante="fantasma" neutro tamanho="pequeno" icone="sort" aria-label={nome}>Ordenar</Botao>;
 });
 function OpsOrdem({ e, mudar, fechar }: { e: EstadoControles; mudar: MudarControles; fechar?: () => void }) {
   return <>{ORDENS.map((o) => <Op key={o.valor} radio inicio={<Icone nome={ICONE_ORDEM[o.valor]} tamanho={16} />} rotulo={o.rotulo} marcado={e.ordem === o.valor} aoPressionar={() => { mudar({ ordem: o.valor }); fechar?.(); }} />)}</>;
@@ -303,8 +316,24 @@ function SegIcones<T extends string>({ rotulo, valor, opcoes, aoMudar }: { rotul
   );
 }
 
+/** Seção "Principais" no painel de ordem: abre o ajuste ali mesmo. */
+function SecaoAjuste({ e, mudar }: { e: EstadoControles; mudar: MudarControles }) {
+  const [aberto, setAberto] = useState(false);
+  if (e.visao !== 'principais') return null;
+  return (
+    <Grupo titulo="Principais">
+      <button type="button" className="op op--cat" aria-expanded={aberto} onClick={() => setAberto((a) => !a)}>
+        <span className="op-ini"><Quadros niveis={e.cfg.niveis} /></span><span className="op-txt">O que entra</span>
+        <span className="op-res">até {e.cfg.dias} dias</span><Icone nome={aberto ? 'chevd' : 'chev'} tamanho={14} />
+      </button>
+      {aberto && <AjustePrincipais cfg={e.cfg} mudar={(cfg) => mudar({ cfg })} />}
+    </Grupo>
+  );
+}
+
 function ControleOrdem({ forma, e, mudar, celular }: { forma: FormaOrdem; e: EstadoControles; mudar: MudarControles; celular?: boolean }) {
-  const fixa = e.visao === 'prazos' ? 'Ordenado por prazo' : e.visao === 'concluidas' ? 'Mais recentes primeiro' : null;
+  const fixa = e.visao === 'prazos' ? 'Por prazo, do mais próximo' : e.visao === 'concluidas' ? 'Mais recentes primeiro' : null;
+  const ajuste = !celular && <SecaoAjuste e={e} mudar={mudar} />;
   const modoToggle = (
     <Dica texto={e.modo === 'arvore' ? 'Em árvore · trocar para lista plana' : 'Lista plana · trocar para árvore'}>
       <BotaoIcone icone={e.modo === 'arvore' ? 'branch' : 'menu'} rotulo={e.modo === 'arvore' ? 'Modo: em árvore. Trocar para lista plana' : 'Modo: lista plana. Trocar para em árvore'} tamanhoIcone={18}
@@ -314,9 +343,9 @@ function ControleOrdem({ forma, e, mudar, celular }: { forma: FormaOrdem; e: Est
   if (forma === 'barra') {
     return (
       <>
-        {fixa ? (!celular && <span className="ordem-fixa">{fixa}</span>) : (
-          <Painel rotulo="Ordenar por" titulo="Ordenar por" largura={220} folha={celular} gatilho={<BotaoOrdem ordem={e.ordem} compacto={celular} />}>
-            {(fechar) => <Grupo><OpsOrdem e={e} mudar={mudar} fechar={fechar} /></Grupo>}
+        {!(fixa && celular) && (
+          <Painel rotulo="Ordenar por" titulo="Ordenar por" largura={240} folha={celular} gatilho={<BotaoOrdem ordem={e.ordem} compacto={celular} />}>
+            {(fechar) => <>{fixa ? <Grupo><span className="grp-nota">{fixa}</span></Grupo> : <Grupo><OpsOrdem e={e} mudar={mudar} fechar={fechar} /></Grupo>}{ajuste}</>}
           </Painel>
         )}
         {modoToggle}
@@ -325,8 +354,8 @@ function ControleOrdem({ forma, e, mudar, celular }: { forma: FormaOrdem; e: Est
   }
   if (forma === 'segmentos') {
     return (
-      <Painel rotulo="Ordem e modo" titulo="Ordem e modo" largura={250} folha={celular} gatilho={<BotaoOrdem ordem={e.ordem} modo={e.modo} compacto={celular || !!fixa} />}>
-        <div className="seg-linhas">
+      <Painel rotulo="Ordem e modo" titulo="Ordem e modo" largura={260} folha={celular} gatilho={<BotaoOrdem ordem={e.ordem} modo={e.modo} compacto={celular} />}>
+        <><div className="seg-linhas">
           {fixa ? <span className="seg-rot">{fixa}</span> : (
             <span className="seg-linha"><span className="seg-rot">Ordenar</span>
               <SegIcones rotulo="Ordenar por" valor={e.ordem} aoMudar={(v) => mudar({ ordem: v })} opcoes={ORDENS.map((o) => ({ v: o.valor, r: o.rotulo, i: ICONE_ORDEM[o.valor] }))} />
@@ -335,16 +364,17 @@ function ControleOrdem({ forma, e, mudar, celular }: { forma: FormaOrdem; e: Est
           <span className="seg-linha"><span className="seg-rot">Mostrar</span>
             <SegIcones rotulo="Modo" valor={e.modo} aoMudar={(v) => mudar({ modo: v })} opcoes={[{ v: 'arvore', r: 'Em árvore', i: 'branch' }, { v: 'plana', r: 'Lista plana', i: 'menu' }]} />
           </span>
-        </div>
+        </div>{ajuste}</>
       </Painel>
     );
   }
   return (
-    <Painel rotulo="Ordem e modo" titulo={celular ? 'Ordem e modo' : undefined} largura={260} folha={celular} gatilho={<BotaoOrdem ordem={e.ordem} modo={e.modo} compacto={celular || !!fixa} />}>
+    <Painel rotulo="Ordem e modo" titulo={celular ? 'Ordem e modo' : undefined} largura={260} folha={celular} gatilho={<BotaoOrdem ordem={e.ordem} modo={e.modo} compacto={celular} />}>
       {(fechar) => (
         <>
           {fixa ? <Grupo titulo="Ordem"><span className="grp-nota">{fixa}</span></Grupo> : <Grupo titulo="Ordenar por"><OpsOrdem e={e} mudar={mudar} fechar={fechar} /></Grupo>}
           <Grupo titulo="Mostrar"><OpsModo e={e} mudar={mudar} fechar={fechar} /></Grupo>
+          {ajuste}
         </>
       )}
     </Painel>
@@ -413,7 +443,7 @@ export function Controles({ larg, e, mudar, contagens, tarefas, opc }: { larg: '
     ? <BotaoIcone icone="filter" rotulo={n ? `Filtrar, ${n} ativos` : 'Filtrar'} tamanhoIcone={18} className={n ? 'com-n' : undefined} data-n={n || undefined} />
     : <BotaoFiltrar n={n} />;
   const filtro = (
-    <Painel rotulo="Filtrar" titulo={celular ? 'Filtrar' : undefined} folha={celular} largura={opc.filtro === 'lista' ? 420 : opc.filtro === 'grade' ? 320 : 280} gatilho={gatFiltro}>
+    <Painel rotulo="Filtrar" titulo={celular ? 'Filtrar' : undefined} folha={celular} largura={opc.filtro === 'lista' ? 440 : opc.filtro === 'grade' ? 330 : 300} gatilho={gatFiltro}>
       {opc.filtro === 'lista' ? <FiltroLista {...pf} celular={celular} /> : opc.filtro === 'grade' ? <FiltroGrade {...pf} /> : <FiltroEtapas {...pf} />}
     </Painel>
   );
@@ -453,7 +483,6 @@ export function Controles({ larg, e, mudar, contagens, tarefas, opc }: { larg: '
     <div className="ctl ctl--desktop">
       <div className="ctl-linha ctl-linha--abas">
         <Abas rotulo="Visualização" abas={VISOES} valor={e.visao} aoMudar={(v) => mudar({ visao: v as Visao })} />
-        {e.visao === 'principais' && painelAjuste}
         <span className="ctl-acoes" ref={acoes}>
           <Busca valor={f.busca} aoMudar={(busca) => mf({ ...f, busca })} direita={direita} />
           {filtro}

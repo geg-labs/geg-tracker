@@ -169,8 +169,8 @@ button.ln-exp[aria-expanded=true] svg { transform: rotate(90deg); }
 .st-derivado[data-e=compacto] { width: 22px; height: 22px; justify-content: center; }
 .st-derivado:focus-visible { outline: 2px solid var(--geg-foco, var(--geg-primaria)); outline-offset: 2px; }
 /* fundo de "Concluída" (preferência; padrão neutro) */
-.lista[data-fok=neutro] .ln[data-s=done], .lista[data-fok=verde] .ln[data-s=done] { --pad: 6px; border-radius: 8px; border-bottom-color: transparent; margin-inline: -6px; padding-right: 6px; }
-.lista[data-fok=neutro] .ln[data-s=done] { background: color-mix(in srgb, var(--geg-texto) 5%, transparent); }
+.lista[data-fok=neutro] .ln[data-s=done], .lista[data-fok=verde] .ln[data-s=done] { --pad: 4px; border-radius: 9px; border-bottom-color: transparent; margin-inline: -4px; padding-right: 4px; box-shadow: inset 0 2px var(--geg-superficie), inset 0 -2px var(--geg-superficie); }
+.lista[data-fok=neutro] .ln[data-s=done] { background: color-mix(in srgb, var(--geg-texto) 3.5%, transparent); }
 .lista[data-fok=verde] .ln[data-s=done] { background: color-mix(in srgb, var(--geg-sucesso-suave) 75%, transparent); }
 /* Plus Jakarta Sans junta "fi"/"fl" numa ligadura que cola o pingo do i no f (proposta ao DS) */
 .pagina, .pagina * { font-variant-ligatures: no-common-ligatures; }
@@ -222,9 +222,10 @@ details.prefs[open] { display: flex; }
 .ln-data[data-tom=hoje] { color: var(--geg-primaria-texto); }
 .lista[data-larg=celular] .ln-data { width: auto; font-size: 12px; }
 .lista[data-larg=desktop] .ln-titulo { display: flex; align-items: baseline; gap: 8px; }
-.ln-titulo-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 0 auto; max-width: 72%; }
+.ln-titulo-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+.ln-titulo-txt:has(+ .ln-mae) { flex-shrink: 0; max-width: 72%; }
 .ln-mae { min-width: 0; flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--geg-texto-2); }
-.ln-ctx { flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--geg-texto-2); border: 1px solid var(--geg-contorno-forte); border-radius: 4px; padding: 0 4px; margin-left: 6px; vertical-align: 1px; }
+.ln-ctx { flex: none; font-size: 12px; font-weight: 500; color: var(--geg-texto-2); margin-left: 6px; white-space: nowrap; }
 .lista[data-larg=desktop] .ln-ctx { margin-left: 0; }
 .ln[data-contexto] .ln-titulo-txt, .lista[data-larg=celular] .ln[data-contexto] .ln-titulo { color: var(--geg-texto-2); }
 .ln[data-contexto] :is(.ln-area, .ln-prio, .ln-status, .ln-status-c, .ln-prog) { opacity: .55; }
@@ -280,9 +281,9 @@ details.prefs[open] { display: flex; }
 @keyframes a-op { from { opacity: 0; } }
 /* linhas de opção */
 .op { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 0 10px; border: 0; background: none; border-radius: 8px; color: var(--geg-texto); font: inherit; font-size: 13.5px; font-weight: 600; text-align: left; cursor: pointer; box-sizing: border-box; }
-.op:hover, .op:focus-visible { background: var(--geg-neutro-tonal); outline: none; }
+.op:hover, .op:focus-visible { background: var(--op-hover, var(--geg-neutro-tonal)); outline: none; }
 .op-ini { flex: none; min-width: 22px; display: inline-grid; place-items: center; color: var(--geg-texto-2); }
-.op-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.op-txt { flex: 1; min-width: 0; line-height: 1.25; padding-block: 6px; overflow-wrap: anywhere; }
 .op-marca { flex: none; width: 16px; display: grid; color: var(--geg-primaria-texto); }
 .op-n, .op-dica, .op-res { flex: none; font-size: 12px; font-weight: 600; color: var(--geg-texto-2); }
 .op-dica { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
@@ -291,7 +292,7 @@ details.prefs[open] { display: flex; }
 .op--cat > svg { flex: none; color: var(--geg-texto-2); }
 .fe-voltar { font-weight: 700; gap: 6px; }
 .fe-voltar svg { transform: rotate(180deg); color: var(--geg-texto-2); }
-.grp { display: grid; gap: 1px; }
+.grp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
 .grp + .grp, .fl-cols, .fl-cols + .grp { border-top: 1px solid var(--geg-contorno); margin-top: 4px; padding-top: 4px; }
 .grp-tit { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--geg-texto-2); padding: 6px 10px 3px; }
 .grp-nota { font-size: 12.5px; color: var(--geg-texto-2); padding: 2px 10px 4px; }
@@ -315,13 +316,13 @@ details.prefs[open] { display: flex; }
 .fg-areas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 0 4px 2px; }
 .fg-area { display: grid; justify-items: center; gap: 4px; padding: 7px 2px 6px; border: 0; background: none; border-radius: 10px; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--geg-texto-2); cursor: pointer; }
 .fg-area .ic-area[data-circulo] { width: 36px; height: 36px; transition: box-shadow 120ms; }
-.fg-area:hover { background: var(--geg-neutro-tonal); }
+.fg-area:hover { background: var(--op-hover, var(--geg-neutro-tonal)); }
 .fg-area[aria-pressed=true] { color: var(--geg-texto); }
 .fg-area[aria-pressed=true] .ic-area { box-shadow: 0 0 0 2px var(--geg-superficie), 0 0 0 3.5px currentColor; }
 .fg-linha { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 10px 6px; }
 .fg-quadro { border: 0; background: none; padding: 3px; border-radius: 8px; cursor: pointer; display: grid; }
 .fg-quadro .pr { height: 26px; min-width: 26px; font-size: 13.5px; border-radius: 6px; }
-.fg-quadro:hover { background: var(--geg-neutro-tonal); }
+.fg-quadro:hover { background: var(--op-hover, var(--geg-neutro-tonal)); }
 .fg-quadro[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--geg-texto); }
 .fg-status { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--geg-contorno); background: none; color: var(--geg-texto); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .fg-status[aria-pressed=true] { background: var(--geg-neutro-tonal); border-color: var(--geg-texto); }
@@ -368,3 +369,10 @@ details.prefs[open] { display: flex; }
 .vazio button { border: 0; background: none; color: var(--geg-primaria-texto); font: inherit; font-weight: 700; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
 .vazio button:hover { background: var(--geg-neutro-tonal); }
 .ctl-linha--abas .busca { top: 0; bottom: -1px; transform: none; }
+
+.fg-status:hover { background: var(--op-hover, var(--geg-neutro-tonal)); }
+.op[aria-expanded] > svg { color: var(--geg-texto-2); }
+/* raio concêntrico: linha de opção = raio do painel − margem interna */
+.painel { --raio-op: calc(var(--geg-raio-cartao) + 2px - 6px); }
+.folha { --raio-op: 10px; }
+.op { border-radius: var(--raio-op, 8px); }
