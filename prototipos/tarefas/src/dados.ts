@@ -7,7 +7,13 @@ export type Status = 'todo' | 'doing' | 'paused' | 'done' | 'cancelled';
 export type Prioridade = 0 | 1 | 2 | 3 | 4 | null;
 /** Tarefa. `objetivo`: título do objetivo mensal a que pertence (os objetivos não entram na tabela).
 `filhos`: subtarefas (um nível); o status da tarefa-mãe vem delas. */
-export interface Tarefa { id: string; titulo: string; area: string; prio: Prioridade; status: Status; objetivo?: string; filhos?: Tarefa[] }
+export interface Tarefa {
+  id: string; titulo: string; area: string; prio: Prioridade; status: Status; objetivo?: string; filhos?: Tarefa[];
+  /** Dias a partir de hoje (negativo = atrasada). */ prazo?: number;
+  rapida?: boolean; /** Estimativa em minutos. */ min?: number;
+  /** Dias desde a criação (tempo de pendência, sempre derivado). */ criada?: number;
+  /** Há quantos dias foi concluída ou cancelada. */ fechada?: number;
+}
 
 /** Progresso derivado (regra do DOMAIN): concluídas / total sem canceladas. */
 export function progDe(t: Tarefa): { feitas: number; total: number } | undefined {
@@ -82,4 +88,42 @@ export const TAREFAS: Tarefa[] = [
   ] }),
   T('Limpar armazenamento do computador', 'organizacao', 4, 'todo'),
   T('Trocar senhas antigas', 'organizacao', null, 'todo'),
+  T('Pagar fatura do cartão', 'financas', 1, 'done'),
+  T('Marcar dentista', 'saude', 2, 'done'),
 ];
+
+/** Prazo, rapidez, criação e conclusão de cada tarefa (dias relativos a hoje). */
+const EXTRA: Record<string, Partial<Tarefa>> = {
+  'Planejar pedido de casamento': { prazo: 10, criada: 30 },
+  'Escolher fornecedor das flores': { prazo: 5, criada: 20 },
+  'Comprar aliança': { criada: 40, fechada: 2 },
+  'Revisar planilha de gastos fixos e cortar assinaturas que não uso mais': { prazo: -2, criada: 15 },
+  'Aportar no tesouro': { prazo: 0, rapida: true, min: 10, criada: 3 },
+  'Definir organização do futuro': { criada: 60 },
+  'Fazer vídeo para futura filha': { criada: 90 },
+  'Pensar sobre tópicos pra falar com pai': { min: 15, criada: 12 },
+  'Atualizar currículo': { criada: 25, fechada: 0 },
+  'Pesquisar sobre morar fora': { criada: 120 },
+  'Gravar aula 3 do curso': { prazo: 3, criada: 10 },
+  'Montar página de vendas': { prazo: 12, criada: 8 },
+  'Conversar com gestor sobre plano de carreira': { prazo: 6, criada: 14 },
+  'Ensaiar o que vou falar': { prazo: 9, criada: 5 },
+  'Organizar notion da transmissão': { criada: 45 },
+  'Agendar check-up anual': { prazo: -5, rapida: true, min: 10, criada: 70 },
+  'Ler capítulo 4 de Clean Architecture': { min: 40, criada: 6 },
+  'Organizar drive': { criada: 100, fechada: 4 },
+  'Configurar pagamento': { prazo: 1, min: 30, criada: 7 },
+  'Preparar a mudança de quarto': { prazo: 20, criada: 16 },
+  'Limpar armazenamento do computador': { rapida: true, min: 15, criada: 33 },
+  'Trocar senhas antigas': { min: 25, criada: 50 },
+  'Pagar fatura do cartão': { criada: 9, fechada: 1 },
+  'Marcar dentista': { rapida: true, criada: 18, fechada: 6 },
+  'Listar todas as assinaturas': { fechada: 3 },
+  'Cancelar streaming duplicado': { rapida: true, fechada: 1 },
+  'Escrever roteiro': { fechada: 5 },
+  'Comprar caixas': { rapida: true, min: 10 },
+};
+for (const t of TAREFAS) {
+  Object.assign(t, EXTRA[t.titulo]);
+  for (const f of t.filhos ?? []) Object.assign(f, { criada: t.criada }, EXTRA[f.titulo]);
+}
