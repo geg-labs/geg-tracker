@@ -166,6 +166,9 @@ Mover de dia é por menu; arrastar fica para o time blocking.
 
 ## 5. Tarefas (repositório)
 
+> **Substituída por [TAREFAS.md](TAREFAS.md)**, que redefine a tela componente a componente. O texto abaixo
+> fica como histórico.
+
 - **Mobile**:
   - busca;
   - chips de visão com contagem: Todas · Prioritárias · Com prazo · Sem plano;

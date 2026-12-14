@@ -341,3 +341,7 @@ Vinculada a jan.
 - **Item vinculado no meio do período**: eventos do período anteriores à vinculação contam?
   *Implementado: sim, a janela é sempre o período inteiro.* Ex.: criar em 15/jan o objetivo "ler 200
   páginas", tendo lido 50 páginas entre 1 e 14/jan, conta as 50. Revisar se isso não refletir o uso real.
+- **Tela Tarefas (proposta, TAREFAS.md §9)**: o usuário escolheu 5 status persistidos para tarefas
+  (`todo`, `doing`, `paused`, `done`, `cancelled`), prioridade numérica 0–4 ou vazia (tarefas e objetivos,
+  independentes) e no máximo um objetivo mensal por tarefa em cada período. Não implementado: entra no modelo
+  só depois da tela validada, com exemplos e testes.
