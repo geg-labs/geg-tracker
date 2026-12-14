@@ -45,7 +45,6 @@ function DicaArea({ a, cor, objetivo, estilo, children }: { a: Area; cor: { text
           {objetivo && (
             <span className="dica-area-obj">
               <span className="dica-area-rotulo">
-                <i className="dica-area-marca" style={{ background: cor.suave, boxShadow: `inset 0 0 0 1.5px ${cor.forte}` }} aria-hidden="true" />
                 Objetivo do mês
               </span>
               <b>{objetivo}</b>

@@ -172,8 +172,7 @@ preferência.
 
 - **Dica da área** (passar o mouse ou focar o ícone; Esc fecha): cartão claro no estilo do menu do DS, com o ícone
   e o nome da área **na cor de texto da área**. Se a tarefa é de um objetivo, abaixo de um divisor vem o rótulo
-  "OBJETIVO DO MÊS" (pequeno, caixa alta, com um marcador redondo igual ao círculo do ícone) e o título do
-  objetivo em negrito. O leitor de tela lê "Área · objetivo do mês: título".
+  "OBJETIVO DO MÊS" (pequeno, caixa alta, cinza, sem marcador) e o título do objetivo em negrito. O leitor de tela lê "Área · objetivo do mês: título".
 - **Hover da linha**: fundo arredondado no tom suave da área da linha, bem leve (38% no claro, 30% no escuro),
   só em dispositivos com mouse. Linha sem área usa o neutro tonal.
 - **Alinhamento**: o chevron das subtarefas e o espaço reservado nas linhas sem subtarefas têm a mesma largura,

@@ -177,14 +177,13 @@ button.ln-exp[aria-expanded=true] svg { transform: rotate(90deg); }
 
 /* status compacto depois da prioridade (preferência) */
 .ln-status-c--fim { margin-left: 2px; }
-/* dica da área: nome na cor da área; objetivo do mês com o mesmo marcador do círculo */
+/* dica da área: nome na cor da área; objetivo do mês abaixo */
 .dica-area-ancora { position: relative; display: inline-flex; flex: none; }
 .dica-area { position: absolute; bottom: calc(100% + 8px); left: -6px; z-index: 45; display: grid; gap: 8px; min-width: 150px; max-width: 260px; width: max-content; padding: 8px 11px 9px; background: var(--geg-superficie); color: var(--geg-texto); border: var(--geg-borda-superficie); border-radius: calc(var(--geg-raio-cartao) + 2px); box-shadow: var(--geg-sombra-menu); pointer-events: none; animation: geg-aparece var(--geg-mov-micro, .12s) linear both; text-align: left; white-space: normal; }
 .dica-area-nome { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; }
 .dica-area-icone { display: inline-grid; }
 .dica-area-obj { display: grid; gap: 3px; padding-top: 7px; border-top: 1px solid var(--geg-contorno); }
 .dica-area-rotulo { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--geg-texto-2); }
-.dica-area-marca { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .dica-area-obj b { font-size: 13px; font-weight: 650; line-height: 1.3; }
 
 /* hover no tom suave da área da linha, bem leve */
