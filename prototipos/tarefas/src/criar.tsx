@@ -1,4 +1,4 @@
-/* Componente 8b: criação rápida (em avaliação, rodada 2). Botão de adicionar (`FormaAdd`): no computador, linha no
+/* Componente 8b: criação rápida (aprovado). Botão de adicionar (`FormaAdd`): no computador, linha no
 fim da lista (padrão) ou "+ Nova" na barra; no celular, botão discreto (padrão), linha no fim ou "+" na barra. A
 criação abre em três modos (`ModoCriar`): na própria linha, numa folha ou num painel preso ao botão da barra (que
 segue a configuração das opções: junto do botão ou folha). Na folha e no painel, as opções de uma propriedade trocam

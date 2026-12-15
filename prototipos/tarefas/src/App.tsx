@@ -315,7 +315,7 @@ export function App() {
     <GegProvider perfil={PERFIL} tema={tema} className="pagina">
       <div data-anim={prefs.anim}>
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela Tarefas · componente 8b · em avaliação</p>
+        <p className="sobre">GEG Tracker · tela Tarefas · componente 8b · aprovado</p>
         <h1>Criação rápida</h1>
         <p>
           Crie tarefas sem sair da lista. No computador, “+ Nova tarefa” no topo; no celular, o botão “+” no canto. A tarefa
@@ -324,8 +324,8 @@ export function App() {
       </header>
 
       <div className="opcoes-detalhe" role="group" aria-label="Botão de adicionar">
-        <span className="pref"><b className="novo">Novo</b> Adicionar no computador <Segmentado rotulo="Adicionar no computador" valor={addD} aoMudar={(x) => setAddD(x as FormaAdd)} opcoes={[{ valor: 'linha-fim', rotulo: 'Linha no fim' }, { valor: 'barra', rotulo: 'Na barra' }]} /></span>
-        <span className="pref"><b className="novo">Novo</b> Adicionar no celular <Segmentado rotulo="Adicionar no celular" valor={addC} aoMudar={(x) => setAddC(x as FormaAdd)} opcoes={[{ valor: 'fab-mini', rotulo: 'Botão discreto' }, { valor: 'linha-fim', rotulo: 'No fim da lista' }, { valor: 'barra', rotulo: 'Na barra' }]} /></span>
+        <span className="pref">Adicionar no computador <Segmentado rotulo="Adicionar no computador" valor={addD} aoMudar={(x) => setAddD(x as FormaAdd)} opcoes={[{ valor: 'linha-fim', rotulo: 'Linha no fim' }, { valor: 'barra', rotulo: 'Na barra' }]} /></span>
+        <span className="pref">Adicionar no celular <Segmentado rotulo="Adicionar no celular" valor={addC} aoMudar={(x) => setAddC(x as FormaAdd)} opcoes={[{ valor: 'fab-mini', rotulo: 'Botão discreto' }, { valor: 'linha-fim', rotulo: 'No fim da lista' }, { valor: 'barra', rotulo: 'Na barra' }]} /></span>
       </div>
       <div className="opcoes-detalhe" role="group" aria-label="Opções do detalhe">
         <span className="pref">Detalhe no computador <Segmentado rotulo="Detalhe no computador" valor={formaD} aoMudar={(x) => setFormaD(x as FormaDetalhe)} opcoes={[{ valor: 'lateral', rotulo: 'Painel ao lado' }, { valor: 'dialogo', rotulo: 'Janela central' }]} /></span>
