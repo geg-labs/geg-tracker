@@ -531,6 +531,18 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   para valor que não se edita ali: o valor sem fundo de botão e um cadeado (ícone `lock` do DS) que mostra o motivo
   na dica ao passar o mouse ou focar; variantes testadas: ícone `branch` ou só a dica, sem ícone.
 
+## 38. Posicionamento com colisão e item de menu com recuo
+
+- **Tipo**: ajuste (`Menu`, `Dica`) + utilitário · **Prioridade**: P1 · **Reuso**: todo popover, menu e dica.
+- **Problema**: `Menu` e `Dica` abrem sempre no mesmo lado (abaixo à direita, acima ao centro). Perto de uma borda ou
+  dentro de um contêiner que rola (painel de detalhe, moldura do celular), ficam cortados. E o `.geg-menu-item` tem
+  hover quadrado encostado na borda arredondada do menu (`padding: 6px 0`), que vaza nos cantos.
+- **Proposta**: posicionamento com colisão nos componentes flutuantes: medir a área visível (interseção dos
+  ancestrais com overflow), **virar** para o lado com mais espaço, **limitar a altura** (o conteúdo rola) e
+  **deslizar** na horizontal para dentro. Reavaliar quando o conteúdo muda de tamanho. O tracker faz isso localmente
+  em `prototipos/tarefas/src/encaixe.ts`. No `Menu`: recuo interno (`padding: 6px`) e item com raio concêntrico
+  (raio do menu − recuo), como as linhas de opção dos painéis.
+
 ## O que o DS já resolveu bem (validação)
 
 - `tabelas.divisorias: 'zebra'` e `tabelas.cabecalho: 'destacado'` cobrem a planilha do H3 sem
@@ -571,3 +583,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-14 | Controles da tela Tarefas: propostas 34 (animação de menus) e 35 (folha e busca expansível). |
 | 2026-12-15 | Detalhe da tarefa (8a): proposta 36 (foco sem rolagem e painel de detalhe). |
 | 2026-12-15 | Detalhe da tarefa (8a, rodada 2): proposta 37 (dica com largura máxima e valor travado). |
+| 2026-12-15 | Detalhe da tarefa (8a, rodada 3): proposta 38 (posicionamento com colisão e item de menu com recuo). |

@@ -8,6 +8,7 @@ import { tonsDaArea } from './areas';
 import { GlifoStatus, rotuloStatus } from './status';
 import { IndicadorPrio, NIVEIS, tonsPrio } from './prioridade';
 import { IconeDeArea } from './icones';
+import { observarEncaixe } from './encaixe';
 import { ORDENS, VISOES, SEM_FILTRO, nFiltros, type ConfigPrincipais, type Filtros, type Modo, type Ordem, type PrioFiltro, type Visao } from './visoes';
 
 export interface EstadoControles { visao: Visao; filtros: Filtros; ordem: Ordem; modo: Modo; cfg: ConfigPrincipais }
@@ -48,6 +49,7 @@ export function Painel({ rotulo, gatilho, children, alinhar = 'direita', largura
     document.addEventListener('mousedown', fora);
     return () => document.removeEventListener('mousedown', fora);
   }, [aberto]);
+  useLayoutEffect(() => (aberto && !folha ? observarEncaixe(caixa.current) : undefined), [aberto, folha]);
   const tecla = (e: KE) => {
     if (e.key === 'Escape') { e.stopPropagation(); fechar(); return; }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;

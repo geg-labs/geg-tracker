@@ -1,5 +1,6 @@
 /* Componente 1 — Status (aprovado: A · Pílula; o círculo compacto fica só como ícone no menu). E o seletor genérico em menu, usado também pela prioridade. */
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { observarEncaixe } from './encaixe';
 import type { Status } from './dados';
 
 export const STATUS: { v: Status; rotulo: string }[] = [
@@ -69,6 +70,7 @@ export function SeletorMenu<T extends string | number | null>({ valor, opcoes, a
     return () => document.removeEventListener('mousedown', fora);
   }, [aberto]);
 
+  useLayoutEffect(() => (aberto ? observarEncaixe(caixa.current) : undefined), [aberto]);
   const fechar = () => { setAberto(false); botao.current?.focus({ preventScroll: true }); };
   const tecla = (e: React.KeyboardEvent) => {
     const f = [...(caixa.current?.querySelectorAll<HTMLElement>('[role=menuitemradio]') ?? [])];

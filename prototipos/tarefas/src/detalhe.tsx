@@ -1,6 +1,6 @@
-/* Componente 8a: detalhe da tarefa. Mesmo conteúdo em todas as formas (painel ao lado, janela central, na linha,
-junto da linha, embaixo; folha, tela cheia ou na linha no celular) e quatro estilos de propriedades (lista,
-etiquetas, blocos, frase). Cada propriedade abre um painel (folha no celular) com as opções. */
+/* Componente 8a: detalhe da tarefa. Escolhidos: painel ao lado (padrão) ou janela central no computador, tela cheia
+no celular, propriedades em blocos. Os estilos lista, etiquetas e frase ficam como histórico da comparação.
+Cada propriedade abre um painel (folha no celular) com as opções. */
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as KE, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { BotaoIcone, Dica, Icone, Menu, Segmentado, useGeg } from '@geg-labs/react';
@@ -12,9 +12,10 @@ import { IndicadorPrio, NIVEIS, tonsPrio } from './prioridade';
 import { IndicadorProg } from './progresso';
 import { Glifo, Grupo, IcArea, Op, Painel, useTons } from './controles';
 import { DIAS, HOJE, MESES, rotuloPrazo } from './visoes';
+import { observarDicas } from './encaixe';
 
-export type FormaDetalhe = 'lateral' | 'dialogo' | 'linha' | 'ancorado' | 'inferior';
-export type FormaDetalheCel = 'folha' | 'pagina' | 'linha';
+export type FormaDetalhe = 'lateral' | 'dialogo';
+export type FormaDetalheCel = 'pagina';
 /** Estilo das propriedades · como mostrar um valor que não se edita aqui · como mostrar um valor herdado da mãe. */
 export type EstiloDetalhe = 'lista' | 'etiquetas' | 'blocos' | 'frase';
 export type Bloqueio = 'cadeado' | 'ramo' | 'dica';
@@ -412,7 +413,7 @@ export function Detalhe({ t, mae, tarefas, acoes, abrir, fechar, celular, forma,
   };
   const criada = <>{t.criada ? `Há ${t.criada} dias` : 'Hoje'} <small>{dataCurta(-(t.criada ?? 0))}</small></>;
   const notas = t.notas ?? (t.descricao ? [{ id: `${t.id}-d`, tipo: 'nota' as TipoNota, texto: t.descricao }] : []);
-  const fechavel = forma !== 'folha' && forma !== 'pagina';
+  const fechavel = forma !== 'pagina';
 
   return (
     <div className="dt" data-estilo={v.estilo} data-cor={cor} style={{ '--dt-tom': ta.suave } as CSSProperties}>
@@ -472,57 +473,18 @@ export function Detalhe({ t, mae, tarefas, acoes, abrir, fechar, celular, forma,
 }
 
 /* ------------------------------------------------------------------ recipientes */
-/** Ao lado, embaixo e na linha: dentro da tela. Janela central, junto da linha, folha e tela cheia: por cima, na moldura. */
-const NO_FLUXO = ['lateral', 'inferior', 'linha'];
-export function RecipienteDetalhe({ forma, aberto, fechar, rotulo, ancora, id, children }: {
-  forma: FormaDetalhe | FormaDetalheCel; aberto: boolean; fechar: () => void; rotulo: string; ancora: HTMLElement | null; id?: string | null; children: ReactNode;
+/** Painel ao lado: dentro da tela, a lista encolhe. Janela central e tela cheia: por cima, na moldura. */
+export function RecipienteDetalhe({ forma, aberto, fechar, rotulo, ancora, children }: {
+  forma: FormaDetalhe | FormaDetalheCel; aberto: boolean; fechar: () => void; rotulo: string; ancora: HTMLElement | null; children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ estilo: CSSProperties; lado: 'baixo' | 'cima' } | null>(null);
-  useEffect(() => {
-    if (!aberto) return;
-    ref.current?.focus({ preventScroll: true });
-    if (forma === 'linha') ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [aberto, rotulo, ancora, forma, !!pos]);
-  // junto da linha: cartão ancorado na linha aberta, abaixo dela (ou acima, se faltar espaço); segue a rolagem
-  useLayoutEffect(() => {
-    if (!aberto || forma !== 'ancorado' || !ancora) return;
-    const calc = () => {
-      const ln = ancora.querySelector<HTMLElement>(`.ln[data-id="${id}"]`);
-      if (!ln) { setPos(null); return; }
-      const mm = ancora.getBoundingClientRect(); const r = ln.getBoundingClientRect();
-      const tit = ln.querySelector('.ln-abrir')?.getBoundingClientRect() ?? r;
-      const larg = Math.min(460, mm.width - 24);
-      const left = Math.max(12, Math.min(tit.left - mm.left - 14, mm.width - larg - 12));
-      const baixo = mm.bottom - r.bottom - 14; const cima = r.top - mm.top - 14;
-      const seta = `${Math.max(16, tit.left - mm.left + 10 - left)}px`;
-      if (baixo >= 380 || baixo >= cima) setPos({ lado: 'baixo', estilo: { left, width: larg, top: Math.max(8, r.bottom - mm.top + 8), maxHeight: Math.max(220, baixo - 6), '--seta': seta } as CSSProperties });
-      else setPos({ lado: 'cima', estilo: { left, width: larg, bottom: mm.bottom - r.top + 8, maxHeight: cima - 6, '--seta': seta } as CSSProperties });
-    };
-    calc();
-    const lista = ancora.querySelector('.tela-lista');
-    lista?.addEventListener('scroll', calc);
-    return () => lista?.removeEventListener('scroll', calc);
-  }, [aberto, forma, ancora, id]);
-  // junto da linha: clicar fora fecha (clicar em outra linha troca a tarefa)
-  const fecharRef = useRef(fechar); fecharRef.current = fechar;
-  useEffect(() => {
-    if (!aberto || forma !== 'ancorado') return;
-    const fora = (e: MouseEvent) => { const t = e.target as Element; if (ref.current?.contains(t) || t.closest?.('.ln, .geg-dica, .geg-menu')) return; fecharRef.current(); };
-    document.addEventListener('mousedown', fora);
-    return () => document.removeEventListener('mousedown', fora);
-  }, [aberto, forma]);
+  useEffect(() => { if (aberto) ref.current?.focus({ preventScroll: true }); }, [aberto, rotulo, ancora]);
+  useEffect(() => (aberto ? observarDicas(ref.current) : undefined), [aberto, ancora]);
   if (!aberto) return null;
   const tecla = (e: KE) => { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } };
   const caixa = (
-    <div ref={ref} tabIndex={-1} role={NO_FLUXO.includes(forma) ? 'region' : 'dialog'} aria-modal={forma === 'dialogo' || forma === 'folha' || forma === 'pagina' ? true : undefined}
-      aria-label={`Detalhe: ${rotulo}`} className={`dtc dtc--${forma}`} data-lado={pos?.lado} style={forma === 'ancorado' ? pos?.estilo : undefined} onKeyDown={tecla}>
-      {forma === 'folha' && (
-        <div className="dtc-topo">
-          <div className="folha-alca" aria-hidden="true" />
-          <button type="button" className="dtc-pronto" onClick={fechar}>Pronto</button>
-        </div>
-      )}
+    <div ref={ref} tabIndex={-1} role={forma === 'lateral' ? 'region' : 'dialog'} aria-modal={forma === 'lateral' ? undefined : true}
+      aria-label={`Detalhe: ${rotulo}`} className={`dtc dtc--${forma}`} onKeyDown={tecla}>
       {forma === 'pagina' && (
         <div className="dtc-topo dtc-topo--pagina">
           <button type="button" className="dtc-voltar" onClick={fechar}><Icone nome="chev" tamanho={18} />Tarefas</button>
@@ -531,11 +493,11 @@ export function RecipienteDetalhe({ forma, aberto, fechar, rotulo, ancora, id, c
       <div className="dtc-corpo">{children}</div>
     </div>
   );
-  if (NO_FLUXO.includes(forma)) return caixa;
-  if (!ancora || (forma === 'ancorado' && !pos)) return null;
+  if (forma === 'lateral') return caixa;
+  if (!ancora) return null;
   return createPortal(
     <>
-      {(forma === 'dialogo' || forma === 'folha') && <div className={`dtc-veu dtc-veu--${forma}`} aria-hidden="true" onMouseDown={fechar} />}
+      {forma === 'dialogo' && <div className="dtc-veu dtc-veu--dialogo" aria-hidden="true" onMouseDown={fechar} />}
       {caixa}
     </>,
     ancora,
