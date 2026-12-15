@@ -122,9 +122,9 @@ export function montar(tarefas: Tarefa[], e: Entrada): { blocos: Bloco[]; total:
 }
 
 /** Rótulo curto de um dia relativo a hoje (14/12/2026, segunda). */
-const HOJE = new Date(2026, 11, 14);
-const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+export const HOJE = new Date(2026, 11, 14);
+export const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+export const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 export function rotuloPrazo(d: number): string {
   if (d === 0) return 'Hoje';
   if (d === 1) return 'Amanhã';

@@ -509,6 +509,17 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   abre por cima da barra a partir do ícone, sem deslocar os vizinhos, com "Cancelar" no celular. O tracker fez
   as duas localmente.
 
+## 36. Foco sem rolagem e painel de detalhe
+
+- **Tipo**: correção (`Menu`, `Dica` e afins) + componente novo (`PainelDetalhe`) · **Prioridade**: P1 (foco), P2
+  (painel) · **Reuso**: todo menu; detalhe de item em listas e tabelas.
+- **Problema**: o `Menu` do DS foca o primeiro item com `focus()` sem `preventScroll`. Dentro de um contêiner que
+  rola, ou de uma folha que ainda está entrando, isso faz a tela pular (o tracker viu o pulo nas folhas e corrigiu
+  nos componentes locais).
+- **Proposta**: usar `focus({ preventScroll: true })` ao abrir e ao devolver o foco. E um `PainelDetalhe` com as
+  formas lateral (encolhe o conteúdo), sobreposta (véu leve), janela central e, no celular, folha alta ou tela
+  cheia, com foco, Esc e devolução do foco à linha. O tracker faz isso localmente no componente 8a.
+
 ## O que o DS já resolveu bem (validação)
 
 - `tabelas.divisorias: 'zebra'` e `tabelas.cabecalho: 'destacado'` cobrem a planilha do H3 sem
@@ -547,3 +558,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-14 | Tela Tarefas, linha de tarefa: propostas 30 (ícone preenchido) e 31 (ligaduras). |
 | 2026-12-14 | Tabela de tarefas aprovada: propostas 32 (dica rica) e 33 (hover tingido). |
 | 2026-12-14 | Controles da tela Tarefas: propostas 34 (animação de menus) e 35 (folha e busca expansível). |
+| 2026-12-15 | Detalhe da tarefa (8a): proposta 36 (foco sem rolagem e painel de detalhe). |

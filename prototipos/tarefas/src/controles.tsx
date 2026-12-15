@@ -32,7 +32,7 @@ const rotuloPrioF = (p: PrioFiltro) => (p === 'vazia' ? 'Sem prioridade' : NIVEI
 
 /* ------------------------------------------------------------------ painel: ancorado (desktop) ou folha (celular) */
 type Conteudo = ReactNode | ((fechar: () => void) => ReactNode);
-function Painel({ rotulo, gatilho, children, alinhar = 'direita', largura = 300, folha, titulo }: {
+export function Painel({ rotulo, gatilho, children, alinhar = 'direita', largura = 300, folha, titulo }: {
   rotulo: string; gatilho: ReactElement<Record<string, unknown>>; children: Conteudo; alinhar?: 'direita' | 'esquerda'; largura?: number; folha?: boolean; titulo?: ReactNode;
 }) {
   const [aberto, setAberto] = useState(false);
@@ -79,7 +79,7 @@ function Painel({ rotulo, gatilho, children, alinhar = 'direita', largura = 300,
 }
 
 /** Linha de opção (filtro, ordem, visualização): visual à esquerda, texto, extra, marca à direita. */
-function Op({ inicio, rotulo, extra, marcado, aoPressionar, radio, tom }: { inicio?: ReactNode; rotulo: ReactNode; extra?: ReactNode; marcado?: boolean; aoPressionar: () => void; radio?: boolean; tom?: string }) {
+export function Op({ inicio, rotulo, extra, marcado, aoPressionar, radio, tom }: { inicio?: ReactNode; rotulo: ReactNode; extra?: ReactNode; marcado?: boolean; aoPressionar: () => void; radio?: boolean; tom?: string }) {
   return (
     <button type="button" className="op" style={tom ? ({ '--op-hover': tom } as CSSProperties) : undefined} aria-pressed={radio ? undefined : !!marcado} aria-current={radio && marcado ? 'true' : undefined} data-marcado={marcado ? '' : undefined} onClick={aoPressionar}>
       {inicio !== undefined && <span className="op-ini">{inicio}</span>}
@@ -89,7 +89,7 @@ function Op({ inicio, rotulo, extra, marcado, aoPressionar, radio, tom }: { inic
     </button>
   );
 }
-const Grupo = ({ titulo, children, classe }: { titulo?: string; children: ReactNode; classe?: string }) => (
+export const Grupo = ({ titulo, children, classe }: { titulo?: string; children: ReactNode; classe?: string }) => (
   <div className={`grp${classe ? ` ${classe}` : ''}`} role="group" aria-label={titulo}>
     {titulo && <span className="grp-tit">{titulo}</span>}
     {children}
@@ -97,7 +97,7 @@ const Grupo = ({ titulo, children, classe }: { titulo?: string; children: ReactN
 );
 
 /* ------------------------------------------------------------------ visuais pequenos */
-function IcArea({ a, circulo, tam = 15 }: { a: Area; circulo?: boolean; tam?: number }) {
+export function IcArea({ a, circulo, tam = 15 }: { a: Area; circulo?: boolean; tam?: number }) {
   const { modo, tema } = useGeg();
   const t = tonsDaArea(a.cor, modo, tema.cores.superficie);
   return (
@@ -106,11 +106,11 @@ function IcArea({ a, circulo, tam = 15 }: { a: Area; circulo?: boolean; tam?: nu
     </span>
   );
 }
-const Glifo = ({ s }: { s: Status }) => <span className="ic-status"><GlifoStatus s={s} tam={15} /></span>;
+export const Glifo = ({ s }: { s: Status }) => <span className="ic-status"><GlifoStatus s={s} tam={15} /></span>;
 const Quadros = ({ niveis }: { niveis: number[] }) => <span className="quadros">{[...niveis].sort().map((n) => <IndicadorPrio key={n} p={n as 0} />)}</span>;
 
 /** Tons suaves para o hover de cada opção: área, prioridade, status. */
-function useTons() {
+export function useTons() {
   const { modo, tema } = useGeg();
   const sup = tema.cores.superficie;
   return {
