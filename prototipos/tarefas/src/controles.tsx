@@ -19,9 +19,8 @@ export type FormaSeletor = 'menu' | 'abas' | 'folha';
 export type FormaFiltro = 'lista' | 'grade' | 'etapas';
 export type FormaOrdem = 'menu' | 'barra' | 'segmentos';
 export type PosControles = 'topo' | 'base';
-export type LadoFolhas = 'junto' | 'baixo';
+export type LadoFolhas = 'junto' | 'folha';
 export interface OpcoesInteracao { seletor: FormaSeletor; filtro: FormaFiltro; ordem: FormaOrdem; pos?: PosControles; folhas?: LadoFolhas }
-export type LadoFolha = 'baixo' | 'cima';
 
 const alternar = <T,>(xs: T[], x: T) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
 const rotuloVisao = (v: Visao) => VISOES.find((x) => x.valor === v)!.rotulo;
@@ -35,8 +34,8 @@ const rotuloPrioF = (p: PrioFiltro) => (p === 'vazia' ? 'Sem prioridade' : NIVEI
 
 /* ------------------------------------------------------------------ painel: ancorado (desktop) ou folha (celular) */
 type Conteudo = ReactNode | ((fechar: () => void) => ReactNode);
-export function Painel({ rotulo, gatilho, children, alinhar = 'direita', largura = 300, folha, titulo, lado = 'baixo' }: {
-  rotulo: string; gatilho: ReactElement<Record<string, unknown>>; children: Conteudo; alinhar?: 'direita' | 'esquerda'; largura?: number; folha?: boolean; titulo?: ReactNode; lado?: LadoFolha;
+export function Painel({ rotulo, gatilho, children, alinhar = 'direita', largura = 300, folha, titulo }: {
+  rotulo: string; gatilho: ReactElement<Record<string, unknown>>; children: Conteudo; alinhar?: 'direita' | 'esquerda'; largura?: number; folha?: boolean; titulo?: ReactNode;
 }) {
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null); const gat = useRef<HTMLElement>(null);
@@ -71,11 +70,10 @@ export function Painel({ rotulo, gatilho, children, alinhar = 'direita', largura
       {aberto && folha && alvo && createPortal(
         <>
           <div className="folha-veu" aria-hidden="true" />
-          <div ref={caixa} id={id} role="dialog" aria-modal="true" aria-label={rotulo} className={`folha${lado === 'cima' ? ' folha--cima' : ''}`} onKeyDown={tecla}>
-            {lado === 'baixo' && <div className="folha-alca" aria-hidden="true" />}
+          <div ref={caixa} id={id} role="dialog" aria-modal="true" aria-label={rotulo} className="folha" onKeyDown={tecla}>
+            <div className="folha-alca" aria-hidden="true" />
             <div className="folha-cab"><b>{titulo ?? rotulo}</b><Botao variante="fantasma" tamanho="pequeno" aoPressionar={() => fechar()}>Pronto</Botao></div>
             <div className="folha-corpo">{corpo}</div>
-            {lado === 'cima' && <div className="folha-alca" aria-hidden="true" />}
           </div>
         </>, alvo)}
     </span>
@@ -335,7 +333,7 @@ function SecaoAjuste({ e, mudar }: { e: EstadoControles; mudar: MudarControles }
   );
 }
 
-function ControleOrdem({ forma, e, mudar, celular, lado }: { forma: FormaOrdem; e: EstadoControles; mudar: MudarControles; celular?: boolean; lado?: LadoFolha }) {
+function ControleOrdem({ forma, e, mudar, celular, folha }: { forma: FormaOrdem; e: EstadoControles; mudar: MudarControles; celular?: boolean; folha?: boolean }) {
   const fixa = e.visao === 'prazos' ? 'Por prazo, do mais próximo' : e.visao === 'concluidas' ? 'Mais recentes primeiro' : null;
   const ajuste = !celular && <SecaoAjuste e={e} mudar={mudar} />;
   const modoToggle = (
@@ -348,7 +346,7 @@ function ControleOrdem({ forma, e, mudar, celular, lado }: { forma: FormaOrdem; 
     return (
       <>
         {!(fixa && celular) && (
-          <Painel rotulo="Ordenar por" titulo="Ordenar por" largura={240} folha={celular} lado={lado} gatilho={<BotaoOrdem ordem={e.ordem} compacto={celular} />}>
+          <Painel rotulo="Ordenar por" titulo="Ordenar por" largura={240} folha={folha} gatilho={<BotaoOrdem ordem={e.ordem} compacto={celular} />}>
             {(fechar) => <>{fixa ? <Grupo><span className="grp-nota">{fixa}</span></Grupo> : <Grupo><OpsOrdem e={e} mudar={mudar} fechar={fechar} /></Grupo>}{ajuste}</>}
           </Painel>
         )}
@@ -358,7 +356,7 @@ function ControleOrdem({ forma, e, mudar, celular, lado }: { forma: FormaOrdem; 
   }
   if (forma === 'segmentos') {
     return (
-      <Painel rotulo="Ordem e modo" titulo="Ordem e modo" largura={260} folha={celular} lado={lado} gatilho={<BotaoOrdem ordem={e.ordem} modo={e.modo} compacto={celular} />}>
+      <Painel rotulo="Ordem e modo" titulo="Ordem e modo" largura={260} folha={folha} gatilho={<BotaoOrdem ordem={e.ordem} modo={e.modo} compacto={celular} />}>
         <><div className="seg-linhas">
           {fixa ? <span className="seg-rot">{fixa}</span> : (
             <span className="seg-linha"><span className="seg-rot">Ordenar</span>
@@ -373,7 +371,7 @@ function ControleOrdem({ forma, e, mudar, celular, lado }: { forma: FormaOrdem; 
     );
   }
   return (
-    <Painel rotulo="Ordem e modo" titulo={celular ? 'Ordem e modo' : undefined} largura={260} folha={celular} lado={lado} gatilho={<BotaoOrdem ordem={e.ordem} modo={e.modo} compacto={celular} />}>
+    <Painel rotulo="Ordem e modo" titulo={folha ? 'Ordem e modo' : undefined} largura={260} folha={folha} gatilho={<BotaoOrdem ordem={e.ordem} modo={e.modo} compacto={celular} />}>
       {(fechar) => (
         <>
           {fixa ? <Grupo titulo="Ordem"><span className="grp-nota">{fixa}</span></Grupo> : <Grupo titulo="Ordenar por"><OpsOrdem e={e} mudar={mudar} fechar={fechar} /></Grupo>}
@@ -439,7 +437,7 @@ export function Controles({ larg, e, mudar, contagens, tarefas, opc }: { larg: '
   const n = nFiltros(f);
   const celular = larg === 'celular';
   const pos = celular ? opc.pos ?? 'topo' : 'topo';
-  const lado: LadoFolha = pos === 'topo' && (opc.folhas ?? 'junto') === 'junto' ? 'cima' : 'baixo';
+  const folha = celular && opc.folhas === 'folha';
   const acoes = useRef<HTMLSpanElement>(null);
   const [direita, setDireita] = useState(0);
   useLayoutEffect(() => { const a = acoes.current; const lupa = a?.firstElementChild as HTMLElement | null; setDireita((a?.offsetWidth ?? 0) - (lupa?.offsetWidth ?? 0)); });
@@ -449,22 +447,22 @@ export function Controles({ larg, e, mudar, contagens, tarefas, opc }: { larg: '
     ? <BotaoIcone icone="filter" rotulo={n ? `Filtrar, ${n} ativos` : 'Filtrar'} tamanhoIcone={18} className={n ? 'com-n' : undefined} data-n={n || undefined} />
     : <BotaoFiltrar n={n} />;
   const filtro = (
-    <Painel rotulo="Filtrar" titulo={celular ? 'Filtrar' : undefined} folha={celular} lado={lado} largura={opc.filtro === 'lista' ? 440 : opc.filtro === 'grade' ? 330 : 300} gatilho={gatFiltro}>
+    <Painel rotulo="Filtrar" titulo={folha ? 'Filtrar' : undefined} folha={folha} largura={opc.filtro === 'lista' ? 440 : opc.filtro === 'grade' ? 330 : 300} gatilho={gatFiltro}>
       {opc.filtro === 'lista' ? <FiltroLista {...pf} celular={celular} /> : opc.filtro === 'grade' ? <FiltroGrade {...pf} /> : <FiltroEtapas {...pf} />}
     </Painel>
   );
   const painelAjuste = (
-    <Painel rotulo="O que entra em Principais" titulo="O que entra em Principais" folha={celular} lado={lado} largura={260} alinhar="esquerda" gatilho={<BotaoAjuste compacto={celular} />}>
+    <Painel rotulo="O que entra em Principais" titulo="O que entra em Principais" folha={folha} largura={260} alinhar="esquerda" gatilho={<BotaoAjuste compacto={celular} />}>
       <AjustePrincipais cfg={e.cfg} mudar={(cfg) => mudar({ cfg })} />
     </Painel>
   );
-  const ordem = <ControleOrdem forma={opc.ordem} e={e} mudar={mudar} celular={celular} lado={lado} />;
+  const ordem = <ControleOrdem forma={opc.ordem} e={e} mudar={mudar} celular={celular} folha={folha} />;
 
   if (celular) {
     const titulo = opc.seletor === 'abas'
       ? <span className="ctl-titulo">Tarefas</span>
       : (
-        <Painel rotulo="Visualização" titulo="Visualização" alinhar="esquerda" largura={240} folha={opc.seletor === 'folha'} lado={lado} gatilho={<GatilhoVisao visao={e.visao} n={contagens[e.visao]} />}>
+        <Painel rotulo="Visualização" titulo="Visualização" alinhar="esquerda" largura={240} folha={folha} gatilho={<GatilhoVisao visao={e.visao} n={contagens[e.visao]} />}>
           {(fechar) => <OpsVisao e={e} mudar={mudar} contagens={contagens} fechar={fechar} />}
         </Painel>
       );

@@ -278,7 +278,7 @@ export function App() {
       </div>
       <div className="opcoes-detalhe opcoes-uma-mao" role="group" aria-label="Uso com uma mão (celular)">
         <span className="pref"><b className="novo">Novo</b> Controles no celular <Segmentado rotulo="Controles no celular" valor={posC} aoMudar={(x) => setPosC(x as PosControles)} opcoes={[{ valor: 'topo', rotulo: 'Em cima' }, { valor: 'base', rotulo: 'Embaixo' }]} /></span>
-        <span className="pref">Opções abrem <Segmentado rotulo="Opções abrem" valor={folhasC} aoMudar={(x) => setFolhasC(x as LadoFolhas)} opcoes={[{ valor: 'junto', rotulo: 'Do lado dos botões' }, { valor: 'baixo', rotulo: 'Sempre de baixo' }]} /></span>
+        <span className="pref">Opções abrem <Segmentado rotulo="Opções abrem" valor={folhasC} aoMudar={(x) => setFolhasC(x as LadoFolhas)} opcoes={[{ valor: 'junto', rotulo: 'Junto do botão' }, { valor: 'folha', rotulo: 'Folha embaixo' }]} /></span>
       </div>
 
       <div className="controles">
@@ -310,7 +310,7 @@ export function App() {
           <p><b>Painel por cima</b> · cobre a direita da lista com um véu leve; clicar fora fecha. A lista não muda de largura.</p>
           <p><b>Janela central</b> · foco total numa tarefa; clicar fora ou Esc fecha.</p>
           <p><b>Celular</b> · <b>folha</b> que sobe quase até o topo (a lista aparece atrás, “Pronto” fecha) ou <b>tela cheia</b> que entra pela direita, com “‹ Tarefas” para voltar.</p>
-          <p><b>Uso com uma mão (celular)</b> · os controles da tabela podem ficar embaixo, perto do polegar. As opções abrem do mesmo lado dos botões: folha que sobe quando os controles estão embaixo, folha que desce quando estão em cima. “Sempre de baixo” mantém o comportamento anterior.</p>
+          <p><b>Controles no celular</b> · em cima (padrão, barra fixa no topo) ou embaixo, perto do polegar. As opções abrem <b>junto do botão</b>, como no computador (para baixo com a barra em cima, para cima com ela embaixo), ou numa <b>folha embaixo</b>.</p>
           <p>Cada propriedade abre as opções no mesmo estilo dos filtros (folha no celular). Subtarefa abre o próprio detalhe, com a tarefa-mãe no topo para voltar.</p>
         </div>
         <div className="molduras">
