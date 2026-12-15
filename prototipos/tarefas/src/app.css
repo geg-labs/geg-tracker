@@ -136,8 +136,8 @@ body { margin: 0; }
 .ln .geg-dica { left: 0; transform: none; }
 
 /* ---------------------------------------------------------------- progresso (barra na cor da área) */
-.ln-corpo { flex: 1; min-width: 0; display: grid; gap: 3px; padding: 3px 0; }
-.ln-meta { display: flex; align-items: center; gap: 10px; min-height: 12px; } /* barra sozinha: um pouco menos de respiro que com texto (16 px) */
+.ln-corpo { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 3px 0; }
+.ln-meta { min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 12px; } /* barra sozinha: um pouco menos de respiro que com texto (16 px) */
 .ln-prog, .c-prog { flex: none; display: flex; align-items: center; width: 92px; }
 .lista[data-num=nenhum] :is(.ln-prog, .c-prog) { width: 72px; }
 .pg { --pg-cor: var(--geg-primaria); --pg-suave: var(--geg-trilho); display: inline-flex; align-items: center; gap: 7px; color: var(--geg-texto-2); }

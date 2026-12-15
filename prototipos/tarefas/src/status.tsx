@@ -63,19 +63,19 @@ export function SeletorMenu<T extends string | number | null>({ valor, opcoes, a
 
   useEffect(() => {
     if (!aberto) return;
-    (caixa.current?.querySelector<HTMLElement>('[aria-checked=true]') ?? caixa.current?.querySelector<HTMLElement>('[role=menuitemradio]'))?.focus();
+    (caixa.current?.querySelector<HTMLElement>('[aria-checked=true]') ?? caixa.current?.querySelector<HTMLElement>('[role=menuitemradio]'))?.focus({ preventScroll: true });
     const fora = (e: MouseEvent) => { if (!caixa.current?.parentElement?.contains(e.target as Node)) setAberto(false); };
     document.addEventListener('mousedown', fora);
     return () => document.removeEventListener('mousedown', fora);
   }, [aberto]);
 
-  const fechar = () => { setAberto(false); botao.current?.focus(); };
+  const fechar = () => { setAberto(false); botao.current?.focus({ preventScroll: true }); };
   const tecla = (e: React.KeyboardEvent) => {
     const f = [...(caixa.current?.querySelectorAll<HTMLElement>('[role=menuitemradio]') ?? [])];
     const i = f.indexOf(document.activeElement as HTMLElement);
     if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); fechar(); }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); f[(i + 1) % f.length]?.focus(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); f[(i - 1 + f.length) % f.length]?.focus(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); f[(i + 1) % f.length]?.focus({ preventScroll: true }); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); f[(i - 1 + f.length) % f.length]?.focus({ preventScroll: true }); }
   };
 
   return (

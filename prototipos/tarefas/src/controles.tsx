@@ -38,10 +38,10 @@ function Painel({ rotulo, gatilho, children, alinhar = 'direita', largura = 300,
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null); const gat = useRef<HTMLElement>(null);
   const id = useId();
-  const fechar = (devolver = true) => { setAberto(false); if (devolver) gat.current?.focus(); };
+  const fechar = (devolver = true) => { setAberto(false); if (devolver) gat.current?.focus({ preventScroll: true }); };
   useEffect(() => {
     if (!aberto) return;
-    (caixa.current?.querySelector<HTMLElement>('[aria-pressed=true], .op, button, input') )?.focus();
+    (caixa.current?.querySelector<HTMLElement>('[aria-pressed=true], .op, button, input') )?.focus({ preventScroll: true });
     const fora = (e: MouseEvent) => { const t = e.target as Node; if (!caixa.current?.contains(t) && !gat.current?.contains(t)) setAberto(false); };
     document.addEventListener('mousedown', fora);
     return () => document.removeEventListener('mousedown', fora);
@@ -52,7 +52,7 @@ function Painel({ rotulo, gatilho, children, alinhar = 'direita', largura = 300,
     const f = [...(caixa.current?.querySelectorAll<HTMLElement>('.op') ?? [])];
     const i = f.indexOf(document.activeElement as HTMLElement);
     if (i < 0) return;
-    e.preventDefault(); f[(i + (e.key === 'ArrowDown' ? 1 : f.length - 1)) % f.length]?.focus();
+    e.preventDefault(); f[(i + (e.key === 'ArrowDown' ? 1 : f.length - 1)) % f.length]?.focus({ preventScroll: true });
   };
   const corpo = typeof children === 'function' ? children(() => fechar()) : children;
   const alvo = folha && aberto ? (gat.current?.closest('.moldura') as HTMLElement | null) : null;
@@ -266,8 +266,8 @@ function Busca({ valor, aoMudar, celular, direita }: { valor: string; aoMudar: (
   const [aberta, setAberta] = useState(false);
   const ref = useRef<HTMLInputElement>(null); const botao = useRef<HTMLButtonElement>(null);
   const ativa = aberta || !!valor;
-  useEffect(() => { if (aberta) ref.current?.focus(); }, [aberta]);
-  const sair = () => { aoMudar(''); setAberta(false); botao.current?.focus(); };
+  useEffect(() => { if (aberta) ref.current?.focus({ preventScroll: true }); }, [aberta]);
+  const sair = () => { aoMudar(''); setAberta(false); botao.current?.focus({ preventScroll: true }); };
   return (
     <>
       <BotaoIcone ref={botao} icone="search" rotulo="Buscar tarefas" tamanhoIcone={18} aoPressionar={() => setAberta(true)} aria-hidden={ativa || undefined} tabIndex={ativa ? -1 : undefined} />
@@ -277,7 +277,7 @@ function Busca({ valor, aoMudar, celular, direita }: { valor: string; aoMudar: (
             <Icone nome="search" tamanho={16} />
             <input ref={ref} type="search" aria-label="Buscar tarefas" placeholder="Buscar tarefas" value={valor} onChange={(e) => aoMudar(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Escape') sair(); }} onBlur={() => { if (!valor) setAberta(false); }} />
-            {!celular && valor && <button type="button" className="busca-x" aria-label="Limpar busca" onClick={() => { aoMudar(''); ref.current?.focus(); }}><Icone nome="x" tamanho={14} /></button>}
+            {!celular && valor && <button type="button" className="busca-x" aria-label="Limpar busca" onClick={() => { aoMudar(''); ref.current?.focus({ preventScroll: true }); }}><Icone nome="x" tamanho={14} /></button>}
           </span>
           {celular && <button type="button" className="busca-cancelar" onMouseDown={(e) => e.preventDefault()} onClick={sair}>Cancelar</button>}
         </span>
