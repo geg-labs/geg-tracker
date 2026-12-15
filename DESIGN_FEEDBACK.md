@@ -545,7 +545,7 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 
 ## 39. Botão flutuante e chip de propriedade
 
-- **Tipo**: componentes novos (`BotaoFlutuante`, `Chip`) · **Prioridade**: P2 · **Reuso**: criar em qualquer lista
+- **Tipo**: componente novo (`BotaoFlutuante`) e extensão (`Chip`) · **Prioridade**: P2 · **Reuso**: criar em qualquer lista
   no celular; propriedades compactas em formulários rápidos.
 - **Problema**: o DS não tem botão flutuante (ação principal no canto, perto do polegar) nem chip de valor
   (ícone + texto, vazio tracejado, "preenchido automaticamente" em tom da marca). A criação rápida do tracker
@@ -554,8 +554,9 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   (40 px, redondo, superfície), posição que respeita barras inferiores. `Chip` com estados vazio (contorno
   tracejado), definido e pedido (contorno tracejado na cor da marca), abrindo um `Menu`/painel. *Rodada 2*: o
   usuário escolheu o botão flutuante **discreto** (o grande saiu) e dispensou o estado "sugerido" (o valor herdado
-  aparece como definido). Falta também um **interruptor** (`Interruptor`, role `switch`) no DS: o tracker desenha
-  um local para "Criar várias" (`.cr-varias`).
+  aparece como definido). *Correção (8d)*: o DS já exporta `Chip` e `Interruptor` (`selecao.tsx`); o pedido
+  é estender o `Chip` com ícone de valor e estado vazio, e o tracker deve trocar `.cr-varias` pelo `Interruptor`
+  ao montar a tela.
 
 ## 40. Menu de contexto, segurar para abrir e aviso preso ao contêiner
 
@@ -569,6 +570,17 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   na linha do tracker desenham tudo localmente (`menu-linha.tsx`, `.cm-*`, `.aviso-acao`).
 - **Proposta**: `MenuContexto` posicionado num ponto (com o encaixe da proposta 38), seções com título; submenu no `Menu` (seta para a direita abre, para a esquerda fecha); `useSegurar` com tempo e
   tolerância de movimento; `Notificacao` com opção de contêiner (absoluta, não fixa).
+
+## 41. Seleção em lote: barra de ações e linha marcada
+
+- **Tipo**: componente novo (`BarraSelecao`) e extensão (`Caixa` com cor) · **Prioridade**: P2 · **Reuso**: qualquer
+  lista ou tabela com edição em lote.
+- **Problema**: o DS não tem barra flutuante de ações em lote (contagem, "Todas", sair, ações com ícone e painel
+  acima) nem estado "selecionada" para linha. A `Caixa` não aceita a cor do item. O tracker desenha tudo
+  localmente (`lote.tsx`, `.lt-*`, `.ln-caixa`, `.ln[data-sel]`).
+- **Proposta**: `BarraSelecao` centralizada embaixo no computador (ações com texto, painel acima) e de largura
+  inteira no celular (ícone + rótulo curto, folha); `Caixa` com `--cor` opcional; token de fundo de linha
+  selecionada derivado do tom do item.
 
 ## O que o DS já resolveu bem (validação)
 
@@ -616,3 +628,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-15 | Criação rápida (8b, rodada 2): proposta 39 ganha o interruptor; FAB discreto escolhido. |
 | 2026-12-15 | Ações na linha (8c, rodada 1): proposta 40 (menu de contexto, segurar e aviso no contêiner). |
 | 2026-12-15 | Ações na linha (8c, rodada 2): proposta 40 sem a seção em grade (submenu escolhido). |
+| 2026-12-15 | Seleção em lote (8d, rodada 1): proposta 41; proposta 39 corrigida (`Chip` e `Interruptor` já existem). |

@@ -353,7 +353,11 @@ Vinculada a jan.
   aparecem como linha na tela Tarefas, então a dúvida sobre o status do objetivo saiu de lá.
 - **Área da subtarefa (decisão do usuário, TAREFAS.md)**: a subtarefa fica na área da tarefa-mãe; trocar a área
   da mãe leva as subtarefas junto. A área é opcional ("Sem área"). Ex.: mãe em Finanças com 3 subtarefas → mudar
-  para Organização deixa as 4 em Organização. Não implementado; ganha teste quando entrar no modelo.
+  para Organização deixa as 4 em Organização. Mover uma tarefa para outra mãe (8d) faz ela assumir a área da nova
+  mãe; só há dois níveis, então tarefa com subtarefas não pode ser movida para dentro de outra. Ex.: subtarefa de
+  Saúde movida para mãe em Estudos → Estudos. Não implementado; ganha teste quando entrar no modelo.
+- **Sem ordem manual (decisão do usuário, TAREFAS.md §8, 8d)**: não existe posição guardada para tarefas nem
+  subtarefas; a ordem vem sempre do critério da lista (prioridade, prazo, antiguidade).
 - **Estimativa com unidade (decisão do usuário, TAREFAS.md §9)**: número + unidade (minuto, hora, dia, semana,
   mês), guardados como escritos, sem conversão ("1 dia" pode ser de trabalho ou corrido). Rápida = marcada à mão
   **ou** estimativa em minutos/horas que some até o limite (inicial 15 min); dia, semana e mês nunca contam como

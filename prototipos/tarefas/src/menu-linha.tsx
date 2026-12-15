@@ -24,6 +24,8 @@ export interface AcoesMenu {
   duplicar: (id: string) => void;
   abrir: (id: string) => void;
   excluir: (id: string) => void;
+  /** 8d: entrar na seleção em lote com esta tarefa marcada (quando o modo de seleção usa o menu). */
+  selecionar?: (id: string) => void;
 }
 
 const RAPIDOS: { r: string; i: NomeIcone; p: Plano }[] = [
@@ -46,16 +48,16 @@ function OutroDia({ valor, aoEscolher }: { valor?: Plano; aoEscolher: (d: number
   );
 }
 
-/** Opções de planejar (no submenu ou no lugar do menu, no celular). */
-function OpcoesPlano({ t, a, fechar }: { t: Tarefa; a: AcoesMenu; fechar: () => void }) {
-  const feito = (f: () => void) => () => { f(); fechar(); };
+/** Opções de planejar (submenu, no lugar do menu no celular, e na barra de lote). */
+export function OpcoesPlano({ valor, escolher, fechar, semPlano }: { valor?: Plano; escolher: (p: Plano | undefined) => void; fechar: () => void; /** mostra "Sem plano" mesmo sem valor (lote) */ semPlano?: boolean }) {
+  const feito = (p: Plano | undefined) => () => { escolher(p); fechar(); };
   return (
     <>
       <div className="grp">
-        {RAPIDOS.map((x) => <Op key={x.r} radio inicio={<Icone nome={x.i} tamanho={16} />} rotulo={x.r} marcado={igual(t.plano, x.p)} extra={'dia' in x.p ? <span className="op-n">{dataCurta(x.p.dia)}</span> : undefined} aoPressionar={feito(() => a.planejar(t.id, x.p))} />)}
+        {RAPIDOS.map((x) => <Op key={x.r} radio inicio={<Icone nome={x.i} tamanho={16} />} rotulo={x.r} marcado={igual(valor, x.p)} extra={'dia' in x.p ? <span className="op-n">{dataCurta(x.p.dia)}</span> : undefined} aoPressionar={feito(x.p)} />)}
       </div>
-      <div className="grp"><span className="grp-tit">Outro dia</span><OutroDia valor={t.plano} aoEscolher={(d) => { a.planejar(t.id, { dia: d }); fechar(); }} /></div>
-      {t.plano && <div className="grp"><Op inicio={<Icone nome="x" tamanho={16} />} rotulo="Sem plano" aoPressionar={feito(() => a.planejar(t.id, undefined))} /></div>}
+      <div className="grp"><span className="grp-tit">Outro dia</span><OutroDia valor={valor} aoEscolher={(d) => { escolher({ dia: d }); fechar(); }} /></div>
+      {(valor || semPlano) && <div className="grp"><Op inicio={<Icone nome="x" tamanho={16} />} rotulo="Sem plano" aoPressionar={feito(undefined)} /></div>}
     </>
   );
 }
@@ -67,6 +69,7 @@ function Acoes({ t, mae, a, feito }: { t: Tarefa; mae?: Tarefa; a: AcoesMenu; fe
         {!mae && <Op inicio={<Icone nome="branch" tamanho={16} />} rotulo="Adicionar subtarefa" aoPressionar={feito(() => a.addSub(t.id))} />}
         <Op inicio={<Icone nome="copy" tamanho={16} />} rotulo="Duplicar" aoPressionar={feito(() => a.duplicar(t.id))} />
         <Op inicio={<Icone nome="ext" tamanho={16} />} rotulo="Abrir" aoPressionar={feito(() => a.abrir(t.id))} />
+        {a.selecionar && <Op inicio={<Icone nome="check" tamanho={16} />} rotulo="Selecionar" aoPressionar={feito(() => a.selecionar!(t.id))} />}
       </div>
       <div className="grp">
         <button type="button" className="op cm-perigo" onClick={feito(() => a.excluir(t.id))}>
@@ -109,7 +112,7 @@ function ComSubmenu({ t, mae, a, fechar }: { t: Tarefa; mae?: Tarefa; a: AcoesMe
             onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); setSub(true); requestAnimationFrame(() => caixa.current?.querySelector<HTMLElement>('.op')?.focus()); } }} />
           {sub && (
             <div ref={caixa} className="painel cm-sub" role="menu" aria-label="Planejar" onKeyDown={(e) => { if (e.key === 'ArrowLeft' || e.key === 'Escape') { e.stopPropagation(); setSub(false); } }}>
-              <OpcoesPlano t={t} a={a} fechar={fechar} />
+              <OpcoesPlano valor={t.plano} escolher={(p) => a.planejar(t.id, p)} fechar={fechar} />
             </div>
           )}
         </div>
@@ -130,7 +133,7 @@ function NoLugar({ t, mae, a, fechar }: { t: Tarefa; mae?: Tarefa; a: AcoesMenu;
     <>
       <span ref={raiz} hidden />
       <button type="button" className="cr-voltar cm-voltar" onClick={() => trocar(false)}><Icone nome="chev" tamanho={16} />Planejar</button>
-      <OpcoesPlano t={t} a={a} fechar={fechar} />
+      <OpcoesPlano valor={t.plano} escolher={(p) => a.planejar(t.id, p)} fechar={fechar} />
     </>
   );
   return (

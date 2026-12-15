@@ -1,5 +1,5 @@
 import { cloneElement, useEffect, useId, useRef, useState, type CSSProperties, type ReactElement } from 'react';
-import { Botao, Dica, GegProvider, Icone, Segmentado, useGeg } from '@geg-labs/react';
+import { Botao, BotaoIcone, Caixa, Dica, GegProvider, Icone, Segmentado, useGeg } from '@geg-labs/react';
 import { createPortal } from 'react-dom';
 import { COLUNAS_PADRAO, Controles, type Anim, type Coluna, type EstadoControles, type OpcoesInteracao, type PosControles, type LadoFolhas } from './controles';
 import { CONFIG_INICIAL, SEM_FILTRO, VISOES, herdar, montar, nFiltros, rotuloFechada, rotuloPrazo, type Bloco, type Linha, type Visao } from './visoes';
@@ -12,6 +12,7 @@ import { SeletorPrio, type EstiloPrio } from './prioridade';
 import { IndicadorProg, type CorProg, type EstiloBarra, type NumProg } from './progresso';
 import { IconeDeArea, type EstiloIcone } from './icones';
 import { Detalhe, RecipienteDetalhe, acharTarefa, adicionarSub, aplicar, remover, type Acoes, type FormaDetalhe, type FormaDetalheCel } from './detalhe';
+import { BarraLote, escolhidas, mover, type AplicarLote, type SelC, type SelD } from './lote';
 import { MenuLinha, NovaSub, clonar, inserirApos, localizar, reinserir, rotuloPlanoAcao, useSegurar, type AcoesMenu, type AlvoMenu, type Local, type ModoMenu } from './menu-linha';
 
 const PERFIL = { ...perfil, cabecalho: { estilo: 'neutro' }, cobrinha: { ...perfil.cobrinha, posicao: 'nenhuma' } };
@@ -101,6 +102,7 @@ type Ctx = {
   larg: Largura; prefs: Prefs; mudar: Mudar; abertos: Set<string>; alternar: (id: string) => void; data?: 'prazo' | 'fechada'; abrir: (id: string) => void; aberta: string | null; nova?: string | null;
   /** 8c: menu da linha e subtarefa no fim da lista. */
   /** Colunas visíveis no computador. */ cols: Set<Coluna>;
+  /** 8d: seleção em lote. */ sel: Set<string>; selecionando: boolean; selHover: boolean; alternarSel: (id: string, intervalo: boolean) => void;
   abrirMenu: (id: string, linha: HTMLElement, x?: number, y?: number, teclado?: boolean) => void; menuEm?: string; subEm: string | null; subFim: boolean; addSub: (paiId: string, titulo: string) => void; fecharSub: () => void;
 };
 
@@ -137,9 +139,15 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
   const indicador = <IndicadorProg p={prog} v={prefs.barra} num={prefs.numero} cor={prefs.corProg} titulo={t.titulo} tons={tons} />;
   return (
     <li className="no">
-      <div className="ln" data-id={t.id} data-s={s} data-nivel={nivel} data-contexto={contexto ? '' : undefined} data-aberta={c.aberta === t.id ? '' : undefined} data-nova={c.nova === t.id ? '' : undefined} data-menu={c.menuEm === t.id ? '' : undefined} style={{ '--nivel': nivel, '--ln-hover': tons?.suave } as CSSProperties} data-fechada={!pendente(s) || undefined}
+      <div className="ln" data-id={t.id} data-s={s} data-nivel={nivel} data-contexto={contexto ? '' : undefined} data-aberta={c.aberta === t.id ? '' : undefined} data-nova={c.nova === t.id ? '' : undefined} data-menu={c.menuEm === t.id ? '' : undefined} data-sel={c.sel.has(t.id) ? '' : undefined} style={{ '--nivel': nivel, '--ln-hover': tons?.suave, '--ln-forte': tons?.forte } as CSSProperties} data-fechada={!pendente(s) || undefined}
         onClickCapture={(ev) => { if (celular && seg.segurou()) { ev.stopPropagation(); ev.preventDefault(); } }}
-        onClick={(ev) => { if (!(ev.target as HTMLElement).closest('button, input, [role=menu], [role=dialog], [tabindex]')) c.abrir(t.id); }}
+        onClick={(ev) => {
+          const x = ev.target as HTMLElement;
+          if (x.closest('input, label, [role=menu], [role=dialog]')) return;
+          // selecionando, tocar na linha (ou no título) marca; Ctrl/⌘+clique também, no computador
+          if (c.selecionando || (larg === 'desktop' && (ev.metaKey || ev.ctrlKey))) { if (!x.closest('.ln-exp, .st-ancora, .ln-prio, .ln-status, .ln-status-c')) { ev.preventDefault(); c.alternarSel(t.id, ev.shiftKey); } return; }
+          if (!x.closest('button, [tabindex]')) c.abrir(t.id);
+        }}
         onContextMenu={(ev) => { ev.preventDefault(); const tecl = ev.clientX === 0 && ev.clientY === 0; c.abrirMenu(t.id, ev.currentTarget, tecl ? undefined : ev.clientX, tecl ? undefined : ev.clientY, tecl); }}
         onKeyDown={(ev) => { if (ev.shiftKey && ev.key === 'F10') { ev.preventDefault(); c.abrirMenu(t.id, ev.currentTarget, undefined, undefined, true); } }}
         {...(celular ? { onPointerDown: seg.onPointerDown, onPointerMove: seg.onPointerMove, onPointerUp: seg.onPointerUp, onPointerCancel: seg.onPointerCancel } : {})}>
@@ -149,13 +157,20 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
           </button>
         ) : <span className="ln-exp" />}
         {prefs.status === 'compacto' && prefs.posCompacto === 'inicio' && <span className="ln-status-c">{status}</span>}
-        <IconeArea a={area} objetivo={t.objetivo} estilo={prefs.icone} />
+        <span className="ln-marca">
+          <IconeArea a={area} objetivo={t.objetivo} estilo={prefs.icone} />
+          {(c.selecionando || c.selHover) && (
+            <span className="ln-caixa" onClickCapture={(ev) => { ev.preventDefault(); ev.stopPropagation(); c.alternarSel(t.id, ev.shiftKey); }}>
+              <Caixa rotulo={`Selecionar ${t.titulo}`} rotuloOculto marcado={c.sel.has(t.id)} />
+            </span>
+          )}
+        </span>
         {larg === 'celular' ? (
           <span className="ln-corpo">
-            <span className="ln-titulo"><button type="button" className="ln-abrir" onClick={() => c.abrir(t.id)}>{t.titulo}</button>{ctx}</span>
+            <span className="ln-titulo"><button type="button" className="ln-abrir" onClick={(ev) => { if (!c.selecionando && !ev.metaKey && !ev.ctrlKey) { ev.stopPropagation(); c.abrir(t.id); } }}>{t.titulo}</button>{ctx}</span>
             {(prog || data || refMae) && <span className="ln-meta">{prog && indicador}{data}{refMae}</span>}
           </span>
-        ) : <span className="ln-titulo"><button type="button" className="ln-titulo-txt ln-abrir" onClick={() => c.abrir(t.id)}>{t.titulo}</button>{ctx}{refMae}</span>}
+        ) : <span className="ln-titulo"><button type="button" className="ln-titulo-txt ln-abrir" onClick={(ev) => { if (!c.selecionando && !ev.metaKey && !ev.ctrlKey) { ev.stopPropagation(); c.abrir(t.id); } }}>{t.titulo}</button>{ctx}{refMae}</span>}
         {larg === 'desktop' && c.cols.has('area') && <NomeArea a={area} />}
         {larg === 'desktop' && c.cols.has('objetivo') && <span className="ln-obj" title={t.objetivo ?? mae?.objetivo}>{t.objetivo ?? mae?.objetivo}</span>}
         {larg === 'desktop' && c.cols.has('progresso') && <span className="ln-prog">{indicador}</span>}
@@ -179,7 +194,7 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
 function Lista({ blocos, c }: { blocos: Bloco[]; c: Ctx }) {
   const { larg, prefs } = c;
   return (
-    <div className="lista" data-larg={larg} data-cor={prefs.fazendo} data-num={prefs.numero} data-destaque={prefs.destaque} data-fok={prefs.fundoOk} data-status={prefs.status}>
+    <div className="lista" data-selecao={c.selecionando ? 'ativa' : c.selHover ? 'hover' : undefined} data-larg={larg} data-cor={prefs.fazendo} data-num={prefs.numero} data-destaque={prefs.destaque} data-fok={prefs.fundoOk} data-status={prefs.status}>
       {larg === 'desktop' && prefs.cabecalhos === 'visiveis' && (
         <div className="lista-cab" aria-hidden="true">
           <span className="c-exp" />
@@ -205,12 +220,12 @@ function Lista({ blocos, c }: { blocos: Bloco[]; c: Ctx }) {
 
 /** Tela: controles + lista, com estado próprio (cada moldura é independente). */
 /** Ações a mais da tela (8c): duplicar devolve o id da cópia; restaurar desfaz a exclusão. */
-type AcoesTela = { duplicar: (id: string) => string | undefined; restaurar: (l: Local) => void };
+type AcoesTela = { duplicar: (id: string) => string | undefined; restaurar: (l: Local) => void; /** lote: troca a lista inteira (aplicar e desfazer) */ substituir: (f: (ts: Tarefa[]) => Tarefa[]) => void };
 type Aviso = { texto: string; desfazer?: () => void; n: number };
 
-function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, subFim }: {
+function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, subFim, selD, selC }: {
   larg: Largura; opc: OpcoesInteracao; prefs: Prefs; tarefas: Tarefa[]; acoes: Acoes; extras: AcoesTela; forma: FormaDetalhe | FormaDetalheCel; inicial?: string; add: FormaAdd;
-  subFim: boolean;
+  subFim: boolean; selD: SelD; selC: SelC;
 }) {
   const mudar = acoes.mudar;
   const [aberta, setAberta] = useState<string | null>(inicial ?? null);
@@ -295,6 +310,59 @@ function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, s
     },
   };
   const alvoMenu = menu ? acharTarefa(tarefas, menu.id) : undefined;
+
+  // 8d: seleção em lote
+  const [sel, setSel] = useState<Set<string>>(() => new Set());
+  const [selAtiva, setSelAtiva] = useState(false);
+  const ancoraSel = useRef<string | null>(null);
+  const selecionando = selAtiva || sel.size > 0;
+  const selHover = larg === 'desktop' && selD === 'hover';
+  const sairSel = () => { setSel(new Set()); setSelAtiva(false); ancoraSel.current = null; };
+  const visiveis = () => [...(raiz.current?.querySelectorAll<HTMLElement>('.lista .ln[data-id]') ?? [])].map((x) => x.dataset.id!);
+  const alternarSel = (id: string, intervalo: boolean) => {
+    setSelAtiva(true);
+    const v = visiveis(), i = v.indexOf(ancoraSel.current ?? ''), j = v.indexOf(id);
+    setSel((a) => {
+      const n = new Set(a);
+      if (intervalo && i >= 0 && j >= 0) for (const x of v.slice(Math.min(i, j), Math.max(i, j) + 1)) n.add(x);
+      else if (n.has(id)) n.delete(id); else n.add(id);
+      return n;
+    });
+    ancoraSel.current = id;
+  };
+  useEffect(() => {
+    if (!selecionando) return;
+    const k = (ev: KeyboardEvent) => { if (ev.key === 'Escape' && !menu && !(ev.target as HTMLElement).closest('[role=dialog], .painel, input')) sairSel(); };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  });
+  const lote = escolhidas(tarefas, sel);
+  /** Aplica a mudança às selecionadas e avisa, com desfazer (volta a lista de antes). */
+  const emLote = (texto: string, f: (ts: Tarefa[]) => Tarefa[]) => {
+    const antes = tarefas;
+    extras.substituir(f);
+    avisar(texto, () => extras.substituir(() => antes));
+  };
+  const nSel = (n: number) => (n === 1 ? '1 tarefa' : `${n} tarefas`);
+  const ap: AplicarLote = {
+    plano: (p) => emLote(`${nSel(lote.length)} · ${rotuloPlanoAcao(p).toLowerCase()}`, (ts) => lote.reduce((r, x) => aplicar(r, x.t.id, { plano: p }), ts)),
+    status: (st) => { const fs = lote.filter((x) => !x.t.filhos?.length); if (!pendente(st)) setRecentes((r) => new Set([...r, ...fs.map((x) => x.t.id)])); emLote(`${nSel(fs.length)} · ${rotuloStatus(st).toLowerCase()}`, (ts) => fs.reduce((r, x) => aplicar(r, x.t.id, { status: st }), ts)); },
+    prio: (pr) => emLote(`${nSel(lote.length)} · ${pr == null ? 'sem prioridade' : `prioridade ${pr}`}`, (ts) => lote.reduce((r, x) => aplicar(r, x.t.id, { prio: pr }), ts)),
+    area: (a) => { const tp = lote.filter((x) => !x.mae); emLote(`${nSel(tp.length)} · ${a ? AREAS.find((y) => y.id === a)!.nome : 'sem área'}`, (ts) => tp.reduce((r, x) => aplicar(r, x.t.id, { area: a }), ts)); },
+    mover: (maeId) => {
+      const r = mover(tarefas, lote.map((x) => x.t.id), maeId);
+      if (maeId) setAbertos((x) => new Set(x).add(maeId));
+      const destino = maeId ? `em ${acharTarefa(tarefas, maeId)?.t.titulo}` : 'no primeiro nível';
+      emLote(`${nSel(r.movidas)} ${destino}${r.puladas ? ` · ${r.puladas} ficou como estava` : ''}`, () => r.ts);
+    },
+    excluir: () => {
+      const ids = new Set(lote.filter((x) => !(x.mae && sel.has(x.mae.id))).map((x) => x.t.id));
+      if (aberta && (ids.has(aberta) || (achada?.mae && ids.has(achada.mae.id)))) setAberta(null);
+      emLote(`${nSel(ids.size)} excluída${ids.size === 1 ? '' : 's'}`, (ts) => [...ids].reduce((r, id) => remover(r, id), ts));
+      sairSel();
+    },
+  };
+  if (selC === 'menu' || larg === 'desktop') acoesMenu.selecionar = (id) => { setSelAtiva(true); setSel(new Set([id])); ancoraSel.current = id; };
   const alternar = (id: string) => setAbertos((a) => { const n = new Set(a); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const mudarE = (m: Partial<EstadoControles>) => {
     if (m.visao && m.visao !== e.visao) { setRecentes(new Set()); setNovas(new Set()); setAbertos(new Set()); }
@@ -316,11 +384,19 @@ function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, s
   const filtrado = nFiltros(e.filtros) > 0 || !!e.filtros.busca;
   const contagens = Object.fromEntries(VISOES.map((v) => [v.valor, montar(tarefas, { ...e, visao: v.valor, filtros: SEM_FILTRO, recentes: new Set() }).total])) as Record<Visao, number>;
   const base = larg === 'celular' && opc.pos === 'base';
-  const controles = <Controles larg={larg} e={e} mudar={mudarE} contagens={contagens} tarefas={tarefas} opc={opc} colunas={{ sel: cols, alternar: alternarCol }} extra={add === 'barra' && podeCriar ? (
-    <span className="geg-menu-ancora cr-ancora">
-      <BotaoNova celular={larg === 'celular'} aberto={criando} aoPressionar={() => setCriando(!criando)} />
-      {modo === 'pop' && criacao}
-    </span>
+  const botaoSel = (celular ? selC === 'botao' : selD === 'botao') && (celular
+    ? <BotaoIcone icone="check" rotulo={selecionando ? 'Sair da seleção' : 'Selecionar'} tamanhoIcone={18} className="lt-gatilho" aria-pressed={selecionando} aoPressionar={() => (selecionando ? sairSel() : setSelAtiva(true))} />
+    : <Botao variante="fantasma" neutro tamanho="pequeno" icone="check" className="lt-gatilho" aria-pressed={selecionando} aoPressionar={() => (selecionando ? sairSel() : setSelAtiva(true))}>{selecionando ? 'Cancelar' : 'Selecionar'}</Botao>);
+  const controles = <Controles larg={larg} e={e} mudar={mudarE} contagens={contagens} tarefas={tarefas} opc={opc} colunas={{ sel: cols, alternar: alternarCol }} extra={(add === 'barra' && podeCriar) || botaoSel ? (
+    <>
+      {botaoSel}
+      {add === 'barra' && podeCriar && (
+        <span className="geg-menu-ancora cr-ancora">
+          <BotaoNova celular={larg === 'celular'} aberto={criando} aoPressionar={() => setCriando(!criando)} />
+          {modo === 'pop' && criacao}
+        </span>
+      )}
+    </>
   ) : undefined} />;
   const detalhe = (
     <RecipienteDetalhe forma={forma} aberto={!!achada} fechar={fechar} rotulo={achada?.t.titulo ?? ''} ancora={ancora}>
@@ -329,7 +405,7 @@ function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, s
   );
   const recuo = prefs.status === 'compacto' && prefs.posCompacto === 'inicio' ? 52 : 22;
   return (
-    <div ref={raiz} className="tela" data-detalhe={achada ? forma : undefined} style={{ '--recuo-titulo': `${recuo}px` } as CSSProperties}>
+    <div ref={raiz} className="tela" data-lote={selecionando ? '' : undefined} data-detalhe={achada ? forma : undefined} style={{ '--recuo-titulo': `${recuo}px` } as CSSProperties}>
       <div className="tela-princ" data-pos={base ? 'base' : undefined}>
       {!base && controles}
       <div className="tela-lista">
@@ -338,16 +414,17 @@ function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, s
             {filtrado ? 'Nenhuma tarefa com esses filtros.' : 'Nenhuma tarefa aqui.'}
             {filtrado && <button type="button" onClick={() => mudarE({ filtros: SEM_FILTRO })}>Limpar filtros</button>}
           </p>
-        ) : <Lista blocos={blocos} c={{ larg, prefs, mudar: mudarT, abertos, alternar, data, abrir, aberta, nova, cols, abrirMenu, menuEm: menu?.id, subEm, subFim, addSub: acoes.addSub, fecharSub: () => setSubEm(null) }} />}
-        {fim && criacao}
+        ) : <Lista blocos={blocos} c={{ larg, prefs, mudar: mudarT, abertos, alternar, data, abrir, aberta, nova, cols, sel, selecionando, selHover, alternarSel, abrirMenu, menuEm: menu?.id, subEm, subFim, addSub: acoes.addSub, fecharSub: () => setSubEm(null) }} />}
+        {fim && !selecionando && criacao}
       </div>
       {base && controles}
       </div>
-      {celular && !fim && modo === 'folha' && !achada && criacao}
+      {celular && !fim && modo === 'folha' && !achada && !selecionando && criacao}
       {detalhe}
       {menu && alvoMenu && ancora && <MenuLinha alvo={menu} t={alvoMenu.t} mae={alvoMenu.mae} modo={modoMenu} ancora={ancora} acoes={acoesMenu} fechar={fecharMenu} />}
+      {selecionando && ancora && <BarraLote sel={lote} tarefas={tarefas} total={visiveis().length || total} celular={celular} base={base} ancora={ancora} ap={ap} todas={() => setSel(new Set(visiveis()))} sair={sairSel} />}
       {aviso && ancora && createPortal(
-        <div key={aviso.n} className="aviso-acao" role="status" data-base={base ? '' : undefined}>
+        <div key={aviso.n} className="aviso-acao" role="status" data-base={base ? '' : undefined} data-lote={selecionando ? '' : undefined}>
           <span>{aviso.texto}</span>
           {aviso.desfazer && <Botao variante="fantasma" tamanho="pequeno" aoPressionar={() => { aviso.desfazer!(); setAviso(null); }}>Desfazer</Botao>}
         </div>, ancora)}
@@ -381,8 +458,11 @@ export function App() {
   const extras: AcoesTela = {
     duplicar: (id) => { const a = acharTarefa(tarefas, id); if (!a) return undefined; const c = clonar(a.t); setTarefas((ts) => inserirApos(ts, id, c)); return c.id; },
     restaurar: (l) => setTarefas((ts) => reinserir(ts, l)),
+    substituir: (f) => setTarefas(f),
   };
   const [subFim, setSubFim] = useState(false);
+  const [selD, setSelD] = useState<SelD>('hover');
+  const [selC, setSelC] = useState<SelC>('menu');
   const [formaD, setFormaD] = useState<FormaDetalhe>('lateral');
   const formaC: FormaDetalheCel = 'pagina';
   const [posC, setPosC] = useState<PosControles>('topo');
@@ -397,13 +477,18 @@ export function App() {
     <GegProvider perfil={PERFIL} tema={tema} className="pagina">
       <div data-anim={prefs.anim}>
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela Tarefas · componente 8c · aprovado</p>
-        <h1>Ações na linha</h1>
+        <p className="sobre">GEG Tracker · tela Tarefas · componente 8d · em avaliação</p>
+        <h1>Seleção em lote</h1>
         <p>
-          O menu da tarefa, sem nada novo visível na linha: <b>clique com o botão direito</b> no computador (ou Shift+F10) e{' '}
-          <b>segure a tarefa</b> no celular. Planejar, adicionar subtarefa, duplicar, abrir e excluir (com desfazer).
+          Marque várias tarefas e mude todas de uma vez: planejar, status, prioridade, área, mover para outra tarefa-mãe ou
+          excluir, sempre com desfazer. Compare as formas de entrar na seleção.
         </p>
       </header>
+
+      <div className="opcoes-detalhe" role="group" aria-label="Seleção em lote">
+        <span className="pref"><b className="novo">Novo</b> Selecionar no computador <Segmentado rotulo="Selecionar no computador" valor={selD} aoMudar={(x) => setSelD(x as SelD)} opcoes={[{ valor: 'hover', rotulo: 'Caixa ao passar o mouse' }, { valor: 'botao', rotulo: 'Botão na barra' }]} /></span>
+        <span className="pref">Selecionar no celular <Segmentado rotulo="Selecionar no celular" valor={selC} aoMudar={(x) => setSelC(x as SelC)} opcoes={[{ valor: 'menu', rotulo: 'Segurar → Selecionar' }, { valor: 'botao', rotulo: 'Botão na barra' }]} /></span>
+      </div>
 
       <div className="opcoes-detalhe" role="group" aria-label="Menu da linha">
         <span className="pref"><b className="novo">Preferência</b> Subtarefa no fim da lista <Segmentado rotulo="Subtarefa no fim da lista" valor={subFim ? 'com' : 'sem'} aoMudar={(x) => setSubFim(x === 'com')} opcoes={[{ valor: 'com', rotulo: 'Com' }, { valor: 'sem', rotulo: 'Sem' }]} /></span>
@@ -445,6 +530,10 @@ export function App() {
       <section className="variante">
         <div className="variante-texto">
           <h2>O que cada opção faz</h2>
+          <p><b>Selecionar no computador</b> · <b>Caixa ao passar o mouse</b>: a caixa aparece no lugar do ícone da área; marcar uma liga a seleção. <b>Botão na barra</b>: “Selecionar” liga a seleção e mostra as caixas. Nos dois: Shift marca um intervalo, Ctrl/⌘+clique marca uma linha, e o menu do botão direito tem “Selecionar”.</p>
+          <p><b>Selecionar no celular</b> · <b>Segurar → Selecionar</b>: segure a tarefa e escolha “Selecionar” no menu. <b>Botão na barra</b>: o ✓ na barra liga a seleção. Selecionando, tocar numa linha marca ou desmarca.</p>
+          <p><b>Ações em lote</b> · a barra embaixo mostra quantas estão marcadas, “Todas” e as ações. Tarefa com subtarefas segue as subtarefas no status; subtarefa segue a área da tarefa-mãe; tarefa com subtarefas não vira subtarefa (são só dois níveis). Ao mover, a subtarefa passa a ter a área da nova mãe. Esc ou ✕ sai da seleção.</p>
+          <p><b>Sem reordenar</b> · as subtarefas seguem a mesma ordem da lista (prioridade, prazo ou antiguidade).</p>
           <p><b>Menu no computador</b> · lista com <b>Planejar ▸</b> numa linha só; as opções abrem num submenu ao lado (seta para a direita também abre).</p>
           <p><b>Menu no celular</b> · abre junto da tarefa, logo abaixo dela (acima, se não couber); a tarefa se destaca e o resto escurece. <b>Planejar</b> troca o conteúdo do menu no lugar, com voltar.</p>
           <p><b>Colunas (computador)</b> · as de hoje ficam por padrão; em <b>Ordenar → Colunas</b> dá para ligar Área, Objetivo, Tempo, Planejada e Prazo (sempre), ou desligar o Progresso.</p>
@@ -461,11 +550,11 @@ export function App() {
         <div className="molduras">
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
-            <div className="moldura moldura--celular"><div className="rolagem"><Tela key={formaC} larg="celular" opc={opcC} prefs={prefs} tarefas={tarefas} acoes={acoes} extras={extras} forma={formaC} add={addC} subFim={subFim} /></div></div>
+            <div className="moldura moldura--celular"><div className="rolagem"><Tela key={formaC} larg="celular" opc={opcC} prefs={prefs} tarefas={tarefas} acoes={acoes} extras={extras} forma={formaC} add={addC} subFim={subFim} selD={selD} selC={selC} /></div></div>
           </figure>
           <figure>
             <figcaption>Desktop</figcaption>
-            <div className="moldura moldura--desktop"><Tela key={formaD} larg="desktop" opc={opc} prefs={prefs} tarefas={tarefas} acoes={acoes} extras={extras} forma={formaD} add={addD} subFim={subFim} /></div>
+            <div className="moldura moldura--desktop"><Tela key={formaD} larg="desktop" opc={opc} prefs={prefs} tarefas={tarefas} acoes={acoes} extras={extras} forma={formaD} add={addD} subFim={subFim} selD={selD} selC={selC} /></div>
           </figure>
         </div>
       </section>
