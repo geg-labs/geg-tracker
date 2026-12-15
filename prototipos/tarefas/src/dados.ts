@@ -11,13 +11,35 @@ export type Plano = { dia: number } | { semana: number };
 export interface Tarefa {
   id: string; titulo: string; area: string; prio: Prioridade; status: Status; objetivo?: string; filhos?: Tarefa[];
   /** Dias a partir de hoje (negativo = atrasada). */ prazo?: number;
-  rapida?: boolean; /** Estimativa em minutos. */ min?: number;
+  rapida?: boolean; /** Estimativa, guardada como foi escrita (número + unidade), sem converter. */ tempo?: Duracao;
   /** Dias desde a criação (tempo de pendência, sempre derivado). */ criada?: number;
   /** Há quantos dias foi concluída ou cancelada. */ fechada?: number;
   /** Notas livres (description). */ descricao?: string;
   /** Planejamento: um dia (relativo a hoje) ou uma semana (0 = esta, 1 = próxima). Definir um limpa o outro. */ plano?: Plano;
   /** Data alvo (target_date), na tela "Ideal até": discreta, só no detalhe. Dias a partir de hoje. */ alvo?: number;
   /** Notas com modelo (proposta): cada bloco tem um tipo que muda o ícone e o tom. */ notas?: Nota[];
+}
+export type Unidade = 'min' | 'h' | 'd' | 'sem' | 'mes';
+export interface Duracao { n: number; un: Unidade }
+export const UNIDADES: { un: Unidade; curto: string; um: string; varios: string }[] = [
+  { un: 'min', curto: 'min', um: 'min', varios: 'min' },
+  { un: 'h', curto: 'h', um: 'h', varios: 'h' },
+  { un: 'd', curto: 'dias', um: 'dia', varios: 'dias' },
+  { un: 'sem', curto: 'sem', um: 'semana', varios: 'semanas' },
+  { un: 'mes', curto: 'meses', um: 'mês', varios: 'meses' },
+];
+/** "45 min", "2 h", "1 dia", "3 semanas", "2 meses". */
+export function rotuloTempo(d: Duracao): string {
+  const u = UNIDADES.find((x) => x.un === d.un)!;
+  return `${d.n} ${d.n === 1 ? u.um : u.varios}`;
+}
+/** Rápida: marcada à mão, ou estimativa em minutos ou horas que some até o limite (15 min). Dias, semanas e meses
+nunca são rápidos: não se convertem (1 dia pode ser de trabalho ou corrido). Ex.: 10 min → sim; 1 h → não; 1 dia → não. */
+export function ehRapida(t: { rapida?: boolean; tempo?: Duracao }, limite = 15): boolean {
+  if (t.rapida) return true;
+  if (!t.tempo) return false;
+  const min = t.tempo.un === 'min' ? t.tempo.n : t.tempo.un === 'h' ? t.tempo.n * 60 : Infinity;
+  return min <= limite;
 }
 export type TipoNota = 'nota' | 'lembrete' | 'ideia' | 'duvida' | 'link';
 export interface Nota { id: string; tipo: TipoNota; texto: string }
@@ -52,6 +74,9 @@ export const AREAS: Area[] = [
   { id: 'estudos', nome: 'Estudos', cor: 'purple', icone: 'book' },
   { id: 'projetos', nome: 'Projetos', cor: 'pink', icone: 'img' },
 ];
+
+/** Tarefa sem área: tom cinza e ícone de etiqueta (a área é opcional). */
+export const SEM_AREA: Area = { id: '', nome: 'Sem área', cor: 'gray', icone: 'tag' };
 
 let n = 0;
 const T = (titulo: string, area: string, prio: Prioridade, status: Status, extra: { objetivo?: string; filhos?: Tarefa[] } = {}): Tarefa => ({ id: `t${++n}`, titulo, area, prio, status, ...extra });
@@ -105,30 +130,30 @@ const EXTRA: Record<string, Partial<Tarefa>> = {
   'Escolher fornecedor das flores': { prazo: 5, criada: 20 },
   'Comprar aliança': { criada: 40, fechada: 2 },
   'Revisar planilha de gastos fixos e cortar assinaturas que não uso mais': { prazo: -2, criada: 15, plano: { dia: 0 } },
-  'Aportar no tesouro': { prazo: 0, rapida: true, min: 10, criada: 3, plano: { dia: 0 } },
+  'Aportar no tesouro': { prazo: 0, rapida: true, tempo: { n: 10, un: 'min' }, criada: 3, plano: { dia: 0 } },
   'Definir organização do futuro': { criada: 60 },
-  'Fazer vídeo para futura filha': { criada: 90 },
-  'Pensar sobre tópicos pra falar com pai': { min: 15, criada: 12 },
+  'Fazer vídeo para futura filha': { criada: 90, tempo: { n: 2, un: 'h' } },
+  'Pensar sobre tópicos pra falar com pai': { tempo: { n: 15, un: 'min' }, criada: 12 },
   'Atualizar currículo': { criada: 25, fechada: 0 },
-  'Pesquisar sobre morar fora': { criada: 120 },
+  'Pesquisar sobre morar fora': { criada: 120, tempo: { n: 2, un: 'sem' } },
   'Gravar aula 3 do curso': { prazo: 3, criada: 10, plano: { dia: 2 }, descricao: 'Aula sobre organização do ambiente. Gravar com a câmera nova.' },
-  'Montar página de vendas': { prazo: 12, criada: 8 },
+  'Montar página de vendas': { prazo: 12, criada: 8, tempo: { n: 3, un: 'd' } },
   'Conversar com gestor sobre plano de carreira': { prazo: 6, criada: 14, plano: { semana: 1 } },
   'Ensaiar o que vou falar': { prazo: 9, criada: 5 },
   'Organizar notion da transmissão': { criada: 45 },
-  'Agendar check-up anual': { prazo: -5, rapida: true, min: 10, criada: 70 },
-  'Ler capítulo 4 de Clean Architecture': { min: 40, criada: 6 },
+  'Agendar check-up anual': { prazo: -5, rapida: true, tempo: { n: 10, un: 'min' }, criada: 70 },
+  'Ler capítulo 4 de Clean Architecture': { tempo: { n: 40, un: 'min' }, criada: 6 },
   'Organizar drive': { criada: 100, fechada: 4 },
-  'Configurar pagamento': { prazo: 1, min: 30, criada: 7 },
+  'Configurar pagamento': { prazo: 1, tempo: { n: 30, un: 'min' }, criada: 7 },
   'Preparar a mudança de quarto': { prazo: 20, criada: 16 },
-  'Limpar armazenamento do computador': { rapida: true, min: 15, criada: 33 },
-  'Trocar senhas antigas': { min: 25, criada: 50 },
+  'Limpar armazenamento do computador': { rapida: true, tempo: { n: 15, un: 'min' }, criada: 33 },
+  'Trocar senhas antigas': { tempo: { n: 25, un: 'min' }, criada: 50 },
   'Pagar fatura do cartão': { criada: 9, fechada: 1 },
   'Marcar dentista': { rapida: true, criada: 18, fechada: 6 },
   'Listar todas as assinaturas': { fechada: 3 },
   'Cancelar streaming duplicado': { rapida: true, fechada: 1 },
   'Escrever roteiro': { fechada: 5 },
-  'Comprar caixas': { rapida: true, min: 10 },
+  'Comprar caixas': { rapida: true, tempo: { n: 10, un: 'min' } },
 };
 for (const t of TAREFAS) {
   Object.assign(t, EXTRA[t.titulo]);

@@ -5,7 +5,7 @@ import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type CSSPrope
 import { createPortal } from 'react-dom';
 import { BotaoIcone, Dica, Icone, Menu, Segmentado, useGeg } from '@geg-labs/react';
 import type { NomeIcone } from '@geg-labs/core';
-import { AREAS, progDe, statusDe, type Nota, type Plano, type Prioridade, type Status, type Tarefa, type TipoNota } from './dados';
+import { AREAS, SEM_AREA, UNIDADES, ehRapida, progDe, rotuloTempo, statusDe, type Duracao, type Unidade, type Nota, type Plano, type Prioridade, type Status, type Tarefa, type TipoNota } from './dados';
 import { tonsDaArea } from './areas';
 import { Pilula, STATUS, SeletorStatus, pendente } from './status';
 import { IndicadorPrio, NIVEIS, tonsPrio } from './prioridade';
@@ -18,6 +18,7 @@ export type FormaDetalhe = 'lateral' | 'dialogo';
 export type FormaDetalheCel = 'pagina';
 export type Acoes = {
   mudar: (id: string, campo: Partial<Tarefa>) => void;
+  criar: (t: Tarefa) => void;
   addSub: (paiId: string, titulo: string) => void;
   excluir: (id: string) => void;
 };
@@ -31,10 +32,10 @@ export function acharTarefa(ts: Tarefa[], id: string): { t: Tarefa; mae?: Tarefa
   }
   return undefined;
 }
-/** Muda uma tarefa. Trocar a área da tarefa-mãe leva as subtarefas junto (elas não têm área própria na tela). */
+/** Muda uma tarefa. Trocar a área da tarefa-mãe leva as subtarefas junto (decisão do usuário; DOMAIN §8). */
 export const aplicar = (ts: Tarefa[], id: string, campo: Partial<Tarefa>): Tarefa[] =>
   ts.map((t) => (t.id === id
-    ? { ...t, ...campo, ...(campo.area && t.filhos ? { filhos: t.filhos.map((f) => ({ ...f, area: campo.area! })) } : {}) }
+    ? { ...t, ...campo, ...(campo.area !== undefined && t.filhos ? { filhos: t.filhos.map((f) => ({ ...f, area: campo.area as string })) } : {}) }
     : t.filhos ? { ...t, filhos: aplicar(t.filhos, id, campo) } : t));
 export const remover = (ts: Tarefa[], id: string): Tarefa[] =>
   ts.filter((t) => t.id !== id).map((t) => (t.filhos ? { ...t, filhos: remover(t.filhos, id) } : t));
@@ -79,6 +80,37 @@ function OpsDia({ atalhos, valor, aoMudar, rotuloSem, fechar }: { atalhos: { r: 
   );
 }
 
+/** Opções de Tempo: marcar como rápida e quanto leva (número + unidade, guardado como foi escrito), com atalhos.
+Usado no detalhe e na criação rápida. */
+const ATALHOS_TEMPO: Duracao[] = [{ n: 15, un: 'min' }, { n: 30, un: 'min' }, { n: 1, un: 'h' }, { n: 2, un: 'h' }, { n: 1, un: 'd' }, { n: 1, un: 'sem' }];
+export function OpsTempo({ tempo, rapida, aoMudar }: { tempo?: Duracao; rapida: boolean; aoMudar: (c: { tempo?: Duracao; rapida?: boolean }) => void }) {
+  const [n, setN] = useState(tempo ? String(tempo.n) : '');
+  const [un, setUn] = useState<Unidade>(tempo?.un ?? 'min');
+  useEffect(() => { setN(tempo ? String(tempo.n) : ''); if (tempo) setUn(tempo.un); }, [tempo]);
+  const salvar = (v: string, u: Unidade) => { const x = Number(v.replace(',', '.')); aoMudar({ tempo: v && x > 0 ? { n: x, un: u } : undefined }); };
+  const igual = (a: Duracao) => !!tempo && a.n === tempo.n && a.un === tempo.un;
+  return (
+    <>
+      <Grupo><Op inicio={<Icone nome="timer" tamanho={16} />} rotulo="Marcar como rápida" marcado={rapida} aoPressionar={() => aoMudar({ rapida: !rapida })} /></Grupo>
+      <Grupo titulo="Quanto tempo leva">
+        <div className="dp-dur">
+          <input className="dp-dur-n" type="number" inputMode="decimal" min={0} step="any" value={n} placeholder="0" aria-label="Quanto tempo leva"
+            onChange={(e) => setN(e.target.value)} onBlur={() => salvar(n, un)} onKeyDown={(e) => { if (e.key === 'Enter') salvar(n, un); }} />
+          <Segmentado rotulo="Unidade" valor={un} aoMudar={(x) => { setUn(x as Unidade); if (n) salvar(n, x as Unidade); }}
+            opcoes={UNIDADES.map((u) => ({ valor: u.un, rotulo: u.curto }))} />
+        </div>
+        <div className="dp-dur-atalhos">
+          {ATALHOS_TEMPO.map((a) => (
+            <button key={`${a.n}${a.un}`} type="button" className="dp-dur-at" aria-pressed={igual(a)} onClick={() => aoMudar({ tempo: a })}>{rotuloTempo(a)}</button>
+          ))}
+        </div>
+        <span className="grp-nota">Até 15 min entra em Rápidas. Dias, semanas e meses ficam como você escreveu.</span>
+      </Grupo>
+      {tempo && <Grupo><Op radio inicio={<Icone nome="x" tamanho={16} />} rotulo="Sem estimativa" aoPressionar={() => aoMudar({ tempo: undefined })} /></Grupo>}
+    </>
+  );
+}
+
 /** Título que cresce com o texto; Enter confirma. */
 function Titulo({ valor, aoMudar }: { valor: string; aoMudar: (v: string) => void }) {
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -105,11 +137,11 @@ function NovaSub({ aoCriar }: { aoCriar: (t: string) => void }) {
 }
 
 /* ------------------------------------------------------------------ peças */
-type Ops = ReactNode | ((fechar: () => void) => ReactNode);
-type IdProp = 'status' | 'prio' | 'area' | 'objetivo' | 'plano' | 'prazo' | 'tempo' | 'alvo';
+export type Ops = ReactNode | ((fechar: () => void) => ReactNode);
+export type IdProp = 'status' | 'prio' | 'area' | 'objetivo' | 'plano' | 'prazo' | 'tempo' | 'alvo';
 /** Uma propriedade, desenhada como bloco. `fixo`: motivo de não se editar aqui.
 `herdado`: o valor mostrado vem da tarefa-mãe (a subtarefa não tem um próprio). */
-interface D { id: IdProp; icone: NomeIcone; rotulo: string; vazio: boolean; valor: ReactNode; texto: string; fixo?: string; herdado?: boolean; ops?: Ops; largura?: number }
+export interface D { id: IdProp; icone: NomeIcone; rotulo: string; vazio: boolean; valor: ReactNode; texto: string; fixo?: string; herdado?: boolean; ops?: Ops; largura?: number }
 type Ctx = { celular: boolean };
 
 /** Gatilho de uma propriedade (bloco ou botão "+"). */
@@ -228,23 +260,21 @@ function Notas({ notas, aoMudar }: { notas: Nota[]; aoMudar: (n: Nota[]) => void
 }
 
 /* ------------------------------------------------------------------ conteúdo do detalhe */
-export function Detalhe({ t, mae, tarefas, acoes, abrir, fechar, celular, forma, cor }: {
-  t: Tarefa; mae?: Tarefa; tarefas: Tarefa[]; acoes: Acoes; abrir: (id: string) => void; fechar: () => void; celular: boolean; forma: string; cor: string;
-}) {
+/** Propriedades de uma tarefa (status, prioridade, quando, onde) com as opções de cada uma. Usado no detalhe e,
+sobre um rascunho, na criação rápida. */
+export function useProps(t: Tarefa, mae: Tarefa | undefined, tarefas: Tarefa[], m: (campo: Partial<Tarefa>) => void) {
   const { modo, tema } = useGeg();
   const tons = useTons();
   const sup = tema.cores.superficie;
-  const area = AREAS.find((a) => a.id === t.area)!;
+  const area = AREAS.find((a) => a.id === t.area) ?? SEM_AREA;
   const ta = tonsDaArea(area.cor, modo, sup);
   const s = statusDe(t);
   const temFilhos = !!t.filhos?.length;
   const prog = progDe(t);
-  const m = (campo: Partial<Tarefa>) => acoes.mudar(t.id, campo);
   const objetivos = [...new Map(tarefas.filter((x) => x.objetivo).map((x) => [x.objetivo!, { titulo: x.objetivo!, area: AREAS.find((a) => a.id === x.area)! }])).values()];
   const objetivo = t.objetivo ?? mae?.objetivo;
   const objArea = objetivos.find((o) => o.titulo === objetivo)?.area ?? area;
-  const c: Ctx = { celular };
-  const rapida = !!t.rapida || (t.min != null && t.min <= 15);
+  const rapida = ehRapida(t);
   const prio = t.prio ?? mae?.prio ?? null;
   const prazo = t.prazo ?? mae?.prazo;
   const rotStatus = STATUS.find((x) => x.v === s)!.rotulo;
@@ -289,26 +319,16 @@ export function Detalhe({ t, mae, tarefas, acoes, abrir, fechar, celular, forma,
       ops: (f) => <OpsDia valor={t.prazo} fechar={f} rotuloSem="Sem prazo" aoMudar={(d) => m({ prazo: d })} atalhos={[{ r: 'Hoje', d: 0, i: 'sun' }, { r: 'Amanhã', d: 1, i: 'chev' }, { r: 'Sexta', d: 4, i: 'cal' }, { r: 'Em uma semana', d: 7, i: 'cal' }]} />,
     },
     {
-      id: 'tempo', icone: 'timer', rotulo: 'Tempo', vazio: !t.rapida && t.min == null, texto: [rapida && 'Rápida', t.min != null && `${t.min} min`].filter(Boolean).join(', '),
-      valor: <span className="dp-tempo">{t.min != null && <span>{t.min} min</span>}{rapida && <span className="dp-rapida">Rápida</span>}</span>,
-      ops: (
-        <>
-          <Grupo><Op inicio={<Icone nome="timer" tamanho={16} />} rotulo="Marcar como rápida" marcado={!!t.rapida} aoPressionar={() => m({ rapida: !t.rapida })} /></Grupo>
-          <Grupo titulo="Quanto tempo leva">
-            <div className="dp-seg">
-              <Segmentado rotulo="Estimativa" valor={t.min == null ? '–' : String(t.min)} aoMudar={(x) => m({ min: x === '–' ? undefined : Number(x) })}
-                opcoes={['–', '5', '10', '15', '30', '60'].map((x) => ({ valor: x, rotulo: x }))} />
-            </div>
-            <span className="grp-nota">Minutos. Até 15 entra em Rápidas.</span>
-          </Grupo>
-        </>
-      ),
+      id: 'tempo', icone: 'timer', rotulo: 'Tempo', largura: 344, vazio: !t.rapida && !t.tempo, texto: [rapida && 'Rápida', t.tempo && rotuloTempo(t.tempo)].filter(Boolean).join(', '),
+      valor: <span className="dp-tempo">{t.tempo && <span>{rotuloTempo(t.tempo)}</span>}{rapida && <span className="dp-rapida">Rápida</span>}</span>,
+      ops: <OpsTempo tempo={t.tempo} rapida={!!t.rapida} aoMudar={m} />,
     },
     {
-      id: 'area', icone: 'tag', rotulo: 'Área', vazio: false, texto: area.nome,
+      id: 'area', icone: 'tag', rotulo: 'Área', vazio: !t.area, texto: area.nome,
       valor: <><IcArea a={area} /><span style={{ color: ta.texto }}>{area.nome}</span></>,
       fixo: mae ? 'Subtarefas ficam na área da tarefa-mãe. Para trocar, mude a área dela.' : undefined,
-      ops: (f) => <Grupo>{AREAS.map((a) => <Op key={a.id} radio tom={tons.area(a)} inicio={<IcArea a={a} />} rotulo={a.nome} marcado={t.area === a.id} aoPressionar={() => { m({ area: a.id }); f(); }} />)}</Grupo>,
+      ops: (f) => <><Grupo>{AREAS.map((a) => <Op key={a.id} radio tom={tons.area(a)} inicio={<IcArea a={a} />} rotulo={a.nome} marcado={t.area === a.id} aoPressionar={() => { m({ area: a.id }); f(); }} />)}</Grupo>
+        <Grupo><Op radio inicio={<span className="ic-vazio" />} rotulo="Sem área" marcado={!t.area} aoPressionar={() => { m({ area: '' }); f(); }} /></Grupo></>,
     },
     {
       id: 'objetivo', icone: 'star', rotulo: 'Objetivo do mês', vazio: !objetivo, texto: objetivo ?? '', largura: 300,
@@ -332,6 +352,15 @@ export function Detalhe({ t, mae, tarefas, acoes, abrir, fechar, celular, forma,
       </>
     ),
   };
+  return { por, alvo, area, ta, prog, temFilhos };
+}
+
+export function Detalhe({ t, mae, tarefas, acoes, abrir, fechar, celular, forma, cor }: {
+  t: Tarefa; mae?: Tarefa; tarefas: Tarefa[]; acoes: Acoes; abrir: (id: string) => void; fechar: () => void; celular: boolean; forma: string; cor: string;
+}) {
+  const m = (campo: Partial<Tarefa>) => acoes.mudar(t.id, campo);
+  const c: Ctx = { celular };
+  const { por, alvo, area, ta, prog, temFilhos } = useProps(t, mae, tarefas, m);
   const notas = t.notas ?? (t.descricao ? [{ id: `${t.id}-d`, tipo: 'nota' as TipoNota, texto: t.descricao }] : []);
   const fechavel = forma !== 'pagina';
 

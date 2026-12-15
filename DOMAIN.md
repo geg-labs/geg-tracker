@@ -351,3 +351,16 @@ Vinculada a jan.
   Exemplos: (`done`, `done`, `todo`) → `doing`; (`done`, `cancelled`) → `done`; (`paused`, `todo`) → `paused`;
   (`todo`, `todo`) → `todo`. Não implementado; ganha teste quando entrar no modelo. Objetivos mensais não
   aparecem como linha na tela Tarefas, então a dúvida sobre o status do objetivo saiu de lá.
+- **Área da subtarefa (decisão do usuário, TAREFAS.md)**: a subtarefa fica na área da tarefa-mãe; trocar a área
+  da mãe leva as subtarefas junto. A área é opcional ("Sem área"). Ex.: mãe em Finanças com 3 subtarefas → mudar
+  para Organização deixa as 4 em Organização. Não implementado; ganha teste quando entrar no modelo.
+- **Estimativa com unidade (decisão do usuário, TAREFAS.md §9)**: número + unidade (minuto, hora, dia, semana,
+  mês), guardados como escritos, sem conversão ("1 dia" pode ser de trabalho ou corrido). Rápida = marcada à mão
+  **ou** estimativa em minutos/horas que some até o limite (inicial 15 min); dia, semana e mês nunca contam como
+  rápida. Ex.: 10 min → rápida; 15 min → rápida; 1 h → não; 0,25 h → rápida; 1 dia → não.
+- **Criação rápida herda o contexto (proposta, TAREFAS.md §8, 8b)**: um único valor filtrado de área,
+  objetivo, prioridade ou status pendente vira propriedade da tarefa nova; em Rápidas nasce rápida; em Prazos
+  exige prazo; em Principais sem prioridade filtrada nasce com o nível mais brando dos configurados. Ex.:
+  Principais com níveis {0, 1} e filtro de área Saúde → área Saúde, prioridade 1. Filtro de área {Saúde,
+  Estudos} → área vazia (mais de um valor não herda). A tarefa criada continua visível até trocar de
+  visualização, mesmo que os filtros a escondam.

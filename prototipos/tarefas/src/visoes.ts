@@ -1,5 +1,5 @@
 /* Regras das visualizações, filtros, ordenação e modos (TAREFAS §4 e §5). Puro: sem React. */
-import { statusDe, type Status, type Tarefa } from './dados';
+import { ehRapida, statusDe, type Status, type Tarefa } from './dados';
 import { pendente } from './status';
 
 export type Visao = 'principais' | 'todas' | 'rapidas' | 'prazos' | 'concluidas';
@@ -47,7 +47,7 @@ const ef = (t: Tarefa, mae?: Tarefa) => ({
 });
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-export interface Entrada { visao: Visao; filtros: Filtros; ordem: Ordem; modo: Modo; cfg: ConfigPrincipais; /** Concluídas nesta visita: continuam na lista até trocar de visualização. */ recentes: Set<string> }
+export interface Entrada { visao: Visao; filtros: Filtros; ordem: Ordem; modo: Modo; cfg: ConfigPrincipais; /** Concluídas nesta visita: continuam na lista até trocar de visualização. */ recentes: Set<string>; /** Criadas nesta visita: aparecem mesmo que um filtro as esconda. */ novas?: Set<string> }
 
 export function montar(tarefas: Tarefa[], e: Entrada): { blocos: Bloco[]; total: number } {
   const { visao, filtros: f, cfg, recentes } = e;
@@ -59,7 +59,7 @@ export function montar(tarefas: Tarefa[], e: Entrada): { blocos: Bloco[]; total:
       case 'principais':
         return pend(t) && ((x.prio != null && cfg.niveis.includes(x.prio)) || (x.prazo != null && x.prazo <= cfg.dias));
       case 'todas': return pend(t);
-      case 'rapidas': return pend(t) && (!!t.rapida || (t.min != null && t.min <= cfg.limiteRapida));
+      case 'rapidas': return pend(t) && ehRapida(t, cfg.limiteRapida);
       case 'prazos': return pend(t) && x.prazo != null;
       case 'concluidas': {
         const s = statusDe(t);
@@ -77,7 +77,7 @@ export function montar(tarefas: Tarefa[], e: Entrada): { blocos: Bloco[]; total:
     if (f.prioritarias && !(x.prio != null && cfg.niveis.includes(x.prio))) return false;
     return true;
   };
-  const ok = (t: Tarefa, mae?: Tarefa) => naVisao(t, mae) && passa(t, mae);
+  const ok = (t: Tarefa, mae?: Tarefa) => (!!e.novas?.has(t.id) && pendente(statusDe(t))) || (naVisao(t, mae) && passa(t, mae));
 
   let linhas: Linha[] = [];
   if (e.modo === 'plana') {
@@ -134,3 +134,21 @@ export function rotuloPrazo(d: number): string {
   return d <= 6 ? `${DIAS[x.getDay()]}, ${x.getDate()}` : `${x.getDate()} ${MESES[x.getMonth()]}`;
 }
 export const rotuloFechada = (d: number) => (d === 0 ? 'Hoje' : d === 1 ? 'Ontem' : `Há ${d} dias`);
+
+/** Criação rápida: o que a tarefa nova herda da visualização e dos filtros ativos (TAREFAS §8, 8b).
+Um único valor filtrado vira a propriedade (área, objetivo, prioridade, status pendente). Em Rápidas nasce rápida; em
+Prazos pede o prazo; em Principais, sem prioridade filtrada, nasce com o nível mais brando da configuração, para
+aparecer na lista em que foi criada. Concluídas não cria. */
+export interface Heranca { campos: Partial<Tarefa>; pedePrazo: boolean; origem: string[] }
+export function herdar(e: { visao: Visao; filtros: Filtros; cfg: ConfigPrincipais }): Heranca {
+  const f = e.filtros;
+  const campos: Partial<Tarefa> = {};
+  const origem: string[] = [];
+  if (f.areas.length === 1) { campos.area = f.areas[0]; origem.push('área'); }
+  if (f.objetivos.length === 1 && f.objetivos[0]) { campos.objetivo = f.objetivos[0]; origem.push('objetivo'); }
+  if (f.prios.length === 1) { campos.prio = f.prios[0] === 'vazia' ? null : (Number(f.prios[0]) as 0); origem.push('prioridade'); }
+  else if (f.prioritarias || e.visao === 'principais') { campos.prio = Math.max(...e.cfg.niveis) as 0; origem.push('prioridade'); }
+  if (f.status.length === 1 && pendente(f.status[0])) { campos.status = f.status[0]; origem.push('status'); }
+  if (e.visao === 'rapidas') { campos.rapida = true; origem.push('rápida'); }
+  return { campos, pedePrazo: e.visao === 'prazos', origem };
+}

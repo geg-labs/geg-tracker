@@ -432,7 +432,7 @@ function OpsVisao({ e, mudar, contagens, fechar }: { e: EstadoControles; mudar: 
 }
 
 /* ------------------------------------------------------------------ barra */
-export function Controles({ larg, e, mudar, contagens, tarefas, opc }: { larg: 'celular' | 'desktop'; e: EstadoControles; mudar: MudarControles; contagens: Record<Visao, number>; tarefas: Tarefa[]; opc: OpcoesInteracao }) {
+export function Controles({ larg, e, mudar, contagens, tarefas, opc, extra }: { larg: 'celular' | 'desktop'; e: EstadoControles; mudar: MudarControles; contagens: Record<Visao, number>; tarefas: Tarefa[]; opc: OpcoesInteracao; extra?: ReactNode }) {
   const f = e.filtros;
   const mf = (filtros: Filtros) => mudar({ filtros });
   const objetivos = [...new Map(tarefas.filter((t) => t.objetivo).map((t) => [t.objetivo!, { titulo: t.objetivo!, area: AREAS.find((a) => a.id === t.area)! }])).values()];
@@ -477,6 +477,7 @@ export function Controles({ larg, e, mudar, contagens, tarefas, opc }: { larg: '
             <Busca valor={f.busca} aoMudar={(busca) => mf({ ...f, busca })} celular direita={0} />
             {filtro}
             {ordem}
+            {extra}
           </span>
         </div>
         {opc.seletor === 'abas' && <Abas rotulo="Visualização" abas={VISOES} valor={e.visao} aoMudar={(v) => mudar({ visao: v as Visao })} className="ctl-abas" />}
@@ -493,6 +494,7 @@ export function Controles({ larg, e, mudar, contagens, tarefas, opc }: { larg: '
           <Busca valor={f.busca} aoMudar={(busca) => mf({ ...f, busca })} direita={direita} />
           {filtro}
           {ordem}
+          {extra}
         </span>
       </div>
       {n > 0 && <FiltrosAtivos {...pf} />}

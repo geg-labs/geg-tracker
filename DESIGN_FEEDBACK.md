@@ -543,6 +543,18 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   em `prototipos/tarefas/src/encaixe.ts`. No `Menu`: recuo interno (`padding: 6px`) e item com raio concêntrico
   (raio do menu − recuo), como as linhas de opção dos painéis.
 
+## 39. Botão flutuante e chip de propriedade
+
+- **Tipo**: componentes novos (`BotaoFlutuante`, `Chip`) · **Prioridade**: P2 · **Reuso**: criar em qualquer lista
+  no celular; propriedades compactas em formulários rápidos.
+- **Problema**: o DS não tem botão flutuante (ação principal no canto, perto do polegar) nem chip de valor
+  (ícone + texto, vazio tracejado, "preenchido automaticamente" em tom da marca). A criação rápida do tracker
+  desenha os dois localmente (`.cr-fab`, `.cr-chip` em `prototipos/tarefas/src`).
+- **Proposta**: `BotaoFlutuante` com tamanhos `normal` (54 px, quadrado arredondado, cor da marca) e `discreto`
+  (40 px, redondo, superfície), posição que respeita barras inferiores. `Chip` com estados vazio (contorno
+  tracejado), definido, sugerido (fundo `primaria-suave`) e pedido (contorno tracejado na cor da marca), abrindo
+  um `Menu`/painel.
+
 ## O que o DS já resolveu bem (validação)
 
 - `tabelas.divisorias: 'zebra'` e `tabelas.cabecalho: 'destacado'` cobrem a planilha do H3 sem
@@ -585,3 +597,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-15 | Detalhe da tarefa (8a, rodada 2): proposta 37 (dica com largura máxima e valor travado). |
 | 2026-12-15 | Detalhe da tarefa (8a, rodada 3): proposta 38 (posicionamento com colisão e item de menu com recuo). |
 | 2026-12-15 | Detalhe da tarefa (8a) aprovado: proposta 37 com cadeado (travado) e ramo pequeno (herdado). |
+| 2026-12-15 | Criação rápida (8b, rodada 1): proposta 39 (botão flutuante e chip de propriedade). |
