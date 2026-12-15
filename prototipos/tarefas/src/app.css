@@ -489,3 +489,19 @@ details.prefs[open] { display: flex; }
 .dp-herdado > :first-child { opacity: .6; }
 .dp-herdado small { font-size: 12px; font-weight: 500; color: var(--geg-texto-2); }
 .dp-btn > .dp-herdado { white-space: normal; flex-wrap: wrap; row-gap: 2px; }
+
+/* ---------------------------------------------------------------- uso com uma mão: controles embaixo e folhas do lado dos botões */
+.opcoes-uma-mao { margin-top: -4px; }
+.novo { font-size: 11px; font-weight: 700; color: var(--geg-primaria-texto); background: var(--geg-neutro-tonal); border-radius: 999px; padding: 1px 7px; margin-right: 4px; }
+.moldura--celular .rolagem { display: flex; flex-direction: column; }
+.moldura--celular .tela { flex: 1 0 auto; }
+.rolagem:has(.tela-princ[data-pos=base]) { padding-bottom: 0; }
+.tela-princ[data-pos=base] { grid-template-rows: minmax(0, 1fr) auto; }
+.ctl--celular[data-pos=base] { top: auto; bottom: 0; padding: 2px 0 10px; margin-top: 6px; box-shadow: 0 -1px 0 var(--geg-contorno); }
+.ctl--celular[data-pos=base]::before { content: ''; position: absolute; inset: 0 -10px; background: inherit; box-shadow: inherit; z-index: -1; }
+.ctl--celular[data-pos=base] .ativos { order: -1; padding-top: 6px; }
+/* folha que desce do topo (quando os botões estão em cima) */
+.folha--cima { top: 0; bottom: auto; padding: 6px 0 0; border-radius: 0 0 18px 18px; box-shadow: 0 8px 30px rgb(0 0 0 / .25); }
+.folha--cima .folha-alca { margin: 6px auto 8px; }
+[data-anim=origem] .folha--cima { animation-name: a-folha-cima; }
+@keyframes a-folha-cima { from { transform: translateY(-100%); } }
