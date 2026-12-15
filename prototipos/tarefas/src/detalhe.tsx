@@ -46,9 +46,9 @@ export const adicionarSub = (ts: Tarefa[], paiId: string, titulo: string): Taref
 /* ------------------------------------------------------------------ datas (relativas a hoje, 14/12/2026) */
 const pad = (n: number) => String(n).padStart(2, '0');
 const diaDe = (d: number) => { const x = new Date(HOJE); x.setDate(x.getDate() + d); return x; };
-const iso = (d: number) => { const x = diaDe(d); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
-const deIso = (s: string) => Math.round((new Date(`${s}T00:00`).getTime() - HOJE.getTime()) / 864e5);
-const dataCurta = (d: number) => { const x = diaDe(d); return `${DIAS[x.getDay()]}, ${x.getDate()} ${MESES[x.getMonth()]}`; };
+export const iso = (d: number) => { const x = diaDe(d); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
+export const deIso = (s: string) => Math.round((new Date(`${s}T00:00`).getTime() - HOJE.getTime()) / 864e5);
+export const dataCurta = (d: number) => { const x = diaDe(d); return `${DIAS[x.getDay()]}, ${x.getDate()} ${MESES[x.getMonth()]}`; };
 /** Rótulo relativo e, quando ele não diz o dia, a data ao lado. */
 function Dia({ d, tom }: { d: number; tom?: boolean }) {
   const r = rotuloPrazo(d);

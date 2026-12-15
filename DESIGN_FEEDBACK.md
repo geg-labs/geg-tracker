@@ -557,6 +557,20 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   aparece como definido). Falta também um **interruptor** (`Interruptor`, role `switch`) no DS: o tracker desenha
   um local para "Criar várias" (`.cr-varias`).
 
+## 40. Menu de contexto, segurar para abrir e aviso preso ao contêiner
+
+- **Tipo**: componentes novos ou extensões (`MenuContexto`, submenu no `Menu`, `useSegurar`) · **Prioridade**: P2 ·
+  **Reuso**: ações em qualquer linha de lista ou tabela, sem botões visíveis.
+- **Problema**: o `Menu` do DS só abre preso a um gatilho (canto do ⋮). Não abre **no ponteiro** (botão direito ou
+  tecla de menu), não tem **submenu** (que vira para o outro lado quando não cabe) nem **itens em grade** (atalhos
+  com ícone em cima e texto embaixo). Também não há o gesto de **segurar** no celular (com o toque seguinte
+  ignorado) nem o destaque da linha segurada sobre um véu. A `Notificacao` do DS é fixa na janela; dentro de um
+  painel ou de uma moldura o aviso com "Desfazer" precisa ficar preso ao contêiner. A ação de planejar e as ações
+  na linha do tracker desenham tudo localmente (`menu-linha.tsx`, `.cm-*`, `.aviso-acao`).
+- **Proposta**: `MenuContexto` posicionado num ponto (com o encaixe da proposta 38), seções com título e uma
+  seção em grade; submenu no `Menu` (seta para a direita abre, para a esquerda fecha); `useSegurar` com tempo e
+  tolerância de movimento; `Notificacao` com opção de contêiner (absoluta, não fixa).
+
 ## O que o DS já resolveu bem (validação)
 
 - `tabelas.divisorias: 'zebra'` e `tabelas.cabecalho: 'destacado'` cobrem a planilha do H3 sem
@@ -601,3 +615,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-15 | Detalhe da tarefa (8a) aprovado: proposta 37 com cadeado (travado) e ramo pequeno (herdado). |
 | 2026-12-15 | Criação rápida (8b, rodada 1): proposta 39 (botão flutuante e chip de propriedade). |
 | 2026-12-15 | Criação rápida (8b, rodada 2): proposta 39 ganha o interruptor; FAB discreto escolhido. |
+| 2026-12-15 | Ações na linha (8c, rodada 1): proposta 40 (menu de contexto, segurar e aviso no contêiner). |
