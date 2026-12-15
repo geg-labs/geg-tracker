@@ -9,7 +9,7 @@ import { GlifoStatus, Pilula, SeletorStatus, pendente, rotuloStatus, type Estilo
 import { SeletorPrio, type EstiloPrio } from './prioridade';
 import { IndicadorProg, type CorProg, type EstiloBarra, type NumProg } from './progresso';
 import { IconeDeArea, type EstiloIcone } from './icones';
-import { Detalhe, RecipienteDetalhe, acharTarefa, adicionarSub, aplicar, remover, type Acoes, type Bloqueio, type FormaDetalhe, type FormaDetalheCel, type Heranca, type VisualDetalhe } from './detalhe';
+import { Detalhe, RecipienteDetalhe, acharTarefa, adicionarSub, aplicar, remover, type Acoes, type FormaDetalhe, type FormaDetalheCel } from './detalhe';
 
 const PERFIL = { ...perfil, cabecalho: { estilo: 'neutro' }, cobrinha: { ...perfil.cobrinha, posicao: 'nenhuma' } };
 type Largura = 'celular' | 'desktop';
@@ -184,7 +184,7 @@ function Lista({ blocos, c }: { blocos: Bloco[]; c: Ctx }) {
 }
 
 /** Tela: controles + lista, com estado próprio (cada moldura é independente). */
-function Tela({ larg, opc, prefs, tarefas, acoes, forma, inicial, v }: { larg: Largura; opc: OpcoesInteracao; prefs: Prefs; tarefas: Tarefa[]; acoes: Acoes; forma: FormaDetalhe | FormaDetalheCel; inicial?: string; v: VisualDetalhe }) {
+function Tela({ larg, opc, prefs, tarefas, acoes, forma, inicial }: { larg: Largura; opc: OpcoesInteracao; prefs: Prefs; tarefas: Tarefa[]; acoes: Acoes; forma: FormaDetalhe | FormaDetalheCel; inicial?: string }) {
   const mudar = acoes.mudar;
   const [aberta, setAberta] = useState<string | null>(inicial ?? null);
   const raiz = useRef<HTMLDivElement>(null);
@@ -218,7 +218,7 @@ function Tela({ larg, opc, prefs, tarefas, acoes, forma, inicial, v }: { larg: L
   const controles = <Controles larg={larg} e={e} mudar={mudarE} contagens={contagens} tarefas={tarefas} opc={opc} />;
   const detalhe = (
     <RecipienteDetalhe forma={forma} aberto={!!achada} fechar={fechar} rotulo={achada?.t.titulo ?? ''} ancora={ancora}>
-      {achada && <Detalhe t={achada.t} mae={achada.mae} tarefas={tarefas} acoes={{ ...acoes, mudar: mudarT }} abrir={abrir} fechar={fechar} celular={larg === 'celular'} forma={forma} v={v} cor={prefs.fazendo} />}
+      {achada && <Detalhe t={achada.t} mae={achada.mae} tarefas={tarefas} acoes={{ ...acoes, mudar: mudarT }} abrir={abrir} fechar={fechar} celular={larg === 'celular'} forma={forma} cor={prefs.fazendo} />}
     </RecipienteDetalhe>
   );
   const recuo = prefs.status === 'compacto' && prefs.posCompacto === 'inicio' ? 52 : 22;
@@ -263,8 +263,6 @@ export function App() {
   };
   const [formaD, setFormaD] = useState<FormaDetalhe>('lateral');
   const formaC: FormaDetalheCel = 'pagina';
-  const [vis, setVis] = useState<VisualDetalhe>({ estilo: 'blocos', bloqueio: 'cadeado', heranca: 'icone' });
-  const mv = (x: Partial<VisualDetalhe>) => setVis((y) => ({ ...y, ...x }));
   const [posC, setPosC] = useState<PosControles>('topo');
   const [folhasC, setFolhasC] = useState<LadoFolhas>('junto');
   const opc: OpcoesInteracao = { seletor: 'folha', filtro: 'etapas', ordem: 'menu' };
@@ -275,20 +273,16 @@ export function App() {
     <GegProvider perfil={PERFIL} tema={tema} className="pagina">
       <div data-anim={prefs.anim}>
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela Tarefas · componente 8a · rodada 3 · em avaliação</p>
+        <p className="sobre">GEG Tracker · tela Tarefas · componente 8a · aprovado</p>
         <h1>Detalhe da tarefa</h1>
         <p>
-          Toque numa tarefa para abrir o detalhe. Escolhidos: painel ao lado (padrão) ou janela central no computador, tela
-          cheia no celular e propriedades em blocos. Falta escolher como mostrar valores não editáveis e herdados da mãe.
+          Toque numa tarefa para abrir o detalhe. Aprovado: painel ao lado (padrão) ou janela central no computador, tela cheia
+          no celular, propriedades em blocos, cadeado no que não se edita ali e ramo pequeno no que vem da tarefa-mãe.
         </p>
       </header>
 
       <div className="opcoes-detalhe" role="group" aria-label="Opções do detalhe">
         <span className="pref">Detalhe no computador <Segmentado rotulo="Detalhe no computador" valor={formaD} aoMudar={(x) => setFormaD(x as FormaDetalhe)} opcoes={[{ valor: 'lateral', rotulo: 'Painel ao lado' }, { valor: 'dialogo', rotulo: 'Janela central' }]} /></span>
-      </div>
-      <div className="opcoes-detalhe" role="group" aria-label="Propriedades do detalhe">
-        <span className="pref">Não editável aqui <Segmentado rotulo="Não editável aqui" valor={vis.bloqueio} aoMudar={(x) => mv({ bloqueio: x as Bloqueio })} opcoes={[{ valor: 'cadeado', rotulo: 'Cadeado' }, { valor: 'ramo', rotulo: 'Ramo' }, { valor: 'dica', rotulo: 'Só a dica' }]} /></span>
-        <span className="pref">Herdado da mãe <Segmentado rotulo="Herdado da mãe" valor={vis.heranca} aoMudar={(x) => mv({ heranca: x as Heranca })} opcoes={[{ valor: 'icone', rotulo: 'Ramo pequeno' }, { valor: 'atenuado', rotulo: 'Atenuado' }, { valor: 'nada', rotulo: 'Nada' }]} /></span>
       </div>
       <div className="opcoes-detalhe opcoes-uma-mao" role="group" aria-label="Uso com uma mão (celular)">
         <span className="pref"><b className="novo">Novo</b> Controles no celular <Segmentado rotulo="Controles no celular" valor={posC} aoMudar={(x) => setPosC(x as PosControles)} opcoes={[{ valor: 'topo', rotulo: 'Em cima' }, { valor: 'base', rotulo: 'Embaixo' }]} /></span>
@@ -321,8 +315,8 @@ export function App() {
         <div className="variante-texto">
           <h2>O que cada opção faz</h2>
           <p><b>Onde abre</b> · no computador, <b>painel ao lado</b> (padrão) ou <b>janela central</b>, à escolha de quem usa. No celular, <b>tela cheia</b>; as opções de cada bloco sobem numa folha.</p>
-          <p><b>Propriedades em blocos</b> · agrupadas por agora · quando · onde. “Ideal até” aparece como “+” no grupo Quando enquanto estiver vazio.</p>
-          <p><b>Valores da tarefa-mãe</b> · abra uma subtarefa (ex.: em “Revisar planilha”) para ver. Área, objetivo e o status de quem tem subtarefas não se editam ali: <b>cadeado</b> ou <b>ramo</b> com a explicação ao passar o mouse, ou <b>só a dica</b>, sem ícone. Prioridade e prazo vazios mostram o da mãe com um <b>ramo pequeno</b>, <b>atenuados</b> ou sem marca.</p>
+          <p><b>Propriedades em blocos</b> · agrupadas por agora · quando · onde. <b>Ideal até</b> é separado do prazo (não fica atrasada) e aparece como “+” no grupo Quando enquanto estiver vazio.</p>
+          <p><b>Valores da tarefa-mãe</b> · abra uma subtarefa (ex.: em “Revisar planilha”) para ver. Área, objetivo e o status de quem tem subtarefas não se editam ali: <b>cadeado</b>, com o motivo ao passar o mouse. Prioridade e prazo vazios mostram o da mãe com um <b>ramo pequeno</b>.</p>
           <p><b>Notas com modelo</b> · nota, lembrete, ideia, dúvida e link, cada um com ícone e tom; toque no ícone para trocar o tipo ou remover.</p>
           <p><b>Controles no celular</b> · em cima (padrão, barra fixa no topo) ou embaixo, perto do polegar. As opções abrem <b>junto do botão</b>, como no computador (para baixo com a barra em cima, para cima com ela embaixo), ou numa <b>folha embaixo</b>.</p>
           <p><b>Nada cortado</b> · painéis, menus e dicas viram para o lado com mais espaço e deslizam para dentro da tela quando chegam perto de uma borda. No menu de status, o destaque do item acompanha a curva do menu.</p>
@@ -331,11 +325,11 @@ export function App() {
         <div className="molduras">
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
-            <div className="moldura moldura--celular"><div className="rolagem"><Tela key={formaC} larg="celular" opc={opcC} prefs={prefs} tarefas={tarefas} acoes={acoes} forma={formaC} v={vis} /></div></div>
+            <div className="moldura moldura--celular"><div className="rolagem"><Tela key={formaC} larg="celular" opc={opcC} prefs={prefs} tarefas={tarefas} acoes={acoes} forma={formaC} /></div></div>
           </figure>
           <figure>
             <figcaption>Desktop</figcaption>
-            <div className="moldura moldura--desktop"><Tela key={formaD} larg="desktop" opc={opc} prefs={prefs} tarefas={tarefas} acoes={acoes} forma={formaD} inicial="t1" v={vis} /></div>
+            <div className="moldura moldura--desktop"><Tela key={formaD} larg="desktop" opc={opc} prefs={prefs} tarefas={tarefas} acoes={acoes} forma={formaD} inicial="t1" /></div>
           </figure>
         </div>
       </section>

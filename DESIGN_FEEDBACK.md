@@ -529,7 +529,7 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   (largura máxima de 230 px, alinhada ao ícone).
 - **Proposta**: `Dica` com `largura` máxima e `alinhar` (`centro`/`inicio`/`fim`), quebrando linha. E um padrão
   para valor que não se edita ali: o valor sem fundo de botão e um cadeado (ícone `lock` do DS) que mostra o motivo
-  na dica ao passar o mouse ou focar; variantes testadas: ícone `branch` ou só a dica, sem ícone.
+  na dica ao passar o mouse ou focar; variantes testadas: ícone `branch` ou só a dica, sem ícone. **Escolhido pelo usuário: cadeado.** Para valor herdado, um ícone `branch` pequeno ao lado do valor.
 
 ## 38. Posicionamento com colisão e item de menu com recuo
 
@@ -584,3 +584,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-15 | Detalhe da tarefa (8a): proposta 36 (foco sem rolagem e painel de detalhe). |
 | 2026-12-15 | Detalhe da tarefa (8a, rodada 2): proposta 37 (dica com largura máxima e valor travado). |
 | 2026-12-15 | Detalhe da tarefa (8a, rodada 3): proposta 38 (posicionamento com colisão e item de menu com recuo). |
+| 2026-12-15 | Detalhe da tarefa (8a) aprovado: proposta 37 com cadeado (travado) e ramo pequeno (herdado). |

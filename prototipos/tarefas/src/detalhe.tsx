@@ -1,13 +1,13 @@
-/* Componente 8a: detalhe da tarefa. Escolhidos: painel ao lado (padrão) ou janela central no computador, tela cheia
-no celular, propriedades em blocos. Os estilos lista, etiquetas e frase ficam como histórico da comparação.
-Cada propriedade abre um painel (folha no celular) com as opções. */
+/* Componente 8a: detalhe da tarefa (aprovado). Painel ao lado (padrão) ou janela central no computador, tela cheia no
+celular, propriedades em blocos (agora · quando · onde). Valor que não se edita ali leva cadeado com o motivo na dica;
+valor herdado da tarefa-mãe leva um ramo pequeno. Cada propriedade abre um painel (folha no celular) com as opções. */
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as KE, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { BotaoIcone, Dica, Icone, Menu, Segmentado, useGeg } from '@geg-labs/react';
 import type { NomeIcone } from '@geg-labs/core';
 import { AREAS, progDe, statusDe, type Nota, type Plano, type Prioridade, type Status, type Tarefa, type TipoNota } from './dados';
 import { tonsDaArea } from './areas';
-import { GlifoStatus, Pilula, STATUS, SeletorStatus, pendente } from './status';
+import { Pilula, STATUS, SeletorStatus, pendente } from './status';
 import { IndicadorPrio, NIVEIS, tonsPrio } from './prioridade';
 import { IndicadorProg } from './progresso';
 import { Glifo, Grupo, IcArea, Op, Painel, useTons } from './controles';
@@ -16,11 +16,6 @@ import { observarDicas } from './encaixe';
 
 export type FormaDetalhe = 'lateral' | 'dialogo';
 export type FormaDetalheCel = 'pagina';
-/** Estilo das propriedades · como mostrar um valor que não se edita aqui · como mostrar um valor herdado da mãe. */
-export type EstiloDetalhe = 'lista' | 'etiquetas' | 'blocos' | 'frase';
-export type Bloqueio = 'cadeado' | 'ramo' | 'dica';
-export type Heranca = 'icone' | 'atenuado' | 'nada';
-export type VisualDetalhe = { estilo: EstiloDetalhe; bloqueio: Bloqueio; heranca: Heranca };
 export type Acoes = {
   mudar: (id: string, campo: Partial<Tarefa>) => void;
   addSub: (paiId: string, titulo: string) => void;
@@ -112,96 +107,47 @@ function NovaSub({ aoCriar }: { aoCriar: (t: string) => void }) {
 /* ------------------------------------------------------------------ peças */
 type Ops = ReactNode | ((fechar: () => void) => ReactNode);
 type IdProp = 'status' | 'prio' | 'area' | 'objetivo' | 'plano' | 'prazo' | 'tempo' | 'alvo';
-/** Uma propriedade, descrita uma vez e desenhada por cada estilo. `fixo`: motivo de não se editar aqui.
+/** Uma propriedade, desenhada como bloco. `fixo`: motivo de não se editar aqui.
 `herdado`: o valor mostrado vem da tarefa-mãe (a subtarefa não tem um próprio). */
-interface D { id: IdProp; icone: NomeIcone; rotulo: string; vazio: boolean; valor: ReactNode; curto?: ReactNode; texto: string; fixo?: string; herdado?: boolean; ops?: Ops; largura?: number }
-type Ctx = { celular: boolean; v: VisualDetalhe };
+interface D { id: IdProp; icone: NomeIcone; rotulo: string; vazio: boolean; valor: ReactNode; texto: string; fixo?: string; herdado?: boolean; ops?: Ops; largura?: number }
+type Ctx = { celular: boolean };
 
-/** Gatilho de uma propriedade: a aparência vem da classe de cada estilo. */
+/** Gatilho de uma propriedade (bloco ou botão "+"). */
 const Gat = forwardRef<HTMLButtonElement, { classe: string; rotulo: string; vazio?: boolean; aoPressionar?: () => void; children: ReactNode; titulo?: string }>(
   function Gat({ classe, rotulo, vazio, aoPressionar, children, titulo, ...r }, ref) {
     return <button ref={ref} type="button" className={classe} data-vazio={vazio ? '' : undefined} aria-label={rotulo} title={titulo} onClick={aoPressionar} {...r}>{children}</button>;
   },
 );
 
-/** Valor que não se edita aqui: cadeado (ou ramo) com a explicação na dica; ou só a dica, sem ícone. */
-function Travado({ motivo, bloqueio, classe, children }: { motivo: string; bloqueio: Bloqueio; classe: string; children: ReactNode }) {
-  if (bloqueio === 'dica') {
-    return <Dica texto={motivo}><span className={`${classe} trav trav--dica`} tabIndex={0}>{children}</span></Dica>;
-  }
+/** Valor que não se edita aqui: cadeado com o motivo na dica. */
+function Travado({ motivo, classe, children }: { motivo: string; classe: string; children: ReactNode }) {
   return (
     <span className={`${classe} trav`}>
       {children}
       <Dica texto={motivo}>
-        <span className="trav-ic" tabIndex={0} role="img" aria-label="Não editável aqui"><Icone nome={bloqueio === 'cadeado' ? 'lock' : 'branch'} tamanho={12} /></span>
+        <span className="trav-ic" tabIndex={0} role="img" aria-label="Não editável aqui"><Icone nome="lock" tamanho={12} /></span>
       </Dica>
     </span>
   );
 }
 
-/** Uma propriedade no estilo dado por `classe`: abre as opções, ou fica travada. */
+/** Uma propriedade: abre as opções, ou fica travada. */
 function Campo({ d, c, classe, children, alinhar = 'direita' }: { d: D; c: Ctx; classe: string; children: ReactNode; alinhar?: 'direita' | 'esquerda' }) {
-  if (d.fixo) return <Travado motivo={d.fixo} bloqueio={c.v.bloqueio} classe={classe}>{children}</Travado>;
+  if (d.fixo) return <Travado motivo={d.fixo} classe={classe}>{children}</Travado>;
   const rotulo = `${d.rotulo}: ${d.vazio ? 'vazio' : d.texto}${d.herdado ? ', herdada da tarefa-mãe' : ''}`;
   return (
     <Painel rotulo={d.rotulo} titulo={c.celular ? d.rotulo : undefined} folha={c.celular} alinhar={alinhar} largura={d.largura ?? 280}
-      gatilho={<Gat classe={classe} rotulo={rotulo} vazio={d.vazio} titulo={d.herdado && c.v.heranca !== 'nada' ? 'Herdada da tarefa-mãe' : undefined}>{children}</Gat>}>
+      gatilho={<Gat classe={classe} rotulo={rotulo} vazio={d.vazio} titulo={d.herdado ? 'Herdada da tarefa-mãe' : undefined}>{children}</Gat>}>
       {d.ops}
     </Painel>
   );
 }
 
-/** Valor herdado: com um ramo pequeno, atenuado, ou igual a um valor próprio. */
+/** Valor herdado da tarefa-mãe: com um ramo pequeno. */
 function Mostrar({ d, c, n }: { d: D; c: Ctx; n?: ReactNode }) {
   const x = n ?? d.valor;
-  if (!d.herdado || c.v.heranca === 'nada') return <>{x}</>;
-  if (c.v.heranca === 'atenuado') return <span className="hd hd--at">{x}</span>;
+  if (!d.herdado) return <>{x}</>;
   return <span className="hd">{x}<Icone nome="branch" tamanho={12} className="hd-ic" /></span>;
-}
-
-const ADICIONAR: Record<IdProp, string> = { status: 'Status', prio: 'Prioridade', area: 'Área', objetivo: 'Objetivo', plano: 'Planejar', prazo: 'Prazo', tempo: 'Tempo', alvo: 'Ideal até' };
-
-/* ------------------------------------------------------------------ estilos das propriedades */
-/** Lista: rótulo à esquerda, valor à direita (a forma anterior, com os ajustes). */
-function EstiloLista({ ds, alvo, criada, c }: { ds: D[]; alvo: D; criada: ReactNode; c: Ctx }) {
-  const [mais, setMais] = useState(false);
-  const linha = (d: D) => (
-    <div className="dp" key={d.id}>
-      <span className="dp-rot"><Icone nome={d.icone} tamanho={15} />{d.rotulo}</span>
-      <span className="dp-val"><Campo d={d} c={c} classe="dp-btn">{d.vazio ? <span className="dp-vazio">{d.fixo ? 'Nenhum' : 'Vazio'}</span> : <Mostrar d={d} c={c} />}</Campo></span>
-    </div>
-  );
-  return (
-    <div className="dt-props">
-      {ds.map(linha)}
-      {mais && <>{linha(alvo)}<div className="dp"><span className="dp-rot"><Icone nome="plus" tamanho={15} />Criada</span><span className="dp-val dp-criada">{criada}</span></div></>}
-      <button type="button" className="dt-mais" aria-expanded={mais} onClick={() => setMais((x) => !x)}>
-        <Icone nome={mais ? 'chevd' : 'chev'} tamanho={14} />{mais ? 'Menos' : 'Mais propriedades'}
-      </button>
-    </div>
-  );
-}
-
-/** Etiquetas: só o que está definido, em etiquetas sem rótulo; o que falta vira um "+" discreto. */
-function EstiloEtiquetas({ ds, alvo, s, c }: { ds: D[]; alvo: D; s: Status; c: Ctx }) {
-  const todos = [...ds, alvo];
-  const conteudo = (d: D) => {
-    if (d.id === 'status') return <><GlifoStatus s={s} tam={14} /><span>{d.texto}</span></>;
-    if (d.id === 'prio' || d.id === 'area' || d.id === 'objetivo') return <Mostrar d={d} c={c} n={d.curto} />;
-    const pre = d.id === 'prazo' ? 'prazo' : d.id === 'alvo' ? 'ideal até' : null;
-    return <><Icone nome={d.icone} tamanho={14} className="de-ic" />{pre && <small>{pre}</small>}<Mostrar d={d} c={c} /></>;
-  };
-  const vazios = todos.filter((d) => d.vazio && !d.fixo);
-  return (
-    <div className="de-props">
-      <div className="de">{todos.filter((d) => !d.vazio).map((d) => <Campo key={d.id} d={d} c={c} classe="de-chip" alinhar="esquerda">{conteudo(d)}</Campo>)}</div>
-      {vazios.length > 0 && (
-        <div className="de-add">
-          {vazios.map((d) => <Campo key={d.id} d={d} c={c} classe="de-add-btn" alinhar="esquerda"><Icone nome="plus" tamanho={12} />{ADICIONAR[d.id]}</Campo>)}
-        </div>
-      )}
-    </div>
-  );
 }
 
 /** Blocos: propriedades agrupadas pelo que respondem (agora · quando · onde), em blocos tocáveis. */
@@ -230,31 +176,6 @@ function EstiloBlocos({ por, alvo, c }: { por: Record<IdProp, D>; alvo: D; c: Ct
   );
 }
 
-/** Frase: as propriedades lidas como texto corrido; cada valor é tocável. */
-function EstiloFrase({ por, alvo, t, c }: { por: Record<IdProp, D>; alvo: D; t: Tarefa; c: Ctx }) {
-  const tok = (d: D, conteudo?: ReactNode) => <Campo d={d} c={c} classe="df-tok" alinhar="esquerda">{conteudo ?? <Mostrar d={d} c={c} />}</Campo>;
-  const { status, prio, area, objetivo, plano, prazo, tempo } = por;
-  const quando: [string, D, ReactNode?][] = [];
-  if (!plano.vazio) quando.push(['planejada para', plano, t.plano && ('dia' in t.plano ? <DiaFrase d={t.plano.dia} /> : t.plano.semana === 0 ? 'esta semana' : 'a próxima semana')]);
-  if (!prazo.vazio) quando.push(['prazo', prazo]);
-  if (!tempo.vazio) quando.push([t.min != null ? 'leva' : 'é', tempo, t.min != null ? `${t.min} min${t.rapida ? ' · rápida' : ''}` : 'rápida']);
-  if (!alvo.vazio) quando.push(['idealmente até', alvo]);
-  const faltam = [plano, prazo, tempo, alvo].filter((d) => d.vazio);
-  return (
-    <div className="df">
-      <p>{tok(status)}{prio.vazio ? <>, {tok(prio, 'sem prioridade')}</> : <>, prioridade {tok(prio)}</>}.</p>
-      <p>Em {tok(area)}{objetivo.vazio ? (objetivo.fixo ? null : <>, {tok(objetivo, 'sem objetivo do mês')}</>) : <>, para {tok(objetivo)}</>}.</p>
-      {quando.length > 0 && (
-        <p>{quando.map(([pre, d, conteudo], i) => <span key={d.id}>{i > 0 && ', '}{i === 0 ? pre[0].toUpperCase() + pre.slice(1) : pre} {tok(d, conteudo)}</span>)}.</p>
-      )}
-      {faltam.length > 0 && <p className="df-add">{faltam.map((d) => <Campo key={d.id} d={d} c={c} classe="df-add-btn" alinhar="esquerda"><Icone nome="plus" tamanho={12} />{ADICIONAR[d.id]}</Campo>)}</p>}
-    </div>
-  );
-}
-function DiaFrase({ d }: { d: number }) {
-  const r = rotuloPrazo(d);
-  return <>{d <= 1 && d >= 0 ? r.toLowerCase() : r}{d <= 1 && <small className="df-data">{dataCurta(d)}</small>}</>;
-}
 
 /* ------------------------------------------------------------------ notas com modelo */
 const TIPOS: { tipo: TipoNota; rotulo: string; icone: NomeIcone; dica: string }[] = [
@@ -307,8 +228,8 @@ function Notas({ notas, aoMudar }: { notas: Nota[]; aoMudar: (n: Nota[]) => void
 }
 
 /* ------------------------------------------------------------------ conteúdo do detalhe */
-export function Detalhe({ t, mae, tarefas, acoes, abrir, fechar, celular, forma, v, cor }: {
-  t: Tarefa; mae?: Tarefa; tarefas: Tarefa[]; acoes: Acoes; abrir: (id: string) => void; fechar: () => void; celular: boolean; forma: string; v: VisualDetalhe; cor: string;
+export function Detalhe({ t, mae, tarefas, acoes, abrir, fechar, celular, forma, cor }: {
+  t: Tarefa; mae?: Tarefa; tarefas: Tarefa[]; acoes: Acoes; abrir: (id: string) => void; fechar: () => void; celular: boolean; forma: string; cor: string;
 }) {
   const { modo, tema } = useGeg();
   const tons = useTons();
@@ -322,7 +243,7 @@ export function Detalhe({ t, mae, tarefas, acoes, abrir, fechar, celular, forma,
   const objetivos = [...new Map(tarefas.filter((x) => x.objetivo).map((x) => [x.objetivo!, { titulo: x.objetivo!, area: AREAS.find((a) => a.id === x.area)! }])).values()];
   const objetivo = t.objetivo ?? mae?.objetivo;
   const objArea = objetivos.find((o) => o.titulo === objetivo)?.area ?? area;
-  const c: Ctx = { celular, v };
+  const c: Ctx = { celular };
   const rapida = !!t.rapida || (t.min != null && t.min <= 15);
   const prio = t.prio ?? mae?.prio ?? null;
   const prazo = t.prazo ?? mae?.prazo;
@@ -336,7 +257,7 @@ export function Detalhe({ t, mae, tarefas, acoes, abrir, fechar, celular, forma,
     },
     {
       id: 'prio', icone: 'flame', rotulo: 'Prioridade', vazio: prio == null, herdado: t.prio == null && prio != null,
-      valor: prio != null && <IndicadorPrio p={prio} estilo="pilula" />, curto: prio != null && <><IndicadorPrio p={prio} /><span>{NIVEIS[prio].rotulo}</span></>, texto: prio != null ? `${prio} ${NIVEIS[prio].rotulo}` : '',
+      valor: prio != null && <IndicadorPrio p={prio} estilo="pilula" />, texto: prio != null ? `${prio} ${NIVEIS[prio].rotulo}` : '',
       ops: (f) => <Grupo>{[...NIVEIS.map((n) => n.p as Prioridade), null].map((p) => <Op key={String(p)} radio tom={p == null ? undefined : tonsPrio(p, modo, sup).suave} inicio={<IndicadorPrio p={p} />} rotulo={p == null ? 'Sem prioridade' : NIVEIS[p].rotulo} marcado={t.prio === p} aoPressionar={() => { m({ prio: p }); f(); }} />)}</Grupo>,
     },
     {
@@ -411,12 +332,11 @@ export function Detalhe({ t, mae, tarefas, acoes, abrir, fechar, celular, forma,
       </>
     ),
   };
-  const criada = <>{t.criada ? `Há ${t.criada} dias` : 'Hoje'} <small>{dataCurta(-(t.criada ?? 0))}</small></>;
   const notas = t.notas ?? (t.descricao ? [{ id: `${t.id}-d`, tipo: 'nota' as TipoNota, texto: t.descricao }] : []);
   const fechavel = forma !== 'pagina';
 
   return (
-    <div className="dt" data-estilo={v.estilo} data-cor={cor} style={{ '--dt-tom': ta.suave } as CSSProperties}>
+    <div className="dt" data-cor={cor} style={{ '--dt-tom': ta.suave } as CSSProperties}>
       <div className="dt-barra">
         {mae ? (
           <button type="button" className="dt-mae" onClick={() => abrir(mae.id)} title={mae.titulo}>
@@ -434,10 +354,7 @@ export function Detalhe({ t, mae, tarefas, acoes, abrir, fechar, celular, forma,
       <Titulo valor={t.titulo} aoMudar={(titulo) => m({ titulo })} />
 
       <div className="dt-props-box">
-        {v.estilo === 'lista' && <EstiloLista ds={ds} alvo={alvo} criada={criada} c={c} />}
-        {v.estilo === 'etiquetas' && <EstiloEtiquetas ds={ds} alvo={alvo} s={s} c={c} />}
-        {v.estilo === 'blocos' && <EstiloBlocos por={por} alvo={alvo} c={c} />}
-        {v.estilo === 'frase' && <EstiloFrase por={por} alvo={alvo} t={t} c={c} />}
+        <EstiloBlocos por={por} alvo={alvo} c={c} />
       </div>
 
       {!mae && (
@@ -467,7 +384,7 @@ export function Detalhe({ t, mae, tarefas, acoes, abrir, fechar, celular, forma,
         <Notas notas={notas} aoMudar={(n) => m({ notas: n, descricao: undefined })} />
       </section>
 
-      {v.estilo !== 'lista' && <p className="dt-rodape">Criada {t.criada ? `há ${t.criada} dias` : 'hoje'} · {dataCurta(-(t.criada ?? 0))}</p>}
+      <p className="dt-rodape">Criada {t.criada ? `há ${t.criada} dias` : 'hoje'} · {dataCurta(-(t.criada ?? 0))}</p>
     </div>
   );
 }

@@ -51,7 +51,7 @@ Modelo de domínio e regras de negócio. Este documento é a **fonte de verdade*
 | `completed_at?`, `completed_day?` | preenchidos ao concluir; `completed_day` editável (retroativo) |
 | `cancelled_at?`, `cancelled_day?` | |
 | `planned_date?` | quando pretendo fazer |
-| `target_date?` | data alvo flexível |
+| `target_date?` | "ideal até": data flexível, separada do prazo; nunca deixa a tarefa atrasada |
 | `deadline?` | prazo obrigatório |
 | `recurrence?` | regra (ver abaixo) |
 | `archived_at?`, `deleted_at?` | |
