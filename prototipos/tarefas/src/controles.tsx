@@ -11,6 +11,20 @@ import { IconeDeArea } from './icones';
 import { observarEncaixe } from './encaixe';
 import { ORDENS, VISOES, SEM_FILTRO, nFiltros, type ConfigPrincipais, type Filtros, type Modo, type Ordem, type PrioFiltro, type Visao } from './visoes';
 
+/** Colunas opcionais da tabela no computador (8c, decisão do usuário): as de hoje ficam por padrão (progresso;
+prazo só quando a visualização ou a ordem pedem), as outras o usuário liga em Ordenar → Colunas. */
+export type Coluna = 'area' | 'objetivo' | 'progresso' | 'tempo' | 'plano' | 'prazo';
+export const COLUNAS: { c: Coluna; r: string; i: NomeIcone; nota?: string }[] = [
+  { c: 'area', r: 'Área', i: 'tag' },
+  { c: 'objetivo', r: 'Objetivo', i: 'star' },
+  { c: 'progresso', r: 'Progresso', i: 'chart' },
+  { c: 'tempo', r: 'Tempo', i: 'timer' },
+  { c: 'plano', r: 'Planejada', i: 'sun' },
+  { c: 'prazo', r: 'Prazo', i: 'cal', nota: 'sempre' },
+];
+export const COLUNAS_PADRAO: Coluna[] = ['progresso'];
+export interface PropsColunas { sel: Set<Coluna>; alternar: (c: Coluna) => void }
+
 export interface EstadoControles { visao: Visao; filtros: Filtros; ordem: Ordem; modo: Modo; cfg: ConfigPrincipais }
 export type MudarControles = (m: Partial<EstadoControles>) => void;
 
@@ -337,7 +351,7 @@ function SecaoAjuste({ e, mudar }: { e: EstadoControles; mudar: MudarControles }
   );
 }
 
-function ControleOrdem({ forma, e, mudar, celular, folha }: { forma: FormaOrdem; e: EstadoControles; mudar: MudarControles; celular?: boolean; folha?: boolean }) {
+function ControleOrdem({ forma, e, mudar, celular, folha, colunas }: { forma: FormaOrdem; e: EstadoControles; mudar: MudarControles; celular?: boolean; folha?: boolean; colunas?: PropsColunas }) {
   const fixa = e.visao === 'prazos' ? 'Por prazo, do mais próximo' : e.visao === 'concluidas' ? 'Mais recentes primeiro' : null;
   const ajuste = !celular && <SecaoAjuste e={e} mudar={mudar} />;
   const modoToggle = (
@@ -375,11 +389,16 @@ function ControleOrdem({ forma, e, mudar, celular, folha }: { forma: FormaOrdem;
     );
   }
   return (
-    <Painel rotulo="Ordem e modo" titulo={folha ? 'Ordem e modo' : undefined} largura={260} folha={folha} gatilho={<BotaoOrdem ordem={e.ordem} modo={e.modo} compacto={celular} />}>
+    <Painel rotulo={colunas ? 'Ordem, modo e colunas' : 'Ordem e modo'} titulo={folha ? 'Ordem e modo' : undefined} largura={260} folha={folha} gatilho={<BotaoOrdem ordem={e.ordem} modo={e.modo} compacto={celular} />}>
       {(fechar) => (
         <>
           {fixa ? <Grupo titulo="Ordem"><span className="grp-nota">{fixa}</span></Grupo> : <Grupo titulo="Ordenar por"><OpsOrdem e={e} mudar={mudar} fechar={fechar} /></Grupo>}
           <Grupo titulo="Mostrar"><OpsModo e={e} mudar={mudar} fechar={fechar} /></Grupo>
+          {colunas && (
+            <Grupo titulo="Colunas">
+              {COLUNAS.map((x) => <Op key={x.c} inicio={<Icone nome={x.i} tamanho={16} />} rotulo={x.r} extra={x.nota ? <span className="op-dica">{x.nota}</span> : undefined} marcado={colunas.sel.has(x.c)} aoPressionar={() => colunas.alternar(x.c)} />)}
+            </Grupo>
+          )}
           {ajuste}
         </>
       )}
@@ -434,7 +453,7 @@ function OpsVisao({ e, mudar, contagens, fechar }: { e: EstadoControles; mudar: 
 }
 
 /* ------------------------------------------------------------------ barra */
-export function Controles({ larg, e, mudar, contagens, tarefas, opc, extra }: { larg: 'celular' | 'desktop'; e: EstadoControles; mudar: MudarControles; contagens: Record<Visao, number>; tarefas: Tarefa[]; opc: OpcoesInteracao; extra?: ReactNode }) {
+export function Controles({ larg, e, mudar, contagens, tarefas, opc, extra, colunas }: { larg: 'celular' | 'desktop'; e: EstadoControles; mudar: MudarControles; contagens: Record<Visao, number>; tarefas: Tarefa[]; opc: OpcoesInteracao; extra?: ReactNode; colunas?: PropsColunas }) {
   const f = e.filtros;
   const mf = (filtros: Filtros) => mudar({ filtros });
   const objetivos = [...new Map(tarefas.filter((t) => t.objetivo).map((t) => [t.objetivo!, { titulo: t.objetivo!, area: AREAS.find((a) => a.id === t.area)! }])).values()];
@@ -460,7 +479,7 @@ export function Controles({ larg, e, mudar, contagens, tarefas, opc, extra }: { 
       <AjustePrincipais cfg={e.cfg} mudar={(cfg) => mudar({ cfg })} />
     </Painel>
   );
-  const ordem = <ControleOrdem forma={opc.ordem} e={e} mudar={mudar} celular={celular} folha={folha} />;
+  const ordem = <ControleOrdem forma={opc.ordem} e={e} mudar={mudar} celular={celular} folha={folha} colunas={celular ? undefined : colunas} />;
 
   if (celular) {
     const titulo = opc.seletor === 'abas'

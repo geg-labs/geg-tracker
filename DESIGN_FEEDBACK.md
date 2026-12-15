@@ -567,8 +567,7 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   ignorado) nem o destaque da linha segurada sobre um véu. A `Notificacao` do DS é fixa na janela; dentro de um
   painel ou de uma moldura o aviso com "Desfazer" precisa ficar preso ao contêiner. A ação de planejar e as ações
   na linha do tracker desenham tudo localmente (`menu-linha.tsx`, `.cm-*`, `.aviso-acao`).
-- **Proposta**: `MenuContexto` posicionado num ponto (com o encaixe da proposta 38), seções com título e uma
-  seção em grade; submenu no `Menu` (seta para a direita abre, para a esquerda fecha); `useSegurar` com tempo e
+- **Proposta**: `MenuContexto` posicionado num ponto (com o encaixe da proposta 38), seções com título; submenu no `Menu` (seta para a direita abre, para a esquerda fecha); `useSegurar` com tempo e
   tolerância de movimento; `Notificacao` com opção de contêiner (absoluta, não fixa).
 
 ## O que o DS já resolveu bem (validação)
@@ -616,3 +615,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-15 | Criação rápida (8b, rodada 1): proposta 39 (botão flutuante e chip de propriedade). |
 | 2026-12-15 | Criação rápida (8b, rodada 2): proposta 39 ganha o interruptor; FAB discreto escolhido. |
 | 2026-12-15 | Ações na linha (8c, rodada 1): proposta 40 (menu de contexto, segurar e aviso no contêiner). |
+| 2026-12-15 | Ações na linha (8c, rodada 2): proposta 40 sem a seção em grade (submenu escolhido). |

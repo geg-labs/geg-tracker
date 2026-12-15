@@ -627,18 +627,8 @@ details.prefs[open] { display: flex; }
 .cm-ponto { position: absolute; z-index: 63; width: 0; height: 0; }
 .cm-ponto .cm { top: 2px; width: 256px; }
 .cm-ponto .cm.vira { top: auto; bottom: 2px; }
-.cm-ponto[data-modo=linha] .cm { top: 4px; width: 280px; }
-.cm-ponto[data-modo=linha] .cm.vira { top: auto; bottom: calc(100% + 40px); }
-.cm--com-sub { overflow: visible; }
+.cm--cursor { overflow: visible; }
 .cm-cab { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 4px 10px 6px; }
-.cm .grp + .grp, .cm-plano + .grp, .cm-folha .grp + .grp { border-top: 1px solid var(--geg-contorno); margin-top: 4px; padding-top: 4px; }
-.cm-plano { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 2px 0 4px; }
-.cm-rapido { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 54px; padding: 6px 2px; border: 0; border-radius: var(--raio-op, 8px); background: var(--geg-superficie-2); color: var(--geg-texto); font: inherit; font-size: 11.5px; font-weight: 600; line-height: 1.15; text-align: center; text-wrap: balance; cursor: pointer; transition: background-color 150ms ease; }
-.cm-rapido svg { color: var(--geg-texto-2); }
-.cm-rapido:hover { background: color-mix(in srgb, var(--geg-texto) 8%, var(--geg-superficie-2)); }
-.cm-rapido:focus-visible { outline: 2px solid var(--geg-foco); outline-offset: -2px; }
-.cm-rapido[aria-pressed=true] { background: var(--geg-primaria-sutil); color: var(--geg-primaria-texto); }
-.cm-rapido[aria-pressed=true] svg { color: currentColor; }
 .cm-perigo { color: var(--geg-erro); }
 .cm-perigo .op-ini { color: inherit; }
 .cm-voltar { margin: 0 0 2px; font-size: 13.5px; }
@@ -647,19 +637,8 @@ details.prefs[open] { display: flex; }
 .cm-item-sub { position: relative; }
 .cm-sub { top: -6px; left: calc(100% + 4px); right: auto; width: 240px; transform-origin: top left; }
 .cm-sub.cm-sub--esq { left: auto; right: calc(100% + 4px); transform-origin: top right; }
-.cm-folha-tit { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
-.cm-folha .cm-plano { padding-inline: 2px; }
-.cm-folha .cm-rapido { min-height: 60px; font-size: 12px; }
 
-/* compacto: menu pequeno sobre a tarefa, que se destaca acima do véu */
 .cm-veu { z-index: 61; background: rgb(0 0 0 / .32); }
-.cm-ponto[data-modo=compacto] .cm { width: 236px; padding: 5px; border-radius: 14px; }
-.cm-ponto[data-modo=compacto][data-lado=cima] .cm { top: auto; bottom: 8px; transform-origin: bottom left; }
-.cm-ponto[data-modo=compacto][data-lado=baixo] .cm { top: 8px; }
-.cm-ponto[data-modo=compacto] .cm.vira { top: auto; bottom: 8px; }
-.cm-ponto[data-modo=compacto][data-lado=baixo] .cm.vira { top: 8px; bottom: auto; }
-.cm--compacto .op { min-height: 36px; font-size: 13.5px; }
-.cm--compacto .cm-rapido { min-height: 48px; font-size: 11px; }
 .ln.ln--erguida { position: relative; z-index: 62; --pad: 6px; margin-inline: -6px; padding-right: 6px; border-radius: 12px; border-bottom-color: transparent; background: var(--geg-superficie); box-shadow: 0 6px 22px rgb(0 0 0 / .28); transform: scale(1.02); transition: transform 160ms ease, box-shadow 160ms ease; }
 [data-anim=nenhuma] .ln.ln--erguida { transition: none; }
 
@@ -688,10 +667,14 @@ button.cm-novasub:focus-visible { outline: 2px solid var(--geg-foco); outline-of
 .moldura--celular .aviso-acao { bottom: 68px; }
 .moldura--celular .aviso-acao[data-base] { bottom: 84px; }
 .cm:focus { outline: none; }
-.cm--compacto { width: 228px !important; }
-.cm--compacto .cm-plano { gap: 3px; padding: 0; }
-.cm--compacto .cm-rapido { min-height: 46px; gap: 3px; padding: 5px 1px; font-size: 10.5px; text-wrap: nowrap; }
-.cm--compacto .cm-acoes { margin-top: 4px; padding-top: 5px; border-top: 1px solid var(--geg-contorno); }
-.cm--compacto .grp { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--geg-contorno); }
-.cm-rapido.cm-perigo svg { color: currentColor; }
-.geg-app[data-tema=claro] .cm-rapido[aria-pressed=true] { background: var(--geg-primaria-suave); }
+/* 8c rodada 2: menu junto da tarefa (celular) e colunas opcionais (computador) */
+.cm-ponto[data-modo=junto] .cm { top: 8px; width: 270px; }
+.cm-ponto[data-modo=junto][data-lado=cima] .cm { top: auto; bottom: 8px; transform-origin: bottom left; }
+.cm-ponto[data-modo=junto] .cm.vira { top: auto; bottom: 8px; }
+.cm-ponto[data-modo=junto][data-lado=cima] .cm.vira { top: 8px; bottom: auto; }
+.cm--junto .op { min-height: 42px; font-size: 14px; }
+.cm .op-n { white-space: nowrap; }
+.ln-obj, .c-obj { flex: none; width: 150px; font-size: 12.5px; font-weight: 600; color: var(--geg-texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ln-tempo, .c-tempo { flex: none; width: 64px; font-size: 12.5px; font-weight: 600; color: var(--geg-texto-2); white-space: nowrap; }
+.ln-plano, .c-plano { flex: none; width: 104px; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--geg-texto-2); white-space: nowrap; }
+.ln-plano[data-tom=hoje] { color: var(--geg-primaria-texto); }
