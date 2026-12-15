@@ -397,7 +397,7 @@ export function App() {
     <GegProvider perfil={PERFIL} tema={tema} className="pagina">
       <div data-anim={prefs.anim}>
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela Tarefas · componente 8c · rodada 2</p>
+        <p className="sobre">GEG Tracker · tela Tarefas · componente 8c · aprovado</p>
         <h1>Ações na linha</h1>
         <p>
           O menu da tarefa, sem nada novo visível na linha: <b>clique com o botão direito</b> no computador (ou Shift+F10) e{' '}
