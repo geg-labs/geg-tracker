@@ -44,7 +44,9 @@ export function Painel({ rotulo, gatilho, children, alinhar = 'direita', largura
   const fechar = (devolver = true) => { setAberto(false); if (devolver) gat.current?.focus({ preventScroll: true }); };
   useEffect(() => {
     if (!aberto) return;
-    (caixa.current?.querySelector<HTMLElement>('[aria-pressed=true], .op, button, input') )?.focus({ preventScroll: true });
+    // Foco inicial numa opção de lista ou campo; senão, no próprio painel (focar um botão com dica abriria a dica sozinha).
+    const alvoFoco = caixa.current?.querySelector<HTMLElement>('.op[aria-pressed=true], .op[aria-current], .op, input:not([type=hidden])') ?? caixa.current;
+    alvoFoco?.focus({ preventScroll: true });
     const fora = (e: MouseEvent) => { const t = e.target as Node; if (!caixa.current?.contains(t) && !gat.current?.contains(t)) setAberto(false); };
     document.addEventListener('mousedown', fora);
     return () => document.removeEventListener('mousedown', fora);
@@ -64,7 +66,7 @@ export function Painel({ rotulo, gatilho, children, alinhar = 'direita', largura
     <span className="geg-menu-ancora">
       {cloneElement(gatilho, { ref: gat, 'aria-haspopup': 'dialog', 'aria-expanded': aberto, 'aria-controls': aberto ? id : undefined, aoPressionar: () => setAberto((a) => !a) })}
       {aberto && !folha && (
-        <div ref={caixa} id={id} role="dialog" aria-label={rotulo} className={`painel${alinhar === 'esquerda' ? ' painel--esq' : ''}`} style={{ width: largura }} onKeyDown={tecla}>
+        <div ref={caixa} id={id} role="dialog" aria-label={rotulo} tabIndex={-1} className={`painel${alinhar === 'esquerda' ? ' painel--esq' : ''}`} style={{ width: largura }} onKeyDown={tecla}>
           {titulo && <div className="painel-cab">{titulo}</div>}
           {corpo}
         </div>
@@ -72,7 +74,7 @@ export function Painel({ rotulo, gatilho, children, alinhar = 'direita', largura
       {aberto && folha && alvo && createPortal(
         <>
           <div className="folha-veu" aria-hidden="true" />
-          <div ref={caixa} id={id} role="dialog" aria-modal="true" aria-label={rotulo} className="folha" onKeyDown={tecla}>
+          <div ref={caixa} id={id} role="dialog" aria-modal="true" aria-label={rotulo} tabIndex={-1} className="folha" onKeyDown={tecla}>
             <div className="folha-alca" aria-hidden="true" />
             <div className="folha-cab"><b>{titulo ?? rotulo}</b><Botao variante="fantasma" tamanho="pequeno" aoPressionar={() => fechar()}>Pronto</Botao></div>
             <div className="folha-corpo">{corpo}</div>

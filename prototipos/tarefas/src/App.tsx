@@ -3,7 +3,7 @@ import { Dica, GegProvider, Icone, Segmentado, useGeg } from '@geg-labs/react';
 import { Controles, type Anim, type EstadoControles, type OpcoesInteracao, type PosControles, type LadoFolhas } from './controles';
 import { CONFIG_INICIAL, SEM_FILTRO, VISOES, herdar, montar, nFiltros, rotuloFechada, rotuloPrazo, type Bloco, type Linha, type Visao } from './visoes';
 import perfil from './perfil.json';
-import { BotaoNova, Criar, type FormaAdd } from './criar';
+import { BotaoNova, Criar, type FormaAdd, type ModoCriar } from './criar';
 import { AREAS, TAREFAS, progDe, statusDe, type Area, type Prioridade, type Status, type Tarefa } from './dados';
 import { tonsDaArea } from './areas';
 import { GlifoStatus, Pilula, SeletorStatus, pendente, rotuloStatus, type EstiloStatus } from './status';
@@ -204,6 +204,7 @@ function Tela({ larg, opc, prefs, tarefas, acoes, forma, inicial, add }: { larg:
   const [novas, setNovas] = useState<Set<string>>(() => new Set());
   const [nova, setNova] = useState<string | null>(null);
   const [criando, setCriando] = useState(false);
+  const [varias, setVarias] = useState(false);
   // Atalho no computador: N abre a criação (fora de campos de texto).
   useEffect(() => {
     if (larg !== 'desktop') return;
@@ -235,13 +236,21 @@ function Tela({ larg, opc, prefs, tarefas, acoes, forma, inicial, add }: { larg:
   const { blocos, total } = montar(tarefas, { ...e, recentes, novas });
   const her = herdar(e);
   const podeCriar = e.visao !== 'concluidas';
-  const criacao = podeCriar && <Criar key={`${e.visao}|${JSON.stringify(e.filtros)}`} celular={larg === 'celular'} her={her} tarefas={tarefas} criar={criar} ancora={ancora} base={larg === 'celular' && opc.pos === 'base'} forma={add} aberto={criando} setAberto={setCriando} />;
+  const celular = larg === 'celular';
+  /** Onde a criação abre. Na barra, segue a configuração das opções (junto do botão ou folha). */
+  const modo: ModoCriar = add === 'barra' ? (celular && opc.folhas === 'folha' ? 'folha' : 'pop') : celular ? 'folha' : 'linha';
+  const criacao = podeCriar && <Criar key={`${e.visao}|${JSON.stringify(e.filtros)}`} celular={celular} her={her} tarefas={tarefas} criar={criar} ancora={ancora} base={celular && opc.pos === 'base'} forma={add} modo={modo} aberto={criando} setAberto={setCriando} varias={varias} setVarias={setVarias} />;
   const fim = add === 'linha-fim';
   const data = e.visao === 'concluidas' ? 'fechada' : e.visao === 'prazos' || e.ordem === 'prazo' ? 'prazo' : undefined;
   const filtrado = nFiltros(e.filtros) > 0 || !!e.filtros.busca;
   const contagens = Object.fromEntries(VISOES.map((v) => [v.valor, montar(tarefas, { ...e, visao: v.valor, filtros: SEM_FILTRO, recentes: new Set() }).total])) as Record<Visao, number>;
   const base = larg === 'celular' && opc.pos === 'base';
-  const controles = <Controles larg={larg} e={e} mudar={mudarE} contagens={contagens} tarefas={tarefas} opc={opc} extra={add === 'barra' && e.visao !== 'concluidas' ? <BotaoNova celular={larg === 'celular'} aoPressionar={() => setCriando(true)} /> : undefined} />;
+  const controles = <Controles larg={larg} e={e} mudar={mudarE} contagens={contagens} tarefas={tarefas} opc={opc} extra={add === 'barra' && podeCriar ? (
+    <span className="geg-menu-ancora cr-ancora">
+      <BotaoNova celular={larg === 'celular'} aberto={criando} aoPressionar={() => setCriando(!criando)} />
+      {modo === 'pop' && criacao}
+    </span>
+  ) : undefined} />;
   const detalhe = (
     <RecipienteDetalhe forma={forma} aberto={!!achada} fechar={fechar} rotulo={achada?.t.titulo ?? ''} ancora={ancora}>
       {achada && <Detalhe t={achada.t} mae={achada.mae} tarefas={tarefas} acoes={{ ...acoes, mudar: mudarT }} abrir={abrir} fechar={fechar} celular={larg === 'celular'} forma={forma} cor={prefs.fazendo} />}
@@ -252,7 +261,6 @@ function Tela({ larg, opc, prefs, tarefas, acoes, forma, inicial, add }: { larg:
     <div ref={raiz} className="tela" data-detalhe={achada ? forma : undefined} style={{ '--recuo-titulo': `${recuo}px` } as CSSProperties}>
       <div className="tela-princ" data-pos={base ? 'base' : undefined}>
       {!base && controles}
-      {larg === 'desktop' && !fim && criacao}
       <div className="tela-lista">
         {total === 0 ? (
           <p className="vazio">
@@ -264,7 +272,7 @@ function Tela({ larg, opc, prefs, tarefas, acoes, forma, inicial, add }: { larg:
       </div>
       {base && controles}
       </div>
-      {larg === 'celular' && !fim && !achada && criacao}
+      {celular && !fim && modo === 'folha' && !achada && criacao}
       {detalhe}
     </div>
   );
@@ -297,8 +305,8 @@ export function App() {
   const formaC: FormaDetalheCel = 'pagina';
   const [posC, setPosC] = useState<PosControles>('topo');
   const [folhasC, setFolhasC] = useState<LadoFolhas>('junto');
-  const [addD, setAddD] = useState<FormaAdd>('linha-topo');
-  const [addC, setAddC] = useState<FormaAdd>('fab');
+  const [addD, setAddD] = useState<FormaAdd>('linha-fim');
+  const [addC, setAddC] = useState<FormaAdd>('fab-mini');
   const opc: OpcoesInteracao = { seletor: 'folha', filtro: 'etapas', ordem: 'menu' };
   const opcC: OpcoesInteracao = { ...opc, pos: posC, folhas: folhasC };
   const p = { prefs, setPrefs };
@@ -316,8 +324,8 @@ export function App() {
       </header>
 
       <div className="opcoes-detalhe" role="group" aria-label="Botão de adicionar">
-        <span className="pref"><b className="novo">Novo</b> Adicionar no computador <Segmentado rotulo="Adicionar no computador" valor={addD} aoMudar={(x) => setAddD(x as FormaAdd)} opcoes={[{ valor: 'linha-topo', rotulo: 'Linha no topo' }, { valor: 'linha-fim', rotulo: 'Linha no fim' }, { valor: 'barra', rotulo: 'Discreto na barra' }]} /></span>
-        <span className="pref"><b className="novo">Novo</b> Adicionar no celular <Segmentado rotulo="Adicionar no celular" valor={addC} aoMudar={(x) => setAddC(x as FormaAdd)} opcoes={[{ valor: 'fab', rotulo: 'Botão redondo' }, { valor: 'fab-mini', rotulo: 'Botão pequeno' }, { valor: 'barra', rotulo: 'Na barra' }, { valor: 'linha-fim', rotulo: 'Na lista' }]} /></span>
+        <span className="pref"><b className="novo">Novo</b> Adicionar no computador <Segmentado rotulo="Adicionar no computador" valor={addD} aoMudar={(x) => setAddD(x as FormaAdd)} opcoes={[{ valor: 'linha-fim', rotulo: 'Linha no fim' }, { valor: 'barra', rotulo: 'Na barra' }]} /></span>
+        <span className="pref"><b className="novo">Novo</b> Adicionar no celular <Segmentado rotulo="Adicionar no celular" valor={addC} aoMudar={(x) => setAddC(x as FormaAdd)} opcoes={[{ valor: 'fab-mini', rotulo: 'Botão discreto' }, { valor: 'linha-fim', rotulo: 'No fim da lista' }, { valor: 'barra', rotulo: 'Na barra' }]} /></span>
       </div>
       <div className="opcoes-detalhe" role="group" aria-label="Opções do detalhe">
         <span className="pref">Detalhe no computador <Segmentado rotulo="Detalhe no computador" valor={formaD} aoMudar={(x) => setFormaD(x as FormaDetalhe)} opcoes={[{ valor: 'lateral', rotulo: 'Painel ao lado' }, { valor: 'dialogo', rotulo: 'Janela central' }]} /></span>
@@ -352,10 +360,11 @@ export function App() {
       <section className="variante">
         <div className="variante-texto">
           <h2>O que cada opção faz</h2>
-          <p><b>Onde fica</b> · no computador, a linha <b>+ Nova tarefa</b> no topo da lista: clique, escreva e Enter. No celular, o botão <b>+</b> no canto (acima da barra quando os controles estão embaixo) abre uma folha com o campo.</p>
-          <p><b>Propriedades na hora</b> · botões compactos embaixo do campo: área, prioridade, prazo, planejada, tempo e objetivo. No celular, as opções de um botão aparecem na própria folha, com “voltar”, sem abrir outra folha por cima.</p>
-          <p><b>O que vem do filtro</b> · botão preenchido na cor da marca. Um único valor filtrado de área, objetivo, prioridade ou status vira propriedade. Em <b>Rápidas</b> nasce rápida. Em <b>Prazos</b> pede o prazo antes de criar. Em <b>Principais</b>, sem prioridade filtrada, nasce com o nível mais brando dos configurados (hoje, 1 Muito alta), para aparecer onde foi criada. Em Concluídas não há criação.</p>
-          <p><b>Depois de criar</b> · a tarefa aparece com um destaque breve e continua na lista até trocar de visualização, mesmo que um filtro a esconda.</p>
+          <p><b>Onde fica</b> · no computador, a linha <b>+ Nova tarefa</b> no fim da lista (padrão) ou <b>+ Nova</b> na barra. No celular, o <b>botão discreto</b> no canto (padrão), uma linha no fim da lista ou <b>+</b> na barra. Teclado: <b>N</b> abre a criação.</p>
+          <p><b>Na barra</b> · a criação segue as opções do celular: <b>junto do botão</b> abre um painel preso a ele (para baixo com a barra em cima, para cima com ela embaixo); <b>folha embaixo</b> abre a folha.</p>
+          <p><b>Criar várias</b> · no painel e na folha. Desligado, o painel fecha depois de criar; ligado, ele continua aberto para a próxima. Na linha da lista, o campo sempre continua aberto.</p>
+          <p><b>Propriedades</b> · botões compactos embaixo do campo: área, prioridade, prazo, planejada, tempo e objetivo, já preenchidos com o que veio da visualização e dos filtros. Em Prazos, só cria com prazo. No painel e na folha, as opções aparecem no lugar, com “voltar”.</p>
+          <p><b>Depois de criar</b> · a tarefa ganha um destaque suave na cor da área e fica na lista até trocar de visualização.</p>
           <p><b>Tempo com unidade</b> · no detalhe e na criação: número + min, h, dias, semanas ou meses, guardado como você escreveu. Até 15 min entra em Rápidas; dias, semanas e meses nunca.</p>
           <p><b>Área da tarefa-mãe</b> · trocar a área dela leva as subtarefas junto. A área também pode ficar vazia (Sem área).</p>
         </div>

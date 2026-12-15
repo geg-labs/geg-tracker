@@ -552,8 +552,10 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   desenha os dois localmente (`.cr-fab`, `.cr-chip` em `prototipos/tarefas/src`).
 - **Proposta**: `BotaoFlutuante` com tamanhos `normal` (54 px, quadrado arredondado, cor da marca) e `discreto`
   (40 px, redondo, superfície), posição que respeita barras inferiores. `Chip` com estados vazio (contorno
-  tracejado), definido, sugerido (fundo `primaria-suave`) e pedido (contorno tracejado na cor da marca), abrindo
-  um `Menu`/painel.
+  tracejado), definido e pedido (contorno tracejado na cor da marca), abrindo um `Menu`/painel. *Rodada 2*: o
+  usuário escolheu o botão flutuante **discreto** (o grande saiu) e dispensou o estado "sugerido" (o valor herdado
+  aparece como definido). Falta também um **interruptor** (`Interruptor`, role `switch`) no DS: o tracker desenha
+  um local para "Criar várias" (`.cr-varias`).
 
 ## O que o DS já resolveu bem (validação)
 
@@ -598,3 +600,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-15 | Detalhe da tarefa (8a, rodada 3): proposta 38 (posicionamento com colisão e item de menu com recuo). |
 | 2026-12-15 | Detalhe da tarefa (8a) aprovado: proposta 37 com cadeado (travado) e ramo pequeno (herdado). |
 | 2026-12-15 | Criação rápida (8b, rodada 1): proposta 39 (botão flutuante e chip de propriedade). |
+| 2026-12-15 | Criação rápida (8b, rodada 2): proposta 39 ganha o interruptor; FAB discreto escolhido. |

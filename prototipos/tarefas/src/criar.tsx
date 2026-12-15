@@ -1,14 +1,17 @@
-/* Componente 8b: criação rápida (em avaliação, rodada 1). O botão de adicionar tem várias formas em comparação
-(`FormaAdd`). Computador: o campo abre na lista com botões compactos de propriedades embaixo. Celular: abre uma folha
-com o campo e os mesmos botões; as opções de um botão trocam o conteúdo da folha (nunca uma folha por cima da outra). A tarefa nova
-herda os filtros e a visualização ativos (`herdar`, em visoes.ts). Enter cria e o campo continua aberto. */
-import { forwardRef, useEffect, useRef, useState, type ReactNode } from 'react';
+/* Componente 8b: criação rápida (em avaliação, rodada 2). Botão de adicionar (`FormaAdd`): no computador, linha no
+fim da lista (padrão) ou "+ Nova" na barra; no celular, botão discreto (padrão), linha no fim ou "+" na barra. A
+criação abre em três modos (`ModoCriar`): na própria linha, numa folha ou num painel preso ao botão da barra (que
+segue a configuração das opções: junto do botão ou folha). Na folha e no painel, as opções de uma propriedade trocam
+o conteúdo no lugar, com "voltar". A tarefa nova herda a visualização e os filtros (`herdar`, em visoes.ts), já
+preenchidos nos botões. Enter ou "Criar" cria, e o campo continua aberto. */
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as KE, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Botao, BotaoIcone, Icone } from '@geg-labs/react';
 import { AREAS, type Tarefa } from './dados';
 import { IcArea, Painel } from './controles';
 import { useProps, type D, type IdProp } from './detalhe';
 import type { Heranca } from './visoes';
+import { observarEncaixe } from './encaixe';
 
 let seq = 0;
 const CHIPS: IdProp[] = ['area', 'prio', 'prazo', 'plano', 'tempo', 'objetivo'];
@@ -17,15 +20,15 @@ const CHIPS: IdProp[] = ['area', 'prio', 'prazo', 'plano', 'tempo', 'objetivo'];
 const Chip = forwardRef<HTMLButtonElement, { d: D; herdado: boolean; pede?: boolean; aoPressionar?: () => void }>(function Chip({ d, herdado, pede, aoPressionar, ...r }, ref) {
   const area = d.id === 'area' && !d.vazio ? AREAS.find((a) => a.nome === d.texto) : undefined;
   return (
-    <button ref={ref} type="button" className="cr-chip" data-vazio={d.vazio ? '' : undefined} data-herdado={herdado ? '' : undefined} data-pede={pede ? '' : undefined}
-      aria-label={`${d.rotulo}: ${d.vazio ? 'vazio' : d.texto}${herdado ? ', veio do filtro' : ''}`} title={herdado ? 'Veio do filtro ou da visualização' : undefined} onClick={aoPressionar} {...r}>
+    <button ref={ref} type="button" className="cr-chip" data-vazio={d.vazio ? '' : undefined} data-pede={pede ? '' : undefined}
+      aria-label={`${d.rotulo}: ${d.vazio ? 'vazio' : d.texto}${herdado ? ', veio do filtro' : ''}`} onClick={aoPressionar} {...r}>
       {area ? <IcArea a={area} tam={13} /> : <Icone nome={d.icone} tamanho={13} />}
       <span className="cr-chip-txt">{d.vazio ? d.rotulo : d.texto}</span>
     </button>
   );
 });
 
-/** Rascunho + chips. `editar` (celular): abre as opções no lugar, em vez de um painel. */
+/** Rascunho da tarefa nova: herança + o que a pessoa mudou nos botões. */
 function useRascunho(her: Heranca, tarefas: Tarefa[]) {
   const [mud, setMud] = useState<Partial<Tarefa>>({});
   const t: Tarefa = { id: 'rascunho', titulo: '', area: '', prio: null, status: 'todo', criada: 0, ...her.campos, ...mud };
@@ -37,20 +40,33 @@ function useRascunho(her: Heranca, tarefas: Tarefa[]) {
   return { t, por, herdado, limpar: () => setMud({}) };
 }
 
-/** Onde fica o botão de adicionar (em comparação). Computador: linha no topo, linha no fim, "+ Nova" discreto na
-barra. Celular: botão redondo, botão pequeno, "+" na barra, linha no fim da lista. */
-export type FormaAdd = 'linha-topo' | 'linha-fim' | 'barra' | 'fab' | 'fab-mini';
+/** Onde fica o botão de adicionar. Computador: `linha-fim` (padrão) ou `barra`. Celular: `fab-mini` (padrão),
+`linha-fim` ou `barra`. */
+export type FormaAdd = 'linha-fim' | 'barra' | 'fab-mini';
+/** Onde a criação abre: na linha (computador), numa folha (celular) ou num painel preso ao botão da barra. */
+export type ModoCriar = 'linha' | 'folha' | 'pop';
 
-/** Botão discreto na barra de controles. */
-export function BotaoNova({ celular, aoPressionar }: { celular: boolean; aoPressionar: () => void }) {
+/** Botão da barra de controles. */
+export function BotaoNova({ celular, aoPressionar, aberto }: { celular: boolean; aoPressionar: () => void; aberto?: boolean }) {
   return celular
-    ? <BotaoIcone icone="plus" rotulo="Nova tarefa" tamanhoIcone={20} aoPressionar={aoPressionar} className="cr-barra" />
-    : <Botao variante="fantasma" neutro tamanho="pequeno" icone="plus" aoPressionar={aoPressionar} className="cr-barra">Nova</Botao>;
+    ? <BotaoIcone icone="plus" rotulo="Nova tarefa" tamanhoIcone={20} aoPressionar={aoPressionar} className="cr-barra" aria-expanded={aberto} />
+    : <Botao variante="fantasma" neutro tamanho="pequeno" icone="plus" aoPressionar={aoPressionar} className="cr-barra" aria-expanded={aberto}>Nova</Botao>;
 }
 
-export function Criar({ celular, her, tarefas, criar, ancora, base, forma, aberto, setAberto }: {
+const Mais = () => <span className="cr-mais" aria-hidden="true"><Icone nome="plus" tamanho={16} /></span>;
+
+/** "Criar várias": no painel e na folha, desligado fecha depois de criar; ligado continua aberto para a próxima. */
+function Varias({ ligado, mudar }: { ligado: boolean; mudar: (v: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={ligado} className="cr-varias" onClick={() => mudar(!ligado)}>
+      <span className="cr-varias-trilho" aria-hidden="true" />Criar várias
+    </button>
+  );
+}
+
+export function Criar({ celular, her, tarefas, criar, ancora, base, forma, modo, aberto, setAberto, varias, setVarias }: {
   celular: boolean; her: Heranca; tarefas: Tarefa[]; criar: (t: Tarefa) => void; ancora: HTMLElement | null; base?: boolean;
-  forma: FormaAdd; aberto: boolean; setAberto: (v: boolean) => void;
+  forma: FormaAdd; modo: ModoCriar; aberto: boolean; setAberto: (v: boolean) => void; varias: boolean; setVarias: (v: boolean) => void;
 }) {
   const [titulo, setTitulo] = useState('');
   const [aviso, setAviso] = useState(false);
@@ -59,15 +75,21 @@ export function Criar({ celular, her, tarefas, criar, ancora, base, forma, abert
   const caixa = useRef<HTMLDivElement>(null);
   const { t, por, herdado, limpar } = useRascunho(her, tarefas);
   const falta = her.pedePrazo && t.prazo == null;
+  const noLugar = modo !== 'linha';
 
   useEffect(() => { if (aberto && !editando) campo.current?.focus({ preventScroll: true }); }, [aberto, editando]);
-  // Computador: clicar fora com o campo vazio fecha.
+  useLayoutEffect(() => (aberto && modo === 'pop' ? observarEncaixe(caixa.current) : undefined), [aberto, modo]);
+  // Linha e painel: clicar fora com o campo vazio fecha.
   useEffect(() => {
-    if (!aberto || celular) return;
-    const fora = (e: MouseEvent) => { const x = e.target as HTMLElement; if (!caixa.current?.contains(x) && !x.closest('.painel') && !titulo.trim()) setAberto(false); };
+    if (!aberto || modo === 'folha') return;
+    const fora = (e: MouseEvent) => {
+      const x = e.target as HTMLElement;
+      if (caixa.current?.contains(x) || x.closest('.painel, .cr-barra') || titulo.trim()) return;
+      setAberto(false); setEditando(null);
+    };
     document.addEventListener('mousedown', fora);
     return () => document.removeEventListener('mousedown', fora);
-  }, [aberto, celular, titulo]);
+  }, [aberto, modo, titulo, setAberto]);
 
   const fechar = () => { setAberto(false); setTitulo(''); setAviso(false); setEditando(null); limpar(); };
   const enviar = () => {
@@ -75,72 +97,84 @@ export function Criar({ celular, her, tarefas, criar, ancora, base, forma, abert
     if (!x) return;
     if (falta) { setAviso(true); return; }
     criar({ ...t, id: `c${++seq}`, titulo: x });
+    // Na linha, o campo continua aberto; no painel e na folha, só com "Criar várias".
+    if (noLugar && !varias) { fechar(); return; }
     setTitulo(''); setAviso(false); limpar();
     campo.current?.focus({ preventScroll: true });
   };
+  const tecla = (e: KE) => { if (e.key === 'Escape') { e.stopPropagation(); if (editando) setEditando(null); else fechar(); } };
 
   const entrada = (
     <div className="cr-campo">
-      <Icone nome="plus" tamanho={16} />
+      <Mais />
       <input ref={campo} value={titulo} placeholder={her.pedePrazo ? 'Nova tarefa com prazo' : 'Nova tarefa'} aria-label="Título da nova tarefa"
-        enterKeyHint="done" onChange={(e) => setTitulo(e.target.value)}
-        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enviar(); } if (e.key === 'Escape') { e.stopPropagation(); fechar(); } }} />
-      {celular && <Botao variante="primario" tamanho="pequeno" desativado={!titulo.trim()} aoPressionar={enviar}>Criar</Botao>}
+        enterKeyHint="done" onChange={(e) => setTitulo(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enviar(); } }} />
+      <Botao variante="primario" tamanho="pequeno" desativado={!titulo.trim()} aoPressionar={enviar} className="cr-criar">Criar</Botao>
     </div>
   );
-  const nota: ReactNode = aviso && falta
-    ? <p className="cr-aviso" role="alert">Em Prazos, a tarefa precisa de um prazo. Escolha um acima.</p>
-    : her.origem.length > 0 && <p className="cr-origem">Do filtro: {her.origem.join(', ')}. Enter cria e continua.</p>;
-
+  const nota: ReactNode = aviso && falta && <p className="cr-aviso" role="alert">Em Prazos, a tarefa precisa de um prazo. Escolha um acima.</p>;
   const chips = (
     <div className="cr-chips" role="group" aria-label="Propriedades da nova tarefa">
       {CHIPS.map((id) => {
         const d = por[id];
-        const chip = <Chip d={d} herdado={herdado(id)} pede={id === 'prazo' && falta} />;
-        if (celular) return <Chip key={id} d={d} herdado={herdado(id)} pede={id === 'prazo' && falta} aoPressionar={() => setEditando(id)} />;
-        return <Painel key={id} rotulo={d.rotulo} alinhar="esquerda" largura={d.largura ?? 280} gatilho={chip}>{d.ops}</Painel>;
+        const props = { d, herdado: herdado(id), pede: id === 'prazo' && falta };
+        if (noLugar) return <Chip key={id} {...props} aoPressionar={() => setEditando(id)} />;
+        return <Painel key={id} rotulo={d.rotulo} alinhar="esquerda" largura={d.largura ?? 280} gatilho={<Chip {...props} />}>{d.ops}</Painel>;
       })}
     </div>
   );
-
-  const linha = forma === 'linha-topo' || forma === 'linha-fim';
-  if (!celular) {
-    if (!aberto) return linha ? <button type="button" className="cr-linha" data-fim={forma === 'linha-fim' ? '' : undefined} onClick={() => setAberto(true)}><Icone nome="plus" tamanho={16} />Nova tarefa</button> : null;
-    return <div ref={caixa} className="cr cr--linha">{entrada}{chips}{nota}</div>;
-  }
-
-  // Celular: botão "+" e folha. Opções de uma propriedade trocam o conteúdo da folha, com "voltar".
   const d = editando ? por[editando] : undefined;
   const voltar = () => setEditando(null);
-  const fio = !aberto && linha ? <button type="button" className="cr-linha" data-fim={forma === 'linha-fim' ? '' : undefined} onClick={() => setAberto(true)}><Icone nome="plus" tamanho={16} />Nova tarefa</button> : null;
-  return ancora ? <>{fio}{createPortal(
+  /** Opções de uma propriedade no lugar do campo (folha e painel), com "voltar". */
+  const opcoes = d && (
     <>
-      {!aberto && (forma === 'fab' || forma === 'fab-mini') && (
-        <button type="button" className="cr-fab" data-mini={forma === 'fab-mini' ? '' : undefined} data-base={base ? '' : undefined} aria-label="Nova tarefa" onClick={() => setAberto(true)}>
-          <Icone nome="plus" tamanho={forma === 'fab-mini' ? 20 : 24} />
-        </button>
-      )}
-      {aberto && (
+      <div className="folha-cab cr-cab-volta">
+        <button type="button" className="cr-voltar" onClick={voltar}><Icone nome="chev" tamanho={16} />{d.rotulo}</button>
+        <Botao variante="fantasma" tamanho="pequeno" aoPressionar={voltar}>Pronto</Botao>
+      </div>
+      <div className="folha-corpo">{typeof d.ops === 'function' ? d.ops(voltar) : d.ops}</div>
+    </>
+  );
+  const rodape = <div className="cr-rodape"><Varias ligado={varias} mudar={setVarias} /></div>;
+  const linha = <button type="button" className="cr-linha" onClick={() => setAberto(true)}><Mais /><span>Nova tarefa</span></button>;
+
+  if (modo === 'linha') return aberto ? <div ref={caixa} className="cr cr--linha" onKeyDown={tecla}>{entrada}{chips}{nota}</div> : linha;
+
+  if (modo === 'pop') {
+    if (!aberto) return null;
+    return (
+      <div ref={caixa} className="painel cr-pop" role="dialog" aria-label={d ? d.rotulo : 'Nova tarefa'} style={{ width: celular ? 340 : 420 }} onKeyDown={tecla}>
+        {opcoes ?? <div className="cr cr--pop">{entrada}{chips}{nota}{rodape}</div>}
+      </div>
+    );
+  }
+
+  // Folha (celular): a linha fica no fim da lista; o botão discreto fica no canto.
+  return (
+    <>
+      {forma === 'linha-fim' && !aberto && linha}
+      {ancora && createPortal(
         <>
-          <div className="folha-veu" aria-hidden="true" onClick={fechar} />
-          <div className="folha cr-folha" role="dialog" aria-modal="true" aria-label={d ? d.rotulo : 'Nova tarefa'} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); if (d) voltar(); else fechar(); } }}>
-            <div className="folha-alca" aria-hidden="true" />
-            {d ? (
-              <>
-                <div className="folha-cab cr-cab-volta">
-                  <button type="button" className="cr-voltar" onClick={voltar}><Icone nome="chev" tamanho={16} />{d.rotulo}</button>
-                  <Botao variante="fantasma" tamanho="pequeno" aoPressionar={voltar}>Pronto</Botao>
-                </div>
-                <div className="folha-corpo">{typeof d.ops === 'function' ? d.ops(voltar) : d.ops}</div>
-              </>
-            ) : (
-              <>
-                <div className="folha-cab"><b>Nova tarefa</b><Botao variante="fantasma" tamanho="pequeno" aoPressionar={fechar}>Fechar</Botao></div>
-                <div className="cr cr--folha">{entrada}{chips}{nota}</div>
-              </>
-            )}
-          </div>
-        </>
-      )}
-    </>, ancora)}</> : fio;
+          {forma === 'fab-mini' && !aberto && (
+            <button type="button" className="cr-fab" data-base={base ? '' : undefined} aria-label="Nova tarefa" onClick={() => setAberto(true)}>
+              <Icone nome="plus" tamanho={20} />
+            </button>
+          )}
+          {aberto && (
+            <>
+              <div className="folha-veu" aria-hidden="true" onClick={fechar} />
+              <div className="folha cr-folha" role="dialog" aria-modal="true" aria-label={d ? d.rotulo : 'Nova tarefa'} onKeyDown={tecla}>
+                <div className="folha-alca" aria-hidden="true" />
+                {opcoes ?? (
+                  <>
+                    <div className="folha-cab"><b>Nova tarefa</b><Botao variante="fantasma" tamanho="pequeno" aoPressionar={fechar}>Fechar</Botao></div>
+                    <div className="cr cr--folha">{entrada}{chips}{nota}{rodape}</div>
+                  </>
+                )}
+              </div>
+            </>
+          )}
+        </>, ancora)}
+    </>
+  );
 }

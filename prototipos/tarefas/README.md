@@ -20,7 +20,7 @@ Ao implementar a tela no app, reproduza a aparência e o comportamento daqui com
 | `src/icones.tsx` | Ícones de área preenchidos (proposta 30) |
 | `src/controles.tsx`, `src/visoes.ts` | Componente 7 (controles), **aprovado**: abas e ferramentas no desktop, folhas no celular, filtro em etapas, ordenar em menu (em avaliação: controles embaixo no celular e opções junto do botão ou em folha); regras das visualizações, filtros, ordem e modos |
 | `src/detalhe.tsx` | Componente 8a (detalhe da tarefa), **aprovado**: painel ao lado ou janela central no computador, tela cheia no celular, propriedades em blocos, cadeado para valor travado, ramo pequeno para valor herdado, "Ideal até" separado do prazo, notas com modelo, Tempo com unidade; `useProps` monta as propriedades (usado também na criação) |
-| `src/criar.tsx` | Componente 8b (criação rápida), **em avaliação**: campo com botões de propriedade, herança dos filtros, formas do botão de adicionar em comparação |
+| `src/criar.tsx` | Componente 8b (criação rápida), **em avaliação (rodada 2)**: linha no fim (computador) ou botão discreto (celular) por padrão, "+" na barra como preferência (painel preso ao botão ou folha, conforme as opções), "Criar várias", botões de propriedade já preenchidos pela herança dos filtros |
 | `src/encaixe.ts` | Nada cortado: painéis, menus e dicas viram, limitam a altura e deslizam para dentro da área visível (proposta 38) |
 | `src/dados.ts` | Dados de exemplo e as regras `progDe` e `statusDe` (status da mãe derivado das subtarefas) |
 | `src/perfil.json` | Perfil do geg-design do tracker |

@@ -19,12 +19,14 @@ function limites(el: HTMLElement): Caixa {
   return c;
 }
 
-export function encaixar(el: HTMLElement | null | undefined, margem = 8) {
+export function encaixar(el: HTMLElement | null | undefined, margem = 8, primeira = true) {
   if (!el) return;
   el.style.translate = ''; el.style.maxHeight = ''; el.classList.remove('vira');
-  const anim = el.style.animation; el.style.animation = 'none'; // mede sem a escala da animação de entrada
+  // mede sem a escala da animação de entrada; só na primeira vez (desligar e religar recomeçaria a animação)
+  const anim = el.style.animation; if (primeira) el.style.animation = 'none';
+  else el.getAnimations().forEach((a) => { if (a.playState === 'running') a.finish(); }); // mede no tamanho final
   const ancora = el.parentElement?.getBoundingClientRect();
-  if (!ancora) { el.style.animation = anim; return; }
+  if (!ancora) { if (primeira) el.style.animation = anim; return; }
   const lim = limites(el);
   let r = el.getBoundingClientRect();
   const acima = r.bottom <= ancora.top + 1;
@@ -44,19 +46,25 @@ export function encaixar(el: HTMLElement | null | undefined, margem = 8) {
   if (r.right > lim.right - margem) dx = lim.right - margem - r.right;
   if (r.left + dx < lim.left + margem) dx = lim.left + margem - r.left;
   if (dx) el.style.translate = `${Math.round(dx)}px 0`;
-  el.style.animation = anim;
+  if (primeira) el.style.animation = anim;
 }
 
-/** Encaixa enquanto estiver aberto e sempre que o tamanho mudar (ex.: filtro em etapas). */
+/** Encaixa enquanto estiver aberto: quando o tamanho muda (ex.: filtro em etapas) e quando a página ou a lista rola. */
 export function observarEncaixe(el: HTMLElement | null | undefined) {
   if (!el) return () => {};
   // a chave é o tamanho do conteúdo (não muda com a altura máxima que o próprio encaixe aplica)
   const chave = () => `${el.scrollWidth}x${el.scrollHeight}`;
   encaixar(el);
   let ultimo = chave();
-  const ro = new ResizeObserver(() => { const k = chave(); if (k !== ultimo) { ultimo = k; encaixar(el); } });
+  const ro = new ResizeObserver(() => { const k = chave(); if (k !== ultimo) { ultimo = k; encaixar(el, 8, false); } });
   ro.observe(el);
-  return () => ro.disconnect();
+  for (const c of el.children) ro.observe(c); // o conteúdo pode crescer sem mudar o tamanho já limitado do painel
+  // rolar a página ou a lista muda o espaço disponível: reencaixa (uma vez por quadro)
+  let pedido = 0;
+  const rolou = () => { cancelAnimationFrame(pedido); pedido = requestAnimationFrame(() => encaixar(el, 8, false)); };
+  window.addEventListener('scroll', rolou, true);
+  window.addEventListener('resize', rolou);
+  return () => { ro.disconnect(); cancelAnimationFrame(pedido); window.removeEventListener('scroll', rolou, true); window.removeEventListener('resize', rolou); };
 }
 
 /** Encaixa cada dica (.geg-dica) que aparecer dentro de `raiz`: a Dica do DS só monta o balão no hover/foco. */
