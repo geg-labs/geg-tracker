@@ -17,13 +17,15 @@ let seq = 0;
 const CHIPS: IdProp[] = ['area', 'prio', 'prazo', 'plano', 'tempo', 'objetivo'];
 
 /** Botão compacto de uma propriedade. `herdado`: o valor veio do filtro ou da visualização. */
-const Chip = forwardRef<HTMLButtonElement, { d: D; herdado: boolean; pede?: boolean; aoPressionar?: () => void }>(function Chip({ d, herdado, pede, aoPressionar, ...r }, ref) {
+/** `compacto` (painel e folha): propriedade vazia vira só o ícone, para caber numa linha. */
+const Chip = forwardRef<HTMLButtonElement, { d: D; herdado: boolean; pede?: boolean; compacto?: boolean; aoPressionar?: () => void }>(function Chip({ d, herdado, pede, compacto, aoPressionar, ...r }, ref) {
+  const soIcone = compacto && d.vazio && !pede;
   const area = d.id === 'area' && !d.vazio ? AREAS.find((a) => a.nome === d.texto) : undefined;
   return (
-    <button ref={ref} type="button" className="cr-chip" data-vazio={d.vazio ? '' : undefined} data-pede={pede ? '' : undefined}
+    <button ref={ref} type="button" className={soIcone ? 'cr-chip cr-chip--ic' : 'cr-chip'} title={soIcone ? d.rotulo : undefined} data-vazio={d.vazio ? '' : undefined} data-pede={pede ? '' : undefined}
       aria-label={`${d.rotulo}: ${d.vazio ? 'vazio' : d.texto}${herdado ? ', veio do filtro' : ''}`} onClick={aoPressionar} {...r}>
       {area ? <IcArea a={area} tam={13} /> : <Icone nome={d.icone} tamanho={13} />}
-      <span className="cr-chip-txt">{d.vazio ? d.rotulo : d.texto}</span>
+      {!soIcone && <span className="cr-chip-txt">{d.vazio ? d.rotulo : d.texto}</span>}
     </button>
   );
 });
@@ -104,12 +106,13 @@ export function Criar({ celular, her, tarefas, criar, ancora, base, forma, modo,
   };
   const tecla = (e: KE) => { if (e.key === 'Escape') { e.stopPropagation(); if (editando) setEditando(null); else fechar(); } };
 
+  const botaoCriar = <Botao variante="primario" tamanho="pequeno" desativado={!titulo.trim()} aoPressionar={enviar} className="cr-criar">Criar</Botao>;
   const entrada = (
     <div className="cr-campo">
       <Mais />
       <input ref={campo} value={titulo} placeholder={her.pedePrazo ? 'Nova tarefa com prazo' : 'Nova tarefa'} aria-label="Título da nova tarefa"
         enterKeyHint="done" onChange={(e) => setTitulo(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enviar(); } }} />
-      <Botao variante="primario" tamanho="pequeno" desativado={!titulo.trim()} aoPressionar={enviar} className="cr-criar">Criar</Botao>
+      {!noLugar && botaoCriar}
     </div>
   );
   const nota: ReactNode = aviso && falta && <p className="cr-aviso" role="alert">Em Prazos, a tarefa precisa de um prazo. Escolha um acima.</p>;
@@ -118,7 +121,7 @@ export function Criar({ celular, her, tarefas, criar, ancora, base, forma, modo,
       {CHIPS.map((id) => {
         const d = por[id];
         const props = { d, herdado: herdado(id), pede: id === 'prazo' && falta };
-        if (noLugar) return <Chip key={id} {...props} aoPressionar={() => setEditando(id)} />;
+        if (noLugar) return <Chip key={id} {...props} compacto aoPressionar={() => setEditando(id)} />;
         return <Painel key={id} rotulo={d.rotulo} alinhar="esquerda" largura={d.largura ?? 280} gatilho={<Chip {...props} />}>{d.ops}</Painel>;
       })}
     </div>
@@ -135,7 +138,8 @@ export function Criar({ celular, her, tarefas, criar, ancora, base, forma, modo,
       <div className="folha-corpo">{typeof d.ops === 'function' ? d.ops(voltar) : d.ops}</div>
     </>
   );
-  const rodape = <div className="cr-rodape"><Varias ligado={varias} mudar={setVarias} /></div>;
+  /** Painel e folha: "Criar várias" e "Criar" juntos no rodapé. */
+  const rodape = <div className="cr-rodape"><Varias ligado={varias} mudar={setVarias} />{botaoCriar}</div>;
   const linha = <button type="button" className="cr-linha" onClick={() => setAberto(true)}><Mais /><span>Nova tarefa</span></button>;
 
   if (modo === 'linha') return aberto ? <div ref={caixa} className="cr cr--linha" onKeyDown={tecla}>{entrada}{chips}{nota}</div> : linha;
