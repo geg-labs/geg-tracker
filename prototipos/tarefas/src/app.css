@@ -585,9 +585,7 @@ details.prefs[open] { display: flex; }
 .cr-chip[data-vazio] { border-style: dashed; color: var(--geg-texto-2); font-weight: 600; }
 .cr-chip:hover, .cr-chip[aria-expanded=true] { background: var(--geg-neutro-tonal); border-style: solid; color: var(--geg-texto); }
 .cr-chip--ic { width: 28px; padding: 0; justify-content: center; flex: none; }
-/* painel e folha: uma linha só, rola para o lado; vazios só com o ícone */
-:is(.cr--pop, .cr--folha) .cr-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -2px; padding: 2px 20px 2px 2px; mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent); }
-:is(.cr--pop, .cr--folha) .cr-chips::-webkit-scrollbar { display: none; }
+/* painel e folha: quebram linha; vazios só com o ícone */
 :is(.cr--pop, .cr--folha) .cr-chip { flex: none; max-width: 170px; }
 .cr-chip[data-pede] { border: 1px dashed var(--geg-primaria-texto); color: var(--geg-primaria-texto); }
 .cr-aviso { margin: 0; font-size: 12px; color: var(--geg-erro); font-weight: 600; }

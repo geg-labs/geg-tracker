@@ -17,8 +17,6 @@ import { IconeDeArea } from './icones';
 import { tonsDaArea } from './areas';
 import { observarEncaixe } from './encaixe';
 
-export type SelD = 'hover' | 'botao';
-export type SelC = 'menu' | 'botao';
 export type AcaoLote = 'plano' | 'status' | 'prio' | 'area' | 'mover';
 
 /** O que a barra faz com as tarefas selecionadas (a tela aplica e mostra o aviso com desfazer). */
