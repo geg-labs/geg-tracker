@@ -16,8 +16,11 @@ export interface Tarefa {
   /** Há quantos dias foi concluída ou cancelada. */ fechada?: number;
   /** Notas livres (description). */ descricao?: string;
   /** Planejamento: um dia (relativo a hoje) ou uma semana (0 = esta, 1 = próxima). Definir um limpa o outro. */ plano?: Plano;
-  /** Data alvo (target_date), discreta: só no detalhe. Dias a partir de hoje. */ alvo?: number;
+  /** Data alvo (target_date), na tela "Ideal até": discreta, só no detalhe. Dias a partir de hoje. */ alvo?: number;
+  /** Notas com modelo (proposta): cada bloco tem um tipo que muda o ícone e o tom. */ notas?: Nota[];
 }
+export type TipoNota = 'nota' | 'lembrete' | 'ideia' | 'duvida' | 'link';
+export interface Nota { id: string; tipo: TipoNota; texto: string }
 
 /** Progresso derivado (regra do DOMAIN): concluídas / total sem canceladas. */
 export function progDe(t: Tarefa): { feitas: number; total: number } | undefined {
@@ -98,7 +101,7 @@ export const TAREFAS: Tarefa[] = [
 
 /** Prazo, rapidez, criação e conclusão de cada tarefa (dias relativos a hoje). */
 const EXTRA: Record<string, Partial<Tarefa>> = {
-  'Planejar pedido de casamento': { prazo: 10, criada: 30, plano: { semana: 0 }, alvo: 8, descricao: 'Definir local, horário e quem vai ajudar a organizar. Falar com a Ana sobre a reserva do restaurante.' },
+  'Planejar pedido de casamento': { prazo: 10, criada: 30, plano: { semana: 0 }, alvo: 8, notas: [{ id: 'n-a', tipo: 'nota', texto: 'Definir local, horário e quem vai ajudar a organizar.' }, { id: 'n-b', tipo: 'lembrete', texto: 'Falar com a Ana sobre a reserva do restaurante até quinta.' }, { id: 'n-c', tipo: 'ideia', texto: 'Fazer no mirante, no fim da tarde.' }] },
   'Escolher fornecedor das flores': { prazo: 5, criada: 20 },
   'Comprar aliança': { criada: 40, fechada: 2 },
   'Revisar planilha de gastos fixos e cortar assinaturas que não uso mais': { prazo: -2, criada: 15, plano: { dia: 0 } },

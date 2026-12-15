@@ -19,7 +19,7 @@ Ao implementar a tela no app, reproduza a aparência e o comportamento daqui com
 | `src/areas.ts` | `tonsDaArea` (suave, forte ≥ 3:1, texto ≥ 4,5:1) |
 | `src/icones.tsx` | Ícones de área preenchidos (proposta 30) |
 | `src/controles.tsx`, `src/visoes.ts` | Componente 7 (controles), **aprovado**: abas e ferramentas no desktop, folhas no celular, filtro em etapas, ordenar em menu (em avaliação: controles embaixo no celular e opções junto do botão ou em folha); regras das visualizações, filtros, ordem e modos |
-| `src/detalhe.tsx` | Componente 8a (detalhe da tarefa), **em avaliação**: conteúdo, recipientes (painel ao lado, por cima, janela central; folha ou tela cheia no celular) e regras de herança da subtarefa |
+| `src/detalhe.tsx` | Componente 8a (detalhe da tarefa), **em avaliação (rodada 2)**: recipientes (painel ao lado, janela central, na linha, junto da linha, embaixo; folha, tela cheia ou na linha no celular), estilos de propriedades (lista, etiquetas, blocos, frase), valores travados e herdados, notas com modelo |
 | `src/dados.ts` | Dados de exemplo e as regras `progDe` e `statusDe` (status da mãe derivado das subtarefas) |
 | `src/perfil.json` | Perfil do geg-design do tracker |
 

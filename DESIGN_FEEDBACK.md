@@ -520,6 +520,17 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   formas lateral (encolhe o conteúdo), sobreposta (véu leve), janela central e, no celular, folha alta ou tela
   cheia, com foco, Esc e devolução do foco à linha. O tracker faz isso localmente no componente 8a.
 
+## 37. Dica com largura máxima e valor travado
+
+- **Tipo**: ajuste (`Dica`) + padrão novo (valor não editável) · **Prioridade**: P2 · **Reuso**: qualquer campo
+  calculado, herdado ou bloqueado.
+- **Problema**: a `Dica` é de uma linha só (`white-space: nowrap`) e sempre centrada no gatilho. Uma explicação como
+  "Vem das subtarefas: 2 de 5 concluídas…" sai da tela ou do painel. O tracker sobrescreve localmente no detalhe
+  (largura máxima de 230 px, alinhada ao ícone).
+- **Proposta**: `Dica` com `largura` máxima e `alinhar` (`centro`/`inicio`/`fim`), quebrando linha. E um padrão
+  para valor que não se edita ali: o valor sem fundo de botão e um cadeado (ícone `lock` do DS) que mostra o motivo
+  na dica ao passar o mouse ou focar; variantes testadas: ícone `branch` ou só a dica, sem ícone.
+
 ## O que o DS já resolveu bem (validação)
 
 - `tabelas.divisorias: 'zebra'` e `tabelas.cabecalho: 'destacado'` cobrem a planilha do H3 sem
@@ -559,3 +570,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-14 | Tabela de tarefas aprovada: propostas 32 (dica rica) e 33 (hover tingido). |
 | 2026-12-14 | Controles da tela Tarefas: propostas 34 (animação de menus) e 35 (folha e busca expansível). |
 | 2026-12-15 | Detalhe da tarefa (8a): proposta 36 (foco sem rolagem e painel de detalhe). |
+| 2026-12-15 | Detalhe da tarefa (8a, rodada 2): proposta 37 (dica com largura máxima e valor travado). |
