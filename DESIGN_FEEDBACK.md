@@ -568,8 +568,9 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   ignorado) nem o destaque da linha segurada sobre um véu. A `Notificacao` do DS é fixa na janela; dentro de um
   painel ou de uma moldura o aviso com "Desfazer" precisa ficar preso ao contêiner. A ação de planejar e as ações
   na linha do tracker desenham tudo localmente (`menu-linha.tsx`, `.cm-*`, `.aviso-acao`).
-- **Proposta**: `MenuContexto` posicionado num ponto (com o encaixe da proposta 38), seções com título; submenu no `Menu` (seta para a direita abre, para a esquerda fecha); `useSegurar` com tempo e
-  tolerância de movimento; `Notificacao` com opção de contêiner (absoluta, não fixa).
+- **Proposta**: `MenuContexto` posicionado num ponto (com o encaixe da proposta 38), seções com título; `useSegurar` com tempo e
+  tolerância de movimento; `Notificacao` com opção de contêiner (absoluta, não fixa). *8e*: o planejar saiu do menu
+  do tracker, que deixou de usar submenu; o submenu no `Menu` fica como pedido de menor prioridade.
 
 ## 41. Seleção em lote: barra de ações e linha marcada
 
@@ -581,6 +582,17 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 - **Proposta**: `BarraSelecao` centralizada embaixo no computador (ações com texto, painel acima) e de largura
   inteira no celular (ícone + rótulo curto, folha); `Caixa` com `--cor` opcional; token de fundo de linha
   selecionada derivado do tom do item.
+
+## 42. Preferência com prévia (cartões de opção)
+
+- **Tipo**: componente novo (`OpcaoVisual`, ou `Escolha` com prévia) · **Prioridade**: P2 · **Reuso**: qualquer tela de
+  configurações em que a diferença entre as opções é visual.
+- **Problema**: o `Segmentado` só mostra texto, e o usuário pediu para *ver* a diferença de cada preferência. O tracker
+  desenha localmente uma linha de configuração (nome e explicação à esquerda, cartões à direita) com cartões de opção
+  em `radiogroup`: prévia, rádio, rótulo e a marca "Padrão" (`configuracoes.tsx`, `.cfg-*`, esquemas `.esq-*`).
+- **Proposta**: `LinhaConfig` (rótulo, descrição, conteúdo; empilha no celular) e `OpcoesVisuais` (radiogroup com
+  setas, cartões com área de prévia, estado escolhido com contorno da marca, marca "Padrão" opcional). Esquemas de
+  posição (painel ao lado, janela central, folha, barra em cima ou embaixo) poderiam virar ilustrações do DS.
 
 ## O que o DS já resolveu bem (validação)
 
@@ -629,3 +641,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-15 | Ações na linha (8c, rodada 1): proposta 40 (menu de contexto, segurar e aviso no contêiner). |
 | 2026-12-15 | Ações na linha (8c, rodada 2): proposta 40 sem a seção em grade (submenu escolhido). |
 | 2026-12-15 | Seleção em lote (8d, rodada 1): proposta 41; proposta 39 corrigida (`Chip` e `Interruptor` já existem). |
+| 2026-12-16 | Tela montada (8e, rodada 1): proposta 42 (preferência com prévia); proposta 40 sem o submenu (planejar saiu do menu). |

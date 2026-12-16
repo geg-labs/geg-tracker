@@ -1,7 +1,7 @@
 import { cloneElement, useEffect, useId, useRef, useState, type CSSProperties, type ReactElement } from 'react';
-import { Botao, Caixa, Dica, GegProvider, Icone, Segmentado, useGeg } from '@geg-labs/react';
+import { Botao, BotaoIcone, Caixa, Dica, GegProvider, Icone, Segmentado, useGeg } from '@geg-labs/react';
 import { createPortal } from 'react-dom';
-import { COLUNAS_PADRAO, Controles, type Anim, type Coluna, type EstadoControles, type OpcoesInteracao, type PosControles, type LadoFolhas } from './controles';
+import { COLUNAS_PADRAO, Controles, type Anim, type Coluna, type EstadoControles, type OpcoesInteracao } from './controles';
 import { CONFIG_INICIAL, SEM_FILTRO, VISOES, herdar, montar, nFiltros, rotuloFechada, rotuloPrazo, type Bloco, type Linha, type Visao } from './visoes';
 import perfil from './perfil.json';
 import { BotaoNova, Criar, type FormaAdd, type ModoCriar } from './criar';
@@ -13,6 +13,8 @@ import { IndicadorProg, type CorProg, type EstiloBarra, type NumProg } from './p
 import { IconeDeArea, type EstiloIcone } from './icones';
 import { Detalhe, RecipienteDetalhe, acharTarefa, adicionarSub, aplicar, remover, type Acoes, type FormaDetalhe, type FormaDetalheCel } from './detalhe';
 import { BarraLote, escolhidas, mover, type AplicarLote } from './lote';
+import { Aparelho } from './app-shell';
+import { Configuracoes, type Config, type PropsAmostra } from './configuracoes';
 import { MenuLinha, NovaSub, clonar, inserirApos, localizar, reinserir, rotuloPlanoAcao, useSegurar, type AcoesMenu, type AlvoMenu, type Local, type ModoMenu } from './menu-linha';
 
 const PERFIL = { ...perfil, cabecalho: { estilo: 'neutro' }, cobrinha: { ...perfil.cobrinha, posicao: 'nenhuma' } };
@@ -223,9 +225,9 @@ function Lista({ blocos, c }: { blocos: Bloco[]; c: Ctx }) {
 type AcoesTela = { duplicar: (id: string) => string | undefined; restaurar: (l: Local) => void; /** lote: troca a lista inteira (aplicar e desfazer) */ substituir: (f: (ts: Tarefa[]) => Tarefa[]) => void };
 type Aviso = { texto: string; desfazer?: () => void; n: number };
 
-function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, subFim, caixaHover }: {
+function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, subFim, caixaHover, cols, alternarCol, abrirConfig }: {
   larg: Largura; opc: OpcoesInteracao; prefs: Prefs; tarefas: Tarefa[]; acoes: Acoes; extras: AcoesTela; forma: FormaDetalhe | FormaDetalheCel; inicial?: string; add: FormaAdd;
-  subFim: boolean; caixaHover: boolean;
+  subFim: boolean; caixaHover: boolean; /** 8e: colunas e engrenagem vêm do app (preferências da conta). */ cols: Set<Coluna>; alternarCol: (c: Coluna) => void; abrirConfig: () => void;
 }) {
   const mudar = acoes.mudar;
   const [aberta, setAberta] = useState<string | null>(inicial ?? null);
@@ -265,8 +267,6 @@ function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, s
     requestAnimationFrame(() => raiz.current?.querySelector(`[data-id="${t.id}"]`)?.scrollIntoView({ block: 'nearest' }));
   };
   const [abertos, setAbertos] = useState<Set<string>>(() => new Set());
-  const [cols, setCols] = useState<Set<Coluna>>(() => new Set(COLUNAS_PADRAO));
-  const alternarCol = (x: Coluna) => setCols((a) => { const n = new Set(a); if (n.has(x)) n.delete(x); else n.add(x); return n; });
   // 8c: menu da linha, campo de subtarefa pedido pelo menu e aviso com desfazer
   const [menu, setMenu] = useState<AlvoMenu | null>(null);
   const [subEm, setSubEm] = useState<string | null>(null);
@@ -289,11 +289,6 @@ function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, s
     if (id) requestAnimationFrame(() => { if (!raiz.current?.contains(document.activeElement) || document.activeElement === document.body) raiz.current?.querySelector<HTMLElement>(`[data-id="${id}"] .ln-abrir`)?.focus({ preventScroll: true }); });
   };
   const acoesMenu: AcoesMenu = {
-    planejar: (id, p) => {
-      const ant = acharTarefa(tarefas, id)?.t.plano;
-      mudar(id, { plano: p });
-      avisar(rotuloPlanoAcao(p), () => mudar(id, { plano: ant }));
-    },
     addSub: (id) => { setAbertos((x) => new Set(x).add(id)); setSubEm(id); },
     duplicar: (id) => {
       const nid = extras.duplicar(id); if (!nid) return;
@@ -386,7 +381,7 @@ function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, s
   const base = larg === 'celular' && opc.pos === 'base';
   const botaoSel = !celular && (
     <Botao variante="fantasma" neutro tamanho="pequeno" icone="check" className="lt-gatilho" aria-pressed={selecionando} aoPressionar={() => (selecionando ? sairSel() : setSelAtiva(true))}>{selecionando ? 'Cancelar' : 'Selecionar'}</Botao>);
-  const controles = <Controles larg={larg} e={e} mudar={mudarE} contagens={contagens} tarefas={tarefas} opc={opc} colunas={{ sel: cols, alternar: alternarCol }} extra={(add === 'barra' && podeCriar) || botaoSel ? (
+  const controles = <Controles larg={larg} e={e} mudar={mudarE} contagens={contagens} tarefas={tarefas} opc={opc} colunas={{ sel: cols, alternar: alternarCol }} extra={(
     <>
       {botaoSel}
       {add === 'barra' && podeCriar && (
@@ -395,8 +390,9 @@ function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, s
           {modo === 'pop' && criacao}
         </span>
       )}
+      <BotaoIcone icone="gear" rotulo="Configurações" tamanhoIcone={18} className="tela-config" aoPressionar={abrirConfig} />
     </>
-  ) : undefined} />;
+  )} />;
   const detalhe = (
     <RecipienteDetalhe forma={forma} aberto={!!achada} fechar={fechar} rotulo={achada?.t.titulo ?? ''} ancora={ancora}>
       {achada && <Detalhe t={achada.t} mae={achada.mae} tarefas={tarefas} acoes={{ ...acoes, mudar: mudarT }} abrir={abrir} fechar={fechar} celular={larg === 'celular'} forma={forma} cor={prefs.fazendo} />}
@@ -432,21 +428,43 @@ function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, s
 }
 
 
-type OpcaoSeg = { valor: string; rotulo: string };
-function Pref<K extends keyof Prefs>({ k, rotulo, opcoes, prefs, setPrefs, classe }: { k: K; rotulo: string; opcoes: OpcaoSeg[]; prefs: Prefs; setPrefs: (f: (p: Prefs) => Prefs) => void; classe?: string }) {
-  return (
-    <span className={['pref', classe].filter(Boolean).join(' ')}>
-      {rotulo} <Segmentado rotulo={rotulo} valor={prefs[k] as string} aoMudar={(x) => setPrefs((p) => ({ ...p, [k]: x }))} opcoes={opcoes} />
-    </span>
-  );
+/* ------------------------------------------------------------------ 8e: amostras das Configurações */
+const sub = (id: string, titulo: string, status: Status): Tarefa => ({ id, titulo, area: 'organizacao', prio: null, status });
+const AMOSTRAS: Record<PropsAmostra['tipo'], Tarefa> = {
+  prio: { id: 'am-prio', titulo: 'Orçamento do mês', area: 'financas', prio: 1, status: 'todo' },
+  fazendo: { id: 'am-faz', titulo: 'Gravar aula 3', area: 'projetos', prio: 2, status: 'doing' },
+  feita: { id: 'am-ok', titulo: 'Marcar dentista', area: 'saude', prio: 3, status: 'done', fechada: 0 },
+  area: { id: 'am-area', titulo: 'Ligar para a avó', area: 'pessoas', prio: 2, status: 'todo' },
+  prog: { id: 'am-prog', titulo: 'Mudança', area: 'organizacao', prio: 1, status: 'todo', filhos: [sub('am-p1', 'Caixas', 'done'), sub('am-p2', 'Transportadora', 'done'), sub('am-p3', 'Endereço novo', 'todo'), sub('am-p4', 'Internet', 'todo'), sub('am-p5', 'Limpeza', 'todo')] },
+  mae: { id: 'am-mae', titulo: 'Mudança', area: 'organizacao', prio: 1, status: 'todo', filhos: [sub('am-m1', 'Transportadora', 'done'), sub('am-m2', 'Endereço novo', 'todo')] },
+  colunas: { id: 'am-col', titulo: 'Estudar para a prova', area: 'estudos', prio: 1, status: 'doing', objetivo: 'Passar em cálculo', tempo: { n: 2, un: 'h' }, plano: { dia: 0 }, prazo: 3, filhos: [sub('am-c1', 'Lista 1', 'done'), sub('am-c2', 'Lista 2', 'todo')] },
+};
+const nada = () => {};
+/** A própria linha da tabela, sem interação, com as preferências da opção. */
+function Amostra({ tipo, prefs, subFim = false, hover = false, cols }: PropsAmostra) {
+  const t = AMOSTRAS[tipo];
+  const desktop = tipo === 'colunas';
+  const c: Ctx = {
+    larg: desktop ? 'desktop' : 'celular', prefs: prefs as Prefs, mudar: nada, abertos: new Set(tipo === 'mae' ? [t.id] : []), alternar: nada,
+    data: desktop && cols?.has('prazo') ? 'prazo' : undefined, abrir: nada, aberta: null, cols: cols ?? new Set(COLUNAS_PADRAO),
+    sel: new Set(), selecionando: hover, selHover: false, alternarSel: nada, abrirMenu: nada, subEm: null, subFim, addSub: nada, fecharSub: nada,
+  };
+  return <div className="amostra" data-tipo={tipo} inert><Lista blocos={[{ linhas: [{ t }] }]} c={c} /></div>;
 }
 
+const PREFS_INICIAIS: Prefs = {
+  prio: 'numero', status: 'pilula', destaque: 'nenhum', fazendo: 'marca',
+  icone: 'contorno', posCompacto: 'inicio', barra: 'fina', numero: 'nenhum', corProg: 'area', fundoOk: 'nenhum', cabecalhos: 'ocultos', anim: 'origem',
+};
+
 export function App() {
-  const [tema, setTema] = useState<'claro' | 'escuro'>('escuro');
-  const [prefs, setPrefs] = useState<Prefs>({
-    prio: 'numero', status: 'pilula', destaque: 'nenhum', fazendo: 'marca',
-    icone: 'contorno', posCompacto: 'inicio', barra: 'fina', numero: 'nenhum', corProg: 'area', fundoOk: 'nenhum', cabecalhos: 'ocultos', anim: 'origem',
+  const [cfg, setCfg] = useState<Config>({
+    tema: 'escuro', prefs: PREFS_INICIAIS, formaD: 'lateral', addD: 'linha-fim', addC: 'fab-mini', posC: 'topo', folhasC: 'junto',
+    subFim: false, caixaHover: false, cols: new Set(COLUNAS_PADRAO),
   });
+  const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
+  const prefs = cfg.prefs as Prefs;
+  const alternarCol = (x: Coluna) => setCfg((c) => { const n = new Set(c.cols); if (n.has(x)) n.delete(x); else n.add(x); return { ...c, cols: n }; });
   const [tarefas, setTarefas] = useState(TAREFAS);
   const acoes: Acoes = {
     mudar: (id, campo) => setTarefas((ts) => aplicar(ts, id, campo)),
@@ -459,99 +477,48 @@ export function App() {
     restaurar: (l) => setTarefas((ts) => reinserir(ts, l)),
     substituir: (f) => setTarefas(f),
   };
-  const [subFim, setSubFim] = useState(false);
-  const [caixaHover, setCaixaHover] = useState(false);
-  const [formaD, setFormaD] = useState<FormaDetalhe>('lateral');
   const formaC: FormaDetalheCel = 'pagina';
-  const [posC, setPosC] = useState<PosControles>('topo');
-  const [folhasC, setFolhasC] = useState<LadoFolhas>('junto');
-  const [addD, setAddD] = useState<FormaAdd>('linha-fim');
-  const [addC, setAddC] = useState<FormaAdd>('fab-mini');
   const opc: OpcoesInteracao = { seletor: 'folha', filtro: 'etapas', ordem: 'menu' };
-  const opcC: OpcoesInteracao = { ...opc, pos: posC, folhas: folhasC };
-  const p = { prefs, setPrefs };
+  const opcC: OpcoesInteracao = { ...opc, pos: cfg.posC, folhas: cfg.folhasC };
+  const comum = { prefs, tarefas, acoes, extras, subFim: cfg.subFim, caixaHover: cfg.caixaHover, cols: cfg.cols, alternarCol };
+  const configuracoes = (celular: boolean) => (voltar: () => void) => <Configuracoes cfg={cfg} mudar={mudar} voltar={voltar} Amostra={Amostra} celular={celular} />;
 
   return (
-    <GegProvider perfil={PERFIL} tema={tema} className="pagina">
+    <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <div data-anim={prefs.anim}>
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela Tarefas · componente 8d · rodada 2</p>
-        <h1>Seleção em lote</h1>
+        <p className="sobre">GEG Tracker · tela Tarefas · componente 8e · rodada 1</p>
+        <h1>Tela montada</h1>
         <p>
-          Marque várias tarefas e mude todas de uma vez: planejar, status, prioridade, área, mover para outra tarefa-mãe ou
-          excluir, sempre com desfazer. Compare as formas de entrar na seleção.
+          A tela Tarefas dentro do app, com a navegação (Início · Tarefas · Mês · Hábitos · Revisão) e todas as escolhas aprovadas
+          como padrão. As preferências ficam em <b>Configurações</b>, pela engrenagem no cabeçalho da tela; cada opção mostra
+          uma prévia. Elas valem para o celular e o computador ao mesmo tempo, como numa conta.
         </p>
       </header>
 
-      <div className="opcoes-detalhe" role="group" aria-label="Seleção em lote">
-        <span className="pref"><b className="novo">Preferência</b> Caixa ao passar o mouse <Segmentado rotulo="Caixa ao passar o mouse" valor={caixaHover ? 'sim' : 'nao'} aoMudar={(x) => setCaixaHover(x === 'sim')} opcoes={[{ valor: 'nao', rotulo: 'Desligada' }, { valor: 'sim', rotulo: 'Ligada' }]} /></span>
-      </div>
-
-      <div className="opcoes-detalhe" role="group" aria-label="Menu da linha">
-        <span className="pref"><b className="novo">Preferência</b> Subtarefa no fim da lista <Segmentado rotulo="Subtarefa no fim da lista" valor={subFim ? 'com' : 'sem'} aoMudar={(x) => setSubFim(x === 'com')} opcoes={[{ valor: 'com', rotulo: 'Com' }, { valor: 'sem', rotulo: 'Sem' }]} /></span>
-      </div>
-
-      <div className="opcoes-detalhe" role="group" aria-label="Botão de adicionar">
-        <span className="pref">Adicionar no computador <Segmentado rotulo="Adicionar no computador" valor={addD} aoMudar={(x) => setAddD(x as FormaAdd)} opcoes={[{ valor: 'linha-fim', rotulo: 'Linha no fim' }, { valor: 'barra', rotulo: 'Na barra' }]} /></span>
-        <span className="pref">Adicionar no celular <Segmentado rotulo="Adicionar no celular" valor={addC} aoMudar={(x) => setAddC(x as FormaAdd)} opcoes={[{ valor: 'fab-mini', rotulo: 'Botão discreto' }, { valor: 'linha-fim', rotulo: 'No fim da lista' }, { valor: 'barra', rotulo: 'Na barra' }]} /></span>
-      </div>
-      <div className="opcoes-detalhe" role="group" aria-label="Opções do detalhe">
-        <span className="pref">Detalhe no computador <Segmentado rotulo="Detalhe no computador" valor={formaD} aoMudar={(x) => setFormaD(x as FormaDetalhe)} opcoes={[{ valor: 'lateral', rotulo: 'Painel ao lado' }, { valor: 'dialogo', rotulo: 'Janela central' }]} /></span>
-      </div>
-      <div className="opcoes-detalhe opcoes-uma-mao" role="group" aria-label="Uso com uma mão (celular)">
-        <span className="pref"><b className="novo">Novo</b> Controles no celular <Segmentado rotulo="Controles no celular" valor={posC} aoMudar={(x) => setPosC(x as PosControles)} opcoes={[{ valor: 'topo', rotulo: 'Em cima' }, { valor: 'base', rotulo: 'Embaixo' }]} /></span>
-        <span className="pref">Opções abrem <Segmentado rotulo="Opções abrem" valor={folhasC} aoMudar={(x) => setFolhasC(x as LadoFolhas)} opcoes={[{ valor: 'junto', rotulo: 'Junto do botão' }, { valor: 'folha', rotulo: 'Folha embaixo' }]} /></span>
-      </div>
-
       <div className="controles">
-        <Segmentado rotulo="Tema" valor={tema} aoMudar={(x) => setTema(x as 'claro' | 'escuro')} opcoes={[{ valor: 'claro', rotulo: 'Claro' }, { valor: 'escuro', rotulo: 'Escuro' }]} />
+        <Segmentado rotulo="Tema" valor={cfg.tema} aoMudar={(x) => mudar({ tema: x as Config['tema'] })} opcoes={[{ valor: 'claro', rotulo: 'Claro' }, { valor: 'escuro', rotulo: 'Escuro' }]} />
       </div>
-
-
-      <details className="prefs">
-        <summary>Preferências de exibição da tabela (aprovadas)</summary>
-        <Pref k="prio" rotulo="Prioridade" opcoes={[{ valor: 'numero', rotulo: 'Número' }, { valor: 'pilula', rotulo: 'Pílula' }]} {...p} />
-        <Pref k="status" rotulo="Status" opcoes={[{ valor: 'pilula', rotulo: 'Pílula' }, { valor: 'compacto', rotulo: 'Compacto' }]} {...p} />
-        <Pref k="posCompacto" rotulo="Posição do compacto" opcoes={[{ valor: 'inicio', rotulo: 'No início' }, { valor: 'fim', rotulo: 'Após a prioridade' }]} {...p} />
-        <Pref k="destaque" rotulo='Destaque de "Fazendo"' opcoes={[{ valor: 'nenhum', rotulo: 'Nenhum' }, { valor: 'fundo', rotulo: 'Fundo na linha' }]} {...p} />
-        <Pref k="fazendo" rotulo='Cor de "Fazendo"' opcoes={[{ valor: 'marca', rotulo: 'Marca' }, { valor: 'ambar', rotulo: 'Âmbar' }, { valor: 'neutro', rotulo: 'Neutro' }]} {...p} />
-        <Pref k="fundoOk" rotulo='Fundo de "Concluída"' opcoes={[{ valor: 'nenhum', rotulo: 'Nenhum' }, { valor: 'neutro', rotulo: 'Neutro' }, { valor: 'verde', rotulo: 'Verde' }]} {...p} />
-        <Pref k="icone" rotulo="Ícone da área" opcoes={[{ valor: 'contorno', rotulo: 'Contorno' }, { valor: 'cheio', rotulo: 'Preenchido' }]} {...p} />
-        <Pref k="barra" rotulo="Barra de progresso" classe="pref--barra" opcoes={[{ valor: 'fina', rotulo: 'Fina' }, { valor: 'tingida', rotulo: 'Tingida' }, { valor: 'segmentada', rotulo: 'Segmentada' }, { valor: 'onda', rotulo: 'Onda suave' }]} {...p} />
-        <Pref k="numero" rotulo="Número do progresso" classe="pref--num" opcoes={[{ valor: 'nenhum', rotulo: 'Sem número' }, { valor: 'pct', rotulo: '40%' }, { valor: 'cont', rotulo: '2/5' }]} {...p} />
-        <Pref k="corProg" rotulo="Cor do progresso" opcoes={[{ valor: 'area', rotulo: 'Da área' }, { valor: 'neutra', rotulo: 'Neutra clara' }]} {...p} />
-        <Pref k="cabecalhos" rotulo="Títulos das colunas" opcoes={[{ valor: 'ocultos', rotulo: 'Ocultos' }, { valor: 'visiveis', rotulo: 'Visíveis' }]} {...p} />
-          <Pref k="anim" rotulo="Animações" opcoes={[{ valor: 'origem', rotulo: 'Ligadas' }, { valor: 'nenhuma', rotulo: 'Desligadas' }]} {...p} />
-      </details>
 
       <section className="variante">
         <div className="variante-texto">
-          <h2>O que cada opção faz</h2>
-          <p><b>Selecionar no computador</b>: “Selecionar” na barra ou no menu do botão direito liga a seleção e mostra as caixas. Shift marca um intervalo e Ctrl/⌘+clique marca uma linha. Preferência <b>Caixa ao passar o mouse</b> (desligada por padrão): a caixa aparece no lugar do ícone da área.</p>
-          <p><b>Selecionar no celular</b>: segure a tarefa e escolha “Selecionar” no menu. Selecionando, tocar numa linha marca ou desmarca.</p>
-          <p><b>Ações em lote</b> · a barra embaixo mostra quantas estão marcadas, “Todas” e as ações. Tarefa com subtarefas segue as subtarefas no status; subtarefa segue a área da tarefa-mãe; tarefa com subtarefas não vira subtarefa (são só dois níveis). Ao mover, a subtarefa passa a ter a área da nova mãe. Esc ou ✕ sai da seleção.</p>
-          <p><b>Sem reordenar</b> · as subtarefas seguem a mesma ordem da lista (prioridade, prazo ou antiguidade).</p>
-          <p><b>Menu no computador</b> · lista com <b>Planejar ▸</b> numa linha só; as opções abrem num submenu ao lado (seta para a direita também abre).</p>
-          <p><b>Menu no celular</b> · abre junto da tarefa, logo abaixo dela (acima, se não couber); a tarefa se destaca e o resto escurece. <b>Planejar</b> troca o conteúdo do menu no lugar, com voltar.</p>
-          <p><b>Colunas (computador)</b> · as de hoje ficam por padrão; em <b>Ordenar → Colunas</b> dá para ligar Área, Objetivo, Tempo, Planejada e Prazo (sempre), ou desligar o Progresso.</p>
-          <p><b>Subtarefa no fim da lista</b> · preferência, desligada por padrão: com ela, toda lista de subtarefas aberta termina em “+ Adicionar subtarefa”, como no Notion. Sem ela, o campo aparece pelo menu. Enter adiciona e o campo continua aberto; Esc fecha.</p>
-          <p><b>Desfazer</b> · planejar, duplicar e excluir mostram um aviso embaixo com “Desfazer” por 5 segundos. Duplicar cria uma cópia “a fazer” logo abaixo, com as subtarefas.</p>
-          <p><b>Onde fica</b> · no computador, a linha <b>+ Nova tarefa</b> no fim da lista (padrão) ou <b>+ Nova</b> na barra. No celular, o <b>botão discreto</b> no canto (padrão), uma linha no fim da lista ou <b>+</b> na barra. Teclado: <b>N</b> abre a criação.</p>
-          <p><b>Na barra</b> · a criação segue as opções do celular: <b>junto do botão</b> abre um painel preso a ele (para baixo com a barra em cima, para cima com ela embaixo); <b>folha embaixo</b> abre a folha.</p>
-          <p><b>Criar várias</b> · no painel e na folha. Desligado, o painel fecha depois de criar; ligado, ele continua aberto para a próxima. Na linha da lista, o campo sempre continua aberto.</p>
-          <p><b>Propriedades</b> · botões compactos embaixo do campo: área, prioridade, prazo, planejada, tempo e objetivo, já preenchidos com o que veio da visualização e dos filtros. Em Prazos, só cria com prazo. No painel e na folha, as opções aparecem no lugar, com “voltar”.</p>
-          <p><b>Depois de criar</b> · a tarefa ganha um destaque suave na cor da área e fica na lista até trocar de visualização.</p>
-          <p><b>Tempo com unidade</b> · no detalhe e na criação: número + min, h, dias, semanas ou meses, guardado como você escreveu. Até 15 min entra em Rápidas; dias, semanas e meses nunca.</p>
-          <p><b>Área da tarefa-mãe</b> · trocar a área dela leva as subtarefas junto. A área também pode ficar vazia (Sem área).</p>
+          <h2>Onde fica cada coisa</h2>
+          <p><b>Navegação</b> · lateral no computador, barra embaixo no celular. Os outros destinos ainda estão vazios.</p>
+          <p><b>Engrenagem</b> · no fim da barra de controles da tela Tarefas; abre as Configurações (voltar retorna à lista).</p>
+          <p><b>Menu da tarefa</b> · botão direito ou segurar: Selecionar, Adicionar subtarefa, Duplicar, Abrir e Excluir. Planejar saiu do menu: fica no detalhe e na barra de seleção.</p>
+          <p><b>Seleção</b> · “Selecionar” na barra (computador) ou no menu da tarefa; Shift marca um intervalo, Ctrl/⌘+clique marca uma linha.</p>
+          <p><b>Criar</b> · linha “+ Nova tarefa” no fim (computador, atalho N) ou botão no canto (celular), como padrão.</p>
         </div>
         <div className="molduras">
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
-            <div className="moldura moldura--celular"><div className="rolagem"><Tela key={formaC} larg="celular" opc={opcC} prefs={prefs} tarefas={tarefas} acoes={acoes} extras={extras} forma={formaC} add={addC} subFim={subFim} caixaHover={caixaHover} /></div></div>
+            <Aparelho larg="celular" configuracoes={configuracoes(true)}
+              tarefas={(abrirConfig) => <Tela key={formaC} larg="celular" opc={opcC} forma={formaC} add={cfg.addC} abrirConfig={abrirConfig} {...comum} />} />
           </figure>
           <figure>
-            <figcaption>Desktop</figcaption>
-            <div className="moldura moldura--desktop"><Tela key={formaD} larg="desktop" opc={opc} prefs={prefs} tarefas={tarefas} acoes={acoes} extras={extras} forma={formaD} add={addD} subFim={subFim} caixaHover={caixaHover} /></div>
+            <figcaption>Computador</figcaption>
+            <Aparelho larg="desktop" configuracoes={configuracoes(false)}
+              tarefas={(abrirConfig) => <Tela key={cfg.formaD} larg="desktop" opc={opc} forma={cfg.formaD} add={cfg.addD} abrirConfig={abrirConfig} {...comum} />} />
           </figure>
         </div>
       </section>

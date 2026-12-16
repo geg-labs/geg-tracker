@@ -1,9 +1,8 @@
-/* Componente 8c: ações na linha (rodada 2). Menu de contexto da tarefa: botão direito (ou Shift+F10) no
+/* Componente 8c: ações na linha (aprovado). Menu de contexto da tarefa: botão direito (ou Shift+F10) no
 computador, segurar no celular. Nada novo aparece visível na linha.
-Itens: Planejar ▸ (uma linha só: Hoje, Amanhã, Esta semana, Próxima semana, Outro dia, Sem plano), adicionar
-subtarefa, duplicar, abrir e excluir (com desfazer). O objetivo fica no detalhe e na tela de objetivos.
-Decisões da rodada 1: computador com **submenu**; celular com o menu **junto da tarefa** (perto dela, abaixo ou
-acima se não couber), com a tarefa **destacada sobre um véu**. */
+Itens: selecionar (8d), adicionar subtarefa, duplicar, abrir e excluir (com desfazer). Planejar saiu do menu
+(decisão do usuário, 8e): fica no detalhe e na barra de lote. O objetivo fica no detalhe e na tela de objetivos.
+Celular: o menu abre **junto da tarefa** (abaixo, ou acima se não couber), com a tarefa **destacada sobre um véu**. */
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as KE } from 'react';
 import { createPortal } from 'react-dom';
 import { Icone } from '@geg-labs/react';
@@ -12,14 +11,13 @@ import type { Plano, Tarefa } from './dados';
 import { Op } from './controles';
 import { dataCurta, deIso, iso } from './detalhe';
 import { rotuloPrazo } from './visoes';
-import { encaixar, observarEncaixe } from './encaixe';
+import { observarEncaixe } from './encaixe';
 
 /** Onde o menu abre: no ponteiro (computador) ou junto da tarefa destacada (celular). */
 export type ModoMenu = 'cursor' | 'junto';
 /** Alvo do menu: tarefa e ponto (relativo à moldura) onde abrir. */
 export interface AlvoMenu { id: string; x: number; y: number; linha: HTMLElement; /** Aberto pelo teclado: o foco vai ao primeiro item. */ teclado?: boolean; /** Celular: menu abaixo ou acima da tarefa. */ lado?: 'cima' | 'baixo' }
 export interface AcoesMenu {
-  planejar: (id: string, plano: Plano | undefined) => void;
   addSub: (id: string) => void;
   duplicar: (id: string) => void;
   abrir: (id: string) => void;
@@ -36,7 +34,6 @@ const RAPIDOS: { r: string; i: NomeIcone; p: Plano }[] = [
 ];
 const igual = (a?: Plano, b?: Plano) => !!a && !!b && JSON.stringify(a) === JSON.stringify(b);
 export const rotuloPlanoAcao = (p?: Plano) => (!p ? 'Sem plano' : 'dia' in p ? `Planejada para ${rotuloPrazo(p.dia).toLowerCase()}` : p.semana === 0 ? 'Planejada para esta semana' : 'Planejada para a próxima semana');
-const valorPlano = (p?: Plano) => (p ? rotuloPlanoAcao(p).replace('Planejada para ', '') : undefined);
 
 /** Escolher um dia: campo de data. */
 function OutroDia({ valor, aoEscolher }: { valor?: Plano; aoEscolher: (d: number) => void }) {
@@ -80,71 +77,6 @@ function Acoes({ t, mae, a, feito }: { t: Tarefa; mae?: Tarefa; a: AcoesMenu; fe
   );
 }
 
-/** Linha "Planejar ▸", com o plano atual à direita. */
-function LinhaPlanejar({ t, aberto, ...p }: { t: Tarefa; aberto: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button type="button" className="op" aria-haspopup="menu" aria-expanded={aberto} {...p}>
-      <span className="op-ini"><Icone nome="sun" tamanho={16} /></span><span className="op-txt">Planejar</span>
-      {t.plano && <span className="op-n">{valorPlano(t.plano)}</span>}
-      <span className="cm-seta"><Icone nome="chev" tamanho={14} /></span>
-    </button>
-  );
-}
-
-/** Computador: "Planejar" abre um submenu ao lado (passar o mouse, clique ou seta para a direita). */
-function ComSubmenu({ t, mae, a, fechar }: { t: Tarefa; mae?: Tarefa; a: AcoesMenu; fechar: () => void }) {
-  const [sub, setSub] = useState(false);
-  const caixa = useRef<HTMLDivElement>(null);
-  const feito = (f: () => void) => () => { f(); fechar(); };
-  // Submenu vira para a esquerda quando não cabe à direita.
-  useLayoutEffect(() => {
-    const el = caixa.current; if (!sub || !el) return;
-    el.classList.remove('cm-sub--esq');
-    const lim = el.closest('.moldura')?.getBoundingClientRect();
-    if (lim && el.getBoundingClientRect().right > lim.right - 8) el.classList.add('cm-sub--esq');
-    encaixar(el, 8, false);
-  }, [sub]);
-  return (
-    <>
-      <div className="grp">
-        <div className="cm-item-sub" onMouseEnter={() => setSub(true)} onMouseLeave={() => setSub(false)}>
-          <LinhaPlanejar t={t} aberto={sub} onClick={() => setSub(true)}
-            onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); setSub(true); requestAnimationFrame(() => caixa.current?.querySelector<HTMLElement>('.op')?.focus()); } }} />
-          {sub && (
-            <div ref={caixa} className="painel cm-sub" role="menu" aria-label="Planejar" onKeyDown={(e) => { if (e.key === 'ArrowLeft' || e.key === 'Escape') { e.stopPropagation(); setSub(false); } }}>
-              <OpcoesPlano valor={t.plano} escolher={(p) => a.planejar(t.id, p)} fechar={fechar} />
-            </div>
-          )}
-        </div>
-      </div>
-      <Acoes t={t} mae={mae} a={a} feito={feito} />
-    </>
-  );
-}
-
-/** Celular: "Planejar" troca o conteúdo do menu no lugar, com voltar (sem painel por cima de painel). */
-function NoLugar({ t, mae, a, fechar }: { t: Tarefa; mae?: Tarefa; a: AcoesMenu; fechar: () => void }) {
-  const [plano, setPlano] = useState(false);
-  const raiz = useRef<HTMLSpanElement>(null);
-  // ao trocar o conteúdo, o foco vai para o primeiro botão (voltar ou Planejar)
-  const trocar = (v: boolean) => { setPlano(v); requestAnimationFrame(() => raiz.current?.parentElement?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })); };
-  const feito = (f: () => void) => () => { f(); fechar(); };
-  if (plano) return (
-    <>
-      <span ref={raiz} hidden />
-      <button type="button" className="cr-voltar cm-voltar" onClick={() => trocar(false)}><Icone nome="chev" tamanho={16} />Planejar</button>
-      <OpcoesPlano valor={t.plano} escolher={(p) => a.planejar(t.id, p)} fechar={fechar} />
-    </>
-  );
-  return (
-    <>
-      <span ref={raiz} hidden />
-      <div className="grp"><LinhaPlanejar t={t} aberto={false} onClick={() => trocar(true)} /></div>
-      <Acoes t={t} mae={mae} a={a} feito={feito} />
-    </>
-  );
-}
-
 export function MenuLinha({ alvo, t, mae, modo, ancora, acoes, fechar }: {
   alvo: AlvoMenu; t: Tarefa; mae?: Tarefa; modo: ModoMenu; ancora: HTMLElement; acoes: AcoesMenu; fechar: () => void;
 }) {
@@ -168,10 +100,11 @@ export function MenuLinha({ alvo, t, mae, modo, ancora, acoes, fechar }: {
     alvo.linha.classList.add('ln--erguida');
     return () => alvo.linha.classList.remove('ln--erguida');
   }, [modo, alvo.linha]);
+  const feito = (f: () => void) => () => { f(); fechar(); };
   const tecla = (e: KE) => {
     if (e.key === 'Escape') { e.stopPropagation(); fechar(); return; }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    const f = [...(caixa.current?.querySelectorAll<HTMLElement>('.op') ?? [])].filter((x) => !x.closest('.cm-sub'));
+    const f = [...(caixa.current?.querySelectorAll<HTMLElement>('.op') ?? [])];
     const i = f.indexOf(document.activeElement as HTMLElement);
     e.preventDefault();
     if (i < 0) { f[e.key === 'ArrowDown' ? 0 : f.length - 1]?.focus(); return; }
@@ -183,7 +116,7 @@ export function MenuLinha({ alvo, t, mae, modo, ancora, acoes, fechar }: {
       <div className="cm-ponto" data-modo={modo} data-lado={alvo.lado} style={{ left: alvo.x, top: alvo.y }}>
         <div ref={caixa} tabIndex={-1} className={`painel painel--esq cm cm--${modo}`} role="menu" aria-label={`Ações: ${t.titulo}`} onKeyDown={tecla}>
           {modo === 'cursor' && <div className="painel-cab cm-cab">{t.titulo}</div>}
-          {modo === 'cursor' ? <ComSubmenu t={t} mae={mae} a={acoes} fechar={fechar} /> : <NoLugar t={t} mae={mae} a={acoes} fechar={fechar} />}
+          <Acoes t={t} mae={mae} a={acoes} feito={feito} />
         </div>
       </div>
     </>, ancora);
