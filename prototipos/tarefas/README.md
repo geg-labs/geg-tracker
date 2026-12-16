@@ -1,6 +1,6 @@
 # Protótipo de referência — tabela da tela Tarefas
 
-**Aprovado pelo usuário "exatamente assim" para o app** (componentes 1–7 do [TAREFAS.md](../../TAREFAS.md) §8).
+**Aprovado pelo usuário "exatamente assim" para o app** (componentes 1–8e do [TAREFAS.md](../../TAREFAS.md) §8).
 Ao implementar a tela no app, reproduza a aparência e o comportamento daqui com os dados reais.
 
 - Página publicada: <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72>
@@ -23,8 +23,8 @@ Ao implementar a tela no app, reproduza a aparência e o comportamento daqui com
 | `src/criar.tsx` | Componente 8b (criação rápida), **aprovado**: linha no fim (computador) ou botão discreto (celular) por padrão, "+" na barra como preferência (painel preso ao botão ou folha, conforme as opções), "Criar várias", botões de propriedade já preenchidos pela herança dos filtros |
 | `src/menu-linha.tsx` | Componente 8c (ações na linha), **aprovado**: menu de contexto (botão direito no computador; segurar no celular, junto da tarefa destacada) com selecionar, adicionar subtarefa, duplicar, abrir e excluir com desfazer (planejar saiu do menu); linha "+ Adicionar subtarefa" (preferência). Colunas opcionais da tabela ficam em `controles.tsx` (`COLUNAS`) |
 | `src/lote.tsx` | Componente 8d (seleção em lote), **aprovado**: barra de ações (planejar, status, prioridade, área, mover, excluir) com painel no computador e folha no celular; `mover` puro (dois níveis, subtarefa assume a área da mãe) |
-| `src/app-shell.tsx` | Componente 8e (tela montada), **em avaliação**: aparelho com a navegação do app (`Lateral` no computador, `NavegacaoInferior` no celular) e os outros destinos vazios |
-| `src/configuracoes.tsx` | Componente 8e, **em avaliação**: Configurações pela engrenagem, preferências agrupadas por títulos, cada uma fechada com o valor atual e, aberta, cartões de opção com prévia (linha real da tabela ou esquema de posição) |
+| `src/app-shell.tsx` | Componente 8e (tela montada), **aprovado**: aparelho com a navegação do app (`Lateral` no computador, `NavegacaoInferior` no celular) e os outros destinos vazios |
+| `src/configuracoes.tsx` | Componente 8e, **aprovado**: Configurações pela engrenagem, preferências agrupadas por títulos, cada uma fechada com o valor atual e, aberta, cartões de opção com prévia (linha real da tabela ou esquema de posição) |
 | `src/encaixe.ts` | Nada cortado: painéis, menus e dicas viram, limitam a altura e deslizam para dentro da área visível (proposta 38) |
 | `src/dados.ts` | Dados de exemplo e as regras `progDe` e `statusDe` (status da mãe derivado das subtarefas) |
 | `src/perfil.json` | Perfil do geg-design do tracker |
