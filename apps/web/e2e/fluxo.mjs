@@ -81,7 +81,7 @@ await p.getByRole('button', { name: 'Configurações' }).waitFor();
 
 passo('área: criar e renomear nas Configurações');
 await p.getByRole('button', { name: 'Configurações' }).click();
-await p.getByRole('button', { name: 'Nova área' }).click();
+await p.getByRole('button', { name: 'Nova área', exact: true }).click();
 await assentar(p);
 const novaArea = p.locator('.ar-linha', { hasText: 'Nova área' }).last();
 await novaArea.locator('.cfg-linha-cab').click();
