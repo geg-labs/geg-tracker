@@ -1,7 +1,7 @@
 /**
  * Áreas nas Configurações: um grupo com uma linha recolhível por área (mesmo padrão das preferências).
- * Aberta, a linha edita nome, cor (paleta) e ícone, e arquiva ou exclui. Parte nova da interface:
- * validar com o usuário (TAREFAS.md §8, 8e).
+ * Aberta, a linha edita nome, cor (paleta) e ícone, e arquiva ou exclui. Aprovado por enquanto;
+ * talvez vá para as configurações gerais do app (TAREFAS.md §8, item 9).
  */
 import type { NomeIcone } from '@geg-labs/core';
 import { Botao, Campo, useGeg } from '@geg-labs/react';
