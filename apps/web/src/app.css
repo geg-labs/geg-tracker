@@ -1,0 +1,183 @@
+/* App real: o protótipo (tela/app.css) desenha o aparelho em moldura fixa; aqui ele ocupa a janela.
+   Só layout e componentes novos (login, áreas, avisos); cores vêm das variáveis --geg-*. */
+html,
+body,
+#raiz {
+  height: 100%;
+}
+.pagina {
+  min-height: 100dvh;
+  padding: 0;
+}
+.app-raiz {
+  height: 100dvh;
+}
+.aparelho,
+.aparelho--celular,
+.aparelho--desktop {
+  width: 100%;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+}
+.carregando {
+  min-height: 100dvh;
+}
+
+/* Login */
+.login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+.login-caixa {
+  width: min(360px, 100%);
+  display: grid;
+  gap: 14px;
+  justify-items: stretch;
+}
+.login-caixa > :first-child {
+  justify-self: center;
+}
+.login-caixa h1 {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--geg-texto);
+}
+.login-erro,
+.ar-erro {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--geg-erro);
+}
+
+/* Áreas (grupo das Configurações) */
+.ar-linha {
+  display: flex;
+  align-items: flex-start;
+}
+.ar-marca {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 48px;
+}
+.ar-linha > .cfg-linha {
+  flex: 1;
+  min-width: 0;
+}
+.ar-linha[data-arquivada] .ar-marca,
+.ar-linha[data-arquivada] .cfg-linha-cab b {
+  opacity: 0.55;
+}
+.ar-editar {
+  display: grid;
+  gap: 16px;
+  padding: 4px 6px 16px;
+}
+.ar-grupo {
+  display: grid;
+  gap: 8px;
+}
+.ar-rotulo {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--geg-texto-2);
+}
+.ar-cores,
+.ar-icones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ar-cor {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  outline-offset: 2px;
+  padding: 0;
+  cursor: pointer;
+}
+.ar-cor[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2px var(--geg-superficie),
+    0 0 0 4px var(--geg-texto);
+}
+.ar-icone {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--geg-contorno);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ar-icone:hover {
+  background: color-mix(in srgb, var(--geg-texto) 5%, transparent);
+}
+.ar-icone[aria-checked='true'] {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.ar-cor:focus-visible,
+.ar-icone:focus-visible {
+  outline: 2px solid var(--geg-foco);
+}
+.ar-acoes {
+  display: flex;
+  gap: 8px;
+}
+.ar-excluir {
+  color: var(--geg-erro);
+}
+.ar-nova {
+  padding: 6px 0 0 24px;
+}
+
+/* Sair (grupo Conta) */
+.cfg-sair b {
+  color: var(--geg-erro);
+}
+
+/* Aviso de erro de gravação */
+.aviso-erro {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 100;
+  max-width: min(480px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--geg-texto);
+  color: var(--geg-superficie);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+}
+
+/* Com o painel de detalhe aberto a coluna da lista estreita: os botões da barra ficam só com o ícone
+   (o nome continua no leitor de tela e na dica). */
+.moldura--desktop .tela-princ {
+  container: lista / inline-size;
+}
+@container lista (max-width: 760px) {
+  .ctl--desktop .ctl-acoes .geg-botao {
+    font-size: 0;
+    gap: 0;
+    padding-inline: 9px;
+  }
+  .ctl--desktop .ctl-acoes .geg-botao .ctr {
+    font-size: 11px;
+    margin-left: 4px;
+  }
+}

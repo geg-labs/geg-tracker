@@ -1,0 +1,117 @@
+/* Conjunto único de dados: o mesmo em todas as variantes, para a diferença ser só de design. */
+import type { NomeIcone } from '@geg-labs/core';
+
+export type CorNotion =
+  'default' | 'gray' | 'brown' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'pink' | 'red';
+export interface Area {
+  id: string;
+  nome: string;
+  cor: CorNotion | string;
+  icone: NomeIcone;
+}
+export type Status = 'todo' | 'doing' | 'paused' | 'done' | 'cancelled';
+export type Prioridade = 0 | 1 | 2 | 3 | 4 | null;
+/** Tarefa. `objetivo`: título do objetivo mensal a que pertence (os objetivos não entram na tabela).
+`filhos`: subtarefas (um nível); o status da tarefa-mãe vem delas. */
+export type Plano = { dia: number } | { semana: number };
+export interface Tarefa {
+  id: string;
+  titulo: string;
+  area: string;
+  prio: Prioridade;
+  status: Status;
+  objetivo?: string;
+  filhos?: Tarefa[];
+  /** Dias a partir de hoje (negativo = atrasada). */ prazo?: number;
+  rapida?: boolean;
+  /** Estimativa, guardada como foi escrita (número + unidade), sem converter. */ tempo?: Duracao;
+  /** Dias desde a criação (tempo de pendência, sempre derivado). */ criada?: number;
+  /** Há quantos dias foi concluída ou cancelada. */ fechada?: number;
+  /** Notas livres (description). */ descricao?: string;
+  /** Planejamento: um dia (relativo a hoje) ou uma semana (0 = esta, 1 = próxima). Definir um limpa o outro. */ plano?: Plano;
+  /** Data alvo (target_date), na tela "Ideal até": discreta, só no detalhe. Dias a partir de hoje. */ alvo?: number;
+  /** Notas com modelo (proposta): cada bloco tem um tipo que muda o ícone e o tom. */ notas?: Nota[];
+}
+export type Unidade = 'min' | 'h' | 'd' | 'sem' | 'mes';
+export interface Duracao {
+  n: number;
+  un: Unidade;
+}
+export const UNIDADES: { un: Unidade; curto: string; um: string; varios: string }[] = [
+  { un: 'min', curto: 'min', um: 'min', varios: 'min' },
+  { un: 'h', curto: 'h', um: 'h', varios: 'h' },
+  { un: 'd', curto: 'dias', um: 'dia', varios: 'dias' },
+  { un: 'sem', curto: 'sem', um: 'semana', varios: 'semanas' },
+  { un: 'mes', curto: 'meses', um: 'mês', varios: 'meses' },
+];
+/** "45 min", "2 h", "1 dia", "3 semanas", "2 meses". */
+export function rotuloTempo(d: Duracao): string {
+  const u = UNIDADES.find((x) => x.un === d.un)!;
+  return `${d.n} ${d.n === 1 ? u.um : u.varios}`;
+}
+/** Rápida: marcada à mão, ou estimativa em minutos ou horas que some até o limite (15 min). Dias, semanas e meses
+nunca são rápidos: não se convertem (1 dia pode ser de trabalho ou corrido). Ex.: 10 min → sim; 1 h → não; 1 dia → não. */
+export function ehRapida(t: { rapida?: boolean; tempo?: Duracao }, limite = 15): boolean {
+  if (t.rapida) return true;
+  if (!t.tempo) return false;
+  const min = t.tempo.un === 'min' ? t.tempo.n : t.tempo.un === 'h' ? t.tempo.n * 60 : Infinity;
+  return min <= limite;
+}
+export type TipoNota = 'nota' | 'lembrete' | 'ideia' | 'duvida' | 'link';
+export interface Nota {
+  id: string;
+  tipo: TipoNota;
+  texto: string;
+}
+
+/** Progresso derivado (regra do DOMAIN): concluídas / total sem canceladas. */
+export function progDe(t: Tarefa): { feitas: number; total: number } | undefined {
+  if (!t.filhos?.length) return undefined;
+  const validos = t.filhos.filter((f) => f.status !== 'cancelled');
+  return { feitas: validos.filter((f) => f.status === 'done').length, total: validos.length };
+}
+
+/** Status de uma tarefa com subtarefas, derivado delas (proposta; exemplos no DOMAIN §8):
+todas canceladas → cancelled · todas as válidas concluídas → done · alguma fazendo → doing ·
+alguma parada → paused · alguma concluída e o resto a fazer → doing · senão → todo. */
+export function statusDe(t: Tarefa): Status {
+  if (!t.filhos?.length) return t.status;
+  const v = t.filhos.map(statusDe).filter((s) => s !== 'cancelled');
+  if (!v.length) return 'cancelled';
+  if (v.every((s) => s === 'done')) return 'done';
+  if (v.includes('doing')) return 'doing';
+  if (v.includes('paused')) return 'paused';
+  if (v.includes('done')) return 'doing';
+  return 'todo';
+}
+
+/** Áreas do usuário (ativas), vindas da API. Atribuídas por `definirAreas` antes de cada render que as usa
+(binding vivo do módulo: quem importa `AREAS` vê a lista atual). */
+/** Objetivos do mês entram na etapa 5 (ROADMAP): até lá filtro, coluna, chip e campo ficam ocultos. */
+export const COM_OBJETIVOS = false;
+
+export let AREAS: Area[] = [];
+let TODAS: Area[] = [];
+
+/** Áreas de exemplo, só para as prévias das Configurações (ids fora do formato UUID). */
+export const AREAS_AMOSTRA: Area[] = [
+  { id: 'amostra-pessoas', nome: 'Pessoas', cor: 'red', icone: 'heart' },
+  { id: 'amostra-organizacao', nome: 'Organização', cor: 'orange', icone: 'gear' },
+  { id: 'amostra-financas', nome: 'Finanças', cor: 'green', icone: 'globe' },
+  { id: 'amostra-saude', nome: 'Saúde', cor: 'blue', icone: 'leaf' },
+  { id: 'amostra-estudos', nome: 'Estudos', cor: 'purple', icone: 'book' },
+  { id: 'amostra-projetos', nome: 'Projetos', cor: 'pink', icone: 'img' },
+];
+
+/** `ativas`: as que aparecem nas escolhas; `todas`: inclui arquivadas, para mostrar tarefas antigas. */
+export function definirAreas(ativas: Area[], todas: Area[] = ativas) {
+  AREAS = ativas;
+  TODAS = todas;
+}
+
+/** Área pelo id (inclui arquivadas e as de amostra). */
+export const areaPorId = (id: string | undefined): Area | undefined =>
+  id ? (TODAS.find((a) => a.id === id) ?? AREAS_AMOSTRA.find((a) => a.id === id)) : undefined;
+
+/** Tarefa sem área: tom cinza e ícone de etiqueta (a área é opcional). */
+export const SEM_AREA: Area = { id: '', nome: 'Sem área', cor: 'gray', icone: 'tag' };

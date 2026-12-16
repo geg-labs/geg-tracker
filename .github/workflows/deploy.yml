@@ -1,6 +1,6 @@
 name: Deploy
 
-# Publica a API no Cloudflare Workers. Requer os secrets do repositório:
+# Publica a API e o app web (assets do mesmo Worker) no Cloudflare Workers. Requer os secrets do repositório:
 #   CLOUDFLARE_API_TOKEN  — token com permissões "Workers Scripts: Edit" e "D1: Edit"
 #   CLOUDFLARE_ACCOUNT_ID — id da conta Cloudflare
 on:
@@ -29,6 +29,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Build do app web (servido pelo Worker como assets)
+        run: pnpm --filter @geg/web build
       - name: Aplicar migrações no D1 remoto
         run: pnpm --filter @geg/api exec wrangler d1 migrations apply DB --remote
       - name: Deploy do Worker

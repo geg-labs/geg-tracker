@@ -1,0 +1,226 @@
+/* Componente 1 — Status (aprovado: A · Pílula; o círculo compacto fica só como ícone no menu). E o seletor genérico em menu, usado também pela prioridade. */
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { observarEncaixe } from './encaixe';
+import type { Status } from './dados';
+
+export const STATUS: { v: Status; rotulo: string }[] = [
+  { v: 'todo', rotulo: 'Não iniciada' },
+  { v: 'doing', rotulo: 'Fazendo' },
+  { v: 'paused', rotulo: 'Parada' },
+  { v: 'done', rotulo: 'Concluída' },
+  { v: 'cancelled', rotulo: 'Cancelada' },
+];
+export const rotuloStatus = (s: Status) => STATUS.find((x) => x.v === s)!.rotulo;
+export const pendente = (s: Status) => s === 'todo' || s === 'doing' || s === 'paused';
+
+/** Círculo compacto: pontilhado, meio, meio neutro, cheio com check, cheio neutro com X. */
+export function GlifoStatus({ s, tam = 16 }: { s: Status; tam?: number }) {
+  return (
+    <svg
+      className="st-glifo"
+      data-s={s}
+      viewBox="0 0 16 16"
+      width={tam}
+      height={tam}
+      aria-hidden="true"
+    >
+      {s === 'done' ? (
+        <>
+          <circle cx="8" cy="8" r="7" className="st-cheio" />
+          <path d="M4.9 8.1l2 2 4.2-4.2" className="st-marca" />
+        </>
+      ) : s === 'cancelled' ? (
+        <>
+          <circle cx="8" cy="8" r="7" className="st-cheio-neutro" />
+          <path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" className="st-marca" />
+        </>
+      ) : (
+        <>
+          <circle
+            cx="8"
+            cy="8"
+            r="6.4"
+            className="st-aro"
+            strokeDasharray={s === 'todo' ? '2.2 1.8' : undefined}
+          />
+          {s !== 'todo' && <path d="M8 3.6a4.4 4.4 0 0 1 0 8.8z" className="st-preenche" />}
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** Pílula: ponto + texto, como no Notion. `curta` troca "Não iniciada" por "A fazer" no celular. */
+export function Pilula({ s, curta }: { s: Status; curta?: boolean }) {
+  return (
+    <span className="st-pilula" data-s={s}>
+      {s === 'done' ? (
+        <i className="st-pilula-check" aria-hidden="true" />
+      ) : (
+        <i className="st-ponto" aria-hidden="true" />
+      )}
+      <span>{curta && s === 'todo' ? 'A fazer' : rotuloStatus(s)}</span>
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ seletor em menu */
+export type Opcao<T> = { v: T; rotulo: string; inicio: ReactNode; separarAntes?: boolean };
+
+/** O Menu do DS só aceita ícones do conjunto; aqui cada opção mostra o próprio indicador.
+    Reusa as classes .geg-menu / .geg-menu-item para ficar idêntico (proposta ao DS: ItemMenu.inicio). */
+export function SeletorMenu<T extends string | number | null>({
+  valor,
+  opcoes,
+  aoMudar,
+  rotulo,
+  gatilho,
+  classe,
+  alinhar = 'esquerda',
+}: {
+  valor: T;
+  opcoes: Opcao<T>[];
+  aoMudar: (v: T) => void;
+  rotulo: string;
+  gatilho: ReactNode;
+  classe?: string;
+  alinhar?: 'esquerda' | 'direita';
+}) {
+  const [aberto, setAberto] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
+  const botao = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const atual = opcoes.find((o) => o.v === valor);
+
+  useEffect(() => {
+    if (!aberto) return;
+    (
+      caixa.current?.querySelector<HTMLElement>('[aria-checked=true]') ??
+      caixa.current?.querySelector<HTMLElement>('[role=menuitemradio]')
+    )?.focus({ preventScroll: true });
+    const fora = (e: MouseEvent) => {
+      if (!caixa.current?.parentElement?.contains(e.target as Node)) setAberto(false);
+    };
+    document.addEventListener('mousedown', fora);
+    return () => document.removeEventListener('mousedown', fora);
+  }, [aberto]);
+
+  useLayoutEffect(() => (aberto ? observarEncaixe(caixa.current) : undefined), [aberto]);
+  const fechar = () => {
+    setAberto(false);
+    botao.current?.focus({ preventScroll: true });
+  };
+  const tecla = (e: React.KeyboardEvent) => {
+    const f = [...(caixa.current?.querySelectorAll<HTMLElement>('[role=menuitemradio]') ?? [])];
+    const i = f.indexOf(document.activeElement as HTMLElement);
+    if (e.key === 'Escape' || e.key === 'Tab') {
+      e.preventDefault();
+      fechar();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      f[(i + 1) % f.length]?.focus({ preventScroll: true });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      f[(i - 1 + f.length) % f.length]?.focus({ preventScroll: true });
+    }
+  };
+
+  return (
+    <span className="geg-menu-ancora st-ancora">
+      <button
+        ref={botao}
+        type="button"
+        className={['st-gatilho', classe].filter(Boolean).join(' ')}
+        aria-haspopup="menu"
+        aria-expanded={aberto}
+        aria-controls={aberto ? id : undefined}
+        aria-label={`${rotulo}: ${atual?.rotulo ?? ''}`}
+        title={atual?.rotulo}
+        onClick={() => setAberto((a) => !a)}
+      >
+        {gatilho}
+      </button>
+      {aberto && (
+        <div
+          ref={caixa}
+          id={id}
+          role="menu"
+          aria-label={rotulo}
+          className={['geg-menu st-menu', alinhar === 'esquerda' && 'geg-menu--esquerda']
+            .filter(Boolean)
+            .join(' ')}
+          onKeyDown={tecla}
+        >
+          {opcoes.map((o) => (
+            <span key={String(o.v)} style={{ display: 'contents' }}>
+              {o.separarAntes && <hr />}
+              <button
+                type="button"
+                role="menuitemradio"
+                aria-checked={o.v === valor}
+                tabIndex={-1}
+                className="geg-menu-item st-item"
+                onClick={() => {
+                  aoMudar(o.v);
+                  fechar();
+                }}
+              >
+                <span className="st-item-inicio">{o.inicio}</span>
+                <span>{o.rotulo}</span>
+                {o.v === valor && (
+                  <span className="st-atual" aria-hidden="true">
+                    ✓
+                  </span>
+                )}
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+    </span>
+  );
+}
+
+const OPCOES_STATUS: Opcao<Status>[] = STATUS.map((s) => ({
+  v: s.v,
+  rotulo: s.rotulo,
+  inicio: <GlifoStatus s={s.v} tam={17} />,
+  separarAntes: s.v === 'done',
+}));
+
+export type EstiloStatus = 'pilula' | 'compacto';
+
+export function SeletorStatus({
+  valor,
+  aoMudar,
+  titulo,
+  curta,
+  estilo = 'pilula',
+}: {
+  valor: Status;
+  aoMudar: (s: Status) => void;
+  titulo: string;
+  curta?: boolean;
+  estilo?: EstiloStatus;
+}) {
+  return estilo === 'compacto' ? (
+    <SeletorMenu
+      valor={valor}
+      opcoes={OPCOES_STATUS}
+      aoMudar={aoMudar}
+      rotulo={`Status de ${titulo}`}
+      classe="st-gatilho--c"
+      gatilho={<GlifoStatus s={valor} />}
+    />
+  ) : (
+    <SeletorMenu
+      valor={valor}
+      opcoes={OPCOES_STATUS}
+      aoMudar={aoMudar}
+      rotulo={`Status de ${titulo}`}
+      classe="st-gatilho--pilula"
+      alinhar="direita"
+      gatilho={<Pilula s={valor} curta={curta} />}
+    />
+  );
+}

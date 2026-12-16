@@ -1,0 +1,28 @@
+{
+  "versao": 2,
+  "nome": "GEG Tracker",
+  "marca": {
+    "primaria": "#D98242",
+    "sobrescrever": {
+      "claro": {
+        "primaria": "#A36031",
+        "primaria-texto": "#A36031",
+        "icone-inicio": "#D98242",
+        "icone-fim": "#A36031"
+      },
+      "escuro": { "icone-inicio": "#D98242", "icone-fim": "#A36031" }
+    }
+  },
+  "tipografia": { "texto": "jakarta", "numeros": "igual" },
+  "cabecalho": { "estilo": "expressivo" },
+  "cobrinha": { "posicao": "atravessa", "intensidade": "media" },
+  "forma": {
+    "raio": "suave",
+    "densidade": "padrao",
+    "superficie": "plana",
+    "agrupamento": "lista"
+  },
+  "visualizacao": { "linguagem": "organico" },
+  "icone": { "glifo": "chart", "forma": "casa" },
+  "tema": { "padrao": "claro" }
+}
