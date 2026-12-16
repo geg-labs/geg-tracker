@@ -1,0 +1,233 @@
+/**
+ * Fluxo ponta a ponta do app web contra um Worker local (API + assets), com Playwright.
+ * Fica fora do CI (não instala navegador lá); rode antes de cada entrega. Passos e pré-requisitos em
+ * AGENTS.md ("Comandos"). Variáveis: E2E_URL (padrão http://localhost:8787), E2E_USUARIO, E2E_SENHA,
+ * E2E_CAPTURAS (pasta das capturas; padrão: pasta temporária do sistema).
+ */
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const require = createRequire(import.meta.url);
+let chromium;
+try {
+  ({ chromium } = require('playwright'));
+} catch {
+  console.error(
+    'Playwright não encontrado: instale-o (npx playwright install chromium) e tente de novo.',
+  );
+  process.exit(1);
+}
+
+const URL = process.env.E2E_URL ?? 'http://localhost:8787';
+const USUARIO = process.env.E2E_USUARIO;
+const SENHA = process.env.E2E_SENHA;
+if (!USUARIO || !SENHA) {
+  console.error('Defina E2E_USUARIO e E2E_SENHA (usuário criado com create-user -- --local).');
+  process.exit(1);
+}
+const CAPTURAS = process.env.E2E_CAPTURAS ?? join(tmpdir(), 'geg-e2e');
+mkdirSync(CAPTURAS, { recursive: true });
+
+const sufixo = Date.now().toString(36);
+const MAE = `Mãe e2e ${sufixo}`;
+const AREA = `Área e2e ${sufixo}`;
+const passo = (s) => console.log(`· ${s}`);
+
+const b = await chromium.launch();
+const erros = [];
+const observar = (p) => {
+  p.on('pageerror', (e) => erros.push(e.message));
+  p.on('console', (m) => {
+    // 401 do /me antes do login é esperado.
+    if (m.type() === 'error' && !/status of 401/.test(m.text())) erros.push(m.text());
+  });
+};
+
+/** Espera a sincronização assentar: nenhuma escrita na API em 800 ms. */
+async function assentar(p) {
+  let ultima = Date.now();
+  const f = (r) => {
+    if (r.url().includes('/api/') && r.method() !== 'GET') ultima = Date.now();
+  };
+  p.on('request', f);
+  await p.waitForTimeout(300);
+  while (Date.now() - ultima < 800) await p.waitForTimeout(100);
+  await p.waitForLoadState('networkidle');
+  p.off('request', f);
+}
+
+const tarefasDaApi = (p) =>
+  p.evaluate(async () => (await (await fetch('/api/v1/tasks')).json()).tasks);
+const doServidor = async (p, titulo) => (await tarefasDaApi(p)).find((t) => t.title === titulo);
+
+// ---------------------------------------------------------------- computador
+const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+const p = await ctx.newPage();
+observar(p);
+await p.goto(URL);
+
+passo('login: senha errada mostra o erro; a certa entra');
+await p.getByLabel('Usuário').fill(USUARIO);
+await p.getByLabel('Senha').fill('senha-errada-de-proposito');
+await p.getByRole('button', { name: 'Entrar' }).click();
+await p.locator('.login-erro').waitFor();
+assert.match(await p.locator('.login-erro').textContent(), /não conferem/);
+await p.getByLabel('Senha').fill(SENHA);
+await p.getByRole('button', { name: 'Entrar' }).click();
+await p.getByRole('button', { name: 'Configurações' }).waitFor();
+
+passo('área: criar e renomear nas Configurações');
+await p.getByRole('button', { name: 'Configurações' }).click();
+await p.getByRole('button', { name: 'Nova área' }).click();
+await assentar(p);
+const novaArea = p.locator('.ar-linha', { hasText: 'Nova área' }).last();
+await novaArea.locator('.cfg-linha-cab').click();
+const nome = novaArea.getByLabel('Nome');
+await nome.fill(AREA);
+await nome.blur();
+await novaArea.locator('.ar-cor[aria-label="Azul"]').click();
+await assentar(p);
+await p.locator('.ar-linha', { hasText: AREA }).waitFor();
+await p.waitForTimeout(400);
+await p.screenshot({ path: join(CAPTURAS, 'computador-areas.png') });
+await p.getByRole('button', { name: 'Voltar para Tarefas' }).click();
+
+passo('tarefa com 2 subtarefas');
+await p.getByRole('tab', { name: 'Todas' }).click();
+await p.getByRole('button', { name: 'Nova tarefa' }).click();
+await p.getByPlaceholder('Nova tarefa').fill(MAE);
+await p.keyboard.press('Enter');
+await p.keyboard.press('Escape');
+await p.locator('.ln', { hasText: MAE }).first().click();
+const sub = p.getByLabel('Adicionar subtarefa');
+await sub.fill('Sub A');
+await p.keyboard.press('Enter');
+await sub.fill('Sub B');
+await p.keyboard.press('Enter');
+await assentar(p);
+const mae0 = await doServidor(p, MAE);
+assert.ok(mae0, 'a mãe foi gravada');
+const subs0 = (await tarefasDaApi(p)).filter((t) => t.parentTaskId === mae0.id);
+assert.equal(subs0.length, 2, 'as duas subtarefas foram gravadas');
+await p.waitForTimeout(400);
+await p.screenshot({ path: join(CAPTURAS, 'computador-detalhe.png') });
+await p.keyboard.press('Escape');
+await p
+  .getByRole('button', { name: 'Fechar' })
+  .click()
+  .catch(() => {});
+
+passo('concluir as subtarefas em lote → a mãe fica Concluída');
+const expandir = p.getByRole('button', { name: `Expandir subtarefas de ${MAE}` });
+if (await expandir.count()) await expandir.click();
+await p.getByRole('button', { name: 'Selecionar' }).click();
+const lista = p.locator(`ul[aria-label="Subtarefas de ${MAE}"]`);
+for (const s of ['Sub A', 'Sub B'])
+  await lista.locator('.ln', { hasText: s }).locator('.ln-caixa').click();
+await p.locator('.lt-acao', { hasText: 'Status' }).click();
+await p.locator('.lt-painel .op', { hasText: 'Concluída' }).click();
+await assentar(p);
+assert.equal((await doServidor(p, MAE)).status, 'done', 'mãe concluída no servidor');
+await p.keyboard.press('Escape');
+
+passo('recarregar: continua igual');
+await p.reload();
+await p.getByRole('tab', { name: 'Concluídas' }).click();
+await p.locator('.ln', { hasText: MAE }).first().waitFor();
+assert.equal(
+  await p.getByRole('tab', { name: 'Concluídas' }).getAttribute('aria-selected'),
+  'true',
+);
+await p.waitForTimeout(400);
+await p.screenshot({ path: join(CAPTURAS, 'computador-concluidas.png') });
+
+passo('excluir e desfazer; excluir de novo e recarregar');
+await p.locator('.ln', { hasText: MAE }).first().click({ button: 'right' });
+await p.locator('.cm .op', { hasText: 'Excluir' }).click();
+await p.locator('.aviso-acao').getByRole('button', { name: 'Desfazer' }).click();
+await assentar(p);
+assert.ok(await doServidor(p, MAE), 'desfazer restaurou a mãe');
+assert.equal(
+  (await tarefasDaApi(p)).filter((t) => t.parentTaskId === mae0.id).length,
+  2,
+  'desfazer restaurou as subtarefas',
+);
+await p.locator('.ln', { hasText: MAE }).first().click({ button: 'right' });
+await p.locator('.cm .op', { hasText: 'Excluir' }).click();
+await assentar(p);
+await p.reload();
+await p.getByRole('tab', { name: 'Concluídas' }).click();
+await p.waitForTimeout(400);
+assert.equal(await p.locator('.ln', { hasText: MAE }).count(), 0, 'excluída continua fora');
+
+passo('preferência salva na conta: prioridade em pílula');
+const abrirGrupos = async () => {
+  await p.getByRole('button', { name: 'Configurações' }).click();
+  while (await p.locator('.cfg-linha-cab[aria-expanded=false]').count())
+    await p.locator('.cfg-linha-cab[aria-expanded=false]').first().click();
+};
+await abrirGrupos();
+await p
+  .getByRole('radiogroup', { name: 'Prioridade' })
+  .getByRole('radio', { name: /^Pílula/ })
+  .click();
+await assentar(p);
+await p.reload();
+await abrirGrupos();
+assert.equal(
+  await p
+    .getByRole('radiogroup', { name: 'Prioridade' })
+    .getByRole('radio', { name: /^Pílula/ })
+    .getAttribute('aria-checked'),
+  'true',
+  'preferência mantida depois de recarregar',
+);
+await p
+  .getByRole('radiogroup', { name: 'Prioridade' })
+  .getByRole('radio', { name: /^Número/ })
+  .click();
+await assentar(p);
+
+passo('tema claro');
+await p
+  .getByRole('radiogroup', { name: 'Tema' })
+  .getByRole('radio', { name: /^Claro/ })
+  .click();
+await assentar(p);
+await p.getByRole('button', { name: 'Voltar para Tarefas' }).click();
+await p.waitForTimeout(400);
+await p.screenshot({ path: join(CAPTURAS, 'computador-claro.png') });
+await ctx.storageState({ path: join(CAPTURAS, 'sessao.json') });
+await ctx.close();
+
+// ---------------------------------------------------------------- celular
+passo('celular: abre na mesma conta, tema claro, sem erros');
+const cel = await b.newContext({
+  viewport: { width: 390, height: 844 },
+  isMobile: true,
+  hasTouch: true,
+  storageState: join(CAPTURAS, 'sessao.json'),
+});
+const c = await cel.newPage();
+observar(c);
+await c.goto(URL);
+await c.locator('.geg-nav').waitFor();
+await c.waitForTimeout(400);
+await c.screenshot({ path: join(CAPTURAS, 'celular-claro.png') });
+await c.getByRole('button', { name: 'Configurações' }).click();
+await c.locator('.cfg-linha-cab', { hasText: 'Tema' }).click();
+await c
+  .getByRole('radiogroup', { name: 'Tema' })
+  .getByRole('radio', { name: /^Escuro/ })
+  .click();
+await assentar(c);
+await c.waitForTimeout(400);
+await c.screenshot({ path: join(CAPTURAS, 'celular-configuracoes.png') });
+await cel.close();
+
+await b.close();
+assert.deepEqual(erros, [], 'sem erros no console');
+console.log(`ok · capturas em ${CAPTURAS}`);
