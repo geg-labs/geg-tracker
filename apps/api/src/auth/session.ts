@@ -32,6 +32,7 @@ export async function validateSession(
       name: users.name,
       timezone: users.timezone,
       dayStart: users.dayStart,
+      weekStart: users.weekStart,
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
@@ -45,6 +46,6 @@ export async function validateSession(
       .set({ lastUsedAt: now, expiresAt: now + SESSION_TTL_MS })
       .where(eq(sessions.id, id));
   }
-  const { sessionId, id: userId, name, timezone, dayStart } = row;
-  return { sessionId, user: { id: userId, name, timezone, dayStart } };
+  const { sessionId, id: userId, name, timezone, dayStart, weekStart } = row;
+  return { sessionId, user: { id: userId, name, timezone, dayStart, weekStart } };
 }

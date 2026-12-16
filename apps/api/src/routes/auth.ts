@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator';
-import { LoginRequest, type LoginResponse, type MeResponse } from '@geg/schemas';
+import { LoginRequest, type LoginResponse } from '@geg/schemas';
 import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { deleteCookie, setCookie } from 'hono/cookie';
@@ -15,6 +15,7 @@ import {
 import { getDb } from '../db/client';
 import { loginAttempts, sessions, users } from '../db/schema';
 import type { AppBindings } from '../env';
+import { meBody } from './me';
 
 export const authRoutes = new Hono<AppBindings>();
 
@@ -91,7 +92,5 @@ authRoutes.post('/logout', requireAuth, async (c) => {
   return c.body(null, 204);
 });
 
-authRoutes.get('/me', requireAuth, (c) => {
-  const body: MeResponse = c.get('user');
-  return c.json(body);
-});
+/** Mantida por compatibilidade; igual a `GET /me`. */
+authRoutes.get('/me', requireAuth, async (c) => c.json(await meBody(c)));

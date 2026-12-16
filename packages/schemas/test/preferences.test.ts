@@ -35,3 +35,12 @@ describe('primitivos de tarefa', () => {
     expect(Priority.safeParse(5).success).toBe(false);
   });
 });
+
+describe('PreferencesPatch', () => {
+  it('aceita parcial; recusa valor ou chave desconhecidos', async () => {
+    const { PreferencesPatch } = await import('../src');
+    expect(PreferencesPatch.safeParse({ theme: 'light' }).success).toBe(true);
+    expect(PreferencesPatch.safeParse({ theme: 'roxo' }).success).toBe(false);
+    expect(PreferencesPatch.safeParse({ outra: 1 }).success).toBe(false);
+  });
+});

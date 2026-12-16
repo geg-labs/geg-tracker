@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { DayStart, Id } from './primitives';
+import { DayStart, Id, WeekStart } from './primitives';
+import { UserPreferences } from './preferences';
 
 export const LoginRequest = z.object({
   username: z.string().trim().min(1).max(64),
@@ -20,6 +21,8 @@ export const MeResponse = z.object({
   name: z.string(),
   timezone: z.string(),
   dayStart: DayStart,
+  weekStart: WeekStart,
+  preferences: UserPreferences,
 });
 
 export type LoginRequest = z.infer<typeof LoginRequest>;

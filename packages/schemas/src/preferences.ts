@@ -3,58 +3,98 @@ import { Priority } from './primitives';
 
 /**
  * Preferências do usuário (TAREFAS.md §6 e §9), guardadas em `users.preferences` (JSON).
- * Cada chave tem o padrão aprovado na tela e cai nele quando falta ou tem valor desconhecido
- * (`.catch`): uma preferência removida ou renomeada nunca quebra a leitura.
+ * - `PreferencesPatch`: o que o cliente envia; estrito (valor ou chave desconhecida = erro).
+ * - `readPreferences`: o que se lê do banco; cada chave cai no padrão quando falta ou é inválida,
+ *   para uma preferência removida ou renomeada nunca quebrar a leitura.
  */
-const pref = <T extends [string, ...string[]]>(values: T, fallback: T[number]) =>
-  z.enum(values).catch(fallback as never);
-
 export const TaskColumn = z.enum(['area', 'goal', 'progress', 'estimate', 'plan', 'deadline']);
 
-export const UserPreferences = z.object({
+const shape = {
   // Aparência
-  theme: pref(['dark', 'light'], 'dark'),
-  animations: pref(['on', 'off'], 'on'),
+  theme: z.enum(['dark', 'light']),
+  animations: z.enum(['on', 'off']),
   // Prioridade e status
-  priorityDisplay: pref(['number', 'pill'], 'number'),
-  statusDisplay: pref(['pill', 'compact'], 'pill'),
-  compactStatusPosition: pref(['start', 'after_priority'], 'start'),
-  doingColor: pref(['brand', 'amber', 'neutral'], 'brand'),
-  doingHighlight: pref(['none', 'row'], 'none'),
-  doneBackground: pref(['none', 'neutral', 'green'], 'none'),
+  priorityDisplay: z.enum(['number', 'pill']),
+  statusDisplay: z.enum(['pill', 'compact']),
+  compactStatusPosition: z.enum(['start', 'after_priority']),
+  doingColor: z.enum(['brand', 'amber', 'neutral']),
+  doingHighlight: z.enum(['none', 'row']),
+  doneBackground: z.enum(['none', 'neutral', 'green']),
   // Área e progresso
-  areaIcon: pref(['outline', 'filled'], 'outline'),
-  progressStyle: pref(['thin', 'tinted', 'segmented', 'wave'], 'thin'),
-  progressNumber: pref(['none', 'percent', 'fraction'], 'none'),
-  progressColor: pref(['area', 'neutral'], 'area'),
+  areaIcon: z.enum(['outline', 'filled']),
+  progressStyle: z.enum(['thin', 'tinted', 'segmented', 'wave']),
+  progressNumber: z.enum(['none', 'percent', 'fraction']),
+  progressColor: z.enum(['area', 'neutral']),
   // Colunas da tabela (computador); o nome da área em coluna é a coluna `area`
-  visibleColumns: z.array(TaskColumn).catch(['progress']),
-  columnHeaders: pref(['hidden', 'visible'], 'hidden'),
+  visibleColumns: z.array(TaskColumn).max(TaskColumn.options.length),
+  columnHeaders: z.enum(['hidden', 'visible']),
   // Criar tarefas
-  addDesktop: pref(['end_row', 'toolbar'], 'end_row'),
-  addMobile: pref(['fab', 'toolbar', 'end_row'], 'fab'),
-  subtaskAtEnd: z.boolean().catch(false),
+  addDesktop: z.enum(['end_row', 'toolbar']),
+  addMobile: z.enum(['fab', 'toolbar', 'end_row']),
+  subtaskAtEnd: z.boolean(),
   // Abrir e selecionar (computador)
-  detailDesktop: pref(['side_panel', 'dialog'], 'side_panel'),
-  hoverCheckbox: z.boolean().catch(false),
+  detailDesktop: z.enum(['side_panel', 'dialog']),
+  hoverCheckbox: z.boolean(),
   // Barra de controles (celular)
-  mobileControls: pref(['top', 'bottom'], 'top'),
-  mobileOptions: pref(['anchored', 'sheet'], 'anchored'),
+  mobileControls: z.enum(['top', 'bottom']),
+  mobileOptions: z.enum(['anchored', 'sheet']),
   // Visualizações
-  mainLevels: z.array(Priority).catch([0, 1]),
-  mainDeadlineDays: z.number().int().min(0).max(365).catch(7),
+  mainLevels: z.array(Priority).max(5),
+  mainDeadlineDays: z.number().int().min(0).max(365),
   quickLimitMinutes: z
     .number()
     .int()
     .min(1)
-    .max(24 * 60)
-    .catch(15),
-});
+    .max(24 * 60),
+};
 
-export type UserPreferences = z.infer<typeof UserPreferences>;
+const Strict = z.object(shape);
+export type UserPreferences = z.infer<typeof Strict>;
+
+/** Padrões aprovados na tela Tarefas (1–8e). */
+export const DEFAULT_PREFERENCES: UserPreferences = {
+  theme: 'dark',
+  animations: 'on',
+  priorityDisplay: 'number',
+  statusDisplay: 'pill',
+  compactStatusPosition: 'start',
+  doingColor: 'brand',
+  doingHighlight: 'none',
+  doneBackground: 'none',
+  areaIcon: 'outline',
+  progressStyle: 'thin',
+  progressNumber: 'none',
+  progressColor: 'area',
+  visibleColumns: ['progress'],
+  columnHeaders: 'hidden',
+  addDesktop: 'end_row',
+  addMobile: 'fab',
+  subtaskAtEnd: false,
+  detailDesktop: 'side_panel',
+  hoverCheckbox: false,
+  mobileControls: 'top',
+  mobileOptions: 'anchored',
+  mainLevels: [0, 1],
+  mainDeadlineDays: 7,
+  quickLimitMinutes: 15,
+};
+
+/** Preferências completas (resposta da API). */
+export const UserPreferences = Strict;
+
+/** Alteração parcial enviada pelo cliente. */
+export const PreferencesPatch = Strict.partial().strict();
+export type PreferencesPatch = z.infer<typeof PreferencesPatch>;
 export type TaskColumn = z.infer<typeof TaskColumn>;
 
-/** Lê o JSON guardado (ou nulo) e devolve as preferências completas, com os padrões. */
+/** Lê o JSON guardado (ou nulo) e devolve as preferências completas, chave a chave, com os padrões. */
 export function readPreferences(stored: unknown): UserPreferences {
-  return UserPreferences.parse(stored != null && typeof stored === 'object' ? stored : {});
+  const src =
+    stored != null && typeof stored === 'object' ? (stored as Record<string, unknown>) : {};
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(shape) as (keyof UserPreferences)[]) {
+    const r = shape[key].safeParse(src[key]);
+    out[key] = r.success ? r.data : DEFAULT_PREFERENCES[key];
+  }
+  return out as UserPreferences;
 }

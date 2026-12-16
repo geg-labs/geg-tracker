@@ -7,6 +7,7 @@ export interface AuthUser {
   name: string;
   timezone: string;
   dayStart: string;
+  weekStart: number;
 }
 
 export interface AppBindings {
