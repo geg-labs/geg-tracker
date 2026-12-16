@@ -7,7 +7,14 @@
 /** Dia lógico `YYYY-MM-DD`. */
 export type Day = string;
 
-export type TaskStatus = 'open' | 'done' | 'cancelled';
+/** Status persistido da tarefa (DOMAIN.md §4). Pendente = `todo`, `doing`, `paused`. */
+export type TaskStatus = 'todo' | 'doing' | 'paused' | 'done' | 'cancelled';
+
+/** Prioridade: 0 (máxima) a 4 (baixa); nulo = sem prioridade. */
+export type Priority = 0 | 1 | 2 | 3 | 4;
+
+/** Unidade da estimativa, guardada como foi escrita (sem conversão). */
+export type EstimateUnit = 'minute' | 'hour' | 'day' | 'week' | 'month';
 
 export interface TaskFacts {
   id: string;

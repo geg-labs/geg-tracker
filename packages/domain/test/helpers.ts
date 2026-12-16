@@ -1,13 +1,13 @@
 import type { EntryFacts, SubtaskFacts, TaskFacts } from '../src';
 
 export function binaryTask(id: string, opts: Partial<TaskFacts> = {}): TaskFacts {
-  const status = opts.status ?? (opts.completedDay ? 'done' : 'open');
+  const status = opts.status ?? (opts.completedDay ? 'done' : 'todo');
   return { id, kind: 'binary', createdDay: '2025-11-20', ...opts, status };
 }
 
 export function subtask(id: string, opts: Partial<SubtaskFacts> = {}): SubtaskFacts {
   const status =
-    opts.status ?? (opts.completedDay ? 'done' : opts.cancelledDay ? 'cancelled' : 'open');
+    opts.status ?? (opts.completedDay ? 'done' : opts.cancelledDay ? 'cancelled' : 'todo');
   return { id, createdDay: '2025-11-20', ...opts, status };
 }
 

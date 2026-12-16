@@ -33,24 +33,31 @@ Modelo de domínio e regras de negócio. Este documento é a **fonte de verdade*
 ## 3. Entidades
 
 ### User
-`id`, `name`, `timezone` (IANA), `day_start` (`HH:MM`), `password_hash`, `password_salt`, `password_iterations`, preferências.
+`id`, `name`, `timezone` (IANA), `day_start` (`HH:MM`), `week_start` (0 = domingo, padrão), `password_hash`,
+`password_salt`, `password_iterations`, `preferences` (JSON de exibição; chaves e padrões em
+`packages/schemas/src/preferences.ts`; ausente = padrão).
 
 ### Category
-`id`, `parent_id?`, `name`, `color?`, `icon?`, `sort_order`, `archived_at?`.
+`id`, `parent_id?`, `name`, `color?`, `icon?`, `sort_order`, `archived_at?`. Nome de produto: **área** (o código
+continua `category`).
 Árvore (adjacency list). A interface usa dois níveis. Estatísticas de uma categoria incluem as subcategorias.
 
 ### Task
 | Campo | Notas |
 |---|---|
-| `title`, `description?` | |
-| `category_id?`, `priority` | prioridade: `none`/`low`/`medium`/`high` |
+| `title` | as notas ficam em `TaskNote` |
+| `category_id?` | área; opcional ("Sem área"). Subtarefa sempre na área da mãe: trocar a da mãe leva as subtarefas |
+| `priority?` | `0` Máxima · `1` Muito alta · `2` Alta · `3` Moderada · `4` Baixa; vazia = sem prioridade (ordenada depois do 4). Independente da prioridade do objetivo |
+| `estimate_value?`, `estimate_unit?` | estimativa como foi escrita: número + `minute`/`hour`/`day`/`week`/`month`, sem conversão; os dois juntos ou nenhum |
+| `is_quick` | rápida marcada à mão (ver "Rápida" abaixo) |
 | `kind` | `binary` (conclusão) ou `quantity` |
 | `unit?`, `target?` | apenas `quantity`; meta pode ser nula (só acompanhar) |
 | `parent_task_id?` | subtarefa; **um nível só**; subtarefas são `binary` |
-| `status` | `open` / `done` / `cancelled` |
+| `status` | `todo` / `doing` / `paused` / `done` / `cancelled` (pendente = os três primeiros). Com subtarefas, derivado delas (§4) |
 | `completed_at?`, `completed_day?` | preenchidos ao concluir; `completed_day` editável (retroativo) |
 | `cancelled_at?`, `cancelled_day?` | |
-| `planned_date?` | quando pretendo fazer |
+| `planned_date?` | dia em que pretendo fazer |
+| `planned_week?` | semana em que pretendo fazer (dia em que ela começa), só quando não há `planned_date`; com dia, a semana é derivada |
 | `target_date?` | "ideal até": data flexível, separada do prazo; nunca deixa a tarefa atrasada |
 | `deadline?` | prazo obrigatório |
 | `recurrence?` | regra (ver abaixo) |
@@ -58,7 +65,14 @@ Modelo de domínio e regras de negócio. Este documento é a **fonte de verdade*
 
 - Uma tarefa `quantity` com meta é concluída automaticamente quando `soma(entries) ≥ target`
   (`completed_day` = dia do registro que atingiu a meta). Ela pode ser reaberta se a meta subir.
-- "Em andamento" é **derivado**: tarefa aberta com pelo menos uma subtarefa concluída ou um registro.
+- "Fazendo" e "Parada" são status escolhidos pelo usuário (antes, "em andamento" era derivado). Na tarefa com
+  subtarefas, o status é derivado delas (§4).
+- **Rápida** = `is_quick` **ou** estimativa em minutos/horas até o limite do usuário (padrão 15 min); dia, semana e
+  mês nunca contam (E12).
+- **Planejar**: definir `planned_date` limpa `planned_week`; "só na semana" limpa `planned_date` (E16).
+- **Hierarquia**: dois níveis. Mover uma tarefa para dentro de outra faz ela assumir a área da nova mãe; tarefa
+  com subtarefas não entra em outra (E15).
+- **Sem ordem manual**: tarefas e subtarefas não guardam posição; a ordem vem do critério da lista.
 - Alterar o `target` não reescreve o passado; os compromissos já assumidos em `GoalItem` não mudam.
 
 **Recorrência.** `recurrence` = `{ freq: daily|weekly|monthly|yearly, interval, by_weekday?, by_monthday?, until? }`.
@@ -67,6 +81,10 @@ usuário age sobre elas.
 - `TaskOccurrence`: `task_id`, `occurrence_day`, `status` (`done` / `skipped`), `completed_day?`.
 - Uma ocorrência passada sem registro é exibida como **perdida** (derivado).
 - Tarefas recorrentes não têm subtarefas no MVP.
+
+### TaskNote
+`task_id`, `type` (`note` / `reminder` / `idea` / `question` / `link`), `body`, `sort_order`, `deleted_at?`.
+Notas da tarefa em blocos, na ordem em que o usuário as deixou. Substituem o antigo `tasks.description`.
 
 ### Entry (registro)
 `id`, `task_id?` **ou** `tracker_id?` (exatamente um), `day`, `value?`, `state`, `note?`, `created_at`.
@@ -100,7 +118,7 @@ usuário age sobre elas.
 |---|---|
 | `title`, `description?`, `motivation?` | |
 | `period_type`, `period_key` | `month` + `2026-01`, ou `year` + `2026` |
-| `category_id?`, `priority` | |
+| `category_id?`, `priority?` | prioridade como a da tarefa (0–4 ou vazia), independente dela: não sobrescreve a das tarefas |
 | `parent_goal_id?` | mensal derivado de anual |
 | `continued_from_id?` | objetivo do período anterior que este continua (cadeia) |
 | `status` | `planned` / `active` / `closed` |
@@ -119,7 +137,9 @@ usuário age sobre elas.
   - **tracker**: dias cumpridos (ou o total, para `period_total`) assumidos; o padrão vem da meta vigente
     × dias elegíveis do período.
 - O compromisso é **editável** enquanto o período não foi revisado.
-- Uma tarefa pode estar em vários objetivos (inclusive do mesmo período). Estatísticas globais e por
+- Uma tarefa está em **no máximo um objetivo mensal por período** (decisão do usuário, E14), para a hierarquia da
+  tela Tarefas nunca duplicar uma tarefa. Objetivos anuais não entram nessa regra.
+- Uma tarefa pode estar em vários objetivos de períodos diferentes. Estatísticas globais e por
   categoria contam cada tarefa uma vez.
 
 ### PeriodReview
@@ -150,12 +170,21 @@ Detalhes em [ARCHITECTURE.md](ARCHITECTURE.md).
 
 **Task**
 ```
-open ──concluir──▶ done ──reabrir──▶ open
-open ──cancelar──▶ cancelled ──reabrir──▶ open
+todo ⇄ doing ⇄ paused          (livre entre os pendentes)
+pendente ──concluir──▶ done ──reabrir──▶ todo
+pendente ──cancelar──▶ cancelled ──reabrir──▶ todo
 (qualquer) ──arquivar/desarquivar── (ortogonal ao status)
 ```
-- Cancelar uma tarefa-mãe pergunta o que fazer com as subtarefas abertas (padrão: cancelar junto).
-- Concluir uma tarefa-mãe com subtarefas abertas pergunta se deve concluí-las.
+- Concluir grava `completed_at`/`completed_day`; cancelar grava `cancelled_at`/`cancelled_day`; reabrir limpa os
+  dois.
+- **Tarefa com subtarefas**: o status é **derivado** delas e não se edita direto (E11). Ignorando as canceladas:
+  todas canceladas → `cancelled`; todas as demais `done` → `done`; alguma `doing` → `doing`; alguma `paused` →
+  `paused`; alguma `done` e o resto `todo` → `doing`; senão → `todo`.
+  - O status derivado é **gravado** na mãe no mesmo `batch()` de toda mudança de subtarefa (criar, mudar status,
+    mover, excluir), para filtrar e indexar.
+  - Quando a mãe fica `done`, `completed_day` = dia da **última** subtarefa concluída, e ela **conta como uma tarefa
+    concluída** nesse dia (decisão do usuário). Reabrir uma subtarefa volta a mãe a pendente e limpa a conclusão.
+  - Para concluir ou cancelar tudo de uma vez, o usuário age nas subtarefas (seleção em lote).
 
 **Goal**
 ```
@@ -166,12 +195,13 @@ Destinos de itens pendentes na revisão (independentes do outcome):
 - **continuar no próximo mês**: cria (ou completa) o objetivo do mês seguinte com `continued_from_id`
   e novos `GoalItem`s, com compromisso padrão = restante;
 - **adiar para o mês X**: o mesmo, mas como `planned` no mês X;
-- **voltar à base geral**: nada é criado; a tarefa continua `open`, sem objetivo;
+- **voltar à base geral**: nada é criado; a tarefa continua pendente, sem objetivo;
 - **cancelar**: a tarefa passa a `cancelled`.
 
 ## 5. Regras de progresso
 
 ### 5.1 Progresso de um item no período
+Só `done` conta como concluída; `cancelled` sai do denominador; `todo`, `doing` e `paused` são pendentes (E17).
 Seja `W` a janela do período do objetivo.
 
 | Item | Numerador | Denominador |
@@ -197,7 +227,7 @@ Entram no denominador as subtarefas que, durante a janela `W`, estavam pendentes
 - **não** concluídas antes do início de `W`;
 - **não** canceladas até o fim de `W`.
 
-O numerador conta as concluídas dentro de `W`. Equivale a "abertas no início de W + criadas durante W −
+O numerador conta as concluídas dentro de `W`. Equivale a "pendentes no início de W + criadas durante W −
 canceladas durante W". Uma subtarefa cancelada **depois** de `W` continua no denominador daquele período.
 A janela é sempre a do período inteiro, mesmo que o item tenha sido vinculado no meio dele (ver §8).
 
@@ -277,9 +307,9 @@ projetos" e "Definir identidade".
 
 **E3 — Compromisso editado.** Mesmo caso de E2, com compromisso de jan editado para 5.
 - 3 aulas: 3/5 = **60%**.
-- 6 aulas: bruto 120%, agregado **100%**. A tarefa continua aberta (acumulado 18/20).
+- 6 aulas: bruto 120%, agregado **100%**. A tarefa continua pendente (acumulado 18/20).
 
-**E4 — Subtarefas no meio do mês.** Tarefa com subtarefas A, B (concluídas em dez), C e D (abertas).
+**E4 — Subtarefas no meio do mês.** Tarefa com subtarefas A, B (concluídas em dez), C e D (pendentes).
 Vinculada a jan.
 - Denominador inicial = 2.
 - 10/jan, crio E: denominador 3.
@@ -320,6 +350,34 @@ Vinculada a jan.
 - "Praticar diariamente", com compromisso de 25 dias e 20 cumpridos → 0,8.
 - Objetivo = (1 + 0,6 + 0,8)/3 = **80%**.
 
+**E11 — Status da tarefa-mãe.** Subtarefas → status derivado da mãe:
+- (`done`, `done`, `todo`) → `doing`; (`paused`, `todo`) → `paused`; (`doing`, `paused`) → `doing`;
+  (`todo`, `todo`) → `todo`.
+- (`done` em 04/jan, `done` em 09/jan, `cancelled`) → `done`, com `completed_day = 2026-01-09`.
+- Todas canceladas → `cancelled`. Reabrir a de 09/jan → `doing` (a mãe volta a pendente).
+
+**E12 — Rápida** (limite 15 min). 10 min → rápida; 15 min → rápida; 1 h → não; 0,25 h → rápida; 1 dia → não.
+Marcada à mão → rápida, qualquer que seja a estimativa. Com limite 60 min, 1 h → rápida.
+
+**E13 — Ordem de prioridade.** [–, 4, 0, 2] → [0, 2, 4, –].
+
+**E14 — Um objetivo mensal por tarefa.** A tarefa está no objetivo "A" de jan/2026 e num objetivo anual de 2026.
+- Vincular ao objetivo "B" de jan/2026 → recusado (conflito com "A").
+- Vincular a um objetivo de fev/2026 ou a outro anual → permitido.
+
+**E15 — Mover para dentro de outra tarefa.**
+- Subtarefa de Saúde movida para uma mãe em Estudos → fica em Estudos.
+- Tarefa com subtarefas → recusado; nova mãe que é subtarefa → recusado; ela mesma → recusado.
+
+**E16 — Semana planejada.** `week_start = 0` (domingo).
+- Qua 16/dez/2026, Dom 13/dez e Sáb 19/dez → semana `2026-12-13`.
+- Com `week_start = 1` (segunda): Dom 13/dez → `2026-12-07`; Qua 16/dez → `2026-12-14`.
+- Planejar para 17/dez → `planned_date = 2026-12-17`, `planned_week` vazio (semana efetiva `2026-12-13`).
+  "Só na semana" de 17/dez → `planned_week = 2026-12-13`, `planned_date` vazio.
+
+**E17 — Progresso com os 5 status.** Objetivo de jan com 4 tarefas: `done` (10/jan), `doing`, `paused`,
+`cancelled` (12/jan) → 1 de 3 = **33%**. A mesma regra vale para a barra de uma tarefa com subtarefas.
+
 ## 7. Fluxo de fechamento (dados)
 
 1. `PeriodReview` criado como `draft` na primeira abertura. As decisões ficam em `draft_data` e
@@ -341,27 +399,9 @@ Vinculada a jan.
 - **Item vinculado no meio do período**: eventos do período anteriores à vinculação contam?
   *Implementado: sim, a janela é sempre o período inteiro.* Ex.: criar em 15/jan o objetivo "ler 200
   páginas", tendo lido 50 páginas entre 1 e 14/jan, conta as 50. Revisar se isso não refletir o uso real.
-- **Tela Tarefas (proposta, TAREFAS.md §9)**: o usuário escolheu 5 status persistidos para tarefas
-  (`todo`, `doing`, `paused`, `done`, `cancelled`), prioridade numérica 0–4 ou vazia (tarefas e objetivos,
-  independentes) e no máximo um objetivo mensal por tarefa em cada período. Não implementado: entra no modelo
-  só depois da tela validada, com exemplos e testes.
-- **Status de tarefa com subtarefas (proposta, TAREFAS.md)**: derivado das subtarefas, sem edição direta.
-  Regra, ignorando as canceladas: todas canceladas → `cancelled`; todas as demais `done` → `done`; alguma
-  `doing` → `doing`; alguma `paused` → `paused`; alguma `done` e o resto `todo` → `doing`; senão → `todo`.
-  Exemplos: (`done`, `done`, `todo`) → `doing`; (`done`, `cancelled`) → `done`; (`paused`, `todo`) → `paused`;
-  (`todo`, `todo`) → `todo`. Não implementado; ganha teste quando entrar no modelo. Objetivos mensais não
-  aparecem como linha na tela Tarefas, então a dúvida sobre o status do objetivo saiu de lá.
-- **Área da subtarefa (decisão do usuário, TAREFAS.md)**: a subtarefa fica na área da tarefa-mãe; trocar a área
-  da mãe leva as subtarefas junto. A área é opcional ("Sem área"). Ex.: mãe em Finanças com 3 subtarefas → mudar
-  para Organização deixa as 4 em Organização. Mover uma tarefa para outra mãe (8d) faz ela assumir a área da nova
-  mãe; só há dois níveis, então tarefa com subtarefas não pode ser movida para dentro de outra. Ex.: subtarefa de
-  Saúde movida para mãe em Estudos → Estudos. Não implementado; ganha teste quando entrar no modelo.
-- **Sem ordem manual (decisão do usuário, TAREFAS.md §8, 8d)**: não existe posição guardada para tarefas nem
-  subtarefas; a ordem vem sempre do critério da lista (prioridade, prazo, antiguidade).
-- **Estimativa com unidade (decisão do usuário, TAREFAS.md §9)**: número + unidade (minuto, hora, dia, semana,
-  mês), guardados como escritos, sem conversão ("1 dia" pode ser de trabalho ou corrido). Rápida = marcada à mão
-  **ou** estimativa em minutos/horas que some até o limite (inicial 15 min); dia, semana e mês nunca contam como
-  rápida. Ex.: 10 min → rápida; 15 min → rápida; 1 h → não; 0,25 h → rápida; 1 dia → não.
+- **Modelo da tela Tarefas (TAREFAS.md §9)**: implementado. Status de 5 estados, prioridade 0–4, status
+  derivado da mãe (§4, E11), estimativa e rápida (E12), um objetivo mensal por tarefa (E14), área da subtarefa
+  (E15), semana planejada (E16) e sem ordem manual (§3 Task) deixaram de ser questões em aberto.
 - **Criação rápida herda o contexto (aprovado na tela, TAREFAS.md §8, 8b)**: um único valor filtrado de área,
   objetivo, prioridade ou status pendente vira propriedade da tarefa nova; em Rápidas nasce rápida; em Prazos
   exige prazo; em Principais sem prioridade filtrada nasce com o nível mais brando dos configurados. Ex.:

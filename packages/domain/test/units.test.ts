@@ -88,7 +88,7 @@ describe('itens', () => {
     const t = {
       id: 'q',
       kind: 'quantity' as const,
-      status: 'open' as const,
+      status: 'todo' as const,
       createdDay: '2026-01-01',
       target: 10,
     };

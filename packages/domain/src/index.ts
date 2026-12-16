@@ -4,6 +4,8 @@ export * from './period';
 export * from './tracker';
 export * from './pace';
 export * from './snapshot';
+export * from './task';
+export * from './week';
 export * from './progress/subtasks';
 export * from './progress/item';
 export * from './progress/goal';

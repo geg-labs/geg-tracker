@@ -6,21 +6,31 @@ import { describe, expect, it } from 'vitest';
 import {
   adherence,
   buildSnapshot,
+  comparePriority,
   chainCumulativeProgress,
   dailyMean,
   dailyRecords,
   defaultQuantityCommitment,
+  deriveParentStatus,
+  effectiveWeek,
   goalPeriodProgress,
   isFulfilled,
+  isQuick,
   itemProgress,
   logicalDay,
+  monthlyGoalConflict,
+  moveUnder,
   pace,
   periodWindow,
+  plan,
   recordingRate,
   snapshotDiverges,
+  subtaskCounts,
   targetOn,
+  weekOf,
   type EntryFacts,
   type GoalItemInput,
+  type Priority,
   type TaskFacts,
   type TrackerTargetFacts,
 } from '../src';
@@ -79,7 +89,7 @@ describe('E2 — quantitativo', () => {
   const aulas: TaskFacts = {
     id: 'aulas',
     kind: 'quantity',
-    status: 'open',
+    status: 'todo',
     createdDay: '2025-12-01',
     target: 20,
   };
@@ -102,7 +112,7 @@ describe('E3 — compromisso editado', () => {
   const aulas: TaskFacts = {
     id: 'aulas',
     kind: 'quantity',
-    status: 'open',
+    status: 'todo',
     createdDay: '2025-12-01',
     target: 20,
   };
@@ -267,7 +277,7 @@ describe('E10 — objetivo misto', () => {
     const aulas: TaskFacts = {
       id: 'aulas',
       kind: 'quantity',
-      status: 'open',
+      status: 'todo',
       createdDay: '2026-01-01',
       target: 10,
     };
@@ -285,5 +295,166 @@ describe('E10 — objetivo misto', () => {
       pratica,
     ];
     expect(goalPeriodProgress(items, JAN).value).toBeCloseTo(0.8);
+  });
+});
+
+describe('E11 — status da tarefa-mãe derivado das subtarefas', () => {
+  const st = (status: TaskFacts['status'], day?: string) => ({
+    status,
+    completedDay: status === 'done' ? (day ?? null) : null,
+    cancelledDay: status === 'cancelled' ? (day ?? null) : null,
+  });
+  it('(done, done, todo) → doing', () => {
+    expect(deriveParentStatus([st('done'), st('done'), st('todo')])?.status).toBe('doing');
+  });
+  it('(done, cancelled) → done, no dia da última conclusão', () => {
+    expect(
+      deriveParentStatus([
+        st('done', '2026-01-04'),
+        st('done', '2026-01-09'),
+        st('cancelled', '2026-01-12'),
+      ]),
+    ).toEqual({ status: 'done', completedDay: '2026-01-09', cancelledDay: null });
+  });
+  it('(paused, todo) → paused; (doing, paused) → doing', () => {
+    expect(deriveParentStatus([st('paused'), st('todo')])?.status).toBe('paused');
+    expect(deriveParentStatus([st('doing'), st('paused')])?.status).toBe('doing');
+  });
+  it('(todo, todo) → todo; todas canceladas → cancelled', () => {
+    expect(deriveParentStatus([st('todo'), st('todo')])?.status).toBe('todo');
+    expect(
+      deriveParentStatus([st('cancelled', '2026-01-02'), st('cancelled', '2026-01-05')]),
+    ).toEqual({
+      status: 'cancelled',
+      completedDay: null,
+      cancelledDay: '2026-01-05',
+    });
+  });
+  it('reabrir uma subtarefa volta a mãe a pendente', () => {
+    expect(deriveParentStatus([st('done', '2026-01-04'), st('todo')])?.status).toBe('doing');
+  });
+  it('sem subtarefas → null (vale o status da própria tarefa)', () => {
+    expect(deriveParentStatus([])).toBeNull();
+  });
+});
+
+describe('E12 — rápida', () => {
+  const est = (v: number, u: 'minute' | 'hour' | 'day') => ({
+    isQuick: false,
+    estimateValue: v,
+    estimateUnit: u,
+  });
+  it('10 min e 15 min → rápida; 1 h → não; 0,25 h → rápida; 1 dia → não', () => {
+    expect(isQuick(est(10, 'minute'))).toBe(true);
+    expect(isQuick(est(15, 'minute'))).toBe(true);
+    expect(isQuick(est(1, 'hour'))).toBe(false);
+    expect(isQuick(est(0.25, 'hour'))).toBe(true);
+    expect(isQuick(est(1, 'day'))).toBe(false);
+  });
+  it('marcada à mão é rápida, com ou sem estimativa; limite configurável', () => {
+    expect(isQuick({ isQuick: true, estimateValue: 2, estimateUnit: 'day' })).toBe(true);
+    expect(isQuick(est(1, 'hour'), 60)).toBe(true);
+  });
+});
+
+describe('E13 — ordem de prioridade', () => {
+  it('[–, 4, 0, 2] ordena como [0, 2, 4, –]', () => {
+    const ps: (Priority | null)[] = [null, 4, 0, 2];
+    expect([...ps].sort(comparePriority)).toEqual([0, 2, 4, null]);
+  });
+});
+
+describe('E14 — um objetivo mensal por tarefa em cada período', () => {
+  const link = (goalId: string, periodType: 'month' | 'year', periodKey: string) => ({
+    taskId: 't',
+    goalId,
+    periodType,
+    periodKey,
+  });
+  const ativos = [link('jan-a', 'month', '2026-01'), link('ano', 'year', '2026')];
+  it('outro objetivo de janeiro → conflito com o atual', () => {
+    expect(monthlyGoalConflict(ativos, link('jan-b', 'month', '2026-01'))?.goalId).toBe('jan-a');
+  });
+  it('objetivo de fevereiro ou anual → sem conflito', () => {
+    expect(monthlyGoalConflict(ativos, link('fev', 'month', '2026-02'))).toBeNull();
+    expect(monthlyGoalConflict(ativos, link('ano-2', 'year', '2026'))).toBeNull();
+  });
+});
+
+describe('E15 — mover para dentro de outra tarefa', () => {
+  const t = (
+    id: string,
+    parentTaskId: string | null,
+    categoryId: string | null,
+    hasSubtasks = false,
+  ) => ({
+    id,
+    parentTaskId,
+    categoryId,
+    hasSubtasks,
+  });
+  it('subtarefa de Saúde movida para mãe em Estudos → Estudos', () => {
+    expect(moveUnder(t('s', 'm1', 'saude'), t('m2', null, 'estudos'))).toEqual({
+      ok: true,
+      categoryId: 'estudos',
+    });
+  });
+  it('só dois níveis', () => {
+    expect(moveUnder(t('m', null, null, true), t('m2', null, null))).toEqual({
+      ok: false,
+      reason: 'has_subtasks',
+    });
+    expect(moveUnder(t('x', null, null), t('s', 'm', null))).toEqual({
+      ok: false,
+      reason: 'parent_is_subtask',
+    });
+    expect(moveUnder(t('x', null, null), t('x', null, null))).toEqual({
+      ok: false,
+      reason: 'self',
+    });
+  });
+});
+
+describe('E16 — semana planejada', () => {
+  it('quarta 16/dez/2026 → semana de domingo 13/dez; o domingo é ele mesmo', () => {
+    expect(weekOf('2026-12-16')).toBe('2026-12-13');
+    expect(weekOf('2026-12-13')).toBe('2026-12-13');
+    expect(weekOf('2026-12-19')).toBe('2026-12-13');
+  });
+  it('semana começando na segunda (week_start = 1)', () => {
+    expect(weekOf('2026-12-13', 1)).toBe('2026-12-07');
+    expect(weekOf('2026-12-16', 1)).toBe('2026-12-14');
+  });
+  it('definir o dia limpa a semana; "só na semana" limpa o dia', () => {
+    expect(plan({ type: 'day', day: '2026-12-17' })).toEqual({
+      plannedDate: '2026-12-17',
+      plannedWeek: null,
+    });
+    expect(plan({ type: 'week', day: '2026-12-17' })).toEqual({
+      plannedDate: null,
+      plannedWeek: '2026-12-13',
+    });
+    expect(effectiveWeek({ plannedDate: '2026-12-17', plannedWeek: null })).toBe('2026-12-13');
+  });
+});
+
+describe('E17 — progresso com os 5 status', () => {
+  it('objetivo com (done, doing, paused, cancelled) → 1 de 3', () => {
+    const items = [
+      binaryTask('a', { completedDay: '2026-01-10' }),
+      binaryTask('b', { status: 'doing' }),
+      binaryTask('c', { status: 'paused' }),
+      binaryTask('d', { status: 'cancelled', cancelledDay: '2026-01-12' }),
+    ].map((t) => taskItem(t));
+    expect(goalPeriodProgress(items, JAN).value).toBeCloseTo(1 / 3);
+  });
+  it('a mesma regra na barra de uma tarefa com subtarefas', () => {
+    const subs = [
+      subtask('a', { completedDay: '2026-01-10' }),
+      subtask('b', { status: 'doing' }),
+      subtask('c', { status: 'paused' }),
+      subtask('d', { cancelledDay: '2026-01-12' }),
+    ];
+    expect(subtaskCounts(subs, JAN)).toEqual({ numerator: 1, denominator: 3 });
   });
 });
