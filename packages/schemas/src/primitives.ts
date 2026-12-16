@@ -25,7 +25,32 @@ export const PeriodType = z.enum(['month', 'year']);
 /** `2026-01` para mês, `2026` para ano. */
 export const PeriodKey = z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/);
 
+/** Status da tarefa (DOMAIN.md §4). Pendente = `todo`, `doing`, `paused`. */
+export const TaskStatus = z.enum(['todo', 'doing', 'paused', 'done', 'cancelled']);
+
+/** Prioridade 0 (máxima) a 4 (baixa); nulo = sem prioridade. */
+export const Priority = z.union([
+  z.literal(0),
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+  z.literal(4),
+]);
+
+/** Unidade da estimativa, guardada como foi escrita. */
+export const EstimateUnit = z.enum(['minute', 'hour', 'day', 'week', 'month']);
+
+/** Tipo de bloco de nota da tarefa. */
+export const NoteType = z.enum(['note', 'reminder', 'idea', 'question', 'link']);
+
+/** Dia em que a semana começa: 0 = domingo … 6 = sábado. */
+export const WeekStart = z.number().int().min(0).max(6);
+
 export type Id = z.infer<typeof Id>;
 export type Day = z.infer<typeof Day>;
 export type Instant = z.infer<typeof Instant>;
 export type PeriodType = z.infer<typeof PeriodType>;
+export type TaskStatus = z.infer<typeof TaskStatus>;
+export type Priority = z.infer<typeof Priority>;
+export type EstimateUnit = z.infer<typeof EstimateUnit>;
+export type NoteType = z.infer<typeof NoteType>;

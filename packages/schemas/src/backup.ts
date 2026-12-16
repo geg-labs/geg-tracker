@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 /** Versão atual do formato de backup. Incrementar a cada mudança incompatível. */
-export const BACKUP_SCHEMA_VERSION = 1;
+export const BACKUP_SCHEMA_VERSION = 2;
+// 2: tela Tarefas (status de 5 estados, prioridade 0–4, estimativa, semana, `task_notes`, preferências).
 
 /**
  * Envelope do backup completo (ARCHITECTURE.md §7). As tabelas são validadas
