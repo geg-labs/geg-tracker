@@ -1,5 +1,5 @@
 import { cloneElement, useEffect, useId, useRef, useState, type CSSProperties, type ReactElement } from 'react';
-import { Botao, BotaoIcone, Caixa, Dica, GegProvider, Icone, Segmentado, useGeg } from '@geg-labs/react';
+import { Botao, Caixa, Dica, GegProvider, Icone, Segmentado, useGeg } from '@geg-labs/react';
 import { createPortal } from 'react-dom';
 import { COLUNAS_PADRAO, Controles, type Anim, type Coluna, type EstadoControles, type OpcoesInteracao } from './controles';
 import { CONFIG_INICIAL, SEM_FILTRO, VISOES, herdar, montar, nFiltros, rotuloFechada, rotuloPrazo, type Bloco, type Linha, type Visao } from './visoes';
@@ -390,7 +390,7 @@ function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, s
           {modo === 'pop' && criacao}
         </span>
       )}
-      <BotaoIcone icone="gear" rotulo="Configurações" tamanhoIcone={18} className="tela-config" aoPressionar={abrirConfig} />
+      <Dica texto="Configurações"><button type="button" className="geg-botao-icone tela-config" aria-label="Configurações" onClick={abrirConfig}><IconeEngrenagem /></button></Dica>
     </>
   )} />;
   const detalhe = (
@@ -427,6 +427,24 @@ function Tela({ larg, opc, prefs, tarefas, acoes, extras, forma, inicial, add, s
   );
 }
 
+
+/** Engrenagem com dentes (a "gear" do DS lembra um sol; proposta no DESIGN_FEEDBACK). */
+const ENGRENAGEM = (() => {
+  const n = 8, ext = 10, int = 7.6, p: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, d = Math.PI / n;
+    const pt = (r: number, t: number) => `${(12 + r * Math.cos(t)).toFixed(2)} ${(12 + r * Math.sin(t)).toFixed(2)}`;
+    p.push(pt(int, a - d * 0.95), pt(ext, a - d * 0.5), pt(ext, a + d * 0.5), pt(int, a + d * 0.95));
+  }
+  return `M${p.join('L')}Z`;
+})();
+function IconeEngrenagem() {
+  return (
+    <svg viewBox="0 0 24 24" width={19} height={19} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" aria-hidden="true">
+      <path d={ENGRENAGEM} /><circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
 
 /* ------------------------------------------------------------------ 8e: amostras das Configurações */
 const sub = (id: string, titulo: string, status: Status): Tarefa => ({ id, titulo, area: 'organizacao', prio: null, status });
@@ -487,7 +505,7 @@ export function App() {
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <div data-anim={prefs.anim}>
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela Tarefas · componente 8e · rodada 1</p>
+        <p className="sobre">GEG Tracker · tela Tarefas · componente 8e · rodada 2</p>
         <h1>Tela montada</h1>
         <p>
           A tela Tarefas dentro do app, com a navegação (Início · Tarefas · Mês · Hábitos · Revisão) e todas as escolhas aprovadas
@@ -505,6 +523,7 @@ export function App() {
           <h2>Onde fica cada coisa</h2>
           <p><b>Navegação</b> · lateral no computador, barra embaixo no celular. Os outros destinos ainda estão vazios.</p>
           <p><b>Engrenagem</b> · no fim da barra de controles da tela Tarefas; abre as Configurações (voltar retorna à lista).</p>
+          <p><b>Configurações</b> · agrupadas por assunto; cada linha começa fechada mostrando o valor atual. Toque para ver a explicação e as prévias.</p>
           <p><b>Menu da tarefa</b> · botão direito ou segurar: Selecionar, Adicionar subtarefa, Duplicar, Abrir e Excluir. Planejar saiu do menu: fica no detalhe e na barra de seleção.</p>
           <p><b>Seleção</b> · “Selecionar” na barra (computador) ou no menu da tarefa; Shift marca um intervalo, Ctrl/⌘+clique marca uma linha.</p>
           <p><b>Criar</b> · linha “+ Nova tarefa” no fim (computador, atalho N) ou botão no canto (celular), como padrão.</p>

@@ -749,12 +749,6 @@ button.cm-novasub:focus-visible { outline: 2px solid var(--geg-foco); outline-of
 .cfg-voltar svg { transform: scaleX(-1); }
 .cfg-voltar:hover { background: var(--geg-neutro-tonal); }
 .cfg-voltar:focus-visible, .cfg-op:focus-visible { outline: 2px solid var(--geg-foco); outline-offset: 2px; }
-.cfg-secao { margin-top: 18px; }
-.cfg-secao h3 { margin: 0 0 2px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--geg-texto-2); }
-.cfg-linha { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; padding: 16px 0; border-top: 1px solid var(--geg-contorno); align-items: start; }
-.cfg-secao h3 + .cfg-linha { border-top: 0; }
-.cfg-nome b { font-size: 14px; }
-.cfg-nome p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--geg-texto-2); }
 .cfg-opcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
 .cfg-op { display: grid; gap: 8px; align-content: start; padding: 8px; border: 1px solid var(--geg-contorno); border-radius: 12px; background: none; color: var(--geg-texto); font: inherit; text-align: left; cursor: pointer; transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
 .cfg-op:hover { background: color-mix(in srgb, var(--geg-texto) 3%, transparent); }
@@ -768,7 +762,6 @@ button.cm-novasub:focus-visible { outline: 2px solid var(--geg-foco); outline-of
 .cfg-cols { display: grid; gap: 12px; }
 .cfg-caixas { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .cfg-previa--larga { padding: 4px 14px; }
-.cfg[data-celular] .cfg-linha { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 0; }
 .cfg[data-celular] .cfg-opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .cfg[data-celular] .cfg-op-rot { font-size: 12.5px; gap: 6px; }
 .cfg[data-celular] .cfg-opcoes:not(:has(.amostra)) .cfg-op-rot small { display: none; }
@@ -809,3 +802,30 @@ button.cm-novasub:focus-visible { outline: 2px solid var(--geg-foco); outline-of
 .esq-tema i:first-child { width: 46%; background: #D98242 !important; }
 .esq-tema i:last-child { width: 70%; }
 .cfg-previa:has(.esq-tema) { padding: 0; background: none; }
+
+/* 8e rodada 2: grupos por título, linhas fechadas com o valor atual */
+.cfg > * { max-width: 920px; }
+.cfg-grupo { margin-top: 22px; }
+.cfg-grupo h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 2px; padding-inline: 4px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--geg-texto-2); }
+.cfg-grupo h3 small { font-size: 11.5px; font-weight: 600; text-transform: none; letter-spacing: 0; opacity: .8; }
+.cfg-linha + .cfg-linha { border-top: 1px solid var(--geg-contorno); }
+.cfg-linha-cab { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 6px; border: 0; border-radius: 9px; background: none; color: var(--geg-texto); font: inherit; text-align: left; cursor: pointer; transition: background-color 150ms ease; }
+.cfg-linha-cab:hover { background: color-mix(in srgb, var(--geg-texto) 4%, transparent); }
+.cfg-linha-cab:focus-visible { outline: 2px solid var(--geg-foco); outline-offset: -2px; }
+.cfg-linha-cab b { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.cfg-resumo { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--geg-texto-2); }
+.cfg-linha-cab svg { flex: none; color: var(--geg-texto-2); transition: transform 180ms ease; }
+.cfg-linha[data-aberta] .cfg-linha-cab svg { transform: rotate(180deg); }
+.cfg-linha[data-aberta] .cfg-resumo { visibility: hidden; }
+.cfg-corpo { padding: 2px 6px 18px; animation: a-cfg 180ms ease both; }
+.cfg-texto { margin: 0 0 10px; font-size: 12.5px; line-height: 1.45; color: var(--geg-texto-2); }
+@keyframes a-cfg { from { opacity: 0; transform: translateY(-4px); } }
+[data-anim=nenhuma] .cfg-corpo { animation: none; }
+
+/* engrenagem desenhada localmente (a "gear" do DS parece um sol) */
+.tela-config svg { display: block; }
+
+/* barra de rolagem fina, no tom neutro do app; acende um pouco ao passar o mouse */
+html { scrollbar-width: thin; scrollbar-color: rgb(140 128 118 / .45) transparent; }
+.pagina * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--geg-texto) 18%, transparent) transparent; }
+.pagina *:hover { scrollbar-color: color-mix(in srgb, var(--geg-texto) 32%, transparent) transparent; }

@@ -593,6 +593,10 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 - **Proposta**: `LinhaConfig` (rótulo, descrição, conteúdo; empilha no celular) e `OpcoesVisuais` (radiogroup com
   setas, cartões com área de prévia, estado escolhido com contorno da marca, marca "Padrão" opcional). Esquemas de
   posição (painel ao lado, janela central, folha, barra em cima ou embaixo) poderiam virar ilustrações do DS.
+  *Rodada 2*: cada linha começa fechada (nome e valor atual, chevron) e abre os cartões; grupos só com título
+  (`LinhaConfig` recolhível). Também: o ícone `gear` do DS é quase igual ao `sun` (raios, sem dentes) e não é
+  reconhecido como configurações; o tracker desenha uma engrenagem com dentes local. E falta um padrão de **barra
+  de rolagem** (fina, `scrollbar-color` no tom neutro, mais visível ao passar o mouse) no DS.
 
 ## O que o DS já resolveu bem (validação)
 
@@ -642,3 +646,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-15 | Ações na linha (8c, rodada 2): proposta 40 sem a seção em grade (submenu escolhido). |
 | 2026-12-15 | Seleção em lote (8d, rodada 1): proposta 41; proposta 39 corrigida (`Chip` e `Interruptor` já existem). |
 | 2026-12-16 | Tela montada (8e, rodada 1): proposta 42 (preferência com prévia); proposta 40 sem o submenu (planejar saiu do menu). |
+| 2026-12-16 | Tela montada (8e, rodada 2): proposta 42 com linha recolhível, ícone `gear` parecido com `sun` e barra de rolagem. |
