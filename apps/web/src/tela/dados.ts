@@ -1,5 +1,6 @@
 /* Conjunto único de dados: o mesmo em todas as variantes, para a diferença ser só de design. */
 import type { NomeIcone } from '@geg-labs/core';
+import type { Regra, Registro } from './repeticao';
 
 export type CorNotion =
   'default' | 'gray' | 'brown' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'pink' | 'red';
@@ -31,6 +32,10 @@ export interface Tarefa {
   /** Planejamento: um dia (relativo a hoje) ou uma semana (0 = esta, 1 = próxima). Definir um limpa o outro. */ plano?: Plano;
   /** Data alvo (target_date), na tela "Ideal até": discreta, só no detalhe. Dias a partir de hoje. */ alvo?: number;
   /** Notas com modelo (proposta): cada bloco tem um tipo que muda o ícone e o tom. */ notas?: Nota[];
+  /** Regra de repetição (série). Ver repeticao.ts. */ repete?: Regra;
+  /** Vezes feitas ou puladas da série (datas absolutas). */ registros?: Registro[];
+  /** Linha de uma vez da série (`id` = `serie@dia`); só existe na lista, nunca no estado. */
+  vez?: { serie: string; dia: string };
 }
 export type Unidade = 'min' | 'h' | 'd' | 'sem' | 'mes';
 export interface Duracao {

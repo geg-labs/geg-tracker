@@ -23,7 +23,7 @@ import type { Heranca } from './visoes';
 import { observarEncaixe } from './encaixe';
 
 const CHIPS: IdProp[] = (
-  ['area', 'prio', 'prazo', 'plano', 'tempo', 'objetivo'] as IdProp[]
+  ['area', 'prio', 'prazo', 'plano', 'repete', 'tempo', 'objetivo'] as IdProp[]
 ).filter((c) => COM_OBJETIVOS || c !== 'objetivo');
 
 /** Botão compacto de uma propriedade. `herdado`: o valor veio do filtro ou da visualização. */

@@ -35,7 +35,9 @@ import {
   type TipoNota,
 } from './dados';
 import { tonsDaArea } from './areas';
-import { Pilula, STATUS, SeletorStatus, pendente } from './status';
+import { Pilula, STATUS, STATUS_VEZ, SeletorStatus, pendente, rotuloVez } from './status';
+import { OpsRepetir } from './repetir';
+import { diaAbs, hojeIso, resumoRegra, rotuloRegra } from './repeticao';
 import { IndicadorPrio, NIVEIS, tonsPrio } from './prioridade';
 import { IndicadorProg } from './progresso';
 import { Glifo, Grupo, IcArea, Op, Painel, useTons } from './controles';
@@ -66,7 +68,9 @@ export function acharTarefa(ts: Tarefa[], id: string): { t: Tarefa; mae?: Tarefa
     const f = t.filhos?.find((x) => x.id === id);
     if (f) return { t: f, mae: t };
   }
-  return undefined;
+  // A série virou linhas (passou a repetir) ou a vez voltou a ser tarefa comum (deixou de repetir).
+  const v = ts.find((t) => t.vez?.serie === id) ?? ts.find((t) => t.id === id.split('@')[0]);
+  return v && { t: v };
 }
 /** Muda uma tarefa. Trocar a área da tarefa-mãe leva as subtarefas junto (decisão do usuário; DOMAIN §8). */
 export const aplicar = (ts: Tarefa[], id: string, campo: Partial<Tarefa>): Tarefa[] =>
@@ -366,7 +370,8 @@ function NovaSub({ aoCriar }: { aoCriar: (t: string) => void }) {
 
 /* ------------------------------------------------------------------ peças */
 export type Ops = ReactNode | ((fechar: () => void) => ReactNode);
-export type IdProp = 'status' | 'prio' | 'area' | 'objetivo' | 'plano' | 'prazo' | 'tempo' | 'alvo';
+export type IdProp =
+  'status' | 'prio' | 'area' | 'objetivo' | 'plano' | 'prazo' | 'tempo' | 'alvo' | 'repete';
 /** Uma propriedade, desenhada como bloco. `fixo`: motivo de não se editar aqui.
 `herdado`: o valor mostrado vem da tarefa-mãe (a subtarefa não tem um próprio). */
 export interface D {
@@ -493,7 +498,7 @@ function Mostrar({ d, n }: { d: D; c: Ctx; n?: ReactNode }) {
 function EstiloBlocos({ por, alvo, c }: { por: Record<IdProp, D>; alvo: D; c: Ctx }) {
   const grupos: [string, D[]][] = [
     ['Agora', [por.status, por.prio]],
-    ['Quando', [por.plano, por.prazo, por.tempo, ...(alvo.vazio ? [] : [alvo])]],
+    ['Quando', [por.plano, por.prazo, por.repete, por.tempo, ...(alvo.vazio ? [] : [alvo])]],
     ['Onde', COM_OBJETIVOS ? [por.area, por.objetivo] : [por.area]],
   ];
   return (
@@ -959,6 +964,72 @@ export function useProps(
       ),
     },
   ];
+  const regra = t.repete;
+  const atrasadas = t.vez
+    ? tarefas.filter(
+        (x) => x.vez?.serie === t.vez!.serie && x.status === 'todo' && x.vez.dia < hojeIso(),
+      ).length
+    : 0;
+  const dataPadrao = t.prazo ?? (t.plano && 'dia' in t.plano ? t.plano.dia : 0);
+  ds.push({
+    id: 'repete',
+    icone: 'refresh',
+    rotulo: 'Repetir',
+    largura: 344,
+    vazio: !regra,
+    valor: regra && <span>{resumoRegra(regra)}</span>,
+    texto: regra ? rotuloRegra(regra) : '',
+    fixo: temFilhos
+      ? 'Tarefa com subtarefas não repete.'
+      : mae
+        ? 'Subtarefa não repete; a repetição é da tarefa.'
+        : undefined,
+    ops: () => (
+      <OpsRepetir
+        regra={regra}
+        inicio={diaAbs(dataPadrao)}
+        papelPadrao={t.prazo == null && t.plano ? 'planned' : 'deadline'}
+        atrasadas={atrasadas}
+        aoMudar={(r) =>
+          m(
+            r
+              ? { repete: r, ...(t.vez ? {} : { prazo: undefined, plano: undefined }) }
+              : { repete: undefined },
+          )
+        }
+      />
+    ),
+  });
+  if (t.vez) {
+    // Vez de uma tarefa que repete: a data vem da regra; status só pendente, feita ou pulada.
+    const motivo = `A data vem da repetição (${resumoRegra(t.repete!)}). Para mudar, edite Repetir.`;
+    for (const d of ds)
+      if (d.id === 'plano' || d.id === 'prazo') {
+        d.fixo = motivo;
+        d.herdado = false;
+      }
+    const st = ds.find((d) => d.id === 'status')!;
+    st.valor = <Pilula s={s} vez />;
+    st.texto = rotuloVez(s);
+    st.ops = (f) => (
+      <Grupo>
+        {STATUS_VEZ.map((x) => (
+          <Op
+            key={x.v}
+            radio
+            tom={tons.status(x.v)}
+            inicio={<Glifo s={x.v} />}
+            rotulo={x.rotulo}
+            marcado={s === x.v}
+            aoPressionar={() => {
+              m({ status: x.v, ...(pendente(x.v) ? { fechada: undefined } : { fechada: 0 }) });
+              f();
+            }}
+          />
+        ))}
+      </Grupo>
+    );
+  }
   const por = Object.fromEntries(ds.map((d) => [d.id, d])) as Record<IdProp, D>;
   const alvo: D = {
     id: 'alvo',
@@ -1061,7 +1132,7 @@ export function Detalhe({
         <EstiloBlocos por={por} alvo={alvo} c={c} />
       </div>
 
-      {!mae && (
+      {!mae && !t.repete && (
         <section className="dt-sec dt-sec--subs" aria-label="Subtarefas">
           <h3 className="dt-sec-tit">
             Subtarefas

@@ -11,6 +11,13 @@ export const STATUS: { v: Status; rotulo: string }[] = [
   { v: 'cancelled', rotulo: 'Cancelada' },
 ];
 export const rotuloStatus = (s: Status) => STATUS.find((x) => x.v === s)!.rotulo;
+/** Status de uma vez de tarefa que repete: só pendente, feita ou pulada (`cancelled`). */
+export const STATUS_VEZ: { v: Status; rotulo: string }[] = [
+  { v: 'todo', rotulo: 'Não iniciada' },
+  { v: 'done', rotulo: 'Concluída' },
+  { v: 'cancelled', rotulo: 'Pulada' },
+];
+export const rotuloVez = (s: Status) => (s === 'cancelled' ? 'Pulada' : rotuloStatus(s));
 export const pendente = (s: Status) => s === 'todo' || s === 'doing' || s === 'paused';
 
 /** Círculo compacto: pontilhado, meio, meio neutro, cheio com check, cheio neutro com X. */
@@ -51,7 +58,7 @@ export function GlifoStatus({ s, tam = 16 }: { s: Status; tam?: number }) {
 }
 
 /** Pílula: ponto + texto, como no Notion. `curta` troca "Não iniciada" por "A fazer" no celular. */
-export function Pilula({ s, curta }: { s: Status; curta?: boolean }) {
+export function Pilula({ s, curta, vez }: { s: Status; curta?: boolean; vez?: boolean }) {
   return (
     <span className="st-pilula" data-s={s}>
       {s === 'done' ? (
@@ -59,7 +66,7 @@ export function Pilula({ s, curta }: { s: Status; curta?: boolean }) {
       ) : (
         <i className="st-ponto" aria-hidden="true" />
       )}
-      <span>{curta && s === 'todo' ? 'A fazer' : rotuloStatus(s)}</span>
+      <span>{curta && s === 'todo' ? 'A fazer' : vez ? rotuloVez(s) : rotuloStatus(s)}</span>
     </span>
   );
 }
@@ -188,6 +195,13 @@ const OPCOES_STATUS: Opcao<Status>[] = STATUS.map((s) => ({
   separarAntes: s.v === 'done',
 }));
 
+const OPCOES_VEZ: Opcao<Status>[] = STATUS_VEZ.map((s) => ({
+  v: s.v,
+  rotulo: s.rotulo,
+  inicio: <GlifoStatus s={s.v} tam={17} />,
+  separarAntes: s.v === 'done',
+}));
+
 export type EstiloStatus = 'pilula' | 'compacto';
 
 export function SeletorStatus({
@@ -196,17 +210,21 @@ export function SeletorStatus({
   titulo,
   curta,
   estilo = 'pilula',
+  vez,
 }: {
   valor: Status;
   aoMudar: (s: Status) => void;
   titulo: string;
   curta?: boolean;
   estilo?: EstiloStatus;
+  /** Vez de uma tarefa que repete: Não iniciada, Concluída ou Pulada. */
+  vez?: boolean;
 }) {
+  const opcoes = vez ? OPCOES_VEZ : OPCOES_STATUS;
   return estilo === 'compacto' ? (
     <SeletorMenu
       valor={valor}
-      opcoes={OPCOES_STATUS}
+      opcoes={opcoes}
       aoMudar={aoMudar}
       rotulo={`Status de ${titulo}`}
       classe="st-gatilho--c"
@@ -215,12 +233,12 @@ export function SeletorStatus({
   ) : (
     <SeletorMenu
       valor={valor}
-      opcoes={OPCOES_STATUS}
+      opcoes={opcoes}
       aoMudar={aoMudar}
       rotulo={`Status de ${titulo}`}
       classe="st-gatilho--pilula"
       alinhar="direita"
-      gatilho={<Pilula s={valor} curta={curta} />}
+      gatilho={<Pilula s={valor} curta={curta} vez={vez} />}
     />
   );
 }

@@ -60,7 +60,7 @@ export function mover(
       .find((x) => x.f.id === id);
     const t = topo ?? sub?.f;
     if (!t) continue;
-    if (maeId && t.filhos?.length) {
+    if (maeId && (t.filhos?.length || t.vez || mae?.vez)) {
       puladas++;
       continue;
     }

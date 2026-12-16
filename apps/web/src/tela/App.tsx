@@ -2,6 +2,7 @@ import {
   cloneElement,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -25,6 +26,7 @@ import {
   montar,
   nFiltros,
   rotuloFechada,
+  MESES,
   rotuloPrazo,
   type Bloco,
   type ConfigPrincipais,
@@ -67,6 +69,7 @@ import {
 } from './detalhe';
 import { BarraLote, escolhidas, mover, type AplicarLote } from './lote';
 import { Aparelho } from './app-shell';
+import { diaRel, expandir, hojeIso, recolher, rotuloRegra } from './repeticao';
 import { Configuracoes, type Config, type PropsAmostra } from './configuracoes';
 import {
   MenuLinha,
@@ -262,6 +265,31 @@ function DataLinha({ t, mae, tipo }: { t: Tarefa; mae?: Tarefa; tipo: 'prazo' | 
   );
 }
 
+/** Tarefa que repete: ícone de repetição e o dia desta vez (vermelho se atrasada). */
+/** Marca de tarefa que repete: ícone + o dia desta vez (vermelho se for prazo e já passou). */
+function MarcaVez({ t }: { t: Tarefa }) {
+  const r = t.repete!;
+  const v = t.vez;
+  const d = v ? diaRel(v.dia) : undefined;
+  const atrasada = d != null && d < 0 && t.status === 'todo' && r.dateRole === 'deadline';
+  const texto = !v
+    ? ''
+    : t.status === 'todo'
+      ? rotuloPrazo(d!)
+      : `vez de ${Number(v.dia.slice(8))} ${MESES[Number(v.dia.slice(5, 7)) - 1]}`;
+  return (
+    <span
+      className="ln-vez"
+      data-atrasada={atrasada ? '' : undefined}
+      title={rotuloRegra(r)}
+      aria-label={`Repete: ${rotuloRegra(r)}${texto ? `; esta vez: ${texto}` : ''}`}
+    >
+      <Icone nome="refresh" tamanho={12} />
+      {texto && <span>{texto}</span>}
+    </span>
+  );
+}
+
 function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
   const { t, mae, contexto } = l;
   const { larg, prefs, mudar, abertos, alternar } = c;
@@ -285,6 +313,7 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
       </span>
     ) : null;
   const s = statusDe(t);
+  const vez = t.repete && <MarcaVez t={t} />;
   const status = temFilhos ? (
     <StatusDerivado s={s} titulo={t.titulo} curta={larg === 'celular'} estilo={prefs.status} />
   ) : (
@@ -293,6 +322,7 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
       valor={s}
       titulo={t.titulo}
       curta={larg === 'celular'}
+      vez={!!t.vez}
       aoMudar={(x: Status) => mudar(t.id, { status: x })}
     />
   );
@@ -424,8 +454,9 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
               </button>
               {ctx}
             </span>
-            {(prog || data || refMae) && (
+            {(prog || data || refMae || vez) && (
               <span className="ln-meta">
+                {vez}
                 {prog && indicador}
                 {data}
                 {refMae}
@@ -446,6 +477,7 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
             >
               {t.titulo}
             </button>
+            {vez}
             {ctx}
             {refMae}
           </span>
@@ -746,6 +778,16 @@ function Tela({
       avisar('Tarefa duplicada', () => acoes.excluir(nid));
     },
     abrir: (id) => abrir(id),
+    pular: (id) => {
+      acoes.mudar(id, { status: 'cancelled', fechada: 0 });
+      avisar('Vez pulada', () => acoes.mudar(id, { status: 'todo', fechada: undefined }));
+    },
+    encerrar: (id) => {
+      const r = acharTarefa(tarefas, id)?.t.repete;
+      if (!r) return;
+      acoes.mudar(id, { repete: { ...r, until: hojeIso() } });
+      avisar('Repetição encerrada', () => acoes.mudar(id, { repete: r }));
+    },
     excluir: (id) => {
       const l = localizar(tarefas, id);
       if (!l) return;
@@ -813,10 +855,15 @@ function Tela({
   };
   const nSel = (n: number) => (n === 1 ? '1 tarefa' : `${n} tarefas`);
   const ap: AplicarLote = {
-    plano: (p) =>
-      emLote(`${nSel(lote.length)} · ${rotuloPlanoAcao(p).toLowerCase()}`, (ts) =>
-        lote.reduce((r, x) => aplicar(r, x.t.id, { plano: p }), ts),
-      ),
+    plano: (p) => {
+      // A data de uma vez vem da repetição: planejar em lote não mexe nelas.
+      const ps = lote.filter((x) => !x.t.vez);
+      const fora = lote.length - ps.length;
+      emLote(
+        `${nSel(ps.length)} · ${rotuloPlanoAcao(p).toLowerCase()}${fora ? ` · ${fora} repetida${fora === 1 ? '' : 's'} ficou como estava` : ''}`,
+        (ts) => ps.reduce((r, x) => aplicar(r, x.t.id, { plano: p }), ts),
+      );
+    },
     status: (st) => {
       const fs = lote.filter((x) => !x.t.filhos?.length);
       if (!pendente(st)) setRecentes((r) => new Set([...r, ...fs.map((x) => x.t.id)]));
@@ -1280,22 +1327,30 @@ export function App({
     else n.add(x);
     mudar({ cols: n });
   };
+  // A tela trabalha sobre as linhas (cada tarefa que repete vira as suas vezes); o estado guarda as séries.
+  const linhas = useMemo(() => expandir(tarefas), [tarefas]);
+  const setLinhas = (f: (ls: Tarefa[]) => Tarefa[]) =>
+    setTarefas((ts) => {
+      const ls = expandir(ts);
+      const n = f(ls);
+      return n === ls ? ts : recolher(ts, n);
+    });
   const acoes: Acoes = {
-    mudar: (id, campo) => setTarefas((ts) => aplicar(ts, id, campo)),
-    addSub: (paiId, titulo) => setTarefas((ts) => adicionarSub(ts, paiId, titulo)),
-    excluir: (id) => setTarefas((ts) => remover(ts, id)),
-    criar: (t) => setTarefas((ts) => [t, ...ts]),
+    mudar: (id, campo) => setLinhas((ts) => aplicar(ts, id, campo)),
+    addSub: (paiId, titulo) => setLinhas((ts) => adicionarSub(ts, paiId, titulo)),
+    excluir: (id) => setLinhas((ts) => remover(ts, id)),
+    criar: (t) => setLinhas((ts) => [t, ...ts]),
   };
   const extras: AcoesTela = {
     duplicar: (id) => {
-      const a = acharTarefa(tarefas, id);
+      const a = acharTarefa(linhas, id);
       if (!a) return undefined;
       const c = clonar(a.t);
-      setTarefas((ts) => inserirApos(ts, id, c));
+      setLinhas((ts) => inserirApos(ts, id, c));
       return c.id;
     },
-    restaurar: (l) => setTarefas((ts) => reinserir(ts, l)),
-    substituir: (f) => setTarefas(f),
+    restaurar: (l) => setLinhas((ts) => reinserir(ts, l)),
+    substituir: (f) => setLinhas(f),
   };
   const celular = larg === 'celular';
   const opc: OpcoesInteracao = {
@@ -1329,7 +1384,7 @@ export function App({
             add={celular ? cfg.addC : cfg.addD}
             abrirConfig={abrirConfig}
             prefs={prefs}
-            tarefas={tarefas}
+            tarefas={linhas}
             acoes={acoes}
             extras={extras}
             subFim={cfg.subFim}

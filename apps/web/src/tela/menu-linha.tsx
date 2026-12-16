@@ -32,6 +32,9 @@ export interface AcoesMenu {
   excluir: (id: string) => void;
   /** 8d: entrar na seleção em lote com esta tarefa marcada (quando o modo de seleção usa o menu). */
   selecionar?: (id: string) => void;
+  /** Vez de tarefa que repete: pular esta vez e encerrar a repetição (hoje é a última). */
+  pular: (id: string) => void;
+  encerrar: (id: string) => void;
 }
 
 const RAPIDOS: { r: string; i: NomeIcone; p: Plano }[] = [
@@ -135,18 +138,34 @@ function Acoes({
   return (
     <>
       <div className="grp">
-        {!mae && (
+        {t.vez && t.status === 'todo' && (
+          <Op
+            inicio={<Icone nome="x" tamanho={16} />}
+            rotulo="Pular esta vez"
+            aoPressionar={feito(() => a.pular(t.id))}
+          />
+        )}
+        {t.vez && (
+          <Op
+            inicio={<Icone nome="refresh" tamanho={16} />}
+            rotulo="Encerrar repetição"
+            aoPressionar={feito(() => a.encerrar(t.id))}
+          />
+        )}
+        {!mae && !t.repete && (
           <Op
             inicio={<Icone nome="branch" tamanho={16} />}
             rotulo="Adicionar subtarefa"
             aoPressionar={feito(() => a.addSub(t.id))}
           />
         )}
-        <Op
-          inicio={<Icone nome="copy" tamanho={16} />}
-          rotulo="Duplicar"
-          aoPressionar={feito(() => a.duplicar(t.id))}
-        />
+        {!t.vez && (
+          <Op
+            inicio={<Icone nome="copy" tamanho={16} />}
+            rotulo="Duplicar"
+            aoPressionar={feito(() => a.duplicar(t.id))}
+          />
+        )}
         <Op
           inicio={<Icone nome="ext" tamanho={16} />}
           rotulo="Abrir"
@@ -165,7 +184,7 @@ function Acoes({
           <span className="op-ini">
             <Icone nome="trash" tamanho={16} />
           </span>
-          <span className="op-txt">Excluir</span>
+          <span className="op-txt">{t.vez ? 'Excluir todas as vezes' : 'Excluir'}</span>
         </button>
       </div>
     </>
@@ -309,14 +328,20 @@ export function useSegurar(aoSegurar: (el: HTMLElement) => void) {
 
 /* ------------------------------------------------------------------ dados: duplicar, excluir e desfazer */
 /** Cópia com ids novos, de volta a "a fazer" (o resto vem junto, inclusive as subtarefas). */
-export const clonar = (t: Tarefa): Tarefa => ({
-  ...t,
-  id: uuidv7(),
-  status: 'todo',
-  fechada: undefined,
-  criada: 0,
-  filhos: t.filhos?.map(clonar),
-});
+export const clonar = (t: Tarefa): Tarefa => {
+  const { vez, ...x } = t;
+  const c: Tarefa = {
+    ...x,
+    id: uuidv7(),
+    status: 'todo',
+    fechada: undefined,
+    criada: 0,
+    filhos: t.filhos?.map(clonar),
+  };
+  // Duplicar uma vez de tarefa que repete cria outra série, sem o histórico.
+  if (vez) return { ...c, registros: [], prazo: undefined, plano: undefined };
+  return c;
+};
 /** Insere `nova` logo depois de `id`, no mesmo nível. */
 export const inserirApos = (ts: Tarefa[], id: string, nova: Tarefa): Tarefa[] =>
   ts.flatMap((t) =>
