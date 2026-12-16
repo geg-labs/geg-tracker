@@ -20,6 +20,9 @@ import {
   logicalDay,
   monthlyGoalConflict,
   moveUnder,
+  nextOccurrence,
+  occurrencesBetween,
+  pendingOccurrences,
   pace,
   periodWindow,
   plan,
@@ -30,7 +33,9 @@ import {
   weekOf,
   type EntryFacts,
   type GoalItemInput,
+  type OccurrenceRecord,
   type Priority,
+  type Recurrence,
   type TaskFacts,
   type TrackerTargetFacts,
 } from '../src';
@@ -456,5 +461,122 @@ describe('E17 — progresso com os 5 status', () => {
       subtask('d', { cancelledDay: '2026-01-12' }),
     ];
     expect(subtaskCounts(subs, JAN)).toEqual({ numerator: 1, denominator: 3 });
+  });
+});
+
+// ---------------------------------------------------------------- recorrência (E18–E23)
+const mensal = (extra: Partial<Recurrence> = {}): Recurrence => ({
+  mode: 'calendar',
+  freq: 'month',
+  interval: 1,
+  dateRole: 'deadline',
+  start: '2026-01-05',
+  ...extra,
+});
+const feita = (day: string, completedDay = day): OccurrenceRecord => ({
+  day,
+  status: 'done',
+  completedDay,
+});
+
+describe('E18 — mensal no dia 31 cai no último dia dos meses curtos', () => {
+  it('31/jan, 28/fev, 31/mar, 30/abr', () => {
+    const r = mensal({ start: '2026-01-31', monthDay: 31 });
+    expect(occurrencesBetween(r, '2026-01-01', '2026-04-30')).toEqual([
+      '2026-01-31',
+      '2026-02-28',
+      '2026-03-31',
+      '2026-04-30',
+    ]);
+  });
+  it('anual em 29/fev vira 28/fev nos anos comuns', () => {
+    const r = mensal({ freq: 'year', start: '2028-02-29' });
+    expect(occurrencesBetween(r, '2028-01-01', '2030-12-31')).toEqual([
+      '2028-02-29',
+      '2029-02-28',
+      '2030-02-28',
+    ]);
+  });
+});
+
+describe('E19 — semanal seg e qui, a cada 2 semanas', () => {
+  it('conta as semanas a partir da semana de início', () => {
+    const r = mensal({ freq: 'week', interval: 2, weekdays: [1, 4], start: '2026-01-05' });
+    expect(occurrencesBetween(r, '2026-01-01', '2026-02-06')).toEqual([
+      '2026-01-05',
+      '2026-01-08',
+      '2026-01-19',
+      '2026-01-22',
+      '2026-02-02',
+      '2026-02-05',
+    ]);
+  });
+});
+
+describe('E20 — calendário: vezes não feitas ficam atrasadas até concluir ou pular', () => {
+  const r = mensal({ monthDay: 5 });
+  it('janeiro feita; em 10/mar ficam fev e mar atrasadas, e abril é a vez atual', () => {
+    expect(pendingOccurrences(r, [feita('2026-01-05')], '2026-03-10')).toEqual([
+      { day: '2026-02-05', overdue: true },
+      { day: '2026-03-05', overdue: true },
+      { day: '2026-04-05', overdue: false },
+    ]);
+  });
+  it('pular fevereiro tira ela da lista', () => {
+    const pulada: OccurrenceRecord = { day: '2026-02-05', status: 'skipped', completedDay: null };
+    expect(
+      pendingOccurrences(r, [feita('2026-01-05'), pulada], '2026-03-10').map((x) => x.day),
+    ).toEqual(['2026-03-05', '2026-04-05']);
+  });
+  it('a vez de hoje feita: a atual passa a ser a próxima', () => {
+    expect(pendingOccurrences(r, [feita('2026-01-05')], '2026-01-05')).toEqual([
+      { day: '2026-02-05', overdue: false },
+    ]);
+  });
+  it('com a data como dia planejado, nada fica atrasado', () => {
+    const p = mensal({ monthDay: 5, dateRole: 'planned' });
+    expect(pendingOccurrences(p, [], '2026-02-10').every((x) => !x.overdue)).toBe(true);
+  });
+});
+
+describe('E21 — depois de feita: a próxima conta do dia em que foi feita', () => {
+  const r = mensal({ mode: 'after_done', interval: 3, start: '2026-01-10' });
+  it('sem registro, a vez é o início', () => {
+    expect(pendingOccurrences(r, [], '2026-02-01')).toEqual([{ day: '2026-01-10', overdue: true }]);
+  });
+  it('feita com 10 dias de atraso (20/jan) → próxima em 20/abr', () => {
+    expect(pendingOccurrences(r, [feita('2026-01-10', '2026-01-20')], '2026-02-01')).toEqual([
+      { day: '2026-04-20', overdue: false },
+    ]);
+  });
+  it('pulada conta do dia da vez: pular 20/abr → 20/jul', () => {
+    const recs: OccurrenceRecord[] = [
+      feita('2026-01-10', '2026-01-20'),
+      { day: '2026-04-20', status: 'skipped', completedDay: null },
+    ];
+    expect(pendingOccurrences(r, recs, '2026-05-01').map((x) => x.day)).toEqual(['2026-07-20']);
+  });
+});
+
+describe('E22 — término (`until`)', () => {
+  it('diária de 1 a 3/jan, nada feito: as 3 atrasadas e nenhuma vez futura', () => {
+    const r = mensal({ freq: 'day', start: '2026-01-01', until: '2026-01-03' });
+    expect(pendingOccurrences(r, [], '2026-01-10').map((x) => x.day)).toEqual([
+      '2026-01-01',
+      '2026-01-02',
+      '2026-01-03',
+    ]);
+    expect(nextOccurrence(r, '2026-01-04')).toBeNull();
+  });
+});
+
+describe('E23 — mudar a regra recomeça hoje', () => {
+  it('as atrasadas da regra antiga somem; os registros continuam no histórico', () => {
+    const antes = mensal({ monthDay: 5 });
+    expect(pendingOccurrences(antes, [], '2026-03-10')).toHaveLength(4);
+    const depois = mensal({ monthDay: 5, start: '2026-03-10' });
+    expect(pendingOccurrences(depois, [feita('2026-01-05')], '2026-03-10')).toEqual([
+      { day: '2026-04-05', overdue: false },
+    ]);
   });
 });

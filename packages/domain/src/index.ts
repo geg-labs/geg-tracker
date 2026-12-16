@@ -6,6 +6,7 @@ export * from './pace';
 export * from './snapshot';
 export * from './task';
 export * from './week';
+export * from './recurrence';
 export * from './progress/subtasks';
 export * from './progress/item';
 export * from './progress/goal';

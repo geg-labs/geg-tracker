@@ -75,12 +75,31 @@ continua `category`).
 - **Sem ordem manual**: tarefas e subtarefas não guardam posição; a ordem vem do critério da lista.
 - Alterar o `target` não reescreve o passado; os compromissos já assumidos em `GoalItem` não mudam.
 
-**Recorrência.** `recurrence` = `{ freq: daily|weekly|monthly|yearly, interval, by_weekday?, by_monthday?, until? }`.
-Ocorrências são **virtuais**: calculadas a partir da regra. Só são persistidas em `TaskOccurrence` quando o
-usuário age sobre elas.
-- `TaskOccurrence`: `task_id`, `occurrence_day`, `status` (`done` / `skipped`), `completed_day?`.
-- Uma ocorrência passada sem registro é exibida como **perdida** (derivado).
-- Tarefas recorrentes não têm subtarefas no MVP.
+**Recorrência** (decisões do usuário, 2026-12-16; E18–E23). `recurrence` =
+`{ mode, freq, interval, weekdays?, monthDay?, dateRole, start, until? }`:
+- `mode`: `calendar` (dias fixos da regra) ou `after_done` (N unidades **depois da última vez feita**).
+- `freq`: `day` / `week` / `month` / `year`, a cada `interval` (≥ 1). Semanal usa `weekdays` (padrão: o dia da
+  semana de `start`), contando as semanas a partir da semana de `start`. Mensal usa `monthDay` (padrão: o dia de
+  `start`); dia maior que o mês cai no último dia (31 → 28/29 em fevereiro). Anual em 29/fev cai em 28/fev nos
+  anos comuns.
+- `dateRole`: a data de cada vez é **prazo** (`deadline`: passou, fica atrasada) ou **dia planejado**
+  (`planned`: passou, segue pendente sem atraso). Escolhida por tarefa.
+- `start`: primeira vez possível e âncora do intervalo; `until`: última vez possível (inclusive).
+
+As vezes (ocorrências) são **virtuais**: calculadas da regra. Só o que o usuário faz com elas é gravado em
+`TaskOccurrence` (`task_id`, `occurrence_day`, `status` `done`/`skipped`, `completed_day?`); desfazer apaga o
+registro.
+- **Pendentes** (o que a lista mostra): no calendário, as vezes que já passaram sem registro — elas **ficam
+  atrasadas até o usuário concluir ou pular**, nunca viram "perdidas" sozinhas — mais a **vez atual** (a primeira
+  em hoje ou depois sem registro). Depois de feita, só existe uma: a primeira é `start`; cada seguinte =
+  `completed_day` da última feita (ou o dia da última pulada) + intervalo.
+- A série nunca fica concluída: termina por `until` ("Encerrar repetição" grava `until` = hoje), arquivando ou
+  excluindo.
+- **Mudar a regra** recomeça em hoje (`start` = hoje): as atrasadas da regra antiga deixam de aparecer (a
+  interface avisa antes); os registros gravados ficam no histórico.
+- Com recorrência, `deadline`, `planned_date` e `planned_week` da própria tarefa ficam vazios (a data vem de cada
+  vez); a tarefa não tem mãe nem subtarefas (MVP). Status de uma vez: pendente, feita ou pulada; prioridade, área,
+  estimativa e notas são da série.
 
 ### TaskNote
 `task_id`, `type` (`note` / `reminder` / `idea` / `question` / `link`), `body`, `sort_order`, `deleted_at?`.
@@ -382,6 +401,25 @@ Marcada à mão → rápida, qualquer que seja a estimativa. Com limite 60 min, 
 **E17 — Progresso com os 5 status.** Objetivo de jan com 4 tarefas: `done` (10/jan), `doing`, `paused`,
 `cancelled` (12/jan) → 1 de 3 = **33%**. A mesma regra vale para a barra de uma tarefa com subtarefas.
 
+**E18 — Mensal no dia 31.** Início 31/jan, `monthDay = 31` → 31/jan, 28/fev, 31/mar, 30/abr. Anual com início
+em 29/fev/2028 → 29/fev/2028, 28/fev/2029, 28/fev/2030.
+
+**E19 — Semanal seg e qui, a cada 2 semanas.** Início seg 05/jan/2026, `week_start = 0` → 05, 08, 19, 22/jan,
+02, 05/fev.
+
+**E20 — Atrasadas acumulam.** Mensal no dia 5 (prazo), início 05/jan; janeiro feita; hoje 10/mar → pendentes
+05/fev (atrasada), 05/mar (atrasada) e 05/abr (vez atual). Pular fevereiro tira ela da lista. Com a data como dia
+planejado, nenhuma fica atrasada.
+
+**E21 — Depois de feita.** A cada 3 meses, início 10/jan. Sem registro: a vez é 10/jan. Feita em 20/jan → próxima
+20/abr. Pulada a de 20/abr → próxima 20/jul (conta do dia da vez pulada).
+
+**E22 — Término.** Diária de 01 a 03/jan, nada feito, hoje 10/jan → 01, 02 e 03/jan atrasadas e nenhuma vez
+futura.
+
+**E23 — Mudar a regra.** Mensal no dia 5 desde 05/jan, nada feito, hoje 10/mar → 4 pendentes. Mudando a regra
+hoje (`start` = 10/mar) → só 05/abr; o registro de janeiro continua no histórico.
+
 ## 7. Fluxo de fechamento (dados)
 
 1. `PeriodReview` criado como `draft` na primeira abertura. As decisões ficam em `draft_data` e
@@ -400,6 +438,8 @@ Marcada à mão → rápida, qualquer que seja a estimativa. Com limite 60 min, 
 - Previsão para tarefas de conclusão: mantida fora do MVP.
 - Períodos personalizados: modelo previsto (`custom`), sem interface no MVP.
 - Recorrência de tarefas com subtarefas (checklists repetidas): fora do MVP.
+- **Tarefa recorrente como item de objetivo** (etapa 5): contar as vezes feitas na janela contra as vezes da
+  regra na janela? Decidir com o usuário ao implementar objetivos.
 - **Item vinculado no meio do período**: eventos do período anteriores à vinculação contam?
   *Implementado: sim, a janela é sempre o período inteiro.* Ex.: criar em 15/jan o objetivo "ler 200
   páginas", tendo lido 50 páginas entre 1 e 14/jan, conta as 50. Revisar se isso não refletir o uso real.
