@@ -2,8 +2,9 @@
 
 > **Status: tela validada (componentes 1–8e aprovados, 2026-12-16).** Cada componente foi refinado com o
 > usuário até ser aprovado e depois montado na tela final, dentro da navegação do app. Página de trabalho:
-> <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72>. Nada daqui está implementado no app; com a tela validada, as
-> mudanças de modelo (§9) já estão implementadas; a API e o app vêm a seguir.
+> <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72>. Com a tela validada, as mudanças de modelo (§9) e a API
+> estão implementadas, e a tela está no app web (`apps/web`, primeira entrega: dados reais, preferências salvas
+> na conta, objetivos ocultos até a etapa 5).
 >
 > **A tabela de tarefas (componentes 1–6) está aprovada "exatamente assim" para o app.** O código-fonte da
 > referência fica em [`prototipos/tarefas/`](prototipos/tarefas/README.md): ao implementar, reproduza a aparência

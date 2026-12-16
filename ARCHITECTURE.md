@@ -6,12 +6,12 @@ Decisões técnicas. Regras de negócio ficam em [DOMAIN.md](DOMAIN.md). Decisõ
 
 ```
 ┌──────────────────────────────┐        ┌───────────────────────────────────────────┐
-│ apps/app (Expo)              │        │ apps/api (Cloudflare Worker)              │
-│  • Android (APK via EAS)     │ HTTPS  │  • Hono: /api/v1/*                         │
-│  • Web (export estático) ────┼───────▶│  • Static assets: serve o build web        │
-│  TanStack Query, Expo Router │        │  • Cron: lembretes (5 min), backup (diário)│
-└──────────────┬───────────────┘        │  • D1 (Drizzle)   • R2 (backups)           │
-               │                        └──────────────────┬────────────────────────┘
+│ apps/web (Vite + React)      │        │ apps/api (Cloudflare Worker)              │
+│  • @geg-labs/react (DS)      │ HTTPS  │  • Hono: /api/v1/*                         │
+│  • build estático (dist) ────┼───────▶│  • Static assets: serve o apps/web/dist    │
+│  • Android depois: o mesmo   │        │  • Cron: lembretes (5 min), backup (diário)│
+│    build num APK (Capacitor) │        │  • D1 (Drizzle)   • R2 (backups)           │
+└──────────────┬───────────────┘        └──────────────────┬────────────────────────┘
                └──────── packages/domain, packages/schemas ─┘
 ```
 
@@ -23,12 +23,11 @@ sessão seria cross-site, e os navegadores o bloqueiam.
 
 ```
 apps/
-  app/          Expo + Expo Router + NativeWind (Android + web)
+  web/          Vite + React 19 + @geg-labs/react (app web; o Android empacota este build depois)
   api/          Hono + Drizzle + Wrangler (Worker, D1, R2, cron)
 packages/
   domain/       Motor de progresso e regras puras (TS puro, sem React/IO) + testes
   schemas/      Schemas Zod compartilhados (entidades, DTOs da API, formato de backup)
-  api-client/   Cliente tipado da API + hooks TanStack Query (opcional; pode nascer dentro de apps/app)
 scripts/
   import/       Importador pontual CSV (Notion/Sheets) → JSON de backup
 ```
@@ -38,20 +37,34 @@ Fronteiras:
   resultados. É usado pela API (snapshots, fechamento, validações) e pelo app (exibição otimista).
 - `packages/schemas` é a fonte dos tipos da API. O schema Drizzle (em `apps/api`) é a fonte do banco.
   Os dois devem ser mantidos coerentes (testes de contrato).
-- **Não adicionar bibliotecas sem necessidade clara.** Zustand só se surgir estado de cliente que não caiba
-  em TanStack Query + estado local.
+- **Não adicionar bibliotecas sem necessidade clara.** Roteador, TanStack Query ou Zustand só entram com
+  ADR, quando o estado local + a sincronização própria (§3) não derem conta.
 
-## 3. Frontend (`apps/app`)
+## 3. Frontend (`apps/web`)
 
-- **Expo + Expo Router** (rotas por arquivo, compartilhadas entre Android e web).
-- **NativeWind** para estilos, consumindo tokens do design system do geg-labs (ver [DESIGN.md](DESIGN.md)).
-- **Telas densas** do desktop (tabela de tarefas, estatísticas, fechamento) ganham variantes `.web.tsx`
-  com componentes DOM. A tabela usa **TanStack Table**. O mobile tem variantes otimizadas para toque.
-- **Gráficos e heatmaps**: componentes próprios em `react-native-svg` (heatmap, barras, linha de ritmo,
-  sparkline). Nenhuma biblioteca de gráficos.
-- **Dados**: TanStack Query, com mutações otimistas para registros rápidos (hábitos, concluir tarefa).
-- **Datas**: o cliente calcula o dia lógico com o fuso e o `day_start` do usuário (ver DOMAIN §2) e o envia
-  junto do registro.
+- **Web primeiro** (ADR 21): Vite + React 19 + `@geg-labs/react`, `@geg-labs/core` e `@geg-labs/fonts`
+  (tarballs fixos da release, ADR 22). Sem roteador: navegação por estado (lateral no computador, barra
+  embaixo no celular, pelo container query do DS).
+- **Código da tela** (`src/tela/`): o protótipo aprovado da tela Tarefas (`prototipos/tarefas`), quase
+  como está. Saíram só os andaimes (molduras lado a lado, dados fixos, data fixa de "hoje"). Os
+  objetivos ficam ocultos (`COM_OBJETIVOS`) até a etapa 5.
+- **Fronteira com a API** (`src/dados/`, puro e testado):
+  - `api.ts`: `fetch` na mesma origem (cookie `__Host-`); um 401 volta ao login.
+  - `adaptar.ts`: `TaskDto`/`CategoryDto` ⇄ modelo da tela. A tela guarda datas como **dias relativos a
+    hoje**; a conversão usa o dia lógico (`logicalDay` com o fuso e o `dayStart` do `/me`) e o início da
+    semana do usuário. Virando o dia com o app aberto, a lista é recarregada.
+  - `diferencas.ts` + `sincronizar.ts`: **sincronização otimista por diferença** (ADR 23). Cada ação da
+    tela só troca o estado local; o `Sincronizador` compara a última versão confirmada com a atual e
+    manda as operações (criar, mudar, lote, notas, excluir, restaurar), uma rodada por vez. Depois de
+    cada rodada recarrega a lista (o servidor recalcula a mãe e as datas), mantendo a ordem local. Em
+    erro, volta ao que está no servidor e avisa.
+  - `preferencias.ts`: `UserPreferences` ⇄ configuração da tela; salva só o que mudou
+    (`PATCH /me/preferences`), um instante depois da última mudança.
+- **Dev**: `pnpm --filter @geg/web dev` (Vite) com proxy de `/api` para o `wrangler dev` em :8787.
+- **Gráficos e heatmaps** (etapas seguintes): componentes do DS ou SVG próprio. Nenhuma biblioteca de
+  gráficos.
+- **Android** (etapa própria, antes do MVP em uso): o mesmo build web empacotado num APK com Capacitor,
+  com push via FCM. Nada de Expo/React Native (ADR 21).
 
 ## 4. API (`apps/api`)
 
@@ -110,7 +123,7 @@ parâmetros por consulta da D1).
 - Sessão: token aleatório de 32 bytes; no banco fica apenas o `SHA-256(token)`. Expiração deslizante de
   30 dias, com logout e revogação.
   - Web: cookie `HttpOnly; Secure; SameSite=Lax`, mesma origem.
-  - Android: `Authorization: Bearer`, com o token guardado no `expo-secure-store`.
+  - Android (etapa própria): `Authorization: Bearer`, com o token no armazenamento seguro do aparelho.
 - Limite de tentativas: tabela `login_attempts`. Mais de 5 falhas em 15 min por IP, ou 20 por conta,
   bloqueiam o login temporariamente. Mensagens de erro genéricas.
 - Todas as rotas, exceto `POST /auth/login` e o site estático, exigem sessão válida.
@@ -134,32 +147,38 @@ parâmetros por consulta da D1).
 
 ## 8. Notificações (lembretes)
 
-- Android via `expo-notifications`. O app registra o Expo push token em `/devices`.
-- Cron do Worker a cada 5 min seleciona os lembretes devidos (considerando o fuso do usuário) e envia pela
-  Expo Push API, que usa o FCM. `last_sent_at` evita envio duplicado.
+- Android (APK com Capacitor): o app registra o token do FCM em `/devices`.
+- Cron do Worker a cada 5 min seleciona os lembretes devidos (considerando o fuso do usuário) e envia pelo
+  FCM. `last_sent_at` evita envio duplicado.
 - Web: sem push no MVP.
 
 ## 9. Deploy, ambientes e qualidade
 
-- **Hospedagem**: um Worker em `*.workers.dev` (API + assets estáticos do `expo export --platform web`).
+- **Hospedagem**: um Worker em `*.workers.dev` (API + assets estáticos do `apps/web/dist`). Em
+  `wrangler.jsonc`: `assets.directory = ../web/dist`, `not_found_handling = single-page-application` e
+  `run_worker_first = ["/api/*"]` (só a API passa pelo Worker; o resto é arquivo ou cai no `index.html`).
   Domínio próprio pode ser adicionado depois, sem mudança de arquitetura.
-- **Android**: APK gerado pelo EAS Build (perfil `preview`) e instalado manualmente. Sem Play Store no MVP.
+- **Android** (etapa própria): APK gerado com Capacitor a partir do build web e instalado manualmente.
+  Sem Play Store no MVP.
 - **Ambientes**: `dev` local (`wrangler dev` + D1 local) e `prod`. Um ambiente de staging só se fizer falta.
 - **Recursos Cloudflare**:
   - D1 `geg-tracker`, provisionado via conector MCP (id em `apps/api/wrangler.jsonc`);
   - R2 `geg-tracker-backups`, a criar na etapa 7. O R2 precisa ser ativado no dashboard da conta.
-- **Deploy**: `.github/workflows/deploy.yml`, disparado por push na `main` ou manualmente. Aplica as
-  migrações no D1 remoto e roda `wrangler deploy`.
+- **Deploy**: `.github/workflows/deploy.yml`, disparado por push na `main` ou manualmente. Faz o build do
+  app web, aplica as migrações no D1 remoto e roda `wrangler deploy`.
   - Secrets necessários: `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit + D1: Edit) e `CLOUDFLARE_ACCOUNT_ID`.
   - Alternativa local: `pnpm --filter @geg/api deploy`, após `wrangler login`.
 - **Compatibility date**: `2026-08-01`. O workerd embutido no Miniflare dos testes não aceita datas posteriores
   a 2026-08-22. Avançar só quando as ferramentas locais suportarem.
 - **Testes**:
   - `packages/domain`: Vitest, cobrindo todos os exemplos de DOMAIN §6;
-  - `apps/api`: Vitest com `@cloudflare/vitest-plugin` (workerd + D1 em memória, migrações aplicadas no setup).
+  - `apps/api`: Vitest com `@cloudflare/vitest-plugin` (workerd + D1 em memória, migrações aplicadas no setup);
+  - `apps/web`: Vitest na camada `src/dados` (adaptação, diferenças, preferências, sincronizador);
+  - `apps/web/e2e/fluxo.mjs`: Playwright ponta a ponta contra o Worker local (login, áreas, tarefa com
+    subtarefas, lote, recarga, excluir/desfazer, preferência, celular e computador, claro e escuro). Fora
+    do CI para não instalar navegador lá; roda antes de cada entrega.
 - **Qualidade**: TypeScript `strict`, ESLint, Prettier. CI no GitHub Actions (typecheck, lint, testes).
-- **Custos**: os planos gratuitos de Workers, D1 e R2 bastam para uso pessoal. O EAS Build gratuito basta
-  para builds ocasionais.
+- **Custos**: os planos gratuitos de Workers, D1 e R2 bastam para uso pessoal.
 
 ## 10. Registro de decisões (ADR)
 
@@ -168,15 +187,15 @@ parâmetros por consulta da D1).
 | 1 | Progresso derivado de log de eventos + janela de período + compromisso no `GoalItem` | Elimina dupla contagem e o baseline frágil; o histórico fica imutável por construção |
 | 2 | Objetivos mensais em cadeia (`continued_from_id`) | Cada mês tem resultado próprio; o acumulado vem das atividades |
 | 3 | Snapshot congelado na revisão; retroativos geram aviso | Fechamentos são fotos estáveis sem perder os dados reais |
-| 4 | Expo universal + variantes `.web.tsx` para telas densas | Uma base de rotas/auth/dados; o desktop não fica refém dos limites do RN Web |
+| 4 | ~~Expo universal + variantes `.web.tsx` para telas densas~~ — substituído pelo ADR 21 | Uma base de rotas/auth/dados; o desktop não fica refém dos limites do RN Web |
 | 5 | Gráficos em SVG próprio | Visual único do geg-labs, sem dependências pesadas e igual nas duas plataformas |
 | 6 | Mesmo Worker para web + API | Mesma origem: cookies first-party, sem CORS |
 | 7 | PBKDF2 (WebCrypto) + sessões no D1 | Roda nativamente no Workers; sessões revogáveis |
-| 8 | Só Android no mobile | Sem custo de conta Apple; push gratuito via FCM |
+| 8 | Só Android no mobile (hoje: APK com Capacitor do mesmo build web, ADR 21) | Sem custo de conta Apple; push gratuito via FCM |
 | 9 | Backup JSON versionado + R2 diário + Time Travel | Portabilidade e recuperação sem depender de um único mecanismo |
 | 10 | UI aguarda o design system do geg-labs | Evita retrabalho visual; domínio e API avançam antes |
 | 11 | `packages/domain` recebe "fatos" simples (`TaskFacts`, `EntryFacts`, `GoalItemInput`…), não linhas do ORM | Domínio testável sem banco; a API converte linhas em fatos |
-| 12 | `node-linker=hoisted` no pnpm | Exigido pelo Expo/Metro em monorepos (etapa 3) |
+| 12 | `node-linker=hoisted` no pnpm | Era exigido pelo Expo/Metro; sem Expo (ADR 21) deixou de ser necessário, mas fica até haver motivo para mudar (o DS também é resolvido da raiz) |
 | 13 | Recursos Cloudflare provisionados pelo conector MCP; deploy de código via GitHub Actions | O conector não faz bundle nem upload de assets; o Actions dá deploy reproduzível |
 | 14 | Testes da API com `@cloudflare/vitest-plugin` (sucessor do `vitest-pool-workers`) | Testa no runtime real (workerd) com D1 |
 | 15 | Sessão em cookie `__Host-geg_session` (web) ou Bearer (app); o banco guarda só o SHA-256 do token | O prefixo `__Host-` impede sobrescrita por subdomínios; um vazamento do banco não expõe sessões válidas |
@@ -185,3 +204,6 @@ parâmetros por consulta da D1).
 | 18 | O status da tarefa-mãe com subtarefas é **gravado** (derivado por `deriveParentStatus` em todo `batch()` que mexe numa subtarefa), não calculado na leitura | Filtros e índices por status funcionam igual para todas as tarefas; status não é progresso, então a regra 1 do AGENTS não se aplica |
 | 19 | Migração gerada pelo drizzle-kit pode ser corrigida à mão **antes** de ser aplicada em qualquer banco (nunca depois); reconstrução de tabela no D1 usa `PRAGMA defer_foreign_keys = on` | O drizzle-kit 0001 lia colunas novas da tabela antiga e não converte valores; o D1 ignora `PRAGMA foreign_keys` |
 | 20 | A lista de tarefas devolve pendentes + concluídas/canceladas dos últimos 30 dias (decisão do usuário); busca, filtros e visualizações rodam no cliente; histórico por janela. Notas são substituídas inteiras (`PUT`) | Filtros instantâneos e sem rede para um usuário com centenas de tarefas; o editor de blocos manda o estado todo, sem diffs |
+| 21 | **Web primeiro, sem Expo**: `apps/web` com Vite + React + `@geg-labs/react`; o Android vem depois empacotando o mesmo build (Capacitor) | O protótipo aprovado "exatamente assim" é React DOM com o DS web; portar para React Native seria refazer a tela. Decisão do usuário: usar o web até acabar tudo, depois o APK |
+| 22 | Pacotes do DS (`@geg-labs/react`, `core`, `fonts`) por URL do tarball da release `v1.0.0` no GitHub, versão fixada no lockfile | O DS não está num registro npm; a release é imutável e o lockfile garante o mesmo código no CI e no deploy |
+| 23 | Sincronização otimista **por diferença**: a tela só muda o estado local e o `Sincronizador` traduz "antes × depois" em chamadas, uma rodada por vez, recarregando a lista no fim | Todas as ações do protótipo (inclusive Desfazer) viram chamadas sem código por ação; a tela continua idêntica à aprovada; o servidor segue como fonte da mãe derivada |

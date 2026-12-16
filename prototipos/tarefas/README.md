@@ -3,6 +3,9 @@
 **Aprovado pelo usuário "exatamente assim" para o app** (componentes 1–8e do [TAREFAS.md](../../TAREFAS.md) §8).
 Ao implementar a tela no app, reproduza a aparência e o comportamento daqui com os dados reais.
 
+> **No app**: este código foi levado para `apps/web/src/tela` (primeira entrega do app web). O protótipo fica
+> como referência visual e não recebe mais mudanças; ajustes de comportamento vão direto no app.
+
 - Página publicada: <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72>
 - Especificação e decisões: [TAREFAS.md](../../TAREFAS.md) (§6 preferências, §8 decisões, §9 modelo)
 - Propostas ao design system nascidas daqui: [DESIGN_FEEDBACK.md](../../DESIGN_FEEDBACK.md) 28–33

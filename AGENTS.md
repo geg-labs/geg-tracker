@@ -54,17 +54,24 @@ pnpm --filter @geg/api dev                # API local (wrangler dev + D1 local) 
 pnpm --filter @geg/api db:generate        # gera migração a partir de apps/api/src/db/schema.ts
 pnpm --filter @geg/api db:migrate:local   # aplica migrações no D1 local
 pnpm --filter @geg/api create-user -- --local   # cria usuário (senha digitada no terminal)
+pnpm --filter @geg/web dev                # app web (Vite) com proxy de /api para o wrangler dev em :8787
+pnpm --filter @geg/web build              # build do app (apps/web/dist), servido pelo Worker
 ```
+
+- **Ponta a ponta (antes de cada entrega com interface)**: `pnpm --filter @geg/web build`, depois
+  `pnpm --filter @geg/api dev` (o Worker serve o build e a API em :8787) e, com um usuário local,
+  `E2E_USUARIO=… E2E_SENHA=… pnpm --filter @geg/web e2e`. Usa o Playwright instalado na máquina; fica fora do CI.
 
 - **Mudou o schema?** Edite `apps/api/src/db/schema.ts`, rode `db:generate` e faça o commit da migração
   gerada. Nunca edite migrações já aplicadas.
-- O deploy (migrações remotas + `wrangler deploy`) roda pelo GitHub Actions a cada push na `main`
+- O deploy (build do web + migrações remotas + `wrangler deploy`) roda pelo GitHub Actions a cada push na `main`
   (`.github/workflows/deploy.yml`).
 
 ## Estrutura
 
 ```
 apps/api/          Worker Hono: rotas (src/routes), auth (src/auth), schema D1 (src/db), testes (test/)
+apps/web/          App web: tela do protótipo (src/tela), ponte com a API (src/dados), login, áreas, e2e/
 packages/domain/   Motor de progresso puro: time, period, tracker, pace, snapshot, progress/*
 packages/schemas/  Zod compartilhado (primitivos, DTOs, backup) + uuidv7()
 prototipos/        Protótipos de referência aprovados (fora do workspace, do lint e do CI)

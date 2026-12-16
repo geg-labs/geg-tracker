@@ -50,9 +50,12 @@
 - **Fechamento mensal**: fluxo guiado em etapas, com progresso visível, salvamento automático do rascunho
   e tom acolhedor (revisão, não cobrança).
 
-## Integração com o design system (quando existir)
+## Integração com o design system
 
-- Tokens (cor, tipografia, espaçamento, raio, sombra) virão do DS do geg-labs e serão consumidos pelo
-  NativeWind.
+- O app web (`apps/web`) usa `@geg-labs/react` 1.0.0 (componentes e `styles.css`), `@geg-labs/core`
+  (tokens, ícones, cor) e `@geg-labs/fonts` (Plus Jakarta Sans servida pelo próprio app). O perfil do app
+  é `apps/web/src/tela/perfil.json` (marca `#D98242`), com cabeçalho neutro e sem cobrinha na tela Tarefas.
+- O CSS próprio (`src/tela/app.css`, do protótipo, e `src/app.css`, do app) usa só variáveis `--geg-*`.
+- O Android (etapa 3b) reaproveita o mesmo build web; não há versão React Native da interface.
 - Componentes de visualização próprios (heatmap, barras, ritmo, sparkline) usam apenas tokens, para
   que possam ser promovidos ao DS.

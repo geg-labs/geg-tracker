@@ -624,6 +624,15 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 - **Hachura para "pulado"**: aparece em três lugares (matriz, calendário, legenda). Vale um token/padrão
   oficial (`--geg-padrao-pulado`) em vez de cada app inventar o seu.
 
+## 43. Barra de ações que encolhe para ícones
+
+- **Contexto**: no app web real, com o painel de detalhe aberto, a coluna da lista fica com ~600 px e a barra
+  (busca, Filtrar, Ordenar, Selecionar, engrenagem) transbordava sobre o painel.
+- **Solução local**: container query na coluna da lista; abaixo de 760 px os `Botao` da barra ficam só com o
+  ícone (`font-size: 0` no rótulo; o nome segue acessível e o contador continua visível).
+- **Proposta**: um modo `compacto` (ou `soIcone`) no `Botao`, com a dica do rótulo automática, e uma `BarraAcoes`
+  que decide sozinha quando encolher pelo espaço do contêiner.
+
 ## Histórico
 
 | Data | Mudança |
@@ -647,3 +656,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-15 | Seleção em lote (8d, rodada 1): proposta 41; proposta 39 corrigida (`Chip` e `Interruptor` já existem). |
 | 2026-12-16 | Tela montada (8e, rodada 1): proposta 42 (preferência com prévia); proposta 40 sem o submenu (planejar saiu do menu). |
 | 2026-12-16 | Tela montada (8e, rodada 2): proposta 42 com linha recolhível, ícone `gear` parecido com `sun` e barra de rolagem. |
+| 2026-12-16 | App web, primeira entrega: proposta 43 (barra de ações que encolhe para ícones). |
