@@ -62,7 +62,31 @@ Fronteiras:
   - `goals` (+ items), `reviews`, `stats`, `reminders`, `devices`, `backup`.
 - Cálculos de progresso: via `packages/domain`, a partir de consultas por janela. Sem colunas de
   "progresso" persistidas, exceto nos snapshots.
-- Toda query filtra por `user_id` da sessão.
+- Toda query filtra por `user_id` da sessão. Id de outro usuário responde `404 not_found`.
+- Erros: `{ error: código }`, com `invalid_request` (400), `unauthorized` (401), `not_found` (404) e regras de
+  negócio em 409 (`derived_status`, `invalid_parent`, `subtask_category`, `invalid_category`, `category_in_use`,
+  `id_conflict`).
+
+**Rotas implementadas** (todas exigem sessão, exceto `health` e `auth/login`):
+
+| Rota | O que faz |
+|---|---|
+| `GET /me` (e `GET /auth/me`) | usuário, fuso, `dayStart`, `weekStart` e preferências completas |
+| `PATCH /me/preferences` | salva só as chaves enviadas (`PreferencesPatch`, estrito); devolve as preferências completas |
+| `GET/POST /categories`, `PATCH/DELETE /categories/:id` | áreas em dois níveis; excluir é lógico e recusado com subáreas ou tarefas pendentes |
+| `GET /tasks` (`?archived=1`) | pendentes + concluídas/canceladas nos últimos 30 dias lógicos, com as subtarefas das mães e as notas |
+| `GET /tasks/history?from&to` | concluídas/canceladas na janela (até 366 dias) |
+| `POST /tasks` | cria tarefa ou subtarefa (idempotente pelo id do cliente) |
+| `PATCH /tasks/:id` | campos parciais, status, conclusão retroativa, planejar, mover, arquivar |
+| `POST /tasks/batch` | `{ ids, patch }` (status, prioridade, área, planejar, prazo ou excluir), tudo ou nada |
+| `DELETE /tasks/:id`, `POST /tasks/:id/restore` | exclusão lógica com as subtarefas e as notas; desfazer |
+| `POST /tasks/:id/duplicate` | cópia em `todo` com subtarefas e notas |
+| `PUT /tasks/:id/notes` | substitui os blocos de nota, na ordem enviada |
+
+**Escrita de tarefas** (`src/tasks/workset.ts`): carrega as famílias envolvidas (tarefa, mãe, subtarefas), aplica
+as mudanças em memória, recalcula as mães com `deriveParentStatus` e grava as linhas alteradas e o `activity_log`
+num único `batch()`. Consultas `IN (...)` vão em blocos de 90 ids e cada INSERT leva uma linha (limite de 100
+parâmetros por consulta da D1).
 
 ## 5. Dados (D1 + Drizzle)
 
@@ -160,3 +184,4 @@ Fronteiras:
 | 17 | Preferências do usuário num JSON em `users.preferences`, validado por `UserPreferences` (`@geg/schemas`), cada chave caindo no padrão | São preferências de exibição, lidas inteiras e nunca consultadas por campo; adicionar ou renomear uma não exige migração e um valor velho nunca quebra a leitura |
 | 18 | O status da tarefa-mãe com subtarefas é **gravado** (derivado por `deriveParentStatus` em todo `batch()` que mexe numa subtarefa), não calculado na leitura | Filtros e índices por status funcionam igual para todas as tarefas; status não é progresso, então a regra 1 do AGENTS não se aplica |
 | 19 | Migração gerada pelo drizzle-kit pode ser corrigida à mão **antes** de ser aplicada em qualquer banco (nunca depois); reconstrução de tabela no D1 usa `PRAGMA defer_foreign_keys = on` | O drizzle-kit 0001 lia colunas novas da tabela antiga e não converte valores; o D1 ignora `PRAGMA foreign_keys` |
+| 20 | A lista de tarefas devolve pendentes + concluídas/canceladas dos últimos 30 dias (decisão do usuário); busca, filtros e visualizações rodam no cliente; histórico por janela. Notas são substituídas inteiras (`PUT`) | Filtros instantâneos e sem rede para um usuário com centenas de tarefas; o editor de blocos manda o estado todo, sem diffs |

@@ -1,0 +1,151 @@
+/** Aplicação das mudanças de tarefa sobre o Workset (regras em DOMAIN.md §3–§4). */
+import { moveUnder, plan } from '@geg/domain';
+import type { CreateTask, UpdateTask } from '@geg/schemas';
+import { and, eq, isNull } from 'drizzle-orm';
+import type { Db } from '../db/client';
+import { categories } from '../db/schema';
+import { ApiError } from '../http';
+import type { TaskRow, Workset } from './workset';
+
+/** A área existe, é do usuário e não foi excluída. */
+export async function checkCategory(db: Db, userId: string, id: string | null | undefined) {
+  if (id == null) return;
+  const row = await db
+    .select({ id: categories.id })
+    .from(categories)
+    .where(and(eq(categories.id, id), eq(categories.userId, userId), isNull(categories.deletedAt)))
+    .get();
+  if (!row) throw new ApiError('invalid_category', 409);
+}
+
+/** Área: tarefa de primeiro nível muda e leva as subtarefas; subtarefa segue a mãe. */
+export function setCategory(ws: Workset, r: TaskRow, categoryId: string | null) {
+  if (r.parentTaskId != null) {
+    if (categoryId !== r.categoryId) throw new ApiError('subtask_category', 409);
+    return;
+  }
+  r.categoryId = categoryId;
+  for (const k of ws.children(r.id)) k.categoryId = categoryId;
+}
+
+/** Mover para outra mãe (ou para o primeiro nível, com `null`). */
+export function move(ws: Workset, r: TaskRow, parentId: string | null) {
+  if (parentId === r.parentTaskId) return;
+  const oldParent = r.parentTaskId;
+  if (parentId != null) {
+    const parent = ws.get(parentId);
+    if (!parent || parent.deletedAt != null) throw new ApiError('invalid_parent', 409);
+    const res = moveUnder(
+      {
+        id: r.id,
+        parentTaskId: r.parentTaskId,
+        categoryId: r.categoryId,
+        hasSubtasks: ws.hasChildren(r.id),
+      },
+      {
+        id: parent.id,
+        parentTaskId: parent.parentTaskId,
+        categoryId: parent.categoryId,
+        hasSubtasks: true,
+      },
+    );
+    if (!res.ok) throw new ApiError('invalid_parent', 409);
+    r.categoryId = res.categoryId;
+  }
+  r.parentTaskId = parentId;
+  ws.affectParent(oldParent);
+  ws.affectParent(parentId);
+  ws.log(r.id, 'move', { from: oldParent, to: parentId });
+}
+
+/** Status pedido pelo usuário: recusado na mãe com subtarefas (status derivado). */
+export function requestStatus(
+  ws: Workset,
+  r: TaskRow,
+  status: TaskRow['status'],
+  completedDay?: string,
+) {
+  if (ws.hasChildren(r.id)) {
+    if (status === r.status && completedDay === undefined) return;
+    throw new ApiError('derived_status', 409);
+  }
+  ws.setStatus(r, status, completedDay);
+}
+
+export function setPlan(ws: Workset, r: TaskRow, action: NonNullable<UpdateTask['plan']>) {
+  const p = plan(action, ws.ctx.weekStart);
+  r.plannedDate = p.plannedDate;
+  r.plannedWeek = p.plannedWeek;
+}
+
+export function applyUpdate(ws: Workset, r: TaskRow, patch: UpdateTask) {
+  if (patch.completedDay !== undefined && patch.status !== undefined && patch.status !== 'done') {
+    throw new ApiError('invalid_request', 400);
+  }
+  if (patch.parentTaskId !== undefined) move(ws, r, patch.parentTaskId);
+  if (patch.categoryId !== undefined) setCategory(ws, r, patch.categoryId);
+  if (patch.status !== undefined) {
+    requestStatus(ws, r, patch.status, patch.completedDay);
+  } else if (patch.completedDay !== undefined) {
+    if (r.status !== 'done') throw new ApiError('invalid_request', 400);
+    requestStatus(ws, r, 'done', patch.completedDay);
+  }
+  if (patch.title !== undefined) r.title = patch.title;
+  if (patch.priority !== undefined) r.priority = patch.priority;
+  if (patch.estimate !== undefined) {
+    r.estimateValue = patch.estimate?.value ?? null;
+    r.estimateUnit = patch.estimate?.unit ?? null;
+  }
+  if (patch.isQuick !== undefined) r.isQuick = patch.isQuick;
+  if (patch.plan !== undefined) setPlan(ws, r, patch.plan);
+  if (patch.targetDate !== undefined) r.targetDate = patch.targetDate;
+  if (patch.deadline !== undefined) r.deadline = patch.deadline;
+  if (patch.archived !== undefined)
+    r.archivedAt = patch.archived ? (r.archivedAt ?? ws.ctx.now) : null;
+}
+
+/** Linha nova a partir da criação; a subtarefa herda a área da mãe. */
+export function newRow(ws: Workset, input: CreateTask): TaskRow {
+  const { userId, now, today } = ws.ctx;
+  let categoryId = input.categoryId ?? null;
+  if (input.parentTaskId) {
+    const parent = ws.get(input.parentTaskId);
+    if (!parent || parent.deletedAt != null || parent.parentTaskId != null) {
+      throw new ApiError('invalid_parent', 409);
+    }
+    categoryId = parent.categoryId;
+  }
+  const p = input.plan
+    ? plan(input.plan, ws.ctx.weekStart)
+    : { plannedDate: null, plannedWeek: null };
+  const status = input.status ?? 'todo';
+  return {
+    id: input.id,
+    userId,
+    parentTaskId: input.parentTaskId ?? null,
+    categoryId,
+    title: input.title,
+    priority: input.priority ?? null,
+    estimateValue: input.estimate?.value ?? null,
+    estimateUnit: input.estimate?.unit ?? null,
+    isQuick: input.isQuick ?? false,
+    kind: 'binary',
+    unit: null,
+    target: null,
+    status,
+    createdDay: today,
+    completedAt: status === 'done' ? now : null,
+    completedDay: status === 'done' ? today : null,
+    cancelledAt: status === 'cancelled' ? now : null,
+    cancelledDay: status === 'cancelled' ? today : null,
+    plannedDate: p.plannedDate,
+    plannedWeek: p.plannedWeek,
+    targetDate: input.targetDate ?? null,
+    deadline: input.deadline ?? null,
+    recurrence: null,
+    archivedAt: null,
+    deletedAt: null,
+    createdAt: now,
+    updatedAt: now,
+  };
+}

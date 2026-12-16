@@ -185,6 +185,10 @@ pendente ──cancelar──▶ cancelled ──reabrir──▶ todo
   - Quando a mãe fica `done`, `completed_day` = dia da **última** subtarefa concluída, e ela **conta como uma tarefa
     concluída** nesse dia (decisão do usuário). Reabrir uma subtarefa volta a mãe a pendente e limpa a conclusão.
   - Para concluir ou cancelar tudo de uma vez, o usuário age nas subtarefas (seleção em lote).
+  - Excluir ou mover uma subtarefa também recalcula a mãe. Ex.: subtarefas (`done` em 10/dez, `todo`) → excluir a
+    `todo` deixa a mãe `done` em 10/dez; desfazer a exclusão volta a mãe a `doing`.
+  - A área da subtarefa não muda sozinha: muda pela mãe. Numa ação em lote, a subtarefa cuja mãe também está
+    selecionada segue a mãe.
 
 **Goal**
 ```
