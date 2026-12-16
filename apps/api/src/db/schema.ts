@@ -32,6 +32,10 @@ export const users = sqliteTable('users', {
   name: text('name').notNull(),
   timezone: text('timezone').notNull().default('America/Sao_Paulo'),
   dayStart: text('day_start').notNull().default('04:00'),
+  /** 0 = domingo … 6 = sábado. */
+  weekStart: integer('week_start').notNull().default(0),
+  /** JSON validado por `UserPreferences` (@geg/schemas); nulo = todos os padrões. */
+  preferences: text('preferences', { mode: 'json' }),
   passwordHash: text('password_hash').notNull(),
   passwordSalt: text('password_salt').notNull(),
   passwordIterations: integer('password_iterations').notNull(),
@@ -63,22 +67,26 @@ export const tasks = sqliteTable(
     parentTaskId: text('parent_task_id').references((): AnySQLiteColumn => tasks.id),
     categoryId: text('category_id').references(() => categories.id),
     title: text('title').notNull(),
-    description: text('description'),
-    priority: text('priority', { enum: ['none', 'low', 'medium', 'high'] })
-      .notNull()
-      .default('none'),
+    /** 0 (máxima) a 4 (baixa); nulo = sem prioridade. */
+    priority: integer('priority'),
+    estimateValue: real('estimate_value'),
+    estimateUnit: text('estimate_unit', { enum: ['minute', 'hour', 'day', 'week', 'month'] }),
+    isQuick: integer('is_quick', { mode: 'boolean' }).notNull().default(false),
     kind: text('kind', { enum: ['binary', 'quantity'] }).notNull(),
     unit: text('unit'),
     target: real('target'),
-    status: text('status', { enum: ['open', 'done', 'cancelled'] })
+    /** Com subtarefas, é o status derivado delas (DOMAIN.md §4), gravado no mesmo batch. */
+    status: text('status', { enum: ['todo', 'doing', 'paused', 'done', 'cancelled'] })
       .notNull()
-      .default('open'),
+      .default('todo'),
     createdDay: text('created_day').notNull(),
     completedAt: integer('completed_at'),
     completedDay: text('completed_day'),
     cancelledAt: integer('cancelled_at'),
     cancelledDay: text('cancelled_day'),
     plannedDate: text('planned_date'),
+    /** Dia em que começa a semana planejada; só quando não há `planned_date`. */
+    plannedWeek: text('planned_week'),
     targetDate: text('target_date'),
     deadline: text('deadline'),
     /** JSON: { freq, interval, by_weekday?, by_monthday?, until? } */
@@ -91,9 +99,43 @@ export const tasks = sqliteTable(
     index('tasks_user_status_idx').on(t.userId, t.status),
     index('tasks_user_completed_day_idx').on(t.userId, t.completedDay),
     index('tasks_user_planned_idx').on(t.userId, t.plannedDate),
+    index('tasks_user_planned_week_idx').on(t.userId, t.plannedWeek),
     index('tasks_parent_idx').on(t.parentTaskId),
-    check('tasks_status_check', sql`${t.status} in ('open', 'done', 'cancelled')`),
+    check(
+      'tasks_status_check',
+      sql`${t.status} in ('todo', 'doing', 'paused', 'done', 'cancelled')`,
+    ),
+    check('tasks_priority_check', sql`${t.priority} is null or ${t.priority} between 0 and 4`),
+    check(
+      'tasks_estimate_check',
+      sql`(${t.estimateValue} is null) = (${t.estimateUnit} is null) and (${t.estimateUnit} is null or ${t.estimateUnit} in ('minute', 'hour', 'day', 'week', 'month'))`,
+    ),
+    check('tasks_planned_check', sql`${t.plannedDate} is null or ${t.plannedWeek} is null`),
     check('tasks_kind_check', sql`${t.kind} in ('binary', 'quantity')`),
+  ],
+);
+
+/** Notas da tarefa em blocos (DOMAIN.md §3 TaskNote). Substituem `tasks.description`. */
+export const taskNotes = sqliteTable(
+  'task_notes',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    taskId: text('task_id')
+      .notNull()
+      .references(() => tasks.id),
+    type: text('type', { enum: ['note', 'reminder', 'idea', 'question', 'link'] }).notNull(),
+    body: text('body').notNull(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    deletedAt: integer('deleted_at'),
+    ...timestamps,
+  },
+  (t) => [
+    index('task_notes_task_idx').on(t.taskId, t.sortOrder),
+    check(
+      'task_notes_type_check',
+      sql`${t.type} in ('note', 'reminder', 'idea', 'question', 'link')`,
+    ),
   ],
 );
 
@@ -184,9 +226,8 @@ export const goals = sqliteTable(
     periodType: text('period_type', { enum: ['month', 'year'] }).notNull(),
     periodKey: text('period_key').notNull(),
     categoryId: text('category_id').references(() => categories.id),
-    priority: text('priority', { enum: ['none', 'low', 'medium', 'high'] })
-      .notNull()
-      .default('none'),
+    /** Como a da tarefa (0–4 ou nulo), independente dela. */
+    priority: integer('priority'),
     parentGoalId: text('parent_goal_id').references((): AnySQLiteColumn => goals.id),
     continuedFromId: text('continued_from_id').references((): AnySQLiteColumn => goals.id),
     status: text('status', { enum: ['planned', 'active', 'closed'] })
@@ -201,6 +242,7 @@ export const goals = sqliteTable(
     index('goals_user_period_idx').on(t.userId, t.periodType, t.periodKey),
     index('goals_continued_from_idx').on(t.continuedFromId),
     index('goals_parent_idx').on(t.parentGoalId),
+    check('goals_priority_check', sql`${t.priority} is null or ${t.priority} between 0 and 4`),
   ],
 );
 

@@ -231,7 +231,10 @@ Paleta do Notion usada como base:
 
 Hábitos e objetivos herdam a área pelo `category_id` que já têm.
 
-## 7. Mudanças no modelo de dados (implementar só após validação)
+## 7. Mudanças no modelo de dados
+
+`tasks.planned_week`, a regra de planejar e `users.week_start` estão implementados (DOMAIN E16, `packages/domain/src/week.ts`).
+O resto da tabela segue com a validação desta proposta.
 
 | Mudança | Detalhe |
 |---|---|

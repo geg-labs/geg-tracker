@@ -3,7 +3,7 @@
 > **Status: tela validada (componentes 1–8e aprovados, 2026-12-16).** Cada componente foi refinado com o
 > usuário até ser aprovado e depois montado na tela final, dentro da navegação do app. Página de trabalho:
 > <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72>. Nada daqui está implementado no app; com a tela validada, as
-> mudanças de modelo (§9) são o próximo passo.
+> mudanças de modelo (§9) já estão implementadas; a API e o app vêm a seguir.
 >
 > **A tabela de tarefas (componentes 1–6) está aprovada "exatamente assim" para o app.** O código-fonte da
 > referência fica em [`prototipos/tarefas/`](prototipos/tarefas/README.md): ao implementar, reproduza a aparência
@@ -240,19 +240,23 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 | 8d | Seleção em lote | **Aprovado (rodada 2).** Modos escolhidos pelo usuário: no computador, **"Selecionar" no menu do botão direito e um botão "Selecionar" na barra** (padrão); a **caixa ao passar o mouse** (o ícone da área vira caixa na cor da área) é **preferência, desligada por padrão**; Ctrl/⌘+clique marca, Shift marca o intervalo, Esc sai. No celular, **segurar → Selecionar** no menu (o ✓ na barra saiu); depois, cada toque marca. Linha marcada ganha fundo na cor da área. **Barra de ações** flutuante embaixo (contagem, "Todas", sair): **Planejar**, **Status**, **Prioridade**, **Área**, **Mover** (para outra tarefa-mãe ou para o primeiro nível) e **Excluir**, todas com aviso e **Desfazer** por 5 s; no computador cada ação abre um painel acima do botão, no celular uma folha. Regras: tarefa-mãe mantém o status derivado (é ignorada ao mudar status); área só muda no primeiro nível (subtarefas seguem a mãe); dois níveis, então tarefa com subtarefas não vira subtarefa; subtarefa movida assume a área da nova mãe; excluir ignora filhas cuja mãe também foi marcada. **Sem reordenação manual** (decisão do usuário): a ordem vem do critério da lista. A criação some enquanto há seleção |
 | 8e | Tela montada na navegação | **Aprovado (rodada 2).** Rodada 2 (pedidos do usuário): a engrenagem do DS parecia um sol e não dava para saber que era configurações; agora é uma **engrenagem com dentes**, com a dica "Configurações". Nas Configurações, **tudo começa fechado** (cada linha mostra o nome e o valor atual; abrir mostra a explicação e os cartões) e as preferências ficam **agrupadas por títulos**, sem caixas em volta: Aparência · Prioridade e status · Área e progresso · Colunas da tabela (computador) · Criar tarefas · Abrir e selecionar (computador) · Barra de controles (celular). A **barra de rolagem** é fina e no tom neutro do app, e acende um pouco ao passar o mouse. Rodada 1: A tela Tarefas dentro do app: navegação de cinco destinos (Início · Tarefas · Mês · Hábitos · Revisão; PROPOSTA_PLANEJAMENTO §2) na **lateral** do DS no computador e na **barra inferior** no celular; os outros destinos mostram um estado vazio por enquanto. Todas as escolhas aprovadas são o padrão. **Engrenagem** no fim da barra de controles abre **Configurações** no lugar da lista (com voltar), fora da navegação. Decisão do usuário: as preferências ficam lá como uma **tabela com prévia de cada opção** (para ver a diferença), não como seletores soltos: cada linha tem nome e explicação à esquerda e, à direita, cartões de opção com a prévia (a própria linha da tabela quando dá; um esquema quando é posição na tela) e a marca "Padrão". Seções: Aparência (tema, animações); Tarefas · tabela (prioridade, cor e destaque de Fazendo, fundo de Concluída, ícone da área, barra, número e cor do progresso, títulos das colunas e colunas visíveis, estas só no computador); Tarefas · interação (detalhe e adicionar no computador; adicionar, barra de controles e opções no celular; subtarefa no fim; caixa ao passar o mouse). As preferências valem para o celular e o computador ao mesmo tempo (são da conta); no celular só aparecem as que valem para ele. O status compacto não entra (a pílula foi aprovada) |
 
-## 9. Mudanças de modelo propostas (implementar após a tela validada)
+## 9. Mudanças de modelo (implementadas)
 
-| Mudança | Proposta |
+Implementadas em `packages/domain` (E11–E17 do DOMAIN §6), `packages/schemas` (`preferences.ts`) e na migração
+`apps/api/migrations/0001_task_screen_model.sql`. A área é `category_id` no código (PROPOSTA §6); não há
+`goal_items.sort_order` (sem ordem manual, decisão do usuário). A tarefa-mãe concluída pelas subtarefas conta
+como concluída no dia da última (decisão do usuário).
+
+| Mudança | Modelo |
 |---|---|
 | `tasks.status` | `todo` / `doing` / `paused` / `done` / `cancelled`. Qualquer pendente → `done` ou `cancelled`; reabrir → `todo`. Substitui `open` e o "em andamento" derivado. Em tarefa com subtarefas, é derivado delas e não se edita (DOMAIN §8) |
 | `tasks.priority`, `goals.priority` | inteiro 0–4 ou nulo |
 | `tasks.estimate_value?`, `tasks.estimate_unit?`, `tasks.is_quick` | novos. Estimativa como foi escrita: número + `minute`/`hour`/`day`/`week`/`month`, sem conversão |
-| `tasks.area_id?` | opcional ("Sem área"); subtarefa sempre na área da mãe, e trocar a da mãe leva as subtarefas |
+| `tasks.category_id?` (área) | opcional ("Sem área"); subtarefa sempre na área da mãe, e trocar a da mãe leva as subtarefas |
 | `tasks.planned_week?` | domingo da semana (ver PROPOSTA_PLANEJAMENTO) |
 | `task_notes` (aprovada no 8a) | notas da tarefa em blocos com tipo (`note`/`reminder`/`idea`/`question`/`link`), texto e ordem; substitui `tasks.description` |
-| `goal_items.sort_order` | ordem manual da tarefa dentro do objetivo |
 | GoalItem | no máximo um objetivo mensal por tarefa, por período |
-| Preferências do usuário | níveis e N da visualização Principais; limite de "rápida"; exibição da prioridade (`number` padrão ou `pill`), do status (`pill` padrão ou `compact`) do destaque de Fazendo (`none` padrão ou `row`) da cor de Fazendo (`brand` padrão, `amber` ou `neutral`) do nome da área (`tooltip` padrão ou `column`) do progresso: estilo (`thin` padrão, `tinted`, `segmented`, `wave`), número (`none` padrão, `percent`, `fraction`) e cor (`area` padrão ou `neutral`); estilo do ícone da área (`outline` padrão ou `filled`); fundo de Concluída (`none` padrão, `neutral` ou `green`); animações (`on` padrão ou `off`); posição do status compacto (`start` padrão ou `after_priority`); títulos das colunas (`hidden` padrão ou `visible`); posição dos controles no celular (`top` padrão ou `bottom`); opções no celular (`anchored` padrão ou `sheet`) |
+| Preferências do usuário | `users.preferences` (JSON). Chaves e padrões em `packages/schemas/src/preferences.ts`: aparência, prioridade e status, área e progresso, colunas visíveis (o nome da área em coluna é a coluna `area`), títulos das colunas, criar (computador e celular, subtarefa no fim), detalhe e caixa ao passar o mouse, barra e opções no celular, níveis e N de Principais, limite de rápida |
 
 **Regras de progresso**: não mudam. Só `done` conta como concluída; `cancelled` sai do denominador. `doing`
 e `paused` são pendentes.
