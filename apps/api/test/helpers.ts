@@ -11,6 +11,7 @@ export async function resetDb() {
   for (const t of [
     'activity_log',
     'task_notes',
+    'task_occurrences',
     'tasks',
     'categories',
     'sessions',

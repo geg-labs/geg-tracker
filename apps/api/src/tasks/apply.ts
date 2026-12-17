@@ -1,6 +1,6 @@
 /** Aplicação das mudanças de tarefa sobre o Workset (regras em DOMAIN.md §3–§4). */
 import { moveUnder, plan } from '@geg/domain';
-import type { CreateTask, UpdateTask } from '@geg/schemas';
+import type { CreateTask, Recurrence, UpdateTask } from '@geg/schemas';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { categories } from '../db/schema';
@@ -35,6 +35,8 @@ export function move(ws: Workset, r: TaskRow, parentId: string | null) {
   if (parentId != null) {
     const parent = ws.get(parentId);
     if (!parent || parent.deletedAt != null) throw new ApiError('invalid_parent', 409);
+    if (parent.recurrence != null || r.recurrence != null)
+      throw new ApiError('recurring_task', 409);
     const res = moveUnder(
       {
         id: r.id,
@@ -78,6 +80,24 @@ export function setPlan(ws: Workset, r: TaskRow, action: NonNullable<UpdateTask[
   r.plannedWeek = p.plannedWeek;
 }
 
+/**
+ * Regra de repetição (DOMAIN.md §3 "Recorrência"). Só tarefa de primeiro nível e sem subtarefas repete
+ * (`409 recurring_task`). A série não tem datas próprias: cada vez tem a sua, calculada da regra. Tirar a regra
+ * (`null`) deixa a tarefa comum, com as datas que vierem no mesmo pedido.
+ */
+export function setRecurrence(ws: Workset, r: TaskRow, rec: Recurrence | null) {
+  if (rec != null) {
+    if (r.parentTaskId != null || ws.hasChildren(r.id)) throw new ApiError('recurring_task', 409);
+    r.deadline = null;
+    r.plannedDate = null;
+    r.plannedWeek = null;
+  }
+  const from = r.recurrence;
+  if (JSON.stringify(from ?? null) === JSON.stringify(rec)) return;
+  r.recurrence = rec;
+  ws.log(r.id, 'recurrence', { from, to: rec });
+}
+
 export function applyUpdate(ws: Workset, r: TaskRow, patch: UpdateTask) {
   if (patch.completedDay !== undefined && patch.status !== undefined && patch.status !== 'done') {
     throw new ApiError('invalid_request', 400);
@@ -102,6 +122,8 @@ export function applyUpdate(ws: Workset, r: TaskRow, patch: UpdateTask) {
   if (patch.deadline !== undefined) r.deadline = patch.deadline;
   if (patch.archived !== undefined)
     r.archivedAt = patch.archived ? (r.archivedAt ?? ws.ctx.now) : null;
+  // Por último: com regra, as datas da série são limpas mesmo que tenham vindo no pedido.
+  if (patch.recurrence !== undefined) setRecurrence(ws, r, patch.recurrence);
 }
 
 /** Linha nova a partir da criação; a subtarefa herda a área da mãe. */
@@ -113,8 +135,11 @@ export function newRow(ws: Workset, input: CreateTask): TaskRow {
     if (!parent || parent.deletedAt != null || parent.parentTaskId != null) {
       throw new ApiError('invalid_parent', 409);
     }
+    if (parent.recurrence != null || input.recurrence != null)
+      throw new ApiError('recurring_task', 409);
     categoryId = parent.categoryId;
   }
+  const rec = input.recurrence ?? null;
   const p = input.plan
     ? plan(input.plan, ws.ctx.weekStart)
     : { plannedDate: null, plannedWeek: null };
@@ -138,11 +163,11 @@ export function newRow(ws: Workset, input: CreateTask): TaskRow {
     completedDay: status === 'done' ? today : null,
     cancelledAt: status === 'cancelled' ? now : null,
     cancelledDay: status === 'cancelled' ? today : null,
-    plannedDate: p.plannedDate,
-    plannedWeek: p.plannedWeek,
+    plannedDate: rec ? null : p.plannedDate,
+    plannedWeek: rec ? null : p.plannedWeek,
     targetDate: input.targetDate ?? null,
-    deadline: input.deadline ?? null,
-    recurrence: null,
+    deadline: rec ? null : (input.deadline ?? null),
+    recurrence: rec,
     archivedAt: null,
     deletedAt: null,
     createdAt: now,

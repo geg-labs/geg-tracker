@@ -2,17 +2,21 @@ import { addDays, diffDays, logicalDay } from '@geg/domain';
 import {
   BatchUpdate,
   CreateTask,
+  Day,
   HistoryQuery,
   NotesPut,
+  OccurrenceBatch,
+  OccurrencePut,
   UpdateTask,
   uuidv7,
+  type OccurrenceDto,
   type TaskList,
 } from '@geg/schemas';
 import { and, between, eq, gte, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm';
 import { Hono, type Context } from 'hono';
 import { requireAuth } from '../auth/middleware';
 import { getDb, type Db } from '../db/client';
-import { taskNotes, tasks } from '../db/schema';
+import { activityLog, taskNotes, taskOccurrences, tasks } from '../db/schema';
 import type { AppBindings } from '../env';
 import { ApiError, body, chunks, query, runBatch, type Statement } from '../http';
 import {
@@ -68,7 +72,30 @@ async function notesOf(db: Db, userId: string, taskIds: string[]): Promise<NoteR
   return out;
 }
 
-/** Monta a resposta: as tarefas, as subtarefas que faltarem e as notas de todas. */
+type OccurrenceRow = typeof taskOccurrences.$inferSelect;
+const occurrenceDto = (o: OccurrenceRow): OccurrenceDto => ({
+  taskId: o.taskId,
+  day: o.occurrenceDay,
+  status: o.status,
+  completedDay: o.completedDay,
+});
+
+/** Todos os registros das séries dadas (o cálculo das vezes pendentes precisa deles desde o começo). */
+async function occurrencesOf(db: Db, userId: string, taskIds: string[]): Promise<OccurrenceRow[]> {
+  const out: OccurrenceRow[] = [];
+  for (const part of chunks([...new Set(taskIds)])) {
+    out.push(
+      ...(await db
+        .select()
+        .from(taskOccurrences)
+        .where(and(eq(taskOccurrences.userId, userId), inArray(taskOccurrences.taskId, part)))
+        .orderBy(taskOccurrences.taskId, taskOccurrences.occurrenceDay)),
+    );
+  }
+  return out;
+}
+
+/** Monta a resposta: as tarefas, as subtarefas que faltarem, as notas e os registros das séries. */
 async function listOf(db: Db, userId: string, rows: TaskRow[]): Promise<TaskList> {
   const byId = new Map(rows.map((r) => [r.id, r]));
   const tops = rows.filter((r) => r.parentTaskId == null).map((r) => r.id);
@@ -81,7 +108,13 @@ async function listOf(db: Db, userId: string, rows: TaskRow[]): Promise<TaskList
     userId,
     all.map((r) => r.id),
   );
-  return { tasks: all.map(toDto), notes: notes.map(noteDto) };
+  const series = all.filter((r) => r.recurrence != null).map((r) => r.id);
+  const occurrences = series.length ? await occurrencesOf(db, userId, series) : [];
+  return {
+    tasks: all.map(toDto),
+    notes: notes.map(noteDto),
+    occurrences: occurrences.map(occurrenceDto),
+  };
 }
 
 function noteRows(
@@ -417,4 +450,140 @@ taskRoutes.put('/:id/notes', body(NotesPut), async (c) => {
     ...rows.map((n) => db.insert(taskNotes).values(n)),
   ]);
   return c.json(rows.map((n) => noteDto({ ...n, deletedAt: null })));
+});
+
+/* ------------------------------------------------------------------ vezes das séries */
+
+/** Séries vivas do usuário, pelos ids; `404` se alguma não existe e `409 not_recurring` se não repete. */
+async function seriesOf(db: Db, userId: string, ids: string[]): Promise<Map<string, TaskRow>> {
+  const out = new Map<string, TaskRow>();
+  for (const part of chunks([...new Set(ids)])) {
+    const rows = await db
+      .select()
+      .from(tasks)
+      .where(and(eq(tasks.userId, userId), inArray(tasks.id, part), isNull(tasks.deletedAt)));
+    rows.forEach((r) => out.set(r.id, r));
+  }
+  for (const id of ids) {
+    const r = out.get(id);
+    if (!r) throw new ApiError('not_found', 404);
+    if (r.recurrence == null) throw new ApiError('not_recurring', 409);
+  }
+  return out;
+}
+
+type Mark = {
+  taskId: string;
+  day: string;
+  status: 'done' | 'skipped' | null;
+  completedDay?: string;
+};
+
+/** INSERT ou UPDATE (pela chave tarefa + dia) ou DELETE do registro, mais a linha do ActivityLog. */
+function markStatements(db: Db, ctx: Ctx, m: Mark): Statement[] {
+  const log = db.insert(activityLog).values({
+    id: uuidv7(ctx.now),
+    userId: ctx.userId,
+    entity: 'task',
+    entityId: m.taskId,
+    action: m.status == null ? 'occurrence_clear' : 'occurrence',
+    changes: { day: m.day, status: m.status, completedDay: m.completedDay ?? null },
+    at: ctx.now,
+  });
+  if (m.status == null) {
+    return [
+      db
+        .delete(taskOccurrences)
+        .where(
+          and(
+            eq(taskOccurrences.userId, ctx.userId),
+            eq(taskOccurrences.taskId, m.taskId),
+            eq(taskOccurrences.occurrenceDay, m.day),
+          ),
+        ),
+      log,
+    ];
+  }
+  const completedDay = m.status === 'done' ? (m.completedDay ?? ctx.today) : null;
+  return [
+    db
+      .insert(taskOccurrences)
+      .values({
+        id: uuidv7(ctx.now),
+        userId: ctx.userId,
+        taskId: m.taskId,
+        occurrenceDay: m.day,
+        status: m.status,
+        completedDay,
+        createdAt: ctx.now,
+        updatedAt: ctx.now,
+      })
+      .onConflictDoUpdate({
+        target: [taskOccurrences.taskId, taskOccurrences.occurrenceDay],
+        set: { status: m.status, completedDay, updatedAt: ctx.now },
+      }),
+    log,
+  ];
+}
+
+function dayParam(c: Context<AppBindings>): string {
+  const day = c.req.param('day');
+  if (!day || !Day.safeParse(day).success) throw new ApiError('invalid_request', 400);
+  return day;
+}
+
+/** Marca uma vez da série como feita (no dia `completedDay`, padrão hoje) ou pulada. */
+taskRoutes.put('/:id/occurrences/:day', body(OccurrencePut), async (c) => {
+  const { status, completedDay } = c.req.valid('json');
+  const db = getDb(c.env.DB);
+  const ctx = ctxOf(c);
+  const id = c.req.param('id');
+  const day = dayParam(c);
+  await seriesOf(db, ctx.userId, [id]);
+  await runBatch(db, markStatements(db, ctx, { taskId: id, day, status, completedDay }));
+  return c.json({
+    taskId: id,
+    day,
+    status,
+    completedDay: status === 'done' ? (completedDay ?? ctx.today) : null,
+  } satisfies OccurrenceDto);
+});
+
+/** Desfaz o registro da vez (ela volta a ficar pendente, ou atrasada). */
+taskRoutes.delete('/:id/occurrences/:day', async (c) => {
+  const db = getDb(c.env.DB);
+  const ctx = ctxOf(c);
+  const id = c.req.param('id');
+  const day = dayParam(c);
+  await seriesOf(db, ctx.userId, [id]);
+  await runBatch(db, markStatements(db, ctx, { taskId: id, day, status: null }));
+  return c.body(null, 204);
+});
+
+/** Várias vezes de uma vez (seleção em lote): valida tudo antes e aplica num único batch. */
+taskRoutes.post('/occurrences/batch', body(OccurrenceBatch), async (c) => {
+  const { items } = c.req.valid('json');
+  const db = getDb(c.env.DB);
+  const ctx = ctxOf(c);
+  if (items.some((i) => i.status !== 'done' && i.completedDay !== undefined))
+    throw new ApiError('invalid_request', 400);
+  const keys = new Set(items.map((i) => `${i.taskId}@${i.day}`));
+  if (keys.size !== items.length) throw new ApiError('invalid_request', 400);
+  await seriesOf(
+    db,
+    ctx.userId,
+    items.map((i) => i.taskId),
+  );
+  await runBatch(
+    db,
+    items.flatMap((i) => markStatements(db, ctx, i)),
+  );
+  const rows = await occurrencesOf(
+    db,
+    ctx.userId,
+    items.map((i) => i.taskId),
+  );
+  return c.json({
+    occurrences: rows.filter((o) => keys.has(`${o.taskId}@${o.occurrenceDay}`)).map(occurrenceDto),
+  });
 });

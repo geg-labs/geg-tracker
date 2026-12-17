@@ -87,7 +87,7 @@ Fronteiras:
 | `GET /me` (e `GET /auth/me`) | usuário, fuso, `dayStart`, `weekStart` e preferências completas |
 | `PATCH /me/preferences` | salva só as chaves enviadas (`PreferencesPatch`, estrito); devolve as preferências completas |
 | `GET/POST /categories`, `PATCH/DELETE /categories/:id` | áreas em dois níveis; excluir é lógico e recusado com subáreas ou tarefas pendentes |
-| `GET /tasks` (`?archived=1`) | pendentes + concluídas/canceladas nos últimos 30 dias lógicos, com as subtarefas das mães e as notas |
+| `GET /tasks` (`?archived=1`) | pendentes + concluídas/canceladas nos últimos 30 dias lógicos, com as subtarefas das mães, as notas e todos os registros das séries (`occurrences`) |
 | `GET /tasks/history?from&to` | concluídas/canceladas na janela (até 366 dias) |
 | `POST /tasks` | cria tarefa ou subtarefa (idempotente pelo id do cliente) |
 | `PATCH /tasks/:id` | campos parciais, status, conclusão retroativa, planejar, mover, arquivar |
@@ -95,6 +95,9 @@ Fronteiras:
 | `DELETE /tasks/:id`, `POST /tasks/:id/restore` | exclusão lógica com as subtarefas e as notas; desfazer |
 | `POST /tasks/:id/duplicate` | cópia em `todo` com subtarefas e notas |
 | `PUT /tasks/:id/notes` | substitui os blocos de nota, na ordem enviada |
+| `PUT /tasks/:id/occurrences/:day` | marca a vez da série como feita (`completedDay`, padrão hoje) ou pulada; `409 not_recurring` se a tarefa não repete |
+| `DELETE /tasks/:id/occurrences/:day` | desfaz o registro: a vez volta a ficar pendente (ou atrasada) |
+| `POST /tasks/occurrences/batch` | `{ items: [{ taskId, day, status \| null }] }`, até 200, tudo ou nada |
 
 **Escrita de tarefas** (`src/tasks/workset.ts`): carrega as famílias envolvidas (tarefa, mãe, subtarefas), aplica
 as mudanças em memória, recalcula as mães com `deriveParentStatus` e grava as linhas alteradas e o `activity_log`
@@ -207,3 +210,4 @@ parâmetros por consulta da D1).
 | 21 | **Web primeiro, sem Expo**: `apps/web` com Vite + React + `@geg-labs/react`; o Android vem depois empacotando o mesmo build (Capacitor) | O protótipo aprovado "exatamente assim" é React DOM com o DS web; portar para React Native seria refazer a tela. Decisão do usuário: usar o web até acabar tudo, depois o APK |
 | 22 | Pacotes do DS (`@geg-labs/react`, `core`, `fonts`) por URL do tarball da release `v1.0.0` no GitHub, versão fixada no lockfile | O DS não está num registro npm; a release é imutável e o lockfile garante o mesmo código no CI e no deploy |
 | 23 | Sincronização otimista **por diferença**: a tela só muda o estado local e o `Sincronizador` traduz "antes × depois" em chamadas, uma rodada por vez, recarregando a lista no fim | Todas as ações do protótipo (inclusive Desfazer) viram chamadas sem código por ação; a tela continua idêntica à aprovada; o servidor segue como fonte da mãe derivada |
+| 24 | **Recorrência com vezes virtuais**: a regra fica em `tasks.recurrence` (JSON validado pelo zod `Recurrence`) e só os registros (feita/pulada) são gravados em `task_occurrences`, um por tarefa + dia (upsert). A série não tem datas próprias e não tem mãe nem subtarefas (`409 recurring_task`). `GET /tasks` devolve todos os registros das séries; as vezes pendentes e atrasadas são calculadas no cliente pelo domínio (`pendingOccurrences`) | Gravar cada vez futura exigiria um job e edição em massa a cada mudança de regra; o cálculo é puro e testado (E18–E25), e os registros de uma série diária somam ~365 por ano, leves para a lista |

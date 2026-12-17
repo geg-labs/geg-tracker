@@ -5,7 +5,7 @@
  * (`deriveParentStatus`, DOMAIN.md §4) depois de todas as mudanças.
  */
 import { deriveParentStatus } from '@geg/domain';
-import type { NoteDto, Priority, TaskDto } from '@geg/schemas';
+import type { NoteDto, Priority, Recurrence, TaskDto } from '@geg/schemas';
 import { uuidv7 } from '@geg/schemas';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { Db } from '../db/client';
@@ -49,6 +49,7 @@ export function toDto(r: TaskRow): TaskDto {
     plannedWeek: r.plannedWeek,
     targetDate: r.targetDate,
     deadline: r.deadline,
+    recurrence: (r.recurrence as Recurrence | null) ?? null,
     archivedAt: r.archivedAt,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
@@ -81,6 +82,7 @@ const MUTABLE = [
   'plannedWeek',
   'targetDate',
   'deadline',
+  'recurrence',
   'archivedAt',
   'deletedAt',
 ] as const satisfies readonly (keyof TaskRow)[];

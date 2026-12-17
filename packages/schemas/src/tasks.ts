@@ -10,6 +10,37 @@ export const PlanAction = z.discriminatedUnion('type', [
   z.object({ type: z.literal('clear') }),
 ]);
 
+/**
+ * Regra de repetição (DOMAIN.md §3 "Recorrência"). A tarefa com regra é a série; as vezes são virtuais e só os
+ * registros (feita/pulada) são gravados, em `task_occurrences`.
+ */
+export const Recurrence = z
+  .object({
+    mode: z.enum(['calendar', 'after_done']),
+    freq: z.enum(['day', 'week', 'month', 'year']),
+    interval: z.number().int().min(1).max(999),
+    weekdays: z.array(z.number().int().min(0).max(6)).min(1).max(7).optional(),
+    monthDay: z.number().int().min(1).max(31).optional(),
+    dateRole: z.enum(['deadline', 'planned']),
+    start: Day,
+    until: Day.nullable().optional(),
+    count: z.number().int().min(1).max(10_000).nullable().optional(),
+  })
+  .strict()
+  .refine((r) => r.until == null || r.until >= r.start, {
+    message: 'until antes de start',
+    path: ['until'],
+  });
+
+/** Registro de uma vez da série: feita (com o dia em que foi feita) ou pulada. */
+export const OccurrenceStatus = z.enum(['done', 'skipped']);
+export const OccurrenceDto = z.object({
+  taskId: Id,
+  day: Day,
+  status: OccurrenceStatus,
+  completedDay: Day.nullable(),
+});
+
 export const TaskDto = z.object({
   id: Id,
   parentTaskId: Id.nullable(),
@@ -29,6 +60,7 @@ export const TaskDto = z.object({
   plannedWeek: Day.nullable(),
   targetDate: Day.nullable(),
   deadline: Day.nullable(),
+  recurrence: Recurrence.nullable(),
   archivedAt: Instant.nullable(),
   createdAt: Instant,
   updatedAt: Instant,
@@ -42,8 +74,12 @@ export const NoteDto = z.object({
   sortOrder: z.number().int(),
 });
 
-/** Lista de tarefas com as notas (achatadas, ligadas por `taskId`). */
-export const TaskList = z.object({ tasks: z.array(TaskDto), notes: z.array(NoteDto) });
+/** Lista de tarefas com as notas e os registros das séries (achatados, ligados por `taskId`). */
+export const TaskList = z.object({
+  tasks: z.array(TaskDto),
+  notes: z.array(NoteDto),
+  occurrences: z.array(OccurrenceDto).optional(),
+});
 
 const Title = z.string().trim().min(1).max(500);
 export const NoteInput = z.object({ id: Id, type: NoteType, body: z.string().max(20_000) });
@@ -60,6 +96,7 @@ export const CreateTask = z.object({
   plan: PlanAction.optional(),
   targetDate: Day.nullable().optional(),
   deadline: Day.nullable().optional(),
+  recurrence: Recurrence.nullable().optional(),
   notes: z.array(NoteInput).max(200).optional(),
 });
 
@@ -78,10 +115,37 @@ export const UpdateTask = z
     plan: PlanAction,
     targetDate: Day.nullable(),
     deadline: Day.nullable(),
+    /** Regra de repetição; `null` volta a ser tarefa comum (com as datas enviadas no mesmo pedido). */
+    recurrence: Recurrence.nullable(),
     archived: z.boolean(),
   })
   .partial()
   .strict();
+
+/** Marca uma vez da série (`PUT /tasks/:id/occurrences/:day`). `completedDay` só com `done` (padrão: hoje). */
+export const OccurrencePut = z
+  .object({ status: OccurrenceStatus, completedDay: Day.optional() })
+  .strict()
+  .refine((o) => o.status === 'done' || o.completedDay === undefined, {
+    message: 'completedDay só com done',
+  });
+
+/** Várias vezes de uma vez, num único `batch()`. `status: null` desfaz o registro. */
+export const OccurrenceBatch = z.object({
+  items: z
+    .array(
+      z
+        .object({
+          taskId: Id,
+          day: Day,
+          status: OccurrenceStatus.nullable(),
+          completedDay: Day.optional(),
+        })
+        .strict(),
+    )
+    .min(1)
+    .max(200),
+});
 
 /** Ação em lote (seleção 8d): um único `batch()`; um item inválido não aplica nada. */
 export const BatchUpdate = z.object({
@@ -113,3 +177,7 @@ export type NoteInput = z.infer<typeof NoteInput>;
 export type CreateTask = z.infer<typeof CreateTask>;
 export type UpdateTask = z.infer<typeof UpdateTask>;
 export type BatchUpdate = z.infer<typeof BatchUpdate>;
+export type Recurrence = z.infer<typeof Recurrence>;
+export type OccurrenceDto = z.infer<typeof OccurrenceDto>;
+export type OccurrencePut = z.infer<typeof OccurrencePut>;
+export type OccurrenceBatch = z.infer<typeof OccurrenceBatch>;
