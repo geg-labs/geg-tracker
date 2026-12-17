@@ -35,7 +35,7 @@ export interface Tarefa {
   /** Regra de repetição (série). Ver repeticao.ts. */ repete?: Regra;
   /** Vezes feitas ou puladas da série (datas absolutas). */ registros?: Registro[];
   /** Linha de uma vez da série (`id` = `serie@dia`); só existe na lista, nunca no estado. */
-  vez?: { serie: string; dia: string };
+  vez?: { serie: string; dia: string; /** Título da série, com as variáveis. */ modelo: string };
 }
 export type Unidade = 'min' | 'h' | 'd' | 'sem' | 'mes';
 export interface Duracao {

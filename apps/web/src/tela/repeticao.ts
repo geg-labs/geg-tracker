@@ -6,6 +6,7 @@ código próprio. Uma vez: status Não iniciada, Concluída ou Pulada (`cancelle
 import {
   addDays,
   diffDays,
+  occurrenceTitle,
   pendingOccurrences,
   type OccurrenceRecord,
   type Recurrence,
@@ -37,7 +38,13 @@ function semDatas(t: Tarefa): Tarefa {
 }
 
 function linha(s: Tarefa, dia: string, status: Tarefa['status'], fechada?: number): Tarefa {
-  const x: Tarefa = { ...semDatas(s), id: `${s.id}@${dia}`, vez: { serie: s.id, dia }, status };
+  const x: Tarefa = {
+    ...semDatas(s),
+    id: `${s.id}@${dia}`,
+    titulo: occurrenceTitle(s.titulo, dia),
+    vez: { serie: s.id, dia, modelo: s.titulo },
+    status,
+  };
   if (s.repete!.dateRole === 'deadline') x.prazo = diaRel(dia);
   else x.plano = { dia: diaRel(dia) };
   if (fechada != null) x.fechada = fechada;
@@ -83,7 +90,7 @@ const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b
 /** A série a partir de uma das suas linhas (volta de "Desfazer" depois de excluir). */
 function serieDe(l: Tarefa): Tarefa {
   const { vez, ...s } = semDatas(l);
-  return { ...s, id: vez!.serie, status: 'todo' };
+  return { ...s, id: vez!.serie, titulo: vez!.modelo, status: 'todo' };
 }
 
 /**
@@ -119,7 +126,15 @@ export function recolher(antes: Tarefa[], depois: Tarefa[]): Tarefa[] {
         if (!igual(l.repete, d.repete)) {
           s = l.repete
             ? { ...s, repete: l.repete }
-            : { ...s, repete: undefined, registros: undefined, prazo: l.prazo, plano: l.plano };
+            : {
+                ...s,
+                // Vira tarefa comum: fica o título e a data daquela vez.
+                titulo: l.titulo,
+                repete: undefined,
+                registros: undefined,
+                prazo: l.prazo,
+                plano: l.plano,
+              };
         }
       }
       if (!s.repete) break;
@@ -158,6 +173,7 @@ export function recolher(antes: Tarefa[], depois: Tarefa[]): Tarefa[] {
 
 /* ------------------------------------------------------------------ texto */
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const DIAS_LONGOS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const UNIDADE: Record<Regra['freq'], [string, string]> = {
   day: ['dia', 'dias'],
   week: ['semana', 'semanas'],
@@ -179,14 +195,27 @@ export function resumoRegra(r: Regra): string {
       return r.interval > 1 ? `A cada ${r.interval} dias` : 'Todo dia';
     case 'week': {
       const ds = r.weekdays?.length ? [...r.weekdays].sort() : [new Date(r.start).getUTCDay()];
-      return `Toda ${lista(ds.map((d) => DIAS_CURTOS[d]!))}${cada}`;
+      const nomes = ds.length === 1 ? [DIAS_LONGOS[ds[0]!]!] : ds.map((d) => DIAS_CURTOS[d]!);
+      return `${ds.length === 1 && (ds[0] === 0 || ds[0] === 6) ? 'Todo' : 'Toda'} ${lista(nomes)}${cada}`;
     }
     case 'month':
-      return `Todo dia ${r.monthDay ?? inicio[2]}${cada}`;
+      return r.monthDay === 31
+        ? `Todo último dia do mês${cada}`
+        : `Todo dia ${r.monthDay ?? inicio[2]}${cada}`;
     case 'year':
       return `Todo ano em ${inicio[2]}/${String(inicio[1]).padStart(2, '0')}${r.interval > 1 ? `, a cada ${r.interval} anos` : ''}`;
   }
 }
+
+const ddmm = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`;
+
+/** Até quando: "Sempre", "Até 05/03", "10 vezes". */
+export const fimRegra = (r: Regra) =>
+  r.count
+    ? `${r.count} ${r.count === 1 ? 'vez' : 'vezes'}`
+    : r.until
+      ? `Até ${ddmm(r.until)}`
+      : 'Sempre';
 
 /** Resumo com o papel da data: "Todo dia 5 · prazo". */
 export const rotuloRegra = (r: Regra) =>

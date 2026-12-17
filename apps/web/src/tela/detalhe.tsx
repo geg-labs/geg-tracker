@@ -36,11 +36,11 @@ import {
 } from './dados';
 import { tonsDaArea } from './areas';
 import { Pilula, STATUS, STATUS_VEZ, SeletorStatus, pendente, rotuloVez } from './status';
-import { OpsRepetir } from './repetir';
+import { EditorRepetir } from './repetir';
 import { diaAbs, hojeIso, resumoRegra, rotuloRegra } from './repeticao';
 import { IndicadorPrio, NIVEIS, tonsPrio } from './prioridade';
 import { IndicadorProg } from './progresso';
-import { Glifo, Grupo, IcArea, Op, Painel, useTons } from './controles';
+import { ComJanela, Glifo, Grupo, IcArea, Op, Painel, useTons } from './controles';
 import {
   DIAS,
   HOJE,
@@ -302,8 +302,17 @@ export function OpsTempo({
   );
 }
 
-/** Título que cresce com o texto; Enter confirma. */
-function Titulo({ valor, aoMudar }: { valor: string; aoMudar: (v: string) => void }) {
+/** Título que cresce com o texto; Enter confirma. `modelo`: numa vez de tarefa que repete, o título da série
+(com as variáveis, ex. "{Mês}"), que é o que se edita. */
+function Titulo({
+  valor,
+  modelo = valor,
+  aoMudar,
+}: {
+  valor: string;
+  modelo?: string;
+  aoMudar: (v: string) => void;
+}) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [v, setV] = useState(valor);
   useEffect(() => setV(valor), [valor]);
@@ -316,7 +325,7 @@ function Titulo({ valor, aoMudar }: { valor: string; aoMudar: (v: string) => voi
   }, [v]);
   const salvar = () => {
     const x = v.trim();
-    if (x && x !== valor) aoMudar(x);
+    if (x && x !== modelo) aoMudar(x);
     else setV(valor);
   };
   return (
@@ -325,6 +334,7 @@ function Titulo({ valor, aoMudar }: { valor: string; aoMudar: (v: string) => voi
       className="dt-titulo"
       rows={1}
       value={v}
+      onFocus={() => setV(modelo)}
       aria-label="Título da tarefa"
       onChange={(e) => setV(e.target.value.replace(/\n/g, ''))}
       onBlur={salvar}
@@ -385,6 +395,8 @@ export interface D {
   herdado?: boolean;
   ops?: Ops;
   largura?: number;
+  /** Abre uma janela grande no lugar do painel (configuração com várias partes, como Repetir). */
+  janela?: (fechar: () => void, celular: boolean) => ReactNode;
 }
 type Ctx = { celular: boolean };
 
@@ -459,6 +471,17 @@ function Campo({
       </Travado>
     );
   const rotulo = `${d.rotulo}: ${d.vazio ? 'vazio' : d.texto}${d.herdado ? ', herdada da tarefa-mãe' : ''}`;
+  if (d.janela)
+    return (
+      <ComJanela
+        gatilho={
+          <Gat classe={classe} rotulo={rotulo} vazio={d.vazio}>
+            {children}
+          </Gat>
+        }
+        janela={(fechar) => d.janela!(fechar, c.celular)}
+      />
+    );
   return (
     <Painel
       rotulo={d.rotulo}
@@ -984,19 +1007,28 @@ export function useProps(
       : mae
         ? 'Subtarefa não repete; a repetição é da tarefa.'
         : undefined,
-    ops: () => (
-      <OpsRepetir
+    janela: (fechar, celular) => (
+      <EditorRepetir
         regra={regra}
+        registros={t.registros ?? []}
+        titulo={t.vez?.modelo ?? t.titulo}
         inicio={diaAbs(dataPadrao)}
         papelPadrao={t.prazo == null && t.plano ? 'planned' : 'deadline'}
         atrasadas={atrasadas}
-        aoMudar={(r) =>
-          m(
-            r
-              ? { repete: r, ...(t.vez ? {} : { prazo: undefined, plano: undefined }) }
-              : { repete: undefined },
-          )
-        }
+        celular={celular}
+        aoFechar={fechar}
+        aoRemover={() => {
+          m({ repete: undefined });
+          fechar();
+        }}
+        aoSalvar={(r, titulo) => {
+          m({
+            repete: r,
+            ...(titulo !== (t.vez?.modelo ?? t.titulo) ? { titulo } : {}),
+            ...(t.vez ? {} : { prazo: undefined, plano: undefined }),
+          });
+          fechar();
+        }}
       />
     ),
   });
@@ -1126,7 +1158,7 @@ export function Detalhe({
         </span>
       </div>
 
-      <Titulo valor={t.titulo} aoMudar={(titulo) => m({ titulo })} />
+      <Titulo valor={t.titulo} modelo={t.vez?.modelo} aoMudar={(titulo) => m({ titulo })} />
 
       <div className="dt-props-box">
         <EstiloBlocos por={por} alvo={alvo} c={c} />

@@ -17,7 +17,7 @@ import { createPortal } from 'react-dom';
 import { Botao, BotaoIcone, Icone } from '@geg-labs/react';
 import { uuidv7 } from '@geg/schemas';
 import { AREAS, COM_OBJETIVOS, type Tarefa } from './dados';
-import { IcArea, Painel } from './controles';
+import { ComJanela, IcArea, Painel } from './controles';
 import { useProps, type D, type IdProp } from './detalhe';
 import type { Heranca } from './visoes';
 import { observarEncaixe } from './encaixe';
@@ -52,12 +52,18 @@ const Chip = forwardRef<
   );
 });
 
-/** Rascunho da tarefa nova: herança + o que a pessoa mudou nos botões. */
-function useRascunho(her: Heranca, tarefas: Tarefa[]) {
+/** Rascunho da tarefa nova: herança + o que a pessoa mudou nos botões. O título é o do campo (`titulo`); o editor
+de Repetir também pode mudá-lo (título de cada vez), e isso volta para o campo por `aoTitulo`. */
+function useRascunho(
+  her: Heranca,
+  tarefas: Tarefa[],
+  titulo: string,
+  aoTitulo: (v: string) => void,
+) {
   const [mud, setMud] = useState<Partial<Tarefa>>({});
   const t: Tarefa = {
     id: 'rascunho',
-    titulo: '',
+    titulo,
     area: '',
     prio: null,
     status: 'todo',
@@ -65,7 +71,10 @@ function useRascunho(her: Heranca, tarefas: Tarefa[]) {
     ...her.campos,
     ...mud,
   };
-  const { por } = useProps(t, undefined, tarefas, (c) => setMud((x) => ({ ...x, ...c })));
+  const { por } = useProps(t, undefined, tarefas, ({ titulo: tit, ...c }) => {
+    if (tit != null) aoTitulo(tit);
+    setMud((x) => ({ ...x, ...c }));
+  });
   const herdado = (id: IdProp) => {
     const k = id === 'plano' ? 'plano' : id === 'tempo' ? 'rapida' : id;
     return k in her.campos && !(k in mud);
@@ -167,7 +176,7 @@ export function Criar({
   const [editando, setEditando] = useState<IdProp | null>(null);
   const campo = useRef<HTMLInputElement>(null);
   const caixa = useRef<HTMLDivElement>(null);
-  const { t, por, herdado, limpar } = useRascunho(her, tarefas);
+  const { t, por, herdado, limpar } = useRascunho(her, tarefas, titulo, setTitulo);
   const falta = her.pedePrazo && t.prazo == null;
   const noLugar = modo !== 'linha';
 
@@ -183,7 +192,12 @@ export function Criar({
     if (!aberto || modo === 'folha') return;
     const fora = (e: MouseEvent) => {
       const x = e.target as HTMLElement;
-      if (caixa.current?.contains(x) || x.closest('.painel, .cr-barra') || titulo.trim()) return;
+      if (
+        caixa.current?.contains(x) ||
+        x.closest('.painel, .cr-barra, .janela-veu') ||
+        titulo.trim()
+      )
+        return;
       setAberto(false);
       setEditando(null);
     };
@@ -265,6 +279,14 @@ export function Criar({
       {CHIPS.map((id) => {
         const d = por[id];
         const props = { d, herdado: herdado(id), pede: id === 'prazo' && falta };
+        if (d.janela)
+          return (
+            <ComJanela
+              key={id}
+              gatilho={<Chip {...props} compacto={noLugar} />}
+              janela={(fechar) => d.janela!(fechar, !!celular)}
+            />
+          );
         if (noLugar)
           return <Chip key={id} {...props} compacto aoPressionar={() => setEditando(id)} />;
         return (

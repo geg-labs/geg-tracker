@@ -221,6 +221,96 @@ export function Painel({
   );
 }
 
+/**
+ * Janela grande (configuração com várias partes): diálogo no centro do aparelho no computador, folha de altura
+ * cheia no celular. Fica dentro do aparelho (não da página), como as folhas.
+ */
+export function Janela({
+  titulo,
+  celular,
+  aoFechar,
+  rodape,
+  children,
+}: {
+  titulo: ReactNode;
+  celular: boolean;
+  aoFechar: () => void;
+  rodape: ReactNode;
+  children: ReactNode;
+}) {
+  const ancora = useRef<HTMLSpanElement>(null);
+  const caixa = useRef<HTMLDivElement>(null);
+  const [alvo, setAlvo] = useState<HTMLElement | null>(null);
+  const id = useId();
+  useLayoutEffect(() => {
+    const a = ancora.current;
+    setAlvo((a?.closest('.aparelho') ?? a?.closest('.moldura')) as HTMLElement | null);
+  }, []);
+  useEffect(() => {
+    if (!alvo) return;
+    const antes = document.activeElement as HTMLElement | null;
+    caixa.current?.focus({ preventScroll: true });
+    return () => antes?.focus({ preventScroll: true });
+  }, [alvo]);
+  const tecla = (e: KE) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      aoFechar();
+    }
+  };
+  return (
+    <span ref={ancora} hidden>
+      {alvo &&
+        createPortal(
+          <div
+            className="janela-veu"
+            data-larg={celular ? 'celular' : 'desktop'}
+            onMouseDown={(e) => e.target === e.currentTarget && aoFechar()}
+          >
+            <div
+              ref={caixa}
+              className="janela"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={id}
+              tabIndex={-1}
+              onKeyDown={tecla}
+            >
+              <div className="janela-cab">
+                <h2 id={id}>{titulo}</h2>
+                <BotaoIcone icone="x" rotulo="Fechar" aoPressionar={aoFechar} />
+              </div>
+              <div className="janela-corpo">{children}</div>
+              <div className="janela-rodape">{rodape}</div>
+            </div>
+          </div>,
+          alvo,
+        )}
+    </span>
+  );
+}
+
+/** Abre uma janela a partir de um gatilho (bloco do detalhe ou chip da criação). */
+export function ComJanela({
+  gatilho,
+  janela,
+}: {
+  gatilho: ReactElement<Record<string, unknown>>;
+  janela: (fechar: () => void) => ReactNode;
+}) {
+  const [aberta, setAberta] = useState(false);
+  return (
+    <>
+      {cloneElement(gatilho, {
+        'aria-haspopup': 'dialog',
+        'aria-expanded': aberta,
+        aoPressionar: () => setAberta(true),
+      })}
+      {aberta && janela(() => setAberta(false))}
+    </>
+  );
+}
+
 /** Linha de opção (filtro, ordem, visualização): visual à esquerda, texto, extra, marca à direita. */
 export function Op({
   inicio,
