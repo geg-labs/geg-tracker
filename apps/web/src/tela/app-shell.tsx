@@ -3,7 +3,8 @@ Início · Tarefas · Mês · Hábitos · Revisão — lateral no computador, ba
 DS, escolhidos pela largura do aparelho). Configurações abrem pela engrenagem no cabeçalho, fora da navegação.
 O conteúdo fica num contêiner próprio (`.moldura`), onde se prendem folhas, menus, avisos e a barra de lote. */
 import { useState, type ReactNode } from 'react';
-import { IconeApp, Lateral, NavegacaoInferior, Vazio, type DestinoNav } from '@geg-labs/react';
+import { Lateral, NavegacaoInferior, Vazio, type DestinoNav } from '@geg-labs/react';
+import { Logo } from '../marca/logo';
 
 export type Destino = 'inicio' | 'tarefas' | 'mes' | 'habitos' | 'revisao';
 const DESTINOS: DestinoNav[] = [
@@ -70,7 +71,7 @@ export function Aparelho({
   return (
     <div className={`aparelho aparelho--${larg}`}>
       <div className="geg-estrutura">
-        <Lateral {...nav} marca={<IconeApp tamanho={30} />} nome="GEG Tracker" />
+        <Lateral {...nav} marca={<Logo tamanho={30} />} nome="GEG Tracker" />
         <div className="geg-estrutura-principal">
           <div className={`moldura moldura--${larg}`}>
             {larg === 'celular' ? <div className="rolagem">{conteudo}</div> : conteudo}

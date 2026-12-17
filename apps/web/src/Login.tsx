@@ -6,10 +6,11 @@
  * ao entrar, as cobrinhas engrossam até cobrir a tela (A2). Em aberto (`definirVarianteLogin`, demo em
  * prototipos/demos/login): onde ficam os erros que não são de um campo. Os rótulos dos campos, o
  * botão "Entrar" e a classe `login-erro` valem em todas, para o e2e. */
-import { Botao, Campo, Icone, IconeApp } from '@geg-labs/react';
+import { Botao, Campo, Icone } from '@geg-labs/react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ErroApi } from './dados/api';
 import { Cobras } from './marca/cobras';
+import { Glifo, Logo } from './marca/logo';
 import './login.css';
 
 export interface VarianteLogin {
@@ -100,7 +101,7 @@ export function Login({
           <Cobras movimento="deriva" />
           <div className="login-marca-txt">
             <span className="login-glifo">
-              <Icone nome="chart" tamanho={56} />
+              <Glifo tamanho={52} />
             </span>
             <p className="login-marca-nome">GEG Tracker</p>
             <p className="login-marca-frase">Tarefas, hábitos e objetivos do mês num lugar só.</p>
@@ -111,7 +112,7 @@ export function Login({
           <form className="login-form" onSubmit={enviar} noValidate>
             <header className="login-cab">
               <span className="login-cab-logo">
-                <IconeApp tamanho={48} />
+                <Logo tamanho={48} />
               </span>
               <h1>
                 <span className="login-cab-nome">GEG Tracker</span>
