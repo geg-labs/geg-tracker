@@ -43,22 +43,31 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 
 ---
 
-## Onde paramos (2026-12-17)
+## Onde paramos (2026-12-17, fim da sessão)
 
 **Feito e no branch** (`claude/sharp-lovelace-8e0ih2`, fora da `main`):
 
 - Tela Tarefas aprovada e no app web (etapa 3), com login, áreas e preferências.
-- Recorrência no domínio (DOMAIN §3, E18–E25) e na tela: linhas das vezes, Pular, atrasadas, título com
-  variáveis ({Mês}, {Data}, {Ano}, {Semana}), término por data ou número de vezes.
-- Editor Repetir aprovado na rodada 4 (lista de ajustes; TAREFAS §8 item 10).
-- Calendário do app no lugar do seletor de data nativo.
+- **Recorrência completa**: domínio (DOMAIN §3, E18–E25), tela (linhas das vezes, Pular, atrasadas, título com
+  {Mês}/{Data}/{Ano}/{Semana}, término por data ou número de vezes), editor Repetir aprovado (rodada 4, lista
+  de ajustes; TAREFAS §8 item 10), API (ADR 24: `tasks.recurrence` + `task_occurrences`, rotas
+  `PUT/DELETE /tasks/:id/occurrences/:day` e `POST /tasks/occurrences/batch`), sincronização no app e e2e.
+- Calendário do app (`CampoData`) no lugar do seletor de data nativo; ícone próprio de repetir.
+- **Protótipo do Início, rodada 1** (`apps/web/src/tela/inicio/`, demo em `prototipos/demos/inicio/`,
+  página <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8>): Hoje com grupos sem duplicação, placar,
+  sugestões e Replanejar; Semana com faixa de dias, foco, prazos e colunas no computador. Só aparece nas
+  demonstrações (`comInicio`); no app real o Início segue "Em breve" até a aprovação.
 
-**Próximos passos, em ordem** (o plano detalhado está nesta mesma seção ao longo das sessões):
+**Decisões que esperam o usuário**:
 
-1. **Protótipo do Início** (Hoje / Semana) a partir de PROPOSTA_PLANEJAMENTO.md §2–4, com alternativas de
-   hierarquia do Hoje (A ícone e peso × B fundo discreto) e posição dos próximos prazos.
-2. **Recorrência na API**: zod `Recurrence` (com `count` e `until`) em packages/schemas, `TaskDto.recurrence`,
-   rotas `PUT/DELETE /tasks/:id/occurrences/:day` e `POST /tasks/occurrences/batch` (via `batch()`), ADR 24;
-   depois adaptar.ts/diferencas.ts no app e o e2e. **A branch só vai para a main quando isso estiver pronto.**
-3. Protótipo do **Mês** (objetivos, ritmo, rascunho do próximo mês).
-4. **Refinar a tela de login** (pendência do ROADMAP etapa 3).
+1. Merge do branch na `main` (= deploy). A recorrência já está ligada à API, então o bloqueio que existia saiu.
+2. Início: hierarquia do Hoje (A ícone e peso × B fundo discreto) e próximos prazos (depois do dia × pílulas no
+   topo); demais questões em PROPOSTA_PLANEJAMENTO §8.
+
+**Próximos passos, em ordem**:
+
+1. Depois da escolha do Início: apagar a alternativa descartada, levar as regras de `inicio/grupos.ts` para
+   `packages/domain` (com exemplos no DOMAIN.md), ligar o Início no app real (tirar `comInicio`) e e2e.
+2. Protótipo do **Mês** (objetivos, ritmo, rascunho do próximo mês), rodada 1 com alternativas.
+3. **Refinar a tela de login** (pendência do ROADMAP etapa 3), em alternativas.
+4. Subáreas na interface (ROADMAP etapa 3).
