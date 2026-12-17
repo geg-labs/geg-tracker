@@ -16,6 +16,8 @@ Leia os documentos antes de propor ou alterar algo.
 | Especificação da tela Tarefas (visualizações, hierarquia, componentes) — **validada** | [TAREFAS.md](TAREFAS.md) |
 | Referência visual aprovada da tabela de tarefas (código do protótipo) | [prototipos/tarefas/](prototipos/tarefas/README.md) |
 | Etapa atual e critérios de pronto | [ROADMAP.md](ROADMAP.md) |
+| Onde a última sessão parou e o prompt para retomar | [PROMPT_CODEX.md](PROMPT_CODEX.md) |
+| Demonstrações da tela para rodadas visuais (como construir e capturar) | [prototipos/demos/](prototipos/demos/README.md) |
 
 ## Regras invioláveis
 
@@ -74,7 +76,7 @@ apps/api/          Worker Hono: rotas (src/routes), auth (src/auth), schema D1 (
 apps/web/          App web: tela do protótipo (src/tela), ponte com a API (src/dados), login, áreas, e2e/
 packages/domain/   Motor de progresso puro: time, period, tracker, pace, snapshot, progress/*
 packages/schemas/  Zod compartilhado (primitivos, DTOs, backup) + uuidv7()
-prototipos/        Protótipos de referência aprovados (fora do workspace, do lint e do CI)
+prototipos/        Protótipos de referência aprovados e demos/ das rodadas visuais (fora do workspace, do lint e do CI)
 ```
 
 ## Manter a documentação viva

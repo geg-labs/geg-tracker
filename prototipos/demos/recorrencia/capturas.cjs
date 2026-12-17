@@ -1,0 +1,28 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1700, height: 1300 } });
+  const erros = [];
+  p.on('pageerror', (e) => erros.push(String(e)));
+  await p.goto('http://localhost:4610/');
+  await p.waitForTimeout(600);
+  const figs = p.locator('.molduras figure');
+  const cel = figs.nth(0), desk = figs.nth(1);
+  await desk.locator('.ln').filter({ hasText: 'Pagar aluguel dezembro' }).first().locator('.ln-abrir').click();
+  await p.waitForTimeout(300);
+  await desk.getByRole('button', { name: /^Repetir/ }).first().click();
+  await p.waitForTimeout(400);
+  await desk.screenshot({ path: 'l_d1.png' });
+  await desk.getByRole('button', { name: /Até quando/ }).click();
+  await desk.locator('.janela-corpo').evaluate((e) => (e.scrollTop = 10000));
+  await p.waitForTimeout(150);
+  await desk.screenshot({ path: 'l_d2.png' });
+  await desk.getByRole('button', { name: 'Cancelar' }).click();
+  await cel.getByText('Revisão semanal').first().click();
+  await p.waitForTimeout(300);
+  await cel.getByRole('button', { name: /^Repetir/ }).first().click();
+  await p.waitForTimeout(400);
+  await cel.screenshot({ path: 'l_c1.png' });
+  console.log(erros.join('\n'));
+  await b.close();
+})();

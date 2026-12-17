@@ -1,0 +1,28 @@
+# Demonstrações da tela do app
+
+Cada pasta monta o código real da tela (`apps/web/src/tela`) com dados de exemplo e um dia fixo, para
+rodadas visuais: o usuário abre a página, compara alternativas e escolhe. Fora do workspace pnpm, do lint e
+do CI.
+
+| Pasta | Conteúdo | Página |
+|---|---|---|
+| `recorrencia/` | Tela Tarefas com séries que repetem e o editor Repetir (aprovado na rodada 4) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
+
+## Como construir
+
+```bash
+prototipos/demos/build.sh recorrencia            # dist/: React pela CDN (import map do index.html)
+LOCAL=1 prototipos/demos/build.sh recorrencia    # local/: React embutido, para abrir sem internet e capturar
+```
+
+O script copia a pasta para `apps/web/.demo-<nome>` durante o build (os imports usam `../../src/...`) e
+apaga a cópia no fim.
+
+## Como capturar
+
+```bash
+python3 -m http.server 4610 -d prototipos/demos/recorrencia/local &
+cd prototipos/demos/recorrencia && node capturas.cjs   # usa o Playwright instalado na máquina
+```
+
+Capture sempre celular e computador, nos temas claro e escuro, e olhe as imagens antes de mostrar.
