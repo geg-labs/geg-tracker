@@ -5,6 +5,7 @@ import type {
   CreateTask,
   MeResponse,
   NoteInput,
+  OccurrenceBatch,
   PreferencesPatch,
   TaskList,
   UpdateCategory,
@@ -64,4 +65,13 @@ export const api = {
   restaurar: (id: string) => chamar<TaskList>('POST', `/tasks/${id}/restore`),
   notas: (id: string, notes: NoteInput[]) =>
     chamar<unknown>('PUT', `/tasks/${id}/notes`, { notes }),
+  vezes: (itens: OccurrenceBatch['items']) =>
+    itens.length === 1 && itens[0]!.status === null
+      ? chamar<void>('DELETE', `/tasks/${itens[0]!.taskId}/occurrences/${itens[0]!.day}`)
+      : itens.length === 1
+        ? chamar<unknown>('PUT', `/tasks/${itens[0]!.taskId}/occurrences/${itens[0]!.day}`, {
+            status: itens[0]!.status,
+            ...(itens[0]!.completedDay ? { completedDay: itens[0]!.completedDay } : {}),
+          })
+        : chamar<unknown>('POST', '/tasks/occurrences/batch', { items: itens }),
 };

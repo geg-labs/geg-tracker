@@ -9,12 +9,14 @@ import type {
   EstimateUnit,
   NoteDto,
   NoteType,
+  OccurrenceDto,
   PlanAction,
   TaskDto,
   TaskList,
   UpdateTask,
 } from '@geg/schemas';
 import type { Area, Duracao, Nota, Plano, Tarefa, TipoNota, Unidade } from '../tela/dados';
+import type { Registro } from '../tela/repeticao';
 
 /** Referência de "hoje" para converter datas relativas. */
 export interface Hoje {
@@ -80,8 +82,14 @@ const notaDe = (n: NoteDto): Nota => ({ id: n.id, tipo: NOTA_DE[n.type], texto: 
 export const notasPara = (ns: Nota[] | undefined) =>
   (ns ?? []).map((n) => ({ id: n.id, type: NOTA[n.tipo], body: n.texto }));
 
-/** Uma tarefa da API no formato da tela (sem `filhos`). */
-function tarefaDe(h: Hoje, t: TaskDto, notas: Nota[]): Tarefa {
+const registroDe = (o: OccurrenceDto): Registro => ({
+  day: o.day,
+  status: o.status,
+  completedDay: o.completedDay,
+});
+
+/** Uma tarefa da API no formato da tela (sem `filhos`). Série: a regra e os registros das vezes. */
+function tarefaDe(h: Hoje, t: TaskDto, notas: Nota[], registros: Registro[]): Tarefa {
   const fechadaEm =
     t.status === 'done' ? t.completedDay : t.status === 'cancelled' ? t.cancelledDay : null;
   const x: Tarefa = {
@@ -103,6 +111,10 @@ function tarefaDe(h: Hoje, t: TaskDto, notas: Nota[]): Tarefa {
   const plano = planoDe(h, t);
   if (plano) x.plano = plano;
   if (notas.length) x.notas = notas;
+  if (t.recurrence) {
+    x.repete = t.recurrence;
+    x.registros = registros;
+  }
   return x;
 }
 
@@ -114,8 +126,16 @@ export function tarefasDe(h: Hoje, l: TaskList): Tarefa[] {
     lista.push(notaDe(n));
     notas.set(n.taskId, lista);
   }
+  const regs = new Map<string, Registro[]>();
+  for (const o of [...(l.occurrences ?? [])].sort((a, b) => (a.day < b.day ? -1 : 1))) {
+    const lista = regs.get(o.taskId) ?? [];
+    lista.push(registroDe(o));
+    regs.set(o.taskId, lista);
+  }
   const ordem = [...l.tasks].sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1));
-  const porId = new Map(ordem.map((t) => [t.id, tarefaDe(h, t, notas.get(t.id) ?? [])]));
+  const porId = new Map(
+    ordem.map((t) => [t.id, tarefaDe(h, t, notas.get(t.id) ?? [], regs.get(t.id) ?? [])]),
+  );
   const raiz: Tarefa[] = [];
   for (const t of ordem) {
     const x = porId.get(t.id)!;
@@ -141,6 +161,7 @@ export function criacaoDe(h: Hoje, t: Tarefa, maeId: string | null): CreateTask 
     plan: planoPara(h, t.plano),
     targetDate: abs(h, t.alvo),
     deadline: abs(h, t.prazo),
+    recurrence: t.repete ?? null,
     notes: notasPara(t.notas),
   };
 }
@@ -169,7 +190,37 @@ export function patchDe(
   if (!igual(a.plano, b.plano)) p.plan = planoPara(h, b.plano);
   if (a.prazo !== b.prazo) p.deadline = abs(h, b.prazo);
   if (a.alvo !== b.alvo) p.targetDate = abs(h, b.alvo);
+  if (!igual(a.repete, b.repete)) p.recurrence = b.repete ?? null;
   return p;
+}
+
+/** Item do lote de vezes (`POST /tasks/occurrences/batch`); `status: null` desfaz o registro. */
+export interface MarcaVez {
+  taskId: string;
+  day: string;
+  status: Registro['status'] | null;
+  completedDay?: string;
+}
+
+/** Registros das vezes que mudaram numa série (só enquanto ela repete; sem regra, os registros ficam). */
+export function vezesMudaram(a: Tarefa, b: Tarefa): MarcaVez[] {
+  if (!b.repete) return [];
+  const antes = new Map((a.registros ?? []).map((r) => [r.day, r]));
+  const depois = new Map((b.registros ?? []).map((r) => [r.day, r]));
+  const out: MarcaVez[] = [];
+  for (const [day, r] of depois) {
+    const v = antes.get(day);
+    if (v && v.status === r.status && v.completedDay === r.completedDay) continue;
+    out.push({
+      taskId: b.id,
+      day,
+      status: r.status,
+      ...(r.status === 'done' && r.completedDay ? { completedDay: r.completedDay } : {}),
+    });
+  }
+  for (const day of antes.keys())
+    if (!depois.has(day)) out.push({ taskId: b.id, day, status: null });
+  return out;
 }
 
 export const notasMudaram = (a: Tarefa, b: Tarefa) =>

@@ -49,7 +49,7 @@ mecanismo de registros (`Entry`), então gráficos e ritmo são compartilhados.
   - **prazo obrigatório** — limite rígido, compromisso externo.
 - Subtarefas (um nível); progresso binário ou calculado pelas subtarefas.
 - Quantitativas: unidade personalizável, meta opcional, registro de incrementos, histórico, ritmo e previsão.
-- Recorrência (diária, semanal em dias específicos, mensal, anual) gerando ocorrências.
+- Recorrência (diária, semanal em dias específicos, mensal, anual), em datas fixas ou **depois de feita** (ex.: trocar a escova 3 meses depois da última troca), com a data de cada vez como prazo ou como dia planejado, término por data ou número de vezes e **título automático** por vez ("Pagar aluguel {Mês}" → "Pagar aluguel dezembro"). As vezes são calculadas da regra; só as feitas e puladas são gravadas.
 - Lembretes.
 - Vínculo opcional com um ou mais objetivos.
 

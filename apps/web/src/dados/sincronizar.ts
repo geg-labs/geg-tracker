@@ -30,6 +30,8 @@ export const executarNaApi: Executar = (op) => {
       return op.ids.length === 1 ? api.mudar(op.ids[0]!, op.patch) : api.lote(op.ids, op.patch);
     case 'excluir':
       return op.ids.length === 1 ? api.excluir(op.ids[0]!) : api.lote(op.ids, { delete: true });
+    case 'vezes':
+      return api.vezes(op.itens);
   }
 };
 

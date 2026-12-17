@@ -80,6 +80,11 @@ Pontos a melhorar observados:
   tabela, a tarefa que pertence a um objetivo é marcada pelo ícone da área num círculo, com o nome do objetivo
   na dica, e há filtro por objetivo.
 - **Tarefas**: podem ser independentes, sem objetivo.
+- **Tarefa que repete (série)**: guarda a regra (DOMAIN §3 "Recorrência") e os registros das vezes feitas ou
+  puladas; não tem datas próprias, mãe nem subtarefas. Na tabela, **cada vez pendente vira uma linha** (a atual e
+  as passadas que ficaram, decisão do usuário), com o título da vez e o ícone de repetir; mudar título, área ou
+  prioridade numa vez muda a série; o status da vez é Não iniciada, Concluída ou Pulada. Na API (ADR 24) só os
+  registros são gravados, e a sincronização manda as vezes que mudaram num lote.
 - **Um objetivo mensal por tarefa** em cada período, para a hierarquia nunca duplicar uma tarefa. *(Decisão
   do usuário; muda a regra atual do GoalItem.)*
 - **Prioridade** (tarefas e objetivos, independentes entre si): `0` Máxima · `1` Muito alta · `2` Alta · `3`

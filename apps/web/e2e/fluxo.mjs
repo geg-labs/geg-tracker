@@ -34,6 +34,7 @@ mkdirSync(CAPTURAS, { recursive: true });
 const sufixo = Date.now().toString(36);
 const MAE = `Mãe e2e ${sufixo}`;
 const AREA = `Área e2e ${sufixo}`;
+const SERIE = `Série e2e ${sufixo}`;
 const passo = (s) => console.log(`· ${s}`);
 
 const b = await chromium.launch();
@@ -162,6 +163,65 @@ await p.reload();
 await p.getByRole('tab', { name: 'Concluídas' }).click();
 await p.waitForTimeout(400);
 assert.equal(await p.locator('.ln', { hasText: MAE }).count(), 0, 'excluída continua fora');
+
+passo('repetir: virar série, concluir e desfazer a vez de hoje, tirar a regra');
+await p.getByRole('tab', { name: 'Todas' }).click();
+await p.getByRole('button', { name: 'Nova tarefa' }).click();
+await p.getByPlaceholder('Nova tarefa').fill(SERIE);
+await p.keyboard.press('Enter');
+await p.keyboard.press('Escape');
+await assentar(p);
+await p.locator('.ln', { hasText: SERIE }).first().click();
+await p
+  .getByRole('button', { name: /^Repetir/ })
+  .first()
+  .click();
+await p.locator('.janela').getByRole('button', { name: 'Salvar' }).click();
+await assentar(p);
+const serie0 = await doServidor(p, SERIE);
+assert.ok(serie0?.recurrence, 'a regra foi gravada');
+assert.equal(serie0.recurrence.freq, 'week');
+await p.waitForTimeout(400);
+await p.screenshot({ path: join(CAPTURAS, 'computador-serie.png') });
+await p.keyboard.press('Escape');
+await p
+  .getByRole('button', { name: 'Fechar' })
+  .click()
+  .catch(() => {});
+const vezes = async () =>
+  p.evaluate(async () => (await (await fetch('/api/v1/tasks')).json()).occurrences ?? []);
+const statusDaVez = p.getByRole('button', { name: `Status de ${SERIE}` }).first();
+await statusDaVez.click();
+await p.getByRole('menuitemradio', { name: 'Concluída' }).click();
+await assentar(p);
+let regs = (await vezes()).filter((o) => o.taskId === serie0.id);
+assert.equal(regs.length, 1, 'a vez concluída virou registro');
+assert.equal(regs[0].status, 'done');
+await p.reload();
+await p.getByRole('tab', { name: 'Concluídas' }).click();
+await p
+  .getByRole('button', { name: `Status de ${SERIE}` })
+  .filter({ hasText: 'Concluída' })
+  .first()
+  .click();
+await p.getByRole('menuitemradio', { name: 'Não iniciada' }).click();
+await assentar(p);
+regs = (await vezes()).filter((o) => o.taskId === serie0.id);
+assert.equal(regs.length, 0, 'desfazer apagou o registro');
+await p.getByRole('tab', { name: 'Todas' }).click();
+await p.locator('.ln', { hasText: SERIE }).first().click();
+await p
+  .getByRole('button', { name: /^Repetir/ })
+  .first()
+  .click();
+await p.locator('.janela').getByRole('button', { name: 'Não repetir mais' }).click();
+await assentar(p);
+assert.equal((await doServidor(p, SERIE)).recurrence, null, 'voltou a ser tarefa comum');
+await p.keyboard.press('Escape');
+await p
+  .getByRole('button', { name: 'Fechar' })
+  .click()
+  .catch(() => {});
 
 passo('preferência salva na conta: prioridade em pílula');
 const abrirGrupos = async () => {

@@ -30,6 +30,7 @@ function dto(n: number, extra: Partial<TaskDto> = {}): TaskDto {
     plannedWeek: null,
     targetDate: null,
     deadline: null,
+    recurrence: null,
     archivedAt: null,
     createdAt: n,
     updatedAt: n,
@@ -143,6 +144,69 @@ describe('diferencas', () => {
       }),
     );
     expect(ops).toContainEqual({ tipo: 'mudar', ids: [id(4)], patch: { title: 'x' } });
+  });
+});
+
+describe('recorrência na sincronização', () => {
+  const regra = {
+    mode: 'calendar',
+    freq: 'month',
+    interval: 1,
+    monthDay: 5,
+    dateRole: 'deadline',
+    start: '2026-10-05',
+    until: null,
+  } as const;
+  const serie = (extra: Partial<Tarefa> = {}): Tarefa => ({
+    id: id(7),
+    titulo: 'Pagar aluguel {Mês}',
+    area: '',
+    prio: 0,
+    status: 'todo',
+    repete: regra,
+    registros: [{ day: '2026-10-05', status: 'done', completedDay: '2026-10-04' }],
+    ...extra,
+  });
+
+  it('a lista da API vira a série com a regra e os registros', () => {
+    const ts = tarefasDe(H, {
+      tasks: [dto(7, { title: 'Pagar aluguel {Mês}', recurrence: regra })],
+      notes: [],
+      occurrences: [
+        { taskId: id(7), day: '2026-11-05', status: 'skipped', completedDay: null },
+        { taskId: id(7), day: '2026-10-05', status: 'done', completedDay: '2026-10-04' },
+      ],
+    });
+    expect(ts[0]!.repete).toEqual(regra);
+    expect(ts[0]!.registros!.map((r) => r.day)).toEqual(['2026-10-05', '2026-11-05']);
+  });
+
+  it('concluir, pular e desfazer vezes viram um lote de registros, depois da regra', () => {
+    const depois = serie({
+      repete: { ...regra, until: '2026-12-16' },
+      registros: [
+        { day: '2026-11-05', status: 'skipped', completedDay: null },
+        { day: '2026-12-05', status: 'done', completedDay: '2026-12-06' },
+      ],
+    });
+    expect(diferencas(H, [serie()], [depois], new Set())).toEqual([
+      { tipo: 'mudar', ids: [id(7)], patch: { recurrence: { ...regra, until: '2026-12-16' } } },
+      {
+        tipo: 'vezes',
+        itens: [
+          { taskId: id(7), day: '2026-11-05', status: 'skipped' },
+          { taskId: id(7), day: '2026-12-05', status: 'done', completedDay: '2026-12-06' },
+          { taskId: id(7), day: '2026-10-05', status: null },
+        ],
+      },
+    ]);
+  });
+
+  it('tirar a regra manda recurrence null com a data, sem apagar registros', () => {
+    const comum: Tarefa = { ...serie(), repete: undefined, registros: undefined, prazo: -11 };
+    expect(diferencas(H, [serie()], [comum], new Set())).toEqual([
+      { tipo: 'mudar', ids: [id(7)], patch: { deadline: '2026-12-05', recurrence: null } },
+    ]);
   });
 });
 

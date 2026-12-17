@@ -5,14 +5,23 @@
  */
 import type { CreateTask, UpdateTask } from '@geg/schemas';
 import type { Tarefa } from '../tela/dados';
-import { criacaoDe, notasMudaram, notasPara, patchDe, type Hoje } from './adaptar';
+import {
+  criacaoDe,
+  notasMudaram,
+  notasPara,
+  patchDe,
+  vezesMudaram,
+  type Hoje,
+  type MarcaVez,
+} from './adaptar';
 
 export type Operacao =
   | { tipo: 'criar'; corpo: CreateTask }
   | { tipo: 'restaurar'; id: string }
   | { tipo: 'mudar'; ids: string[]; patch: UpdateTask }
   | { tipo: 'notas'; id: string; notas: ReturnType<typeof notasPara> }
-  | { tipo: 'excluir'; ids: string[] };
+  | { tipo: 'excluir'; ids: string[] }
+  | { tipo: 'vezes'; itens: MarcaVez[] };
 
 interface Item {
   t: Tarefa;
@@ -46,6 +55,7 @@ export function diferencas(
   const d = achatar(depois);
   const ops: Operacao[] = [];
   const mudancas = new Map<string, { ids: string[]; patch: UpdateTask }>();
+  const vezes: MarcaVez[] = [];
 
   for (const [id, x] of d) {
     const velho = a.get(id);
@@ -54,6 +64,7 @@ export function diferencas(
       else if (!(x.mae && !a.has(x.mae) && excluidas.has(x.mae))) {
         // Subtarefa de uma mãe que está sendo restaurada volta com ela.
         ops.push({ tipo: 'criar', corpo: criacaoDe(h, x.t, x.mae) });
+        vezes.push(...vezesMudaram({ ...x.t, registros: [] }, x.t));
       }
       continue;
     }
@@ -67,8 +78,12 @@ export function diferencas(
       else mudancas.set(chave, { ids: [id], patch });
     }
     if (notasMudaram(velho.t, x.t)) ops.push({ tipo: 'notas', id, notas: notasPara(x.t.notas) });
+    vezes.push(...vezesMudaram(velho.t, x.t));
   }
   for (const g of mudancas.values()) ops.push({ tipo: 'mudar', ...g });
+  // Depois da regra (criada ou mudada), os registros das vezes, num lote de até 200.
+  for (let i = 0; i < vezes.length; i += 200)
+    ops.push({ tipo: 'vezes', itens: vezes.slice(i, i + 200) });
 
   const sumidas = [...a.keys()].filter((id) => !d.has(id));
   const fora = new Set(sumidas);
