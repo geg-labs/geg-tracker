@@ -23,11 +23,13 @@ export interface VarianteLogin {
   /** Tom do texto do erro. */
   texto: 'direto' | 'conversa' | 'tecnico';
 }
+// Escolhas do usuário na rodada 2: cobrinha no painel, só o glifo, nada no topo do celular, pílula, erro no
+// campo, texto direto.
 let VARIANTE: VarianteLogin = {
-  painel: 'pattern',
-  logo: 'icone',
+  painel: 'cobrinha',
+  logo: 'glifo',
   botao: 'pilula',
-  topo: 'cobrinha',
+  topo: 'nada',
   erro: 'campo',
   texto: 'direto',
 };
