@@ -1,4 +1,4 @@
-// Capturas da demonstração do login (rodada 2). Antes: LOCAL=1 ../build.sh login e um servidor em :4610 servindo local/.
+// Capturas da demonstração do login (rodada 3). Antes: LOCAL=1 ../build.sh login e um servidor em :4610 servindo local/.
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();
@@ -12,34 +12,41 @@ const { chromium } = require('playwright');
   const cel = () => q.nth(0), desk = () => q.nth(1);
   const out = process.argv[2] || '.';
   const marcar = async (rot) => { await p.getByRole('radio', { name: rot, exact: true }).click(); await p.waitForTimeout(250); };
-  const errar = async (f) => {
+  const enviar = async (f) => {
     await f.getByLabel('Usuário').fill('maria');
     await f.getByLabel('Senha', { exact: true }).fill('123456');
     await f.getByRole('button', { name: 'Entrar' }).click();
-    await f.locator('.login-erro').first().waitFor();
-    await p.waitForTimeout(450);
   };
   for (const tema of ['Claro', 'Escuro']) {
     await marcar(tema);
-    await cel().screenshot({ path: `${out}/padrao_${tema}_c.png` });
-    await desk().screenshot({ path: `${out}/padrao_${tema}_d.png` });
+    await cel().screenshot({ path: `${out}/cel_${tema}.png` });
+    await desk().screenshot({ path: `${out}/desk_${tema}.png` });
   }
   await marcar('Claro');
-  for (const [pa, lo] of [['P1 · Pattern da logo', 'L2 · Só o glifo'], ['P1 · Pattern da logo', 'L3 · Só o nome'], ['P2 · Cobrinha', 'L1 · Ícone'], ['P3 · Laranja claro', 'L1 · Ícone']]) {
-    await marcar(pa); await marcar(lo);
-    await desk().screenshot({ path: `${out}/painel_${pa.slice(0, 2)}_${lo.slice(0, 2)}_d.png` });
+  // hover do botão
+  await desk().getByRole('button', { name: 'Entrar' }).hover();
+  await p.waitForTimeout(600);
+  await desk().locator('.login-acao').screenshot({ path: `${out}/hover.png` });
+  // erros sem campo
+  await marcar('Muitas tentativas');
+  for (const n of ['N1 · Faixa acima do botão', 'N2 · Linha sob o botão', 'N3 · No topo do formulário']) {
+    await marcar(n); await enviar(cel()); await cel().locator('.login-erro').first().waitFor(); await p.waitForTimeout(200);
+    await cel().screenshot({ path: `${out}/geral_${n.slice(0, 2)}.png` });
   }
-  await marcar('P1 · Pattern da logo'); await marcar('L1 · Ícone');
-  for (const t of ['C2 · Faixa com pattern', 'C3 · Nada']) { await marcar(t); await cel().screenshot({ path: `${out}/topo_${t.slice(0, 2)}_c.png` }); }
-  await marcar('C1 · Cobrinha');
-  await marcar('R2 · Igual ao campo'); await cel().screenshot({ path: `${out}/botao_R2_c.png` }); await marcar('R1 · Pílula (DS)');
-  for (const e of ['E1 · No campo', 'E2 · Faixa', 'E3 · Alerta', 'E4 · Treme + campo']) {
-    await marcar(e); await errar(cel()); await cel().screenshot({ path: `${out}/erro_${e.slice(0, 2)}_c.png` });
+  await marcar('N1 · Faixa acima do botão');
+  await marcar('Senha errada'); await enviar(cel()); await cel().locator('.login-erro').first().waitFor(); await p.waitForTimeout(200);
+  await cel().screenshot({ path: `${out}/campo_senha.png` });
+  // entrada: quadros da animação
+  await marcar('Entra');
+  for (const a of ['A1 · Cobrinhas riscadas', 'A2 · Cobrinhas cobrem a tela']) {
+    await marcar(a); await enviar(desk());
+    await p.waitForTimeout(900 + 260);
+    for (const [k, ms] of [[1, 0], [2, 280], [3, 280], [4, 300]]) {
+      if (ms) await p.waitForTimeout(ms);
+      await desk().screenshot({ path: `${out}/entrada_${a.slice(0, 2)}_${k}.png` });
+    }
+    await p.waitForTimeout(800);
   }
-  await marcar('E1 · No campo');
-  for (const t of ['T2 · Conversa', 'T3 · Técnico']) { await marcar(t); await errar(cel()); await cel().screenshot({ path: `${out}/erro_E1_${t.slice(0, 2)}_c.png` }); }
-  await marcar('T1 · Direto');
-  await marcar('E2 · Faixa'); await errar(desk()); await desk().screenshot({ path: `${out}/erro_E2_d.png` });
   console.log(erros.join('\n') || 'sem erros');
   await b.close();
 })();

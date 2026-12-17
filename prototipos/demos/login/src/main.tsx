@@ -22,7 +22,7 @@ function Quadro({ larg, erro }: { larg: 'celular' | 'desktop'; erro: string }) {
   return (
     <div className={`quadro quadro--${larg}`}>
       {dentro ? (
-        <div className="entrou">
+        <div className="entrou app-raiz">
           <span>Entrou</span>
           <Botao variante="fantasma" aoPressionar={() => setDentro(false)}>
             Voltar ao login
@@ -38,57 +38,21 @@ function Quadro({ larg, erro }: { larg: 'celular' | 'desktop'; erro: string }) {
 type Eixo = keyof VarianteLogin;
 const EIXOS: { eixo: Eixo; rotulo: string; opcoes: { valor: string; rotulo: string }[] }[] = [
   {
-    eixo: 'painel',
-    rotulo: 'Painel da marca (computador)',
+    eixo: 'geral',
+    rotulo: 'Erro que não é de campo',
     opcoes: [
-      { valor: 'pattern', rotulo: 'P1 · Pattern da logo' },
-      { valor: 'cobrinha', rotulo: 'P2 · Cobrinha' },
-      { valor: 'claro', rotulo: 'P3 · Laranja claro' },
+      { valor: 'faixa', rotulo: 'N1 · Faixa acima do botão' },
+      { valor: 'abaixo', rotulo: 'N2 · Linha sob o botão' },
+      { valor: 'topo', rotulo: 'N3 · No topo do formulário' },
     ],
   },
   {
-    eixo: 'logo',
-    rotulo: 'Logo no painel',
+    eixo: 'entrada',
+    rotulo: 'Ao entrar',
     opcoes: [
-      { valor: 'icone', rotulo: 'L1 · Ícone' },
-      { valor: 'glifo', rotulo: 'L2 · Só o glifo' },
-      { valor: 'nome', rotulo: 'L3 · Só o nome' },
-    ],
-  },
-  {
-    eixo: 'topo',
-    rotulo: 'Identidade no celular',
-    opcoes: [
-      { valor: 'cobrinha', rotulo: 'C1 · Cobrinha' },
-      { valor: 'pattern', rotulo: 'C2 · Faixa com pattern' },
-      { valor: 'nada', rotulo: 'C3 · Nada' },
-    ],
-  },
-  {
-    eixo: 'botao',
-    rotulo: 'Raio do botão',
-    opcoes: [
-      { valor: 'pilula', rotulo: 'R1 · Pílula (DS)' },
-      { valor: 'campo', rotulo: 'R2 · Igual ao campo' },
-    ],
-  },
-  {
-    eixo: 'erro',
-    rotulo: 'Erro: formato',
-    opcoes: [
-      { valor: 'campo', rotulo: 'E1 · No campo' },
-      { valor: 'faixa', rotulo: 'E2 · Faixa' },
-      { valor: 'alerta', rotulo: 'E3 · Alerta' },
-      { valor: 'treme', rotulo: 'E4 · Treme + campo' },
-    ],
-  },
-  {
-    eixo: 'texto',
-    rotulo: 'Erro: texto',
-    opcoes: [
-      { valor: 'direto', rotulo: 'T1 · Direto' },
-      { valor: 'conversa', rotulo: 'T2 · Conversa' },
-      { valor: 'tecnico', rotulo: 'T3 · Técnico' },
+      { valor: 'desenha', rotulo: 'A1 · Cobrinhas riscadas' },
+      { valor: 'cobre', rotulo: 'A2 · Cobrinhas cobrem a tela' },
+      { valor: 'nenhuma', rotulo: 'A3 · Sem animação' },
     ],
   },
 ];
@@ -96,25 +60,21 @@ const EIXOS: { eixo: Eixo; rotulo: string; opcoes: { valor: string; rotulo: stri
 function Pagina() {
   const [tema, setTema] = useState<'claro' | 'escuro'>('claro');
   const [v, setV] = useState<VarianteLogin>({
-    painel: 'pattern',
-    logo: 'icone',
-    botao: 'pilula',
-    topo: 'cobrinha',
-    erro: 'campo',
-    texto: 'direto',
+    geral: 'faixa',
+    entrada: 'desenha',
   });
-  const [erro, setErro] = useState('invalid_credentials');
+  const [erro, setErro] = useState('');
   definirVarianteLogin(v);
   const chave = Object.values(v).join('-');
   return (
     <GegProvider perfil={PERFIL} tema={tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela de login · rodada 2</p>
-        <h1>Login: caixa no celular, dividida no computador</h1>
+        <p className="sobre">GEG Tracker · tela de login · rodada 3</p>
+        <h1>Login: cobrinha, entrada e erros</h1>
         <p>
-          Uma tela só, que troca pela largura. Os seletores mostram o que ainda está em aberto. Preencha e toque em
-          Entrar: o envio é simulado e termina com o resultado de “Ao entrar”. Deixe um campo vazio para ver o
-          aviso de preenchimento.
+          Já decidido: caixa no celular, dividida no computador, painel com a cobrinha (agora deslizando devagar) e
+          só o glifo, botão pílula, erro de campo no próprio campo, texto direto. Preencha e toque em Entrar: com
+          “Entra” você vê a animação de entrar; com os outros resultados, onde fica cada erro.
         </p>
       </header>
       <div className="controles">
@@ -128,14 +88,14 @@ function Pagina() {
           />
         ))}
         <Segmentado
-          rotulo="Ao entrar"
+          rotulo="Resultado ao enviar"
           valor={erro}
           aoMudar={setErro}
           opcoes={[
+            { valor: '', rotulo: 'Entra' },
             { valor: 'invalid_credentials', rotulo: 'Senha errada' },
             { valor: 'too_many_attempts', rotulo: 'Muitas tentativas' },
             { valor: 'rede', rotulo: 'Sem conexão' },
-            { valor: '', rotulo: 'Entra' },
           ]}
         />
         <Segmentado
@@ -152,11 +112,10 @@ function Pagina() {
         <div className="variante-texto">
           <h2>O que dá para comparar</h2>
           <ul>
-            <li><b>Painel</b> · P1: o degradê do ícone com o pattern da logo (tirado do ícone que você mandou) e texto branco. P2: o degradê com a cobrinha do design system. P3: o laranja claro da rodada 1.</li>
-            <li><b>Logo sobre o pattern</b> · L1: o ícone do app com um contorno branco (como no cabeçalho expressivo do DS). L2: só o glifo das barras, em branco. L3: sem logo, o nome maior.</li>
-            <li><b>Raio do botão</b> · no perfil do app (raio “suave”) todo botão é pílula e todo campo tem 14 px: é a regra do design system, a mesma dos outros botões do app. R2 mostra o botão com o raio do campo; se preferir, a mudança vale para o app todo (vira proposta no DS), não só para o login.</li>
-            <li><b>Identidade no celular</b> · C1: a cobrinha numa linha sobre o ícone. C2: faixa com o degradê e o pattern no topo, com o ícone apoiado nela. C3: sem nada.</li>
-            <li><b>Erro</b> · formato: no próprio campo (como os outros campos do DS), numa faixa acima do botão, no Alerta da rodada 1, ou os campos tremem e o texto fica no campo. Texto: direto, conversa ou técnico. Os textos estão no topo de Login.tsx.</li>
+            <li><b>Erros</b> · usuário ou senha incorretos e campo vazio continuam no campo. “Muitas tentativas” e “Sem conexão” não dependem do que foi digitado: ficam no formulário, sempre no mesmo lugar. N1 numa faixa acima do botão, N2 numa linha sob o botão, N3 no topo, antes dos campos.</li>
+            <li><b>Ao entrar</b> · A1: três cobrinhas são riscadas na tela e o fundo assenta antes do app surgir. A2: as cobrinhas engrossam até cobrir a tela de laranja e então assentam. A3: sem animação. Em todas, o app surge com um esmaecer curto; quem pediu menos movimento no sistema não vê animação.</li>
+            <li><b>Decidido na rodada 3</b> · celular centralizado (por enquanto); no hover (ou com o foco do teclado) as cobrinhas grossas do painel aparecem por dentro do botão, discretas, e deslizam.</li>
+            <li><b>Painel do computador</b> · a cobrinha agora desliza devagar (cada traço num ritmo, de 19 a 31 s).</li>
           </ul>
         </div>
         <div className="molduras">

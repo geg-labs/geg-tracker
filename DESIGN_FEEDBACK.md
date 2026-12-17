@@ -645,6 +645,17 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 - **Proposta**: `Dialogo` com destino configurável (contêiner) e variante folha; `CampoNumero` com estepe;
   `Calendario` e `CampoData` no DS; `ListaAjustes` recolhível; ícone `repeat` no conjunto.
 
+## 45. Cobrinha em movimento (painel, entrada e botão)
+
+- **Contexto**: o login (rodadas 2–3) pediu mais identidade: painel da marca com a cobrinha se movendo devagar,
+  uma animação de entrar com cobrinhas e uma textura de cobrinha dentro do botão no hover. A `Cobrinha` do DS é
+  estática e, num botão (baixo e largo), o recorte "atravessa" mostra só um pedaço de arco.
+- **Soluções locais** (`apps/web/src/marca/cobras.tsx`, `login.css`): `Cobras` com os traços de
+  `tracosCobrinha` e dois movimentos, `deriva` (cada traço desliza num ritmo de 19 a 31 s) e `desenho` (riscados
+  por `stroke-dashoffset`, com `pathLength=1`); no botão, o desenho inteiro na largura dele (só a faixa do meio
+  aparece), com pouco contraste. Sem movimento quando o sistema pede menos movimento.
+- **Proposta**: `Cobrinha` com `movimento?: 'deriva' | 'desenho'` ; perfil de movimento decide a velocidade.
+
 ## Histórico
 
 | Data | Mudança |
@@ -670,3 +681,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-16 | Tela montada (8e, rodada 2): proposta 42 com linha recolhível, ícone `gear` parecido com `sun` e barra de rolagem. |
 | 2026-12-16 | App web, primeira entrega: proposta 43 (barra de ações que encolhe para ícones). |
 | 2026-12-17 | Recorrência (editor Repetir, rodada 4): proposta 44 (janela, calendário próprio, lista de ajustes, ícone de repetir). |
+| 2026-12-17 | Login (rodadas 2–3): proposta 45 (cobrinha em movimento, desenho na entrada, cobrinha no botão). |

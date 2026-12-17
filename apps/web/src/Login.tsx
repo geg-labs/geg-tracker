@@ -1,63 +1,44 @@
 /** Entrar: usuário e senha (cookie de sessão na mesma origem).
  *
- * Rodada 2 (escolha do usuário na rodada 1): caixa refinada no celular, dividida no computador (painel da marca +
- * formulário), numa tela só que troca pela largura. O que ainda está em aberto tem versões
- * (`definirVarianteLogin`), comparadas em prototipos/demos/login. Os rótulos dos campos, o botão "Entrar" e a
- * classe `login-erro` valem em todas, para o e2e. */
-import { Alerta, Botao, Campo, Cobrinha, Icone, IconeApp } from '@geg-labs/react';
-import { useState, type FormEvent, type ReactNode } from 'react';
+ * Decidido com o usuário (rodadas 1–2): caixa no celular e dividida no computador; painel com a cobrinha
+ * (agora deslizando devagar) e só o glifo; botão pílula do DS; erro de campo no próprio campo; texto direto.
+ * Rodada 3, em aberto (`definirVarianteLogin`, demo em prototipos/demos/login): onde ficam os erros que não
+ * são de um campo, e a animação de entrar. Celular centralizado e cobrinhas
+ * dentro do botão no hover também decididos (rodada 3). Os rótulos dos campos, o
+ * botão "Entrar" e a classe `login-erro` valem em todas, para o e2e. */
+import { Botao, Campo, Icone, IconeApp } from '@geg-labs/react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ErroApi } from './dados/api';
+import { Cobras } from './marca/cobras';
 import './login.css';
 
 export interface VarianteLogin {
-  /** Painel da marca no computador: pattern da logo sobre o degradê, cobrinha sobre o degradê, ou laranja claro. */
-  painel: 'pattern' | 'cobrinha' | 'claro';
-  /** Logo sobre o painel: ícone do app com contorno, só o glifo, ou só o nome. */
-  logo: 'icone' | 'glifo' | 'nome';
-  /** Botão: pílula (padrão do DS) ou com o raio dos campos. */
-  botao: 'pilula' | 'campo';
-  /** Identidade no celular: cobrinha no topo, faixa com o pattern, ou nada. */
-  topo: 'cobrinha' | 'pattern' | 'nada';
-  /** Como o erro aparece. */
-  erro: 'campo' | 'faixa' | 'alerta' | 'treme';
-  /** Tom do texto do erro. */
-  texto: 'direto' | 'conversa' | 'tecnico';
+  /** Erros sem campo (muitas tentativas, sem conexão): faixa acima do botão, linha sob o botão, ou no topo. */
+  geral: 'faixa' | 'abaixo' | 'topo';
+  /** Ao entrar: cobrinhas traçadas na tela, cobrinhas que engrossam até cobrir, ou sem animação. */
+  entrada: 'desenha' | 'cobre' | 'nenhuma';
 }
-// Escolhas do usuário na rodada 2: cobrinha no painel, só o glifo, nada no topo do celular, pílula, erro no
-// campo, texto direto.
 let VARIANTE: VarianteLogin = {
-  painel: 'cobrinha',
-  logo: 'glifo',
-  botao: 'pilula',
-  topo: 'nada',
-  erro: 'campo',
-  texto: 'direto',
+  geral: 'faixa',
+  entrada: 'desenha',
 };
 export const definirVarianteLogin = (v: VarianteLogin) => {
   VARIANTE = v;
 };
 
 type CodigoErro = 'vazio' | 'invalid_credentials' | 'too_many_attempts' | 'rede';
-const TEXTOS: Record<VarianteLogin['texto'], Record<CodigoErro, string>> = {
-  direto: {
-    vazio: 'Preencha o usuário e a senha.',
-    invalid_credentials: 'Usuário ou senha incorretos.',
-    too_many_attempts: 'Muitas tentativas. Tente de novo em 15 minutos.',
-    rede: 'Sem conexão. Tente de novo.',
-  },
-  conversa: {
-    vazio: 'Falta preencher o usuário ou a senha.',
-    invalid_credentials: 'Esse usuário e senha não batem. Confere e tenta de novo?',
-    too_many_attempts: 'Foram muitas tentativas seguidas. Dá uma pausa de 15 minutos.',
-    rede: 'Parece que você está sem internet.',
-  },
-  tecnico: {
-    vazio: 'Campos obrigatórios.',
-    invalid_credentials: 'Credenciais inválidas.',
-    too_many_attempts: 'Acesso bloqueado por 15 min.',
-    rede: 'Falha de conexão.',
-  },
+const TEXTOS: Record<CodigoErro, string> = {
+  vazio: 'Preencha o usuário e a senha.',
+  invalid_credentials: 'Usuário ou senha incorretos.',
+  too_many_attempts: 'Muitas tentativas. Tente de novo em 15 minutos.',
+  rede: 'Sem conexão. Tente de novo.',
 };
+/** Onde o erro aparece: num campo (vazio, credenciais) ou no formulário (os que não dependem do que foi digitado). */
+type Lugar = 'usuario' | 'senha' | 'geral';
+
+const ENTRADA_MS = { desenha: 950, cobre: 1000, nenhuma: 0 } as const;
+const reduzido = () =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Login({
   entrou,
@@ -70,103 +51,66 @@ export function Login({
   const [usuario, setUsuario] = useState('');
   const [senha, setSenha] = useState('');
   const [ver, setVer] = useState(false);
-  const [erro, setErro] = useState<{ codigo: CodigoErro; campo: 'usuario' | 'senha' } | null>(null);
-  const [tentativa, setTentativa] = useState(0);
+  const [erro, setErro] = useState<{ codigo: CodigoErro; lugar: Lugar } | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [entrando, setEntrando] = useState(false);
+  const fim = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(fim.current), []);
   const v = VARIANTE;
 
   const enviar = async (ev: FormEvent) => {
     ev.preventDefault();
-    setTentativa((n) => n + 1);
     if (!usuario.trim() || !senha) {
-      setErro({ codigo: 'vazio', campo: usuario.trim() ? 'senha' : 'usuario' });
+      setErro({ codigo: 'vazio', lugar: usuario.trim() ? 'senha' : 'usuario' });
       return;
     }
     setEnviando(true);
     setErro(null);
     try {
       await entrar(usuario.trim(), senha);
-      entrou();
+      const ms = reduzido() ? 0 : ENTRADA_MS[v.entrada];
+      if (!ms) return entrou();
+      setEntrando(true);
+      fim.current = setTimeout(entrou, ms);
     } catch (e) {
       const c = e instanceof ErroApi ? e.codigo : '';
-      setErro({
-        codigo: c === 'invalid_credentials' || c === 'too_many_attempts' ? c : 'rede',
-        campo: 'senha',
-      });
+      setErro(
+        c === 'invalid_credentials'
+          ? { codigo: c, lugar: 'senha' }
+          : { codigo: c === 'too_many_attempts' ? c : 'rede', lugar: 'geral' },
+      );
     } finally {
       setEnviando(false);
     }
   };
 
-  const msg = erro && TEXTOS[v.texto][erro.codigo];
-  const noCampo = v.erro === 'campo' || v.erro === 'treme';
-  const erroEm = (c: 'usuario' | 'senha') =>
-    noCampo && erro?.campo === c ? (msg ?? undefined) : undefined;
-
-  const caixaErro: ReactNode =
-    msg && !noCampo ? (
-      v.erro === 'alerta' ? (
-        <div role="alert" className="login-erro">
-          <Alerta tom="erro" titulo={msg} />
-        </div>
-      ) : (
-        <p role="alert" className="login-erro login-erro--faixa">
-          <Icone nome="alert" tamanho={16} />
-          {msg}
-        </p>
-      )
-    ) : null;
-
-  const marca = (claro: boolean) =>
-    v.logo === 'icone' ? (
-      <IconeApp tamanho={claro ? 56 : 64} className={claro ? undefined : 'login-logo-contorno'} />
-    ) : v.logo === 'glifo' ? (
-      <span className="login-glifo" data-claro={claro ? '' : undefined}>
-        <Icone nome="chart" tamanho={claro ? 40 : 56} />
-      </span>
-    ) : null;
+  const noCampo = (l: 'usuario' | 'senha') => (erro?.lugar === l ? TEXTOS[erro.codigo] : undefined);
+  const geral = erro?.lugar === 'geral' && (
+    <p role="alert" className="login-erro login-erro--geral" data-onde={v.geral}>
+      <Icone nome="alert" tamanho={16} />
+      {TEXTOS[erro.codigo]}
+    </p>
+  );
 
   return (
     <main className="login login-host">
-      <div
-        className="login-v"
-        data-painel={v.painel}
-        data-logo={v.logo}
-        data-botao={v.botao}
-        data-topo={v.topo}
-        data-erro={v.erro}
-      >
+      <div className="login-v">
         <aside className="login-marca">
-          {v.painel === 'pattern' && <span className="login-padrao" aria-hidden="true" />}
-          {v.painel === 'cobrinha' && <Cobrinha posicao="atravessa" cor="#fff" />}
+          <Cobras movimento="deriva" />
           <div className="login-marca-txt">
-            {marca(v.painel === 'claro')}
+            <span className="login-glifo">
+              <Icone nome="chart" tamanho={56} />
+            </span>
             <p className="login-marca-nome">GEG Tracker</p>
             <p className="login-marca-frase">Tarefas, hábitos e objetivos do mês num lugar só.</p>
           </div>
         </aside>
 
         <div className="login-lado">
-          {v.topo === 'pattern' && (
-            <div className="login-faixa" aria-hidden="true">
-              <span className="login-padrao" />
-            </div>
-          )}
-          <form
-            key={v.erro === 'treme' && erro ? tentativa : undefined}
-            className="login-form"
-            data-treme={v.erro === 'treme' && erro ? '' : undefined}
-            onSubmit={enviar}
-            noValidate
-          >
-            {v.topo === 'cobrinha' && (
-              <span className="login-cobra">
-                <Cobrinha posicao="linha" />
-              </span>
-            )}
+          <form className="login-form" onSubmit={enviar} noValidate>
             <header className="login-cab">
               <span className="login-cab-logo">
-                <IconeApp tamanho={56} />
+                <IconeApp tamanho={48} />
               </span>
               <h1>
                 <span className="login-cab-nome">GEG Tracker</span>
@@ -174,6 +118,7 @@ export function Login({
               </h1>
               <p className="login-cab-frase">Entre para ver o seu dia.</p>
             </header>
+            {v.geral === 'topo' && geral}
             <div className="login-campos">
               <Campo
                 rotulo="Usuário"
@@ -182,8 +127,8 @@ export function Login({
                 autoComplete="username"
                 autoCapitalize="none"
                 autoFocus
-                erro={erroEm('usuario')}
-                className={erroEm('usuario') ? 'login-erro' : undefined}
+                erro={noCampo('usuario')}
+                className={noCampo('usuario') ? 'login-erro' : undefined}
               />
               <Campo
                 rotulo="Senha"
@@ -191,8 +136,8 @@ export function Login({
                 valor={senha}
                 aoMudar={setSenha}
                 autoComplete="current-password"
-                erro={erroEm('senha')}
-                className={erroEm('senha') ? 'login-erro' : undefined}
+                erro={noCampo('senha')}
+                className={noCampo('senha') ? 'login-erro' : undefined}
                 fim={
                   <button
                     type="button"
@@ -204,21 +149,34 @@ export function Login({
                   </button>
                 }
               />
-              {noCampo && msg && (
+              {erro && erro.lugar !== 'geral' && (
                 <p className="login-oculto" role="alert">
-                  {msg}
+                  {TEXTOS[erro.codigo]}
                 </p>
               )}
             </div>
-            {caixaErro}
+            {v.geral === 'faixa' && geral}
             <div className="login-acao">
-              <Botao type="submit" largo tamanho="grande" carregando={enviando}>
-                {enviando ? 'Entrando…' : 'Entrar'}
+              <Botao
+                type="submit"
+                largo
+                tamanho="grande"
+                carregando={enviando}
+                className="login-botao"
+              >
+                <Cobras className="login-botao-cobras" movimento="deriva" />
+                <span className="login-botao-txt">{enviando ? 'Entrando…' : 'Entrar'}</span>
               </Botao>
             </div>
+            {v.geral === 'abaixo' && geral}
           </form>
         </div>
       </div>
+      {entrando && (
+        <div className="login-entrada" data-tipo={v.entrada} aria-hidden="true">
+          <Cobras movimento="desenho" largura={v.entrada === 'cobre' ? 1.4 : 0.8} />
+        </div>
+      )}
     </main>
   );
 }

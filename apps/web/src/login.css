@@ -1,6 +1,7 @@
-/* Login, rodada 2: caixa refinada no celular, dividida no computador (a partir de 720 px do container). */
+/* Login: caixa no celular, dividida no computador (a partir de 720 px do container). */
 .login-host {
   container: login / inline-size;
+  position: relative;
   padding: 0;
   place-items: stretch;
 }
@@ -8,6 +9,42 @@
   display: grid;
   min-height: 100%;
   color: var(--geg-texto);
+}
+
+/* ---------------------------------------------------------------- cobrinhas (marca/cobras.tsx) */
+.cobras {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.cobras path {
+  transform-box: view-box;
+}
+.cobras[data-movimento='deriva'] path {
+  animation: cobra-deriva calc(19s + var(--i) * 6s) ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -5s);
+}
+@keyframes cobra-deriva {
+  from {
+    transform: translate(-28px, 10px);
+  }
+  to {
+    transform: translate(28px, -12px);
+  }
+}
+.cobras[data-movimento='desenho'] path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: cobra-desenho 620ms cubic-bezier(0.3, 0, 0.2, 1) forwards;
+  animation-delay: calc(var(--i) * 90ms);
+}
+@keyframes cobra-desenho {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 /* ---------------------------------------------------------------- painel da marca (só no computador) */
@@ -20,20 +57,8 @@
   color: #fff;
   background: linear-gradient(150deg, var(--geg-icone-inicio), var(--geg-icone-fim));
 }
-.login-v[data-painel='claro'] .login-marca {
-  background: var(--geg-primaria-suave);
-  color: var(--geg-sobre-primaria-suave);
-}
-.login-marca .geg-cobrinha {
+.login-marca .cobras {
   color: #fff;
-}
-.login-padrao {
-  position: absolute;
-  inset: 0;
-  /* Textura que emenda, no estilo do pattern do ícone (gerada; ver apps/web/android-icons/README.md). */
-  background: url('./marca/padrao.png') 0 0 / 1000px repeat;
-  opacity: 0.16;
-  pointer-events: none;
 }
 .login-marca-txt {
   position: relative;
@@ -41,16 +66,15 @@
   justify-items: start;
   gap: 10px;
 }
+.login-glifo {
+  display: grid;
+  color: #fff;
+}
 .login-marca-nome {
   margin: 10px 0 0;
   font-size: 32px;
   font-weight: 800;
   letter-spacing: -0.01em;
-}
-.login-v[data-logo='nome'] .login-marca-nome {
-  margin-top: 0;
-  font-size: 44px;
-  line-height: 1.05;
 }
 .login-marca-frase {
   margin: 0;
@@ -58,41 +82,32 @@
   max-width: 26ch;
   opacity: 0.92;
 }
-.login-logo-contorno {
-  box-shadow:
-    inset 0 0 0 1.5px rgb(255 255 255 / 0.45),
-    0 6px 18px rgb(0 0 0 / 0.18);
-}
-.login-glifo {
-  display: grid;
-  color: #fff;
-}
-.login-glifo[data-claro] {
-  color: var(--geg-primaria);
-}
 
 /* ---------------------------------------------------------------- formulário */
 .login-lado {
   position: relative;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: 32px 24px;
   box-sizing: border-box;
 }
 .login-form {
   position: relative;
   width: min(380px, 100%);
   display: grid;
-  gap: 18px;
+  gap: 20px;
 }
 .login-cab {
   display: grid;
   justify-items: center;
-  gap: 8px;
+  gap: 6px;
   text-align: center;
 }
+.login-cab-logo {
+  margin-bottom: 8px;
+}
 .login-cab h1 {
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -102,7 +117,7 @@
 }
 .login-cab-frase {
   margin: 0;
-  font-size: 14px;
+  font-size: 14.5px;
   color: var(--geg-texto-2);
 }
 .login-campos {
@@ -134,82 +149,103 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-.login-v[data-botao='campo'] .login-acao .geg-botao {
-  border-radius: var(--geg-raio-campo);
-}
 
-/* erros */
-.login-erro--faixa {
+/* erros sem campo */
+.login-erro--geral {
   margin: 0;
   display: flex;
   align-items: flex-start;
   gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--geg-erro);
+}
+.login-erro--geral svg {
+  flex: none;
+  margin-top: 1px;
+}
+.login-erro--geral:is([data-onde='faixa'], [data-onde='topo']) {
   padding: 10px 12px;
   border-radius: var(--geg-raio-campo);
   background: var(--geg-erro-suave);
   color: var(--geg-sobre-erro-suave);
-  font-size: 13.5px;
-  font-weight: 600;
 }
-.login-erro--faixa svg {
-  flex: none;
-  margin-top: 1px;
-}
-.login-form[data-treme] .login-campos {
-  animation: login-treme 360ms var(--geg-mov-curva-padrao, ease) 1;
-}
-@keyframes login-treme {
-  0%,
-  100% {
-    transform: none;
-  }
-  20%,
-  60% {
-    transform: translateX(-7px);
-  }
-  40%,
-  80% {
-    transform: translateX(7px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .login-form[data-treme] .login-campos {
-    animation: none;
-  }
+.login-erro--geral[data-onde='abaixo'] {
+  justify-content: center;
+  margin-top: -6px;
 }
 
-/* ---------------------------------------------------------------- identidade no celular */
-.login-cobra {
+/* botão: cobrinhas deslizando por dentro no hover */
+.login-botao {
   position: relative;
-  display: block;
-  height: 18px;
-  margin: -6px -8px -10px;
-}
-.login-faixa {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 132px;
   overflow: hidden;
-  background: linear-gradient(150deg, var(--geg-icone-inicio), var(--geg-icone-fim));
+  isolation: isolate;
 }
-.login-faixa .login-padrao {
-  opacity: 0.22;
+.login-botao-txt {
+  position: relative;
 }
-.login-v[data-topo='pattern'] .login-lado {
-  place-items: start center;
-  padding-top: 96px;
+.login-botao-cobras.cobras {
+  /* Como no painel do computador: o desenho inteiro na largura do botão, que mostra só a faixa do meio,
+     com os traços grossos e pouco contraste. */
+  inset: 50% 0 auto;
+  height: auto;
+  aspect-ratio: 412 / 212;
+  transform: translateY(-50%);
+  color: #fff;
+  opacity: 0;
+  transition: opacity var(--geg-mov-media, 240ms) ease;
 }
-.login-v[data-topo='pattern'] .login-cab-logo .geg-icone-app {
-  box-shadow:
-    0 0 0 4px var(--geg-superficie),
-    0 6px 18px rgb(0 0 0 / 0.18);
+.login-botao-cobras path {
+  animation-duration: calc(7s + var(--i) * 2s);
+  animation-play-state: paused;
+}
+.login-botao:hover .login-botao-cobras,
+.login-botao:focus-visible .login-botao-cobras {
+  opacity: 0.55;
+}
+.login-botao:hover .login-botao-cobras path,
+.login-botao:focus-visible .login-botao-cobras path {
+  animation-play-state: running;
 }
 
-/* ---------------------------------------------------------------- celular: caixa refinada */
-@container login (max-width: 719px) {
-  .login-lado {
-    place-items: start center;
-    padding-top: 64px;
+/* ---------------------------------------------------------------- animação de entrar */
+.login-entrada {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--geg-primaria);
+}
+.login-entrada::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--geg-superficie);
+  opacity: 0;
+  animation: entrada-fundo 380ms ease forwards;
+}
+/* desenha: os traços são riscados na tela e o fundo assenta */
+.login-entrada[data-tipo='desenha']::after {
+  animation-delay: 540ms;
+}
+/* cobre: os traços são riscados e engrossam até cobrir a tela de laranja; depois assenta */
+.login-entrada[data-tipo='cobre'] .cobras path {
+  animation:
+    cobra-desenho 420ms cubic-bezier(0.3, 0, 0.2, 1) forwards,
+    entrada-engrossa 520ms cubic-bezier(0.5, 0, 0.3, 1) 300ms forwards;
+}
+.login-entrada[data-tipo='cobre']::after {
+  animation-delay: 720ms;
+}
+@keyframes entrada-engrossa {
+  to {
+    stroke-width: 240;
+  }
+}
+@keyframes entrada-fundo {
+  to {
+    opacity: 1;
   }
 }
 
@@ -221,15 +257,9 @@
   .login-marca {
     display: grid;
   }
-  .login-faixa,
-  .login-cobra,
   .login-cab-logo,
   .login-cab-nome {
     display: none;
-  }
-  .login-v[data-topo='pattern'] .login-lado {
-    place-items: center;
-    padding-top: 24px;
   }
   .login-cab {
     justify-items: start;
@@ -237,5 +267,11 @@
   }
   .login-cab-entrar {
     display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cobras path {
+    animation: none !important;
   }
 }

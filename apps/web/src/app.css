@@ -181,3 +181,18 @@ body,
     margin-left: 4px;
   }
 }
+
+/* O app surge suave ao abrir (e depois da animação de entrar do login). */
+.app-raiz {
+  animation: app-surge 360ms ease-out;
+}
+@keyframes app-surge {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-raiz {
+    animation: none;
+  }
+}

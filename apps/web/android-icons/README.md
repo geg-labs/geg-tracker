@@ -9,6 +9,3 @@ O favicon e os ícones da web (`apps/web/public/icones/`) foram gerados do `play
 Atenção: em `ic_launcher_background.png` o pattern só cobre o quadrado central (de 72 a 360 px no xxxhdpi); as
 bordas ficam lisas. Em launchers que cortam pouco do ícone adaptativo, as bordas lisas podem aparecer.
 
-A textura do painel do login (`apps/web/src/marca/padrao.png`) é gerada no mesmo estilo do pattern do ícone
-(reação-difusão em labirinto), mas emenda lado a lado. O pattern do ícone é um recorte único, sem emenda, e
-ampliado para cobrir o painel ficava grande demais.
