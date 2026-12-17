@@ -1310,6 +1310,7 @@ export function App({
   sair,
   areas,
   comInicio,
+  mes,
   destinoInicial,
 }: {
   larg: Largura;
@@ -1324,6 +1325,8 @@ export function App({
   areas: ReactNode;
   /** Protótipo do Início (Hoje e Semana), em validação: por enquanto só nas demonstrações. */
   comInicio?: boolean;
+  /** Protótipo do Mês, em validação: só nas demonstrações. */
+  mes?: ReactNode;
   destinoInicial?: Destino;
 }) {
   const prefs = cfg.prefs as Prefs;
@@ -1371,6 +1374,7 @@ export function App({
       <Aparelho
         larg={larg}
         destinoInicial={destinoInicial}
+        mes={mes}
         inicio={
           comInicio
             ? (irTarefas) => (

@@ -1,0 +1,462 @@
+/* Mês, protótipo rodada 1. */
+.mes {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px 16px 32px;
+  box-sizing: border-box;
+  color: var(--geg-texto);
+}
+.moldura--desktop > .mes {
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 20px 28px 40px;
+}
+
+/* cabeçalho */
+.ms-cab {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+.ms-sobre {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--geg-texto-2);
+}
+.ms-titulo {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.ms-tempo {
+  display: grid;
+  gap: 5px;
+  min-width: 220px;
+}
+.mes[data-larg='celular'] .ms-tempo {
+  flex: 1 1 100%;
+}
+.ms-tempo-txt {
+  font-size: 13px;
+  color: var(--geg-texto-2);
+}
+.ms-tempo-txt b {
+  color: var(--geg-texto);
+}
+.ms-trilho {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--geg-trilho);
+  overflow: hidden;
+}
+.ms-trilho span {
+  display: block;
+  height: 100%;
+  background: var(--geg-contorno-forte);
+}
+.ms-resumo {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13.5px;
+  color: var(--geg-texto-2);
+}
+.ms-resumo b {
+  color: var(--geg-texto);
+}
+[data-s='abaixo'].ms-resumo span,
+.ms-resumo span[data-s='abaixo'],
+.ms-meta span[data-s='abaixo'] {
+  color: var(--geg-sobre-aviso-suave);
+  font-weight: 600;
+}
+
+/* corpo: no computador, objetivos + rascunho ao lado */
+.ms-corpo {
+  display: grid;
+  gap: 22px;
+  align-items: start;
+}
+.mes[data-larg='desktop'] .ms-corpo {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 28px;
+}
+.ms-sec {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.ms-sec-tit {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ms-sec-n {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--geg-texto-2);
+}
+.ms-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  font-size: 12.5px;
+  color: var(--geg-texto-2);
+}
+
+/* A · lista */
+.ms-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  border-top: 1px solid var(--geg-contorno);
+}
+.ms-obj {
+  border-bottom: 1px solid var(--geg-contorno);
+}
+.ms-obj-cab {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto 120px auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ms-obj-cab:focus-visible {
+  outline: 2px solid var(--geg-foco);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.mes[data-larg='celular'] .ms-obj-cab {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+.mes[data-larg='celular'] .ms-obj-cab .ms-barra {
+  grid-column: 2 / -1;
+  grid-row: 2;
+}
+.mes[data-larg='celular'] .ms-obj-cab .pr {
+  display: none;
+}
+.ms-obj-txt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ms-obj-tit {
+  font-size: 15px;
+  font-weight: 650;
+}
+.ms-obj-pct {
+  font-size: 15px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+  text-align: right;
+}
+.ms-obj-chev {
+  display: grid;
+  color: var(--geg-texto-2);
+  transition: transform var(--geg-mov-media) var(--geg-mov-curva-padrao);
+}
+.ms-obj[data-aberto] .ms-obj-chev {
+  transform: rotate(180deg);
+}
+.ms-barra {
+  position: relative;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--geg-trilho);
+}
+.ms-barra-v {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--geg-primaria);
+  transition: width var(--geg-mov-media) var(--geg-mov-curva-padrao);
+}
+.ms-barra[data-s='no-ritmo'] .ms-barra-v,
+.ms-barra[data-s='cumprido'] .ms-barra-v {
+  background: var(--geg-sucesso);
+}
+.ms-barra-m {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--geg-texto);
+  opacity: 0.55;
+}
+.ms-obj-corpo {
+  display: grid;
+  gap: 8px;
+  padding: 0 4px 14px 44px;
+}
+.mes[data-larg='celular'] .ms-obj-corpo {
+  padding-left: 4px;
+}
+.ms-motivo {
+  margin: 0;
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--geg-texto-2);
+}
+.ms-motivo--curto {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* itens */
+.ms-itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.ms-item {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.ms-item-ic {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--geg-neutro-tonal);
+  color: var(--geg-texto-2);
+}
+.ms-check {
+  width: 20px;
+  height: 20px;
+  margin: 2px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--geg-contorno-forte);
+  border-radius: 50%;
+  background: none;
+  color: var(--geg-sobre-primaria-suave);
+  cursor: pointer;
+}
+.ms-check[aria-checked='true'] {
+  border-color: transparent;
+  background: var(--geg-primaria-suave);
+}
+.ms-check:focus-visible {
+  outline: 2px solid var(--geg-foco);
+  outline-offset: 2px;
+}
+.ms-item-txt {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.ms-item-tit {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ms-item[data-feito] .ms-item-tit {
+  text-decoration: line-through;
+  color: var(--geg-texto-2);
+}
+.ms-meta span[data-s='no-ritmo'],
+.ms-meta span[data-s='cumprido'] {
+  color: var(--geg-sobre-sucesso-suave);
+}
+.ms-item-mini {
+  width: 56px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--geg-trilho);
+  overflow: hidden;
+}
+.ms-item-mini span {
+  display: block;
+  height: 100%;
+  background: var(--geg-primaria);
+}
+.ms-item[data-s='no-ritmo'] .ms-item-mini span,
+.ms-item[data-s='cumprido'] .ms-item-mini span {
+  background: var(--geg-sucesso);
+}
+.ms-item:not(:has(.ms-item-mini)) {
+  grid-template-columns: 24px minmax(0, 1fr);
+}
+
+/* B · cartões por área */
+.ms-areas {
+  display: grid;
+  gap: 18px;
+}
+.ms-area {
+  display: grid;
+  gap: 8px;
+}
+.ms-area-tit {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--geg-texto-2);
+}
+.ms-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.ms-cartao {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--geg-contorno);
+  border-radius: var(--geg-raio-cartao);
+  background: var(--geg-superficie);
+}
+.ms-cartao-cab {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.ms-cartao-cab .geg-anel {
+  color: var(--geg-primaria);
+}
+.ms-cartao[data-s='no-ritmo'] .geg-anel,
+.ms-cartao[data-s='cumprido'] .geg-anel {
+  color: var(--geg-sucesso);
+}
+.ms-cartao-tit {
+  display: grid;
+  gap: 4px;
+}
+.ms-cartao-tit h5 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ms-itens--cartao .ms-item {
+  min-height: 38px;
+}
+.ms-frase {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: var(--geg-sucesso-suave);
+  color: var(--geg-sobre-sucesso-suave);
+}
+.ms-frase svg {
+  flex: none;
+  margin-top: 1px;
+}
+.ms-frase[data-s='abaixo'] {
+  background: var(--geg-aviso-suave);
+  color: var(--geg-sobre-aviso-suave);
+}
+.ms-frase[data-s='cumprido'] {
+  background: var(--geg-primaria-suave);
+  color: var(--geg-sobre-primaria-suave);
+}
+.ms-estimativa {
+  opacity: 0.75;
+}
+
+/* rascunho do próximo mês */
+.ms-prox {
+  justify-items: start;
+}
+.mes[data-larg='desktop'] .ms-prox {
+  padding: 14px;
+  border-radius: var(--geg-raio-cartao);
+  background: var(--geg-neutro-tonal);
+}
+.ms-nota {
+  margin: -4px 0 0;
+  font-size: 12.5px;
+  color: var(--geg-texto-2);
+}
+.ms-rascunho {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+}
+.ms-rascunho li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+}
+.ms-r-txt {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.ms-r-tit {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ms-passos {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+
+/* registro rápido: o "+" acompanha o tamanho da linha */
+.ms-item .geg-botao-icone {
+  width: 32px;
+  height: 32px;
+}
+.mes[data-larg='celular'] .ms-item .geg-botao-icone {
+  width: 36px;
+  height: 36px;
+}
+.mes[data-larg='celular'] .ms-item-mini {
+  display: none;
+}
+.mes[data-larg='celular'] .ms-item {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+}
