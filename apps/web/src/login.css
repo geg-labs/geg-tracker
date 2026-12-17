@@ -1,0 +1,162 @@
+/* Login: versões em validação (rodada 1). A tela atual continua em app.css (.login, .login-caixa). */
+.login-host {
+  container: login / inline-size;
+  padding: 0;
+  place-items: stretch;
+}
+.login-v {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  color: var(--geg-texto);
+}
+.login-form {
+  width: min(380px, 100%);
+  display: grid;
+  gap: 18px;
+}
+.login-cab {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.login-cab h1 {
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.login-cab p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--geg-texto-2);
+}
+.login-campos {
+  display: grid;
+  gap: 14px;
+}
+.login-ver {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--geg-primaria-texto);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.login-ver:hover {
+  background: var(--geg-primaria-suave);
+}
+.login-ver:focus-visible {
+  outline: 2px solid var(--geg-foco);
+  outline-offset: 1px;
+}
+.login-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* A · caixa refinada: um cartão no centro */
+.login-v[data-v='caixa'] .login-form {
+  padding: 32px 28px 28px;
+  border: 1px solid var(--geg-contorno);
+  border-radius: var(--geg-raio-cartao);
+  background: var(--geg-superficie);
+}
+@container login (max-width: 480px) {
+  .login-v[data-v='caixa'] .login-form {
+    padding: 8px 0 0;
+    border: 0;
+    background: none;
+  }
+}
+
+/* B · dividida: marca à esquerda no computador; no topo no celular */
+.login-v[data-v='dividida'] {
+  padding: 0;
+  place-items: stretch;
+  grid-template-rows: auto 1fr;
+}
+.login-marca {
+  display: grid;
+  align-content: end;
+  gap: 8px;
+  padding: 28px 24px 22px;
+  background: var(--geg-primaria-suave);
+  color: var(--geg-sobre-primaria-suave);
+}
+.login-marca-nome {
+  margin: 8px 0 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+.login-marca-frase {
+  margin: 0;
+  font-size: 15px;
+  max-width: 28ch;
+}
+.login-v[data-v='dividida'] .login-form {
+  align-self: start;
+  justify-self: center;
+  padding: 28px 24px;
+  box-sizing: border-box;
+}
+.login-cab--form {
+  justify-items: start;
+  text-align: left;
+}
+@container login (min-width: 720px) {
+  .login-v[data-v='dividida'] {
+    grid-template-rows: none;
+    grid-template-columns: minmax(280px, 42%) 1fr;
+  }
+  .login-marca {
+    padding: 48px;
+    align-content: center;
+  }
+  .login-marca-nome {
+    font-size: 30px;
+  }
+  .login-marca-frase {
+    font-size: 17px;
+  }
+  .login-v[data-v='dividida'] .login-form {
+    align-self: center;
+  }
+}
+
+/* C · mínima: ícone, campos e o botão; no celular o botão fica preso embaixo */
+.login-v[data-v='minima'] .login-form {
+  gap: 22px;
+}
+@container login (max-width: 480px) {
+  .login-v[data-v='minima'] {
+    place-items: stretch;
+    padding: 0;
+  }
+  .login-v[data-v='minima'] .login-form {
+    width: 100%;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 20px 0;
+    box-sizing: border-box;
+  }
+  .login-v[data-v='minima'] .login-acao {
+    margin-top: auto;
+    position: sticky;
+    bottom: 0;
+    margin-inline: -20px;
+    padding: 12px 20px 20px;
+    background: var(--geg-superficie);
+    border-top: 1px solid var(--geg-contorno);
+  }
+}

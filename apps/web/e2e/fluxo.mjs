@@ -72,11 +72,11 @@ await p.goto(URL);
 
 passo('login: senha errada mostra o erro; a certa entra');
 await p.getByLabel('Usuário').fill(USUARIO);
-await p.getByLabel('Senha').fill('senha-errada-de-proposito');
+await p.getByLabel('Senha', { exact: true }).fill('senha-errada-de-proposito');
 await p.getByRole('button', { name: 'Entrar' }).click();
 await p.locator('.login-erro').waitFor();
 assert.match(await p.locator('.login-erro').textContent(), /não conferem/);
-await p.getByLabel('Senha').fill(SENHA);
+await p.getByLabel('Senha', { exact: true }).fill(SENHA);
 await p.getByRole('button', { name: 'Entrar' }).click();
 await p.getByRole('button', { name: 'Configurações' }).waitFor();
 
