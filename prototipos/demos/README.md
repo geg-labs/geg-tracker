@@ -13,7 +13,7 @@ marcada como "em aberto".
 | `recorrencia/` | Tela Tarefas com séries que repetem e o editor Repetir (aprovado na rodada 4) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
 | `inicio/` | Início (Hoje e Semana), rodada 1 com alternativas de hierarquia e de próximos prazos | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
 | `mes/` | Mês (objetivos, ritmo, fechamento pendente, rascunho do próximo mês), rodada 1 com A · lista × B · cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
-| `login/` | Login: atual × A caixa refinada × B dividida × C mínima, com envio simulado e erros | (ver PROMPT_CODEX) |
+| `login/` | Login: atual × A caixa refinada × B dividida × C mínima, com envio simulado e erros | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
 
 ## Como construir
 

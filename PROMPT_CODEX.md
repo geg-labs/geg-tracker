@@ -51,26 +51,32 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 **Feito e no branch** (`claude/sharp-lovelace-8e0ih2`, fora da `main`):
 
 - Tela Tarefas aprovada e no app web (etapa 3), com login, áreas e preferências.
-- **Recorrência completa**: domínio (DOMAIN §3, E18–E25), tela (linhas das vezes, Pular, atrasadas, título com
-  {Mês}/{Data}/{Ano}/{Semana}, término por data ou número de vezes), editor Repetir aprovado (rodada 4, lista
-  de ajustes; TAREFAS §8 item 10), API (ADR 24: `tasks.recurrence` + `task_occurrences`, rotas
-  `PUT/DELETE /tasks/:id/occurrences/:day` e `POST /tasks/occurrences/batch`), sincronização no app e e2e.
+- **Recorrência completa**: domínio (DOMAIN §3, E18–E25), tela, editor Repetir aprovado (TAREFAS §8 item 10),
+  API (ADR 24), sincronização no app e e2e.
 - Calendário do app (`CampoData`) no lugar do seletor de data nativo; ícone próprio de repetir.
-- **Protótipo do Início, rodada 1** (`apps/web/src/tela/inicio/`, demo em `prototipos/demos/inicio/`,
-  página <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8>): Hoje com grupos sem duplicação, placar,
-  sugestões e Replanejar; Semana com faixa de dias, foco, prazos e colunas no computador. Só aparece nas
-  demonstrações (`comInicio`); no app real o Início segue "Em breve" até a aprovação.
+- Protótipos em validação, cada um com as versões lado a lado (regra: escolha visual vira versões, não pergunta):
+
+| Página | Código | Escolhas abertas | Link |
+|---|---|---|---|
+| Tarefas (recorrência) | `apps/web/src/tela` | — (aprovada) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
+| Início (Hoje e Semana) | `tela/inicio/` (regras em `grupos.ts`) | Q1 hierarquia A ícone × B fundo; Q2 prazos depois × pílulas; Q4 atrasada sem plano no placar (fora × conta); Q5 foco +2 × +4 | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
+| Mês (objetivos e ritmo) | `tela/mes/` (modelo e ritmo em `ritmo.ts`, sobre `pace`) | A lista × B cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
+| Login | `src/Login.tsx` + `login.css` | atual × A caixa × B dividida × C mínima | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
+
+Início e Mês só aparecem nas demonstrações (`comInicio`, `mes`); o login real segue na versão "atual" até a
+escolha. O e2e usa os mesmos rótulos em todas as versões do login.
 
 **Decisões que esperam o usuário**:
 
-1. Merge do branch na `main` (= deploy). A recorrência já está ligada à API, então o bloqueio que existia saiu.
-2. Início: hierarquia do Hoje (A ícone e peso × B fundo discreto) e próximos prazos (depois do dia × pílulas no
-   topo); demais questões em PROPOSTA_PLANEJAMENTO §8.
+1. Merge do branch na `main` (= deploy).
+2. As escolhas da tabela acima.
 
 **Próximos passos, em ordem**:
 
-1. Depois da escolha do Início: apagar a alternativa descartada, levar as regras de `inicio/grupos.ts` para
-   `packages/domain` (com exemplos no DOMAIN.md), ligar o Início no app real (tirar `comInicio`) e e2e.
-2. Protótipo do **Mês** (objetivos, ritmo, rascunho do próximo mês), rodada 1 com alternativas.
-3. **Refinar a tela de login** (pendência do ROADMAP etapa 3), em alternativas.
-4. Subáreas na interface (ROADMAP etapa 3).
+1. Para cada escolha feita: apagar as versões descartadas e registrar a decisão no documento da tela.
+2. Início: levar as regras de `inicio/grupos.ts` para `packages/domain` (exemplos no DOMAIN.md), ligar no app
+   real (tirar `comInicio`) e e2e.
+3. Mês: depende da etapa 5 (objetivos na API: schema, rotas, domínio já existe); o modelo de `ritmo.ts` vira o
+   DTO real, e a regra "situação = pior item com previsão" vai para o domínio com exemplo.
+4. Login: aplicar a versão escolhida como única.
+5. Subáreas na interface (ROADMAP etapa 3).
