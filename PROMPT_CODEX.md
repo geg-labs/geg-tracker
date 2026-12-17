@@ -64,7 +64,9 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 | Mês (objetivos e ritmo) | `tela/mes/` (modelo e ritmo em `ritmo.ts`, sobre `pace`) | A lista × B cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | Login (no ar) | `src/Login.tsx` + `login.css` + `marca/cobras.tsx` | só o lugar dos erros sem campo: N1 faixa (padrão) × N2 sob o botão × N3 topo | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
 
-Início e Mês só aparecem nas demonstrações (`comInicio`, `mes`). O login está decidido (rodadas 1–3, ROADMAP
+Início e Mês estão no app real como **provisórios** (pedido do usuário, 2026-12-17): o Início com as tarefas
+reais (versões padrão de Q1–Q5); o Mês com dados de exemplo (`tela/mes/exemplo.ts`) e um aviso, até os objetivos
+chegarem à API (etapa 5). O login está decidido (rodadas 1–3, ROADMAP
 etapa 3) e no ar; o e2e usa os mesmos rótulos em todas as versões dos erros.
 
 **Decisões que esperam o usuário**:

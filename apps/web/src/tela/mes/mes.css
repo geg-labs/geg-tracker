@@ -460,3 +460,8 @@
 .mes[data-larg='celular'] .ms-item {
   grid-template-columns: 24px minmax(0, 1fr) auto;
 }
+
+/* aviso de tela provisória (app real, dados de exemplo) */
+.ms-exemplo {
+  margin-block: 12px 0;
+}

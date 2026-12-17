@@ -36,6 +36,8 @@ export interface PropsMes {
   proximo: Objetivo[];
   /** Fechamento do mês anterior ainda não feito. */
   fechamento?: { mes: string; objetivos: number; diasRestantes: number };
+  /** Aviso no topo (no app: "dados de exemplo", até os objetivos chegarem à API). */
+  aviso?: ReactNode;
 }
 
 const MESES_LONGOS = [
@@ -65,7 +67,7 @@ const ICONE_TIPO: Record<ItemObjetivo['tipo'], NomeIcone> = {
 };
 
 /* ------------------------------------------------------------------ tela */
-export function Mes({ larg, objetivos, proximo, fechamento }: PropsMes) {
+export function Mes({ larg, objetivos, proximo, fechamento, aviso }: PropsMes) {
   const j = janelaMes();
   const jProx = janelaMes(1);
   const [objs, setObjs] = useState(objetivos);
@@ -114,6 +116,7 @@ export function Mes({ larg, objetivos, proximo, fechamento }: PropsMes) {
           </span>
         </div>
       </header>
+      {aviso}
 
       <p className="ms-resumo">
         <b>{objs.length} objetivos</b>

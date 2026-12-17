@@ -1323,9 +1323,9 @@ export function App({
   sair: () => void;
   /** Gestão das áreas, mostrada nas Configurações. */
   areas: ReactNode;
-  /** Protótipo do Início (Hoje e Semana), em validação: por enquanto só nas demonstrações. */
+  /** Início (Hoje e Semana), provisório: as escolhas da rodada seguem em validação na demonstração. */
   comInicio?: boolean;
-  /** Protótipo do Mês, em validação: só nas demonstrações. */
+  /** Mês, provisório (no app, com dados de exemplo até os objetivos chegarem à API). */
   mes?: ReactNode;
   destinoInicial?: Destino;
 }) {

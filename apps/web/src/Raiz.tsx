@@ -4,7 +4,7 @@
  */
 import { logicalDay } from '@geg/domain';
 import type { CategoryDto, UserPreferences } from '@geg/schemas';
-import { GegProvider, Vazio } from '@geg-labs/react';
+import { Alerta, GegProvider, Vazio } from '@geg-labs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { GrupoAreas } from './Areas';
 import { Login } from './Login';
@@ -13,6 +13,8 @@ import { api, ErroApi, quandoSair } from './dados/api';
 import { configDe, patchPreferencias, principaisDe } from './dados/preferencias';
 import { Sincronizador } from './dados/sincronizar';
 import { App, type Largura } from './tela/App';
+import { Mes } from './tela/mes/mes';
+import { OBJETIVOS_EXEMPLO, PROXIMO_EXEMPLO } from './tela/mes/exemplo';
 import type { Config } from './tela/configuracoes';
 import { definirAreas, type Tarefa } from './tela/dados';
 import perfil from './tela/perfil.json';
@@ -196,6 +198,24 @@ export function Raiz() {
           mudarPrincipais={setPrincipais}
           sair={() => void sair()}
           areas={<GrupoAreas areas={areas} mudou={carregarAreas} />}
+          comInicio
+          mes={
+            <Mes
+              larg={larg}
+              objetivos={OBJETIVOS_EXEMPLO}
+              proximo={PROXIMO_EXEMPLO}
+              aviso={
+                <Alerta
+                  tom="info"
+                  titulo="Tela provisória, com dados de exemplo"
+                  className="ms-exemplo"
+                >
+                  Os objetivos do mês ainda não são salvos na conta. O que você marcar aqui some ao
+                  recarregar.
+                </Alerta>
+              }
+            />
+          }
         />
       )}
       {aviso && (
