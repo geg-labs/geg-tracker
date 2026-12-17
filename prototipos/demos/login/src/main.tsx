@@ -46,22 +46,12 @@ const EIXOS: { eixo: Eixo; rotulo: string; opcoes: { valor: string; rotulo: stri
       { valor: 'topo', rotulo: 'N3 · No topo do formulário' },
     ],
   },
-  {
-    eixo: 'entrada',
-    rotulo: 'Ao entrar',
-    opcoes: [
-      { valor: 'desenha', rotulo: 'A1 · Cobrinhas riscadas' },
-      { valor: 'cobre', rotulo: 'A2 · Cobrinhas cobrem a tela' },
-      { valor: 'nenhuma', rotulo: 'A3 · Sem animação' },
-    ],
-  },
 ];
 
 function Pagina() {
   const [tema, setTema] = useState<'claro' | 'escuro'>('claro');
   const [v, setV] = useState<VarianteLogin>({
     geral: 'faixa',
-    entrada: 'desenha',
   });
   const [erro, setErro] = useState('');
   definirVarianteLogin(v);
@@ -70,11 +60,12 @@ function Pagina() {
     <GegProvider perfil={PERFIL} tema={tema} className="pagina">
       <header className="topo">
         <p className="sobre">GEG Tracker · tela de login · rodada 3</p>
-        <h1>Login: cobrinha, entrada e erros</h1>
+        <h1>Login: erros sem campo</h1>
         <p>
           Já decidido: caixa no celular, dividida no computador, painel com a cobrinha (agora deslizando devagar) e
-          só o glifo, botão pílula, erro de campo no próprio campo, texto direto. Preencha e toque em Entrar: com
-          “Entra” você vê a animação de entrar; com os outros resultados, onde fica cada erro.
+          só o glifo, botão pílula, erro de campo no próprio campo, texto direto, celular centralizado, cobrinhas no
+          botão e a entrada A2. Preencha e toque em Entrar: com “Entra” você vê a entrada; com os outros resultados,
+          onde fica cada erro.
         </p>
       </header>
       <div className="controles">
@@ -113,8 +104,8 @@ function Pagina() {
           <h2>O que dá para comparar</h2>
           <ul>
             <li><b>Erros</b> · usuário ou senha incorretos e campo vazio continuam no campo. “Muitas tentativas” e “Sem conexão” não dependem do que foi digitado: ficam no formulário, sempre no mesmo lugar. N1 numa faixa acima do botão, N2 numa linha sob o botão, N3 no topo, antes dos campos.</li>
-            <li><b>Ao entrar</b> · A1: três cobrinhas são riscadas na tela e o fundo assenta antes do app surgir. A2: as cobrinhas engrossam até cobrir a tela de laranja e então assentam. A3: sem animação. Em todas, o app surge com um esmaecer curto; quem pediu menos movimento no sistema não vê animação.</li>
-            <li><b>Decidido na rodada 3</b> · celular centralizado (por enquanto); no hover (ou com o foco do teclado) as cobrinhas grossas do painel aparecem por dentro do botão, discretas, e deslizam.</li>
+            <li><b>Decidido: A2</b> · ao entrar, as cobrinhas são riscadas e engrossam até cobrir a tela de laranja; depois o fundo assenta e o app surge com um esmaecer curto. Quem pediu menos movimento no sistema não vê animação.</li>
+            <li><b>Decidido na rodada 3</b> · celular centralizado (por enquanto); no hover (ou com o foco do teclado) as cobrinhas grossas do painel aparecem por dentro do botão, discretas, e deslizam; a cada clique elas dão uma mexidinha.</li>
             <li><b>Painel do computador</b> · a cobrinha agora desliza devagar (cada traço num ritmo, de 19 a 31 s).</li>
           </ul>
         </div>

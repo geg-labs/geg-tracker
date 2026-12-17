@@ -654,6 +654,9 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   `tracosCobrinha` e dois movimentos, `deriva` (cada traço desliza num ritmo de 19 a 31 s) e `desenho` (riscados
   por `stroke-dashoffset`, com `pathLength=1`); no botão, o desenho inteiro na largura dele (só a faixa do meio
   aparece), com pouco contraste. Sem movimento quando o sistema pede menos movimento.
+- **Entrada escolhida** (rodada 3, A2 "cobre"): os traços são riscados e engrossam (`stroke-width` até 240)
+  até cobrir a tela com a cor da marca; depois o fundo assenta e o app surge. No clique do botão, as cobrinhas de
+  dentro dão uma mexidinha.
 - **Proposta**: `Cobrinha` com `movimento?: 'deriva' | 'desenho'` ; perfil de movimento decide a velocidade.
 
 ## Histórico
@@ -682,3 +685,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-16 | App web, primeira entrega: proposta 43 (barra de ações que encolhe para ícones). |
 | 2026-12-17 | Recorrência (editor Repetir, rodada 4): proposta 44 (janela, calendário próprio, lista de ajustes, ícone de repetir). |
 | 2026-12-17 | Login (rodadas 2–3): proposta 45 (cobrinha em movimento, desenho na entrada, cobrinha no botão). |
+| 2026-12-17 | Login decidido: entrada A2 (cobrinhas engrossam até cobrir a tela) registrada na proposta 45. |

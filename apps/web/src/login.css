@@ -244,21 +244,15 @@
   inset: 0;
   background: var(--geg-superficie);
   opacity: 0;
-  animation: entrada-fundo 380ms ease forwards;
-}
-/* desenha: os traços são riscados na tela e o fundo assenta */
-.login-entrada[data-tipo='desenha']::after {
-  animation-delay: 540ms;
+  animation: entrada-fundo 380ms ease 720ms forwards;
 }
 /* cobre: os traços são riscados e engrossam até cobrir a tela de laranja; depois assenta */
-.login-entrada[data-tipo='cobre'] .cobras path {
+.login-entrada .cobras path {
   animation:
     cobra-desenho 420ms cubic-bezier(0.3, 0, 0.2, 1) forwards,
     entrada-engrossa 520ms cubic-bezier(0.5, 0, 0.3, 1) 300ms forwards;
 }
-.login-entrada[data-tipo='cobre']::after {
-  animation-delay: 720ms;
-}
+
 @keyframes entrada-engrossa {
   to {
     stroke-width: 240;

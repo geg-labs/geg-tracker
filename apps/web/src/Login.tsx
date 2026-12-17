@@ -2,9 +2,9 @@
  *
  * Decidido com o usuário (rodadas 1–2): caixa no celular e dividida no computador; painel com a cobrinha
  * (agora deslizando devagar) e só o glifo; botão pílula do DS; erro de campo no próprio campo; texto direto.
- * Rodada 3, em aberto (`definirVarianteLogin`, demo em prototipos/demos/login): onde ficam os erros que não
- * são de um campo, e a animação de entrar. Celular centralizado e cobrinhas
- * dentro do botão no hover também decididos (rodada 3). Os rótulos dos campos, o
+ * Rodada 3, decidido: celular centralizado; cobrinhas dentro do botão (hover discreto e mexidinha no clique);
+ * ao entrar, as cobrinhas engrossam até cobrir a tela (A2). Em aberto (`definirVarianteLogin`, demo em
+ * prototipos/demos/login): onde ficam os erros que não são de um campo. Os rótulos dos campos, o
  * botão "Entrar" e a classe `login-erro` valem em todas, para o e2e. */
 import { Botao, Campo, Icone, IconeApp } from '@geg-labs/react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -15,12 +15,9 @@ import './login.css';
 export interface VarianteLogin {
   /** Erros sem campo (muitas tentativas, sem conexão): faixa acima do botão, linha sob o botão, ou no topo. */
   geral: 'faixa' | 'abaixo' | 'topo';
-  /** Ao entrar: cobrinhas traçadas na tela, cobrinhas que engrossam até cobrir, ou sem animação. */
-  entrada: 'desenha' | 'cobre' | 'nenhuma';
 }
 let VARIANTE: VarianteLogin = {
   geral: 'faixa',
-  entrada: 'desenha',
 };
 export const definirVarianteLogin = (v: VarianteLogin) => {
   VARIANTE = v;
@@ -36,7 +33,8 @@ const TEXTOS: Record<CodigoErro, string> = {
 /** Onde o erro aparece: num campo (vazio, credenciais) ou no formulário (os que não dependem do que foi digitado). */
 type Lugar = 'usuario' | 'senha' | 'geral';
 
-const ENTRADA_MS = { desenha: 950, cobre: 1000, nenhuma: 0 } as const;
+/** Duração da entrada: as cobrinhas engrossam até cobrir a tela e o fundo assenta. */
+const ENTRADA_MS = 1000;
 const reduzido = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -71,7 +69,7 @@ export function Login({
     setErro(null);
     try {
       await entrar(usuario.trim(), senha);
-      const ms = reduzido() ? 0 : ENTRADA_MS[v.entrada];
+      const ms = reduzido() ? 0 : ENTRADA_MS;
       if (!ms) return entrou();
       setEntrando(true);
       fim.current = setTimeout(entrou, ms);
@@ -180,8 +178,8 @@ export function Login({
         </div>
       </div>
       {entrando && (
-        <div className="login-entrada" data-tipo={v.entrada} aria-hidden="true">
-          <Cobras movimento="desenho" largura={v.entrada === 'cobre' ? 1.4 : 0.8} />
+        <div className="login-entrada" aria-hidden="true">
+          <Cobras movimento="desenho" largura={1.4} />
         </div>
       )}
     </main>

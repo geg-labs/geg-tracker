@@ -38,8 +38,8 @@ const { chromium } = require('playwright');
   await cel().screenshot({ path: `${out}/campo_senha.png` });
   // entrada: quadros da animação
   await marcar('Entra');
-  for (const a of ['A1 · Cobrinhas riscadas', 'A2 · Cobrinhas cobrem a tela']) {
-    await marcar(a); await enviar(desk());
+  for (const a of ['A2']) {
+    await enviar(desk());
     await p.waitForTimeout(900 + 260);
     for (const [k, ms] of [[1, 0], [2, 280], [3, 280], [4, 300]]) {
       if (ms) await p.waitForTimeout(ms);

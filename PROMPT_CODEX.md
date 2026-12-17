@@ -48,7 +48,8 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 
 ## Onde paramos (2026-12-17, fim da sessão)
 
-**Feito e no branch** (`claude/sharp-lovelace-8e0ih2`, fora da `main`):
+**Feito** (branch `claude/sharp-lovelace-8e0ih2`; a `main` recebe o branch a cada etapa aprovada e faz o deploy em
+<https://geg-tracker.gabrielescorelguerra.workers.dev>, usuário do site: Tourinho):
 
 - Tela Tarefas aprovada e no app web (etapa 3), com login, áreas e preferências.
 - **Recorrência completa**: domínio (DOMAIN §3, E18–E25), tela, editor Repetir aprovado (TAREFAS §8 item 10),
@@ -61,15 +62,14 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 | Tarefas (recorrência) | `apps/web/src/tela` | — (aprovada) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
 | Início (Hoje e Semana) | `tela/inicio/` (regras em `grupos.ts`) | Q1 hierarquia A ícone × B fundo; Q2 prazos depois × pílulas; Q4 atrasada sem plano no placar (fora × conta); Q5 foco +2 × +4 | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
 | Mês (objetivos e ritmo) | `tela/mes/` (modelo e ritmo em `ritmo.ts`, sobre `pace`) | A lista × B cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
-| Login | `src/Login.tsx` + `login.css` | atual × A caixa × B dividida × C mínima | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
+| Login (no ar) | `src/Login.tsx` + `login.css` + `marca/cobras.tsx` | só o lugar dos erros sem campo: N1 faixa (padrão) × N2 sob o botão × N3 topo | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
 
-Início e Mês só aparecem nas demonstrações (`comInicio`, `mes`); o login real segue na versão "atual" até a
-escolha. O e2e usa os mesmos rótulos em todas as versões do login.
+Início e Mês só aparecem nas demonstrações (`comInicio`, `mes`). O login está decidido (rodadas 1–3, ROADMAP
+etapa 3) e no ar; o e2e usa os mesmos rótulos em todas as versões dos erros.
 
 **Decisões que esperam o usuário**:
 
-1. Merge do branch na `main` (= deploy).
-2. As escolhas da tabela acima.
+1. As escolhas da tabela acima (ordem combinada: login → Mês → Hábitos).
 
 **Próximos passos, em ordem**:
 
@@ -78,5 +78,5 @@ escolha. O e2e usa os mesmos rótulos em todas as versões do login.
    real (tirar `comInicio`) e e2e.
 3. Mês: depende da etapa 5 (objetivos na API: schema, rotas, domínio já existe); o modelo de `ritmo.ts` vira o
    DTO real, e a regra "situação = pior item com previsão" vai para o domínio com exemplo.
-4. Login: aplicar a versão escolhida como única.
+4. Mês, rodada 2 (A lista × B cartões, refinadas), depois Hábitos.
 5. Subáreas na interface (ROADMAP etapa 3).
