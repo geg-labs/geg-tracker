@@ -60,9 +60,17 @@ const TITULOS: Record<IdGrupo, string> = {
  * Fechadas hoje continuam no grupo (riscadas), para o placar fazer sentido; fechadas antes somem.
  *
  * Placar (§3.2): contadas = prazo hoje ∪ planejadas hoje (cada uma uma vez; a atrasada planejada hoje conta).
+ * Com `atrasadasContam` (questão 4), as atrasadas abertas não planejadas para hoje também contam.
  * feitas = contadas concluídas. extras = concluídas hoje fora das contadas. Hábitos entram na etapa 4.
  */
-export function montarHoje(linhas: Tarefa[]): Hoje {
+export interface RegrasHoje {
+  /** Questão 4 (em aberto): a atrasada que não foi planejada para hoje também entra no placar? */
+  atrasadasContam?: boolean;
+  /** Questão 5 (em aberto): quanto o foco da semana soma na sugestão (proposta: 2). */
+  pesoFoco?: number;
+}
+
+export function montarHoje(linhas: Tarefa[], regras: RegrasHoje = {}): Hoje {
   const itens = achatar(linhas);
   const vistos = new Set<string>();
   const grupo = (id: IdGrupo, regra: (t: Tarefa) => boolean): Grupo => {
@@ -84,7 +92,11 @@ export function montarHoje(linhas: Tarefa[]): Hoje {
   });
   anteriores.forEach(({ t }) => vistos.add(t.id));
 
-  const contadas = itens.filter(({ t }) => t.prazo === 0 || diaPlano(t) === 0);
+  const atrasada = (t: Tarefa) => t.prazo != null && t.prazo < 0 && aberta(t);
+  const contadas = itens.filter(
+    ({ t }) =>
+      t.prazo === 0 || diaPlano(t) === 0 || (regras.atrasadasContam === true && atrasada(t)),
+  );
   const idsContadas = new Set(contadas.map(({ t }) => t.id));
   const placar = {
     feitas: contadas.filter(({ t }) => statusDe(t) === 'done').length,
@@ -105,7 +117,7 @@ export function montarHoje(linhas: Tarefa[]): Hoje {
     );
   });
   const sugestoes = candidatas
-    .map((i) => ({ ...i, ...pontuar(i.t) }))
+    .map((i) => ({ ...i, ...pontuar(i.t, regras.pesoFoco) }))
     .sort((a, b) => b.pontos - a.pontos || (b.t.criada ?? 0) - (a.t.criada ?? 0));
   return { grupos, anteriores, sugestoes, placar };
 }
@@ -126,10 +138,10 @@ const NOME_PRIO = ['máxima', 'muito alta', 'alta', 'média', 'baixa'];
  *   peso(prioridade) × 2, com peso = 4 − nível (0 → 4 … 4 → 0; sem prioridade → 0)
  * + (prazo em ≤ 14 dias ? (14 − dias) / 2 : 0)
  * + min(dias desde a criação / 14, 3)
- * + (no foco da semana ? 2 : 0)
+ * + (no foco da semana ? pesoFoco : 0), pesoFoco = 2 na proposta (questão 5 compara com 4)
  * Ex.: prioridade 1 (muito alta), criada há 45 dias, no foco, sem prazo → 3×2 + 3 + 2 = 11.
  */
-export function pontuar(t: Tarefa): { pontos: number; motivo: string } {
+export function pontuar(t: Tarefa, pesoFoco = 2): { pontos: number; motivo: string } {
   const f: { v: number; txt: string }[] = [];
   if (t.prio != null && t.prio < 4)
     f.push({ v: (4 - t.prio) * 2, txt: `prioridade ${NOME_PRIO[t.prio]}` });
@@ -143,7 +155,7 @@ export function pontuar(t: Tarefa): { pontos: number; motivo: string } {
       txt: `parada há ${sem} ${sem === 1 ? 'semana' : 'semanas'}`,
     });
   }
-  if (semanaPlano(t) === 0) f.push({ v: 2, txt: 'no foco da semana' });
+  if (semanaPlano(t) === 0) f.push({ v: pesoFoco, txt: 'no foco da semana' });
   const pontos = f.reduce((s, x) => s + x.v, 0) + (idade < 7 ? idade / 14 : 0);
   const motivo = [...f]
     .sort((a, b) => b.v - a.v)

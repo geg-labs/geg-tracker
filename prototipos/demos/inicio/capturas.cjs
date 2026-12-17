@@ -28,6 +28,18 @@ const { chromium } = require('playwright');
     await cel.screenshot({ path: `${out}/semana_${tema}_c.png` });
     await cel.getByRole('radio', { name: 'Hoje', exact: true }).click();
   }
+  // Questões 4 e 5: o placar e as sugestões com as duas leituras.
+  await cel.locator('.in-lista--sug').scrollIntoViewIfNeeded();
+  await cel.screenshot({ path: `${out}/hoje_sug_c.png` });
+  for (const [q, rot] of [['q4', 'Conta'], ['q5', '+4']]) {
+    await p.getByRole('radio', { name: rot, exact: true }).click();
+    await p.waitForTimeout(200);
+    if (q === 'q5') await cel.locator('.in-lista--sug').scrollIntoViewIfNeeded();
+    await p.waitForTimeout(100);
+    await cel.screenshot({ path: `${out}/hoje_${q}_c.png` });
+  }
+  await p.getByRole('radio', { name: 'Fica fora (proposta)' }).click();
+  await p.getByRole('radio', { name: '+2 (proposta)' }).click();
   await p.getByRole('radio', { name: 'Prazos em pílulas no topo' }).click();
   await p.waitForTimeout(200);
   await cel.screenshot({ path: `${out}/hoje_pilulas_c.png` });

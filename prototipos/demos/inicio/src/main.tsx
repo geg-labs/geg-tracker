@@ -76,6 +76,7 @@ const TAREFAS: Tarefa[] = [
   T('Escolher fornecedor das flores', 'pessoas', 0, { prazo: 0, plano: { dia: 0 } }),
   T('Mandar proposta para o cliente', 'carreira', 1, { prazo: 0 }),
   T('Revisar gastos fixos e cortar assinaturas', 'financas', 1, { prazo: -2, plano: { dia: 0 } }),
+  T('Enviar nota fiscal de novembro', 'financas', 2, { prazo: -1 }),
   T('Revisar PR do módulo de pagamentos', 'carreira', 2, { plano: { dia: 0 }, tempo: { n: 40, un: 'min' } }),
   T('Reservar restaurante do aniversário', 'pessoas', 3, { plano: { dia: 0 }, status: 'done', fechada: 0 }),
   T('Ligar para a vó', 'pessoas', null, { plano: { dia: 0 } }),
@@ -154,6 +155,24 @@ function Pagina() {
           ]}
         />
         <Segmentado
+          rotulo="Placar: atrasada sem plano (questão 4)"
+          valor={vari.atrasadasContam ? 'conta' : 'fora'}
+          aoMudar={(x) => setVari((v) => ({ ...v, atrasadasContam: x === 'conta' }))}
+          opcoes={[
+            { valor: 'fora', rotulo: 'Fica fora (proposta)' },
+            { valor: 'conta', rotulo: 'Conta' },
+          ]}
+        />
+        <Segmentado
+          rotulo="Peso do foco nas sugestões (questão 5)"
+          valor={String(vari.pesoFoco ?? 2)}
+          aoMudar={(x) => setVari((v) => ({ ...v, pesoFoco: Number(x) }))}
+          opcoes={[
+            { valor: '2', rotulo: '+2 (proposta)' },
+            { valor: '4', rotulo: '+4' },
+          ]}
+        />
+        <Segmentado
           rotulo="Tema"
           valor={cfg.tema}
           aoMudar={(x) => mudar({ tema: x as Config['tema'] })}
@@ -170,6 +189,8 @@ function Pagina() {
             <li><b>Hierarquia do Hoje</b> · A: cada grupo tem um ícone num círculo, e o peso cai dos prazos para as sugestões (com um fio na lateral dos grupos de prazo). B: prazos e atrasadas em faixas tingidas e as sugestões numa bandeja neutra.</li>
             <li><b>Próximos prazos</b> · numa lista curta depois do que é do dia (3, com “Mais N”), ou em pílulas roláveis no topo.</li>
             <li><b>Regras</b> · cada tarefa aparece uma vez, no primeiro grupo que casar: atrasadas, prazo hoje, planejei para hoje, próximos prazos. O placar conta o que tem prazo ou está planejado para hoje; concluir uma sugestão vira “+1 extra”. O que ficou planejado para dias anteriores não volta sozinho: o aviso abre “Replanejar”.</li>
+            <li><b>Questão 4 · atrasada sem plano no placar</b> · “Fica fora”: só conta o que tem prazo hoje ou foi planejado para hoje (“Revisar gastos fixos” está atrasada mas planejada para hoje, então conta nos dois casos). “Conta”: “Enviar nota fiscal”, atrasada desde ontem e sem plano, também entra; o total do placar sobe de 8 para 11 (as vezes atrasadas do aluguel também contam).</li>
+            <li><b>Questão 5 · peso do foco</b> · com +4, o que está no foco da semana (Atualizar portfólio, Agendar check-up) sobe nas sugestões e o motivo passa a citar o foco.</li>
             <li><b>Se sobrar tempo</b> · três sugestões por vez, com os dois motivos que mais pesaram (prioridade, prazo, tempo parada, foco da semana).</li>
             <li><b>Semana</b> · no celular, faixa de 7 dias (pontos = planejadas, losango = prazo; tocar filtra), foco da semana com “Escolher dia”, prazos da semana e por dia. No computador abre direto a Semana, com foco, prazos e objetivos ao lado e sete colunas de dias.</li>
             <li><b>Ainda fora</b> · hábitos no placar (etapa 4) e objetivos abaixo do ritmo (etapa 5).</li>

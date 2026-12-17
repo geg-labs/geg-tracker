@@ -4,6 +4,10 @@ Cada pasta monta o código real da tela (`apps/web/src/tela`) com dados de exemp
 rodadas visuais: o usuário abre a página, compara alternativas e escolhe. Fora do workspace pnpm, do lint e
 do CI.
 
+Escolha visual que surgir durante o trabalho vira versões lado a lado, num seletor no topo da demo, em vez
+de uma pergunta; o usuário compara depois. Regra de negócio ambígua também ganha interruptor quando possível,
+marcada como "em aberto".
+
 | Pasta | Conteúdo | Página |
 |---|---|---|
 | `recorrencia/` | Tela Tarefas com séries que repetem e o editor Repetir (aprovado na rodada 4) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |

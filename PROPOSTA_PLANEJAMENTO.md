@@ -257,6 +257,10 @@ Nenhuma dessas mudanças cria coluna de progresso. O placar do dia e da semana c
 > no computador as sete colunas de dias ficam no topo e foco, prazos e objetivos embaixo (em vez de uma coluna à
 > esquerda), porque com a lateral do app as colunas ficavam estreitas demais; o placar ainda não tem hábitos
 > (etapa 4) nem objetivos (etapa 5).
+>
+> As questões 4 e 5 também ficaram comparáveis na página, como interruptores (`montarHoje(linhas,
+> { atrasadasContam, pesoFoco })`, testados nos dois sentidos). O padrão segue a proposta: atrasada sem plano fora
+> do placar e foco +2.
 
 1. **Hierarquia do Hoje**: A (ícone e peso) ou B (fundo discreto)?
 2. **Próximos prazos**: depois dos compromissos do dia ou no topo?

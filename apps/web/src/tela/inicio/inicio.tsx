@@ -19,6 +19,10 @@ export interface VarianteInicio {
   hier: 'icone' | 'fundo';
   /** Próximos prazos: depois dos grupos do dia, ou em pílulas no topo (§3.1). */
   prazos: 'depois' | 'pilulas';
+  /** Questão 4: atrasada não planejada para hoje conta no placar? */
+  atrasadasContam?: boolean;
+  /** Questão 5: peso do foco da semana nas sugestões. */
+  pesoFoco?: number;
 }
 let VARIANTE: VarianteInicio = { hier: 'icone', prazos: 'depois' };
 export const definirVarianteInicio = (v: VarianteInicio) => {
@@ -143,7 +147,11 @@ function Secao({
 
 /* ------------------------------------------------------------------ Hoje */
 function Hoje({ larg, linhas, mudar, irTarefas }: PropsInicio) {
-  const h = useMemo(() => montarHoje(linhas), [linhas]);
+  const { atrasadasContam, pesoFoco } = VARIANTE;
+  const h = useMemo(
+    () => montarHoje(linhas, { atrasadasContam, pesoFoco }),
+    [linhas, atrasadasContam, pesoFoco],
+  );
   const [pag, setPag] = useState(0);
   const [maisProx, setMaisProx] = useState(false);
   const [replanejar, setReplanejar] = useState(false);

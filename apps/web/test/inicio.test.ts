@@ -49,6 +49,24 @@ describe('Hoje: grupos sem duplicação (PROPOSTA §3.1)', () => {
   });
 });
 
+describe('Hoje: questões em aberto como interruptores (PROPOSTA §8)', () => {
+  const pr = T('Revisar PR', { plano: { dia: 0 } });
+  const atrasada = T('Atrasada sem plano', { prazo: -3 });
+  it('questão 4: a atrasada não planejada fica fora do placar por padrão e entra com atrasadasContam', () => {
+    expect(montarHoje([pr, atrasada]).placar).toEqual({ feitas: 0, total: 1, extras: 0 });
+    expect(montarHoje([pr, atrasada], { atrasadasContam: true }).placar).toEqual({
+      feitas: 0,
+      total: 2,
+      extras: 0,
+    });
+  });
+  it('questão 5: foco da semana com peso 4 → 3×2 + 3 + 4 = 13', () => {
+    const t = T('Atualizar portfólio', { prio: 1, criada: 45, plano: { semana: 0 } });
+    expect(pontuar(t, 4).pontos).toBe(13);
+    expect(pontuar(t, 4).motivo).toBe('prioridade muito alta · no foco da semana');
+  });
+});
+
 describe('Hoje: pontos das sugestões (PROPOSTA §3.3, prioridade 0–4)', () => {
   it('prioridade 1, criada há 45 dias, no foco da semana, sem prazo → 3×2 + 3 + 2 = 11', () => {
     const p = pontuar(T('Atualizar portfólio', { prio: 1, criada: 45, plano: { semana: 0 } }));

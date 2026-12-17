@@ -20,6 +20,9 @@ Você vai continuar o desenvolvimento do GEG Tracker neste repositório. Respond
 3. Como trabalhamos em telas (o fluxo que funcionou até aqui):
    - Nada de tela nova sem rodada visual. Faça 2 ou 3 alternativas de verdade (desenhos diferentes, não
      variações de cor), com o mesmo comportamento, e me deixe escolher.
+   - Escolha visual que surgir no meio do trabalho: NÃO pare para perguntar. Faça as versões, selecionáveis
+     no topo da demo, registre a escolha como aberta e siga; eu comparo depois. Regra de negócio ambígua:
+     pergunte, mas, quando der, monte também as duas leituras como interruptor na demo.
    - Monte a rodada como demonstração em prototipos/demos/<nome>/ (veja prototipos/demos/README.md): usa o
      código real de apps/web/src/tela com dados de exemplo e um seletor de alternativa no topo.
    - Sempre celular (375 px) e computador, temas claro e escuro. Capture com Playwright e OLHE as capturas
