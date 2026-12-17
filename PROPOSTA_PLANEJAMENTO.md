@@ -251,6 +251,13 @@ Nenhuma dessas mudanças cria coluna de progresso. O placar do dia e da semana c
 
 ## 8. Questões em aberto
 
+> **Rodada 1 no app (2026-12-17)**: a tela Início foi montada com o código real do app
+> (`apps/web/src/tela/inicio/`, regras em `grupos.ts` com testes) e as alternativas das questões 1 e 2 lado a
+> lado em `prototipos/demos/inicio/`. Adaptações: a prioridade é 0–4 (peso na sugestão = 4 − nível);
+> no computador as sete colunas de dias ficam no topo e foco, prazos e objetivos embaixo (em vez de uma coluna à
+> esquerda), porque com a lateral do app as colunas ficavam estreitas demais; o placar ainda não tem hábitos
+> (etapa 4) nem objetivos (etapa 5).
+
 1. **Hierarquia do Hoje**: A (ícone e peso) ou B (fundo discreto)?
 2. **Próximos prazos**: depois dos compromissos do dia ou no topo?
 3. **Etapa "Semana" no MVP** (ROADMAP): entra antes do MVP em uso ou logo depois?

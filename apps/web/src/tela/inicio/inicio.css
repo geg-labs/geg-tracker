@@ -1,0 +1,558 @@
+/* Início (Hoje e Semana), protótipo rodada 1. */
+.inicio {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px 16px 32px;
+  box-sizing: border-box;
+  color: var(--geg-texto);
+}
+.moldura--desktop > .inicio {
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 20px 28px 40px;
+}
+.in-topo {
+  display: flex;
+}
+.in-topo .geg-segmentado {
+  min-width: 220px;
+}
+.inicio[data-larg='celular'] .in-topo .geg-segmentado {
+  flex: 1;
+}
+
+/* cabeçalho: data e placar */
+.in-cab {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.in-sobre {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--geg-texto-2);
+}
+.in-data {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.in-placar {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 4px;
+  min-width: 180px;
+}
+.inicio[data-larg='celular'] .in-placar {
+  flex: 1 1 100%;
+}
+.in-placar b {
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.in-placar b span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--geg-texto-2);
+}
+.in-barra {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--geg-trilho);
+  overflow: hidden;
+}
+.in-barra i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--geg-primaria);
+  transition: width var(--geg-mov-media) var(--geg-mov-curva-padrao);
+}
+.in-extra {
+  grid-column: 2;
+  justify-self: end;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--geg-texto-2);
+}
+
+/* seções */
+.in-hoje,
+.in-semana {
+  display: grid;
+  gap: 18px;
+}
+.in-sec {
+  display: grid;
+  gap: 4px;
+}
+.in-sec-tit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+.in-sec-ic {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--geg-neutro-tonal);
+  color: var(--geg-texto-2);
+}
+.in-sec-n {
+  font-weight: 600;
+  color: var(--geg-texto-2);
+}
+.in-sec-acao {
+  margin-left: auto;
+}
+.in-link {
+  border: 0;
+  background: none;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--geg-primaria-texto);
+  cursor: pointer;
+}
+.in-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* linha */
+.in-ln {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 10px;
+}
+.in-ln:hover {
+  background: color-mix(in srgb, var(--geg-neutro-tonal) 60%, transparent);
+}
+.in-lista--compacta .in-ln {
+  min-height: 36px;
+}
+.in-ln-txt {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.in-ln-tit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.in-ln-tit .geg-icone {
+  flex: none;
+  color: var(--geg-texto-2);
+}
+.in-ln-meta {
+  display: flex;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--geg-texto-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.in-ln[data-fechada] .in-ln-tit {
+  color: var(--geg-texto-2);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--geg-texto-2) 60%, transparent);
+}
+.in-atraso {
+  color: var(--geg-erro);
+  font-weight: 600;
+}
+.in-quando {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--geg-texto-2);
+  font-variant-numeric: tabular-nums;
+}
+.in-quando[data-atraso] {
+  color: var(--geg-erro);
+}
+.in-vazio {
+  margin: 4px 6px;
+  font-size: 13.5px;
+  color: var(--geg-texto-2);
+}
+.in-todas {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--geg-texto-2);
+  cursor: pointer;
+}
+.in-todas:hover {
+  background: var(--geg-neutro-tonal);
+  color: var(--geg-texto);
+}
+
+/* A · ícone e peso: o peso do título cai dos prazos para as sugestões; fio de 2 px nos grupos de prazo */
+.in-hoje[data-hier='icone'] .in-sec[data-g='atrasadas'] .in-sec-ic {
+  background: var(--geg-erro-suave);
+  color: var(--geg-sobre-erro-suave);
+}
+.in-hoje[data-hier='icone'] .in-sec[data-g='prazoHoje'] .in-sec-ic {
+  background: var(--geg-aviso-suave);
+  color: var(--geg-sobre-aviso-suave);
+}
+.in-hoje[data-hier='icone'] .in-sec[data-g='planoHoje'] .in-sec-ic {
+  background: var(--geg-primaria-suave);
+  color: var(--geg-sobre-primaria-suave);
+}
+.in-hoje[data-hier='icone'] .in-sec:is([data-g='atrasadas'], [data-g='prazoHoje']) .in-lista {
+  border-left: 2px solid var(--geg-contorno);
+  margin-left: 11px;
+  padding-left: 10px;
+}
+.in-hoje[data-hier='icone'] .in-sec[data-g='atrasadas'] .in-lista {
+  border-left-color: var(--geg-erro);
+}
+.in-hoje[data-hier='icone'] .in-sec[data-g='prazoHoje'] .in-lista {
+  border-left-color: var(--geg-aviso-suave);
+}
+.in-hoje[data-hier='icone'] .in-sec:is([data-g='proximos'], [data-g='sugestoes']) .in-sec-tit {
+  font-weight: 600;
+  color: var(--geg-texto-2);
+}
+
+/* B · fundo discreto: prazos em faixas tingidas; sugestões numa bandeja neutra, linhas mais baixas */
+.in-hoje[data-hier='fundo'] .in-sec-ic {
+  display: none;
+}
+.in-hoje[data-hier='fundo']
+  .in-sec:is([data-g='atrasadas'], [data-g='prazoHoje'], [data-g='sugestoes']) {
+  padding: 10px 8px 8px;
+  border-radius: var(--geg-raio-cartao);
+}
+.in-hoje[data-hier='fundo'] .in-sec[data-g='atrasadas'] {
+  background: color-mix(in srgb, var(--geg-erro-suave) 55%, transparent);
+}
+.in-hoje[data-hier='fundo'] .in-sec[data-g='prazoHoje'] {
+  background: color-mix(in srgb, var(--geg-aviso-suave) 55%, transparent);
+}
+.in-hoje[data-hier='fundo'] .in-sec[data-g='sugestoes'] {
+  background: var(--geg-neutro-tonal);
+}
+.in-hoje[data-hier='fundo'] .in-sec .in-sec-tit {
+  padding-inline: 6px;
+}
+.in-hoje[data-hier='fundo'] .in-sec[data-g='atrasadas'] .in-sec-tit {
+  color: var(--geg-sobre-erro-suave);
+}
+.in-hoje[data-hier='fundo'] .in-sec[data-g='prazoHoje'] .in-sec-tit {
+  color: var(--geg-sobre-aviso-suave);
+}
+.in-hoje[data-hier='fundo'] .in-sec[data-g='sugestoes'] .in-ln {
+  min-height: 38px;
+}
+
+/* próximos prazos em pílulas no topo */
+.in-pilulas {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -2px;
+  padding: 2px;
+}
+.in-pilula {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 240px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--geg-neutro-tonal);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.in-pilula b {
+  color: var(--geg-primaria-texto);
+  font-weight: 700;
+}
+
+/* aviso de dias anteriores */
+.in-aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--geg-raio-cartao);
+  background: var(--geg-info-suave);
+  color: var(--geg-sobre-info-suave);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.in-aviso span {
+  flex: 1;
+}
+.in-aviso b {
+  font-weight: 700;
+}
+.in-janela-txt {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--geg-texto-2);
+}
+.in-repl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.in-repl li {
+  display: grid;
+  gap: 8px;
+}
+.in-repl-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.in-repl-tit {
+  display: grid;
+  font-weight: 700;
+}
+.in-repl-tit small {
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--geg-texto-2);
+}
+
+/* Semana */
+.in-sem-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.in-ant .geg-icone {
+  transform: rotate(180deg);
+}
+.in-faixa {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.in-faixa button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 0 6px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--geg-texto);
+  font: inherit;
+  cursor: pointer;
+}
+.in-faixa button small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--geg-texto-2);
+}
+.in-faixa button b {
+  font-size: 16px;
+  font-weight: 700;
+}
+.in-faixa button[data-passado] b {
+  color: var(--geg-texto-2);
+}
+.in-faixa button[data-hoje] b {
+  color: var(--geg-primaria-texto);
+}
+.in-faixa button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--geg-primaria-suave) 55%, transparent);
+}
+.in-faixa button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--geg-foco);
+}
+.in-marcas {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 8px;
+}
+.in-ponto {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--geg-primaria);
+}
+.in-ponto[data-ok] {
+  background: var(--geg-contorno-forte);
+}
+.in-losango {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--geg-erro);
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
+.in-pordia {
+  display: grid;
+  gap: 2px;
+  padding-top: 6px;
+}
+.in-pordia + .in-pordia {
+  border-top: 1px solid var(--geg-contorno);
+}
+.in-pordia h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.in-pordia h4 span {
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: var(--geg-primaria-suave);
+  color: var(--geg-sobre-primaria-suave);
+  font-size: 11.5px;
+  text-transform: none;
+}
+.in-dia-gat {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px dashed var(--geg-contorno-forte);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--geg-texto-2);
+}
+
+/* Semana no computador: lado com foco, prazos e objetivos; sete colunas de dias */
+.in-sem-desk {
+  display: grid;
+  gap: 24px;
+}
+.in-sem-lado {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px 28px;
+  align-items: start;
+}
+.in-colunas {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.in-col {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 200px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--geg-neutro-tonal) 50%, transparent);
+}
+.in-col[data-hoje] {
+  background: color-mix(in srgb, var(--geg-primaria-suave) 45%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--geg-primaria) 40%, transparent);
+}
+.in-col[data-passado] {
+  opacity: 0.72;
+}
+.in-col-cab {
+  display: grid;
+  justify-items: center;
+  margin-bottom: 2px;
+}
+.in-col-cab small {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--geg-texto-2);
+}
+.in-col-cab b {
+  font-size: 18px;
+}
+.in-col[data-hoje] .in-col-cab b {
+  color: var(--geg-primaria-texto);
+}
+.in-col-prazo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--geg-texto);
+}
+.in-cartao {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  background: var(--geg-superficie);
+  box-shadow: 0 0 0 1px var(--geg-contorno);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.in-cartao[data-fechada] .in-cartao-tit {
+  color: var(--geg-texto-2);
+  text-decoration: line-through;
+}
+.in-col-vazio {
+  justify-self: center;
+  color: var(--geg-contorno-forte);
+}
+/* No computador o Hoje é uma coluna de leitura; a Semana usa a largura toda. */
+.inicio[data-larg='desktop'] .in-hoje {
+  width: 100%;
+  max-width: 880px;
+}

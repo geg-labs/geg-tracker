@@ -25,12 +25,17 @@ export function Aparelho({
   larg,
   tarefas,
   configuracoes,
+  inicio,
+  destinoInicial = 'tarefas',
 }: {
   larg: 'celular' | 'desktop';
   tarefas: (abrirConfig: () => void) => ReactNode;
   configuracoes: (voltar: () => void) => ReactNode;
+  /** Início (Hoje e Semana); sem ele, o destino mostra "em breve". */
+  inicio?: (irTarefas: () => void) => ReactNode;
+  destinoInicial?: Destino;
 }) {
-  const [destino, setDestino] = useState<Destino>('tarefas');
+  const [destino, setDestino] = useState<Destino>(destinoInicial);
   const [config, setConfig] = useState(false);
   const ir = (d: string) => {
     setDestino(d as Destino);
@@ -40,6 +45,8 @@ export function Aparelho({
     configuracoes(() => setConfig(false))
   ) : destino === 'tarefas' ? (
     tarefas(() => setConfig(true))
+  ) : destino === 'inicio' && inicio ? (
+    inicio(() => ir('tarefas'))
   ) : (
     <div className="em-breve">
       <Vazio

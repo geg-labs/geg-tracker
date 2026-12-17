@@ -7,6 +7,7 @@ do CI.
 | Pasta | Conteúdo | Página |
 |---|---|---|
 | `recorrencia/` | Tela Tarefas com séries que repetem e o editor Repetir (aprovado na rodada 4) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
+| `inicio/` | Início (Hoje e Semana), rodada 1 com alternativas de hierarquia e de próximos prazos | (ver PROMPT_CODEX.md) |
 
 ## Como construir
 

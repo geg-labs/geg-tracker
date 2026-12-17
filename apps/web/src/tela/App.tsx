@@ -68,7 +68,8 @@ import {
   type FormaDetalheCel,
 } from './detalhe';
 import { BarraLote, escolhidas, mover, type AplicarLote } from './lote';
-import { Aparelho } from './app-shell';
+import { Aparelho, type Destino } from './app-shell';
+import { Inicio } from './inicio/inicio';
 import { diaRel, expandir, hojeIso, recolher, rotuloRegra } from './repeticao';
 import { Configuracoes, type Config, type PropsAmostra } from './configuracoes';
 import {
@@ -1308,6 +1309,8 @@ export function App({
   mudarPrincipais,
   sair,
   areas,
+  comInicio,
+  destinoInicial,
 }: {
   larg: Largura;
   tarefas: Tarefa[];
@@ -1319,6 +1322,9 @@ export function App({
   sair: () => void;
   /** Gestão das áreas, mostrada nas Configurações. */
   areas: ReactNode;
+  /** Protótipo do Início (Hoje e Semana), em validação: por enquanto só nas demonstrações. */
+  comInicio?: boolean;
+  destinoInicial?: Destino;
 }) {
   const prefs = cfg.prefs as Prefs;
   const alternarCol = (x: Coluna) => {
@@ -1364,6 +1370,14 @@ export function App({
     <div className="app-raiz" data-anim={prefs.anim}>
       <Aparelho
         larg={larg}
+        destinoInicial={destinoInicial}
+        inicio={
+          comInicio
+            ? (irTarefas) => (
+                <Inicio larg={larg} linhas={linhas} mudar={acoes.mudar} irTarefas={irTarefas} />
+              )
+            : undefined
+        }
         configuracoes={(voltar) => (
           <Configuracoes
             cfg={cfg}
