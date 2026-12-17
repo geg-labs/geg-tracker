@@ -1,5 +1,5 @@
 /**
- * Recorrência de tarefas (DOMAIN.md §3 "Recorrência"; exemplos E18–E23).
+ * Recorrência de tarefas (DOMAIN.md §3 "Recorrência"; exemplos E18–E25).
  * As vezes ("ocorrências") são virtuais: calculadas da regra. Só os registros (feita/pulada) são gravados.
  */
 import { addDays, dayToEpochDays, diffDays, epochDaysToDay, weekday } from './time';
@@ -25,6 +25,8 @@ export interface Recurrence {
   start: Day;
   /** Última vez possível (inclusive). */
   until?: Day | null;
+  /** No máximo N vezes desde `start` (≥ 1). Com `until`, vale o que acabar primeiro. */
+  count?: number | null;
 }
 
 export interface OccurrenceRecord {
@@ -80,10 +82,11 @@ function caiEm(r: Recurrence, d: Day, weekStart: number): boolean {
   }
 }
 
-/** Vezes de uma regra de calendário entre `from` e `to` (inclusive), dentro de `start`…`until`. */
+/** Vezes de uma regra de calendário entre `from` e `to` (inclusive), dentro de `start`…`until` e de `count`. */
 export function occurrencesBetween(r: Recurrence, from: Day, to: Day, weekStart = 0): Day[] {
+  const ate = fimDaRegra(r, weekStart);
   const ini = from > r.start ? from : r.start;
-  const fim = r.until && r.until < to ? r.until : to;
+  const fim = ate && ate < to ? ate : to;
   const out: Day[] = [];
   for (let n = dayToEpochDays(ini), last = dayToEpochDays(fim); n <= last; n++) {
     const d = epochDaysToDay(n);
@@ -92,14 +95,37 @@ export function occurrencesBetween(r: Recurrence, from: Day, to: Day, weekStart 
   return out;
 }
 
+/** Último dia possível: `until`, ou a N-ésima vez de calendário se `count` acabar antes. */
+function fimDaRegra(r: Recurrence, weekStart: number): Day | null {
+  const until = r.until ?? null;
+  if (!r.count || r.mode !== 'calendar') return until;
+  let falta = r.count;
+  let ini = r.start;
+  // Bem mais que o suficiente para qualquer regra real; evita laço sem fim.
+  for (let bloco = 0; bloco < 100; bloco++) {
+    const fim = addDays(ini, 366);
+    if (until && ini > until) return until;
+    const vezes = occurrencesBetween({ ...r, count: null }, ini, fim, weekStart);
+    if (vezes.length >= falta) {
+      const n = vezes[falta - 1]!;
+      return until && until < n ? until : n;
+    }
+    falta -= vezes.length;
+    ini = addDays(fim, 1);
+  }
+  return until;
+}
+
 /** Primeira vez de calendário em `from` ou depois (até 10 anos à frente), ou null se a regra acabou. */
 export function nextOccurrence(r: Recurrence, from: Day, weekStart = 0): Day | null {
+  const ate = fimDaRegra(r, weekStart);
   let ini = from > r.start ? from : r.start;
   for (let ano = 0; ano < 10; ano++) {
+    if (ate && ini > ate) return null;
     const fim = addDays(ini, 366);
     const [d] = occurrencesBetween(r, ini, fim, weekStart);
     if (d) return d;
-    if (r.until && fim >= r.until) return null;
+    if (ate && fim >= ate) return null;
     ini = addDays(fim, 1);
   }
   return null;
@@ -107,7 +133,9 @@ export function nextOccurrence(r: Recurrence, from: Day, weekStart = 0): Day | n
 
 /** "Depois de feita": a única vez pendente vem da última registrada (feita: dia em que foi feita). */
 function proximaDepoisDeFeita(r: Recurrence, records: OccurrenceRecord[]): Day | null {
-  const ultima = [...records].sort((x, y) => (x.day < y.day ? -1 : 1)).at(-1);
+  const desde = records.filter((x) => x.day >= r.start);
+  if (r.count && desde.length >= r.count) return null;
+  const ultima = [...desde].sort((x, y) => (x.day < y.day ? -1 : 1)).at(-1);
   const d = !ultima
     ? r.start
     : addInterval(
@@ -143,4 +171,44 @@ export function pendingOccurrences(
   let atual = nextOccurrence(r, today, weekStart);
   while (atual && feitas.has(atual)) atual = nextOccurrence(r, addDays(atual, 1), weekStart);
   return [...passadas, ...(atual ? [atual] : [])].map(marca);
+}
+
+const MESES = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+];
+
+/** Semana ISO 8601 (a semana do ano que tem a quinta-feira). */
+export function isoWeek(d: Day): number {
+  const quinta = addDays(d, 3 - ((weekday(d) + 6) % 7));
+  const [ano] = partes(quinta);
+  return Math.floor(diffDays(`${ano}-01-01`, quinta) / 7) + 1;
+}
+
+/** Variáveis do título de uma vez; o valor vem da data da vez. */
+export const TITLE_VARIABLES = ['Mês', 'Data', 'Ano', 'Semana'] as const;
+
+/**
+ * Título de uma vez: o título da série é um modelo, e `{Mês}`, `{Data}`, `{Ano}` e `{Semana}` viram o valor da
+ * data da vez ("Pagar aluguel {Mês}" → "Pagar aluguel janeiro"). Variável desconhecida fica como está.
+ */
+export function occurrenceTitle(template: string, d: Day): string {
+  const [a, m, dd] = partes(d);
+  const valores: Record<string, string> = {
+    Mês: MESES[m - 1]!,
+    Data: `${String(dd).padStart(2, '0')}/${String(m).padStart(2, '0')}`,
+    Ano: String(a),
+    Semana: `semana ${isoWeek(d)}`,
+  };
+  return template.replace(/\{([^{}]+)\}/g, (x, nome: string) => valores[nome] ?? x);
 }

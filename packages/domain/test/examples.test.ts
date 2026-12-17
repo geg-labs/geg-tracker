@@ -22,6 +22,8 @@ import {
   moveUnder,
   nextOccurrence,
   occurrencesBetween,
+  isoWeek,
+  occurrenceTitle,
   pendingOccurrences,
   pace,
   periodWindow,
@@ -464,7 +466,7 @@ describe('E17 — progresso com os 5 status', () => {
   });
 });
 
-// ---------------------------------------------------------------- recorrência (E18–E23)
+// ---------------------------------------------------------------- recorrência (E18–E25)
 const mensal = (extra: Partial<Recurrence> = {}): Recurrence => ({
   mode: 'calendar',
   freq: 'month',
@@ -578,5 +580,45 @@ describe('E23 — mudar a regra recomeça hoje', () => {
     expect(pendingOccurrences(depois, [feita('2026-01-05')], '2026-03-10')).toEqual([
       { day: '2026-04-05', overdue: false },
     ]);
+  });
+});
+
+describe('E24 — término por número de vezes (`count`)', () => {
+  it('mensal dia 5 com 3 vezes desde 05/10: só 05/10, 05/11 e 05/12', () => {
+    const r = mensal({ monthDay: 5, start: '2026-10-05', count: 3 });
+    expect(occurrencesBetween(r, '2026-10-01', '2027-12-31')).toEqual([
+      '2026-10-05',
+      '2026-11-05',
+      '2026-12-05',
+    ]);
+    expect(nextOccurrence(r, '2026-12-06')).toBeNull();
+    const recs = ['2026-10-05', '2026-11-05', '2026-12-05'].map((d) => feita(d));
+    expect(pendingOccurrences(r, recs, '2027-01-10')).toEqual([]);
+  });
+  it('com `until` antes da 3ª vez, vale o que acabar primeiro', () => {
+    const r = mensal({ monthDay: 5, start: '2026-10-05', count: 3, until: '2026-11-30' });
+    expect(occurrencesBetween(r, '2026-10-01', '2027-12-31')).toEqual(['2026-10-05', '2026-11-05']);
+  });
+  it('depois de feita: para quando houver N registros desde o início', () => {
+    const r = mensal({ mode: 'after_done', interval: 3, start: '2026-01-10', count: 2 });
+    expect(pendingOccurrences(r, [feita('2026-01-10')], '2026-02-01')).toHaveLength(1);
+    const recs = [
+      feita('2026-01-10'),
+      { day: '2026-04-10', status: 'skipped' as const, completedDay: null },
+    ];
+    expect(pendingOccurrences(r, recs, '2026-05-01')).toEqual([]);
+  });
+});
+
+describe('E25 — título de cada vez', () => {
+  it('as variáveis vêm da data da vez', () => {
+    expect(occurrenceTitle('Pagar aluguel {Mês}', '2027-01-05')).toBe('Pagar aluguel janeiro');
+    expect(occurrenceTitle('Revisão {Semana}', '2026-12-18')).toBe('Revisão semana 51');
+    expect(occurrenceTitle('Fatura {Data}/{Ano}', '2026-03-07')).toBe('Fatura 07/03/2026');
+    expect(occurrenceTitle('Sem variável {Outra}', '2026-03-07')).toBe('Sem variável {Outra}');
+  });
+  it('semana ISO: 01/01/2027 (sexta) ainda é a semana 53 de 2026', () => {
+    expect(isoWeek('2027-01-01')).toBe(53);
+    expect(isoWeek('2027-01-04')).toBe(1);
   });
 });

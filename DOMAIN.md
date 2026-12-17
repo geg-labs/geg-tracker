@@ -75,8 +75,8 @@ continua `category`).
 - **Sem ordem manual**: tarefas e subtarefas não guardam posição; a ordem vem do critério da lista.
 - Alterar o `target` não reescreve o passado; os compromissos já assumidos em `GoalItem` não mudam.
 
-**Recorrência** (decisões do usuário, 2026-12-16; E18–E23). `recurrence` =
-`{ mode, freq, interval, weekdays?, monthDay?, dateRole, start, until? }`:
+**Recorrência** (decisões do usuário, 2026-12-16 e 2026-12-17; E18–E25). `recurrence` =
+`{ mode, freq, interval, weekdays?, monthDay?, dateRole, start, until?, count? }`:
 - `mode`: `calendar` (dias fixos da regra) ou `after_done` (N unidades **depois da última vez feita**).
 - `freq`: `day` / `week` / `month` / `year`, a cada `interval` (≥ 1). Semanal usa `weekdays` (padrão: o dia da
   semana de `start`), contando as semanas a partir da semana de `start`. Mensal usa `monthDay` (padrão: o dia de
@@ -85,6 +85,11 @@ continua `category`).
 - `dateRole`: a data de cada vez é **prazo** (`deadline`: passou, fica atrasada) ou **dia planejado**
   (`planned`: passou, segue pendente sem atraso). Escolhida por tarefa.
 - `start`: primeira vez possível e âncora do intervalo; `until`: última vez possível (inclusive).
+- `count`: no máximo N vezes desde `start` (≥ 1). No calendário, só as N primeiras datas da regra; depois de feita,
+  para quando houver N registros (feitas + puladas) desde `start`. Com `until`, vale o que acabar primeiro.
+- **Título de cada vez**: o título da série é um modelo. `{Mês}` (nome do mês, minúsculo), `{Data}` (`dd/mm`),
+  `{Ano}` (`yyyy`) e `{Semana}` ("semana N", semana ISO 8601) viram o valor da **data da vez**; variável
+  desconhecida fica como está.
 
 As vezes (ocorrências) são **virtuais**: calculadas da regra. Só o que o usuário faz com elas é gravado em
 `TaskOccurrence` (`task_id`, `occurrence_day`, `status` `done`/`skipped`, `completed_day?`); desfazer apaga o
@@ -93,7 +98,7 @@ registro.
   atrasadas até o usuário concluir ou pular**, nunca viram "perdidas" sozinhas — mais a **vez atual** (a primeira
   em hoje ou depois sem registro). Depois de feita, só existe uma: a primeira é `start`; cada seguinte =
   `completed_day` da última feita (ou o dia da última pulada) + intervalo.
-- A série nunca fica concluída: termina por `until` ("Encerrar repetição" grava `until` = hoje), arquivando ou
+- A série nunca fica concluída: termina por `until` ou `count` ("Encerrar repetição" grava `until` = hoje), arquivando ou
   excluindo.
 - **Mudar a regra** recomeça em hoje (`start` = hoje): as atrasadas da regra antiga deixam de aparecer (a
   interface avisa antes); os registros gravados ficam no histórico.
@@ -419,6 +424,13 @@ futura.
 
 **E23 — Mudar a regra.** Mensal no dia 5 desde 05/jan, nada feito, hoje 10/mar → 4 pendentes. Mudando a regra
 hoje (`start` = 10/mar) → só 05/abr; o registro de janeiro continua no histórico.
+
+**E24 — Número de vezes.** Mensal no dia 5 desde 05/out com `count` 3 → 05/out, 05/nov, 05/dez e nada depois.
+Com `until` 30/nov, só 05/out e 05/nov. Depois de feita com `count` 2: uma feita e uma pulada → acabou.
+
+**E25 — Título de cada vez.** "Pagar aluguel {Mês}" na vez de 05/01/2027 → "Pagar aluguel janeiro"; "Revisão
+{Semana}" em 18/12/2026 → "Revisão semana 51"; "Fatura {Data}/{Ano}" em 07/03/2026 → "Fatura 07/03/2026";
+01/01/2027 (sexta) é a semana 53 de 2026.
 
 ## 7. Fluxo de fechamento (dados)
 
