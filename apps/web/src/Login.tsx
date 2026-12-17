@@ -54,12 +54,15 @@ export function Login({
   const [erro, setErro] = useState<{ codigo: CodigoErro; lugar: Lugar } | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [entrando, setEntrando] = useState(false);
+  /** Conta os cliques em Entrar: cada um remonta as cobrinhas do botão, que dão uma mexidinha. */
+  const [pulso, setPulso] = useState(0);
   const fim = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(fim.current), []);
   const v = VARIANTE;
 
   const enviar = async (ev: FormEvent) => {
     ev.preventDefault();
+    setPulso((n) => n + 1);
     if (!usuario.trim() || !senha) {
       setErro({ codigo: 'vazio', lugar: usuario.trim() ? 'senha' : 'usuario' });
       return;
@@ -164,7 +167,11 @@ export function Login({
                 carregando={enviando}
                 className="login-botao"
               >
-                <Cobras className="login-botao-cobras" movimento="deriva" />
+                <Cobras
+                  key={pulso}
+                  className={`login-botao-cobras${pulso ? ' login-botao-cobras--pulso' : ''}`}
+                  movimento="deriva"
+                />
                 <span className="login-botao-txt">{enviando ? 'Entrando…' : 'Entrar'}</span>
               </Botao>
             </div>
