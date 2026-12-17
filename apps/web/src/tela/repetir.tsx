@@ -1,32 +1,17 @@
 /* Editor da regra de repetição: janela grande que abre direto do campo "Repetir" (detalhe e criação rápida).
 DOMAIN.md §3 "Recorrência". Edita um rascunho: "Salvar" aplica tudo de uma vez, "Cancelar" descarta.
 
-Rodada 3: três alternativas de desenho para a mesma lógica (`useRascunho`), escolhidas por `definirVarianteRepetir`:
-- `blocos`: a frequência em quatro blocos ilustrados, com um cartão de detalhes ligado ao bloco escolhido;
-- `calendario`: um calendário mostra as próximas vezes, e os dias são escolhidos tocando nele;
-- `lista`: lista de ajustes com o valor atual à direita; cada um abre no lugar (a frequência é um seletor de duas
-  colunas). */
-import { Alerta, Botao, Icone, Segmentado } from '@geg-labs/react';
-import type { NomeIcone } from '@geg-labs/core';
-import {
-  TITLE_VARIABLES,
-  occurrenceTitle,
-  occurrencesBetween,
-  pendingOccurrences,
-  weekday,
-} from '@geg/domain';
+
+Desenho escolhido na rodada 3 (alternativa "lista"): lista de ajustes com o valor atual à direita; cada um abre no
+lugar, e os mais usados (frequência e dias) já começam abertos. */
+import { Alerta, Botao, Icone } from '@geg-labs/react';
+import { TITLE_VARIABLES, occurrenceTitle, pendingOccurrences, weekday } from '@geg/domain';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { CampoData, GradeCalendario } from './calendario';
+import { CampoData } from './calendario';
+import { Ic, type NomeIconeApp } from './icones';
 import { Janela } from './controles';
 import { diaRel, fimRegra, hojeIso, resumoRegra, type Regra, type Registro } from './repeticao';
 import { INICIO_SEMANA, rotuloPrazo } from './visoes';
-
-export type VarianteRepetir = 'blocos' | 'calendario' | 'lista';
-let VARIANTE: VarianteRepetir = 'blocos';
-/** Rodada de alternativas: qual desenho o editor usa. */
-export const definirVarianteRepetir = (v: VarianteRepetir) => {
-  VARIANTE = v;
-};
 
 const LETRAS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const NOMES_DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -240,17 +225,14 @@ function Escolhas<T extends string>({
   valor,
   opcoes,
   aoMudar,
-  cartao,
 }: {
   rotulo: string;
   valor: T;
   opcoes: { v: T; titulo: string; nota: string; extra?: ReactNode }[];
   aoMudar: (v: T) => void;
-  /** Em cartões lado a lado (senão, lista). */
-  cartao?: boolean;
 }) {
   return (
-    <div className={cartao ? 'rp-cartoes' : 'rp-escolhas'} role="radiogroup" aria-label={rotulo}>
+    <div className="rp-escolhas" role="radiogroup" aria-label={rotulo}>
       {opcoes.map((o) => (
         <div key={o.v} className="rp-escolha" data-marcada={valor === o.v ? '' : undefined}>
           <button
@@ -359,74 +341,6 @@ function DataAno({ x }: { x: Rascunho }) {
 }
 
 /** Ilustração de cada frequência: um pedaço de calendário com as vezes marcadas. */
-function GlifoFreq({ f }: { f: Regra['freq'] }) {
-  const cel = (col: number, lin: number, cheio: boolean, k: string, w = 5, h = 5, gap = 2) => (
-    <rect
-      key={k}
-      x={col * (w + gap)}
-      y={lin * (h + gap)}
-      width={w}
-      height={h}
-      rx={1.5}
-      className={cheio ? 'g-cheio' : 'g-vazio'}
-    />
-  );
-  const cels: ReactNode[] = [];
-  if (f === 'year')
-    for (let l = 0; l < 3; l++)
-      for (let c = 0; c < 4; c++) cels.push(cel(c, l, l === 0 && c === 1, `${l}${c}`, 10, 7, 3));
-  else
-    for (let l = 0; l < 3; l++)
-      for (let c = 0; c < 7; c++)
-        cels.push(
-          cel(c, l, f === 'day' ? true : f === 'week' ? c === 1 : l === 0 && c === 4, `${l}${c}`),
-        );
-  return (
-    <svg className="rp-glifo" viewBox="0 0 49 19" aria-hidden="true">
-      {cels}
-    </svg>
-  );
-}
-
-/** Calendário com as vezes marcadas; tocar num dia escolhe o dia da regra. */
-function Calendario({ x }: { x: Rascunho }) {
-  const escolhe = x.r.mode === 'calendar' && x.r.freq !== 'day';
-  const escolher = (d: string) => {
-    if (x.r.freq === 'week') x.alternarDia(weekday(d));
-    else if (x.r.freq === 'month') {
-      const [a, m] = d.split('-').map(Number) as [number, number];
-      const fim = Number(d.slice(8)) === new Date(Date.UTC(a, m, 0)).getUTCDate() && m !== 2;
-      x.mudar({ monthDay: fim && Number(d.slice(8)) >= 30 ? 31 : Number(d.slice(8)) });
-    } else if (x.r.freq === 'year') x.setAnoMD(d.slice(5) === '02-29' ? '02-28' : d.slice(5));
-  };
-  return (
-    <GradeCalendario
-      inicial={x.proxima ?? x.hoje}
-      marcados={(de, ate) =>
-        new Set(
-          x.r.mode === 'calendar'
-            ? occurrencesBetween(x.final, de, ate, INICIO_SEMANA)
-            : x.proxima
-              ? [x.proxima]
-              : [],
-        )
-      }
-      aoEscolher={escolhe ? escolher : undefined}
-      nota={
-        x.r.mode === 'after_done'
-          ? 'A próxima vez depende de quando você concluir a anterior.'
-          : x.r.freq === 'week'
-            ? 'Toque num dia para incluir ou tirar aquele dia da semana.'
-            : x.r.freq === 'month'
-              ? 'Toque num dia para escolher o dia do mês.'
-              : x.r.freq === 'year'
-                ? 'Toque num dia para escolher a data de cada ano.'
-                : 'Os dias marcados são as próximas vezes.'
-      }
-    />
-  );
-}
-
 /* ------------------------------------------------------------------ partes que se repetem */
 
 const opcoesModo = [
@@ -556,178 +470,7 @@ function CampoTitulo({ x }: { x: Rascunho }) {
   );
 }
 
-/** Intervalo numa frase curta: "A cada [− 2 +] semanas" ou "Espera [− 3 +] meses depois de concluir". */
-function Intervalo({ x }: { x: Rascunho }) {
-  const { r } = x;
-  return (
-    <div className="rp-intervalo">
-      <span>{r.mode === 'calendar' ? 'A cada' : 'Espera'}</span>
-      <Estepe
-        valor={r.interval}
-        min={1}
-        max={99}
-        rotulo="Intervalo"
-        aoMudar={(n) => x.mudar({ interval: n })}
-      />
-      <span>
-        {un(r.freq, r.interval)}
-        {r.mode === 'after_done' && ' depois de concluir'}
-      </span>
-    </div>
-  );
-}
-
-const Secao = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
-  <section className="rp-sec">
-    <h3>{titulo}</h3>
-    {children}
-  </section>
-);
-
-/** Papel da data, término e título, iguais nas alternativas em seções. */
-function Restante({ x, cartao }: { x: Rascunho; cartao?: boolean }) {
-  return (
-    <>
-      <Secao titulo="Cada vez tem">
-        <Escolhas
-          cartao={cartao}
-          rotulo="Cada vez tem"
-          valor={x.r.dateRole}
-          aoMudar={(v) => x.mudar({ dateRole: v })}
-          opcoes={opcoesPapel}
-        />
-      </Secao>
-      <Secao titulo="Até quando">
-        <OpcoesFim x={x} />
-      </Secao>
-      <Secao titulo="Título de cada vez">
-        <CampoTitulo x={x} />
-      </Secao>
-    </>
-  );
-}
-
-/* ------------------------------------------------------------------ alternativa A: blocos */
-
-function CorpoBlocos({ x }: { x: Rascunho }) {
-  const { r } = x;
-  const detalhe =
-    r.mode === 'calendar' && r.freq === 'week' ? (
-      <>
-        <span className="rp-det-rot">Em quais dias</span>
-        <DiasSemana x={x} />
-      </>
-    ) : r.mode === 'calendar' && r.freq === 'month' ? (
-      <>
-        <span className="rp-det-rot">Em qual dia do mês</span>
-        <GradeMes x={x} />
-      </>
-    ) : r.mode === 'calendar' && r.freq === 'year' ? (
-      <>
-        <span className="rp-det-rot">Em qual data</span>
-        <DataAno x={x} />
-      </>
-    ) : null;
-  return (
-    <>
-      <Secao titulo="Como conta">
-        <Segmentado
-          rotulo="Como conta"
-          valor={r.mode}
-          aoMudar={(v) => x.mudar({ mode: v as Regra['mode'] })}
-          opcoes={[
-            { valor: 'calendar', rotulo: 'Em datas fixas' },
-            { valor: 'after_done', rotulo: 'Depois de feita' },
-          ]}
-        />
-        <p className="rp-nota">{opcoesModo.find((o) => o.v === r.mode)!.nota}</p>
-      </Secao>
-      <Secao titulo={r.mode === 'calendar' ? 'Frequência' : 'Quanto tempo depois'}>
-        <div className="rp-blocos" role="radiogroup" aria-label="Frequência">
-          {UNIDADES.map((u) => (
-            <button
-              key={u.v}
-              type="button"
-              role="radio"
-              aria-checked={r.freq === u.v}
-              className="rp-bloco"
-              onClick={() => x.mudarUnidade(u.v)}
-            >
-              <GlifoFreq f={u.v} />
-              <b>
-                {r.mode === 'calendar' ? u.todo : u.varios[0]!.toUpperCase() + u.varios.slice(1)}
-              </b>
-            </button>
-          ))}
-        </div>
-        <div className="rp-det" data-freq={r.freq}>
-          {detalhe}
-          <Intervalo x={x} />
-        </div>
-      </Secao>
-      <Restante x={x} cartao />
-    </>
-  );
-}
-
-/* ------------------------------------------------------------------ alternativa B: calendário */
-
-function CorpoCalendario({ x, celular }: { x: Rascunho; celular: boolean }) {
-  const { r } = x;
-  const esquerda = (
-    <>
-      <Secao titulo="Como conta">
-        <Escolhas
-          rotulo="Como conta"
-          valor={r.mode}
-          aoMudar={(v) => x.mudar({ mode: v })}
-          opcoes={opcoesModo}
-        />
-      </Secao>
-      <Secao titulo="Frequência">
-        <Segmentado
-          rotulo="Frequência"
-          valor={r.freq}
-          aoMudar={(v) => x.mudarUnidade(v as Regra['freq'])}
-          opcoes={UNIDADES.map((u) => ({
-            valor: u.v,
-            rotulo: r.mode === 'calendar' ? u.adj : u.varios[0]!.toUpperCase() + u.varios.slice(1),
-          }))}
-        />
-        <Intervalo x={x} />
-        {r.mode === 'calendar' && r.freq !== 'day' && (
-          <p className="rp-escolhido">
-            <Icone nome="cal" tamanho={14} />
-            {r.freq === 'week' ? 'Nos dias: ' : r.freq === 'month' ? 'No ' : 'Em '}
-            <b>{x.textoDias}</b>
-          </p>
-        )}
-      </Secao>
-    </>
-  );
-  return (
-    <div className="rp-duas">
-      {celular ? (
-        <>
-          <Calendario x={x} />
-          {esquerda}
-        </>
-      ) : (
-        <>
-          <div className="rp-col">{esquerda}</div>
-          <div className="rp-col rp-col--cal">
-            <Calendario x={x} />
-          </div>
-        </>
-      )}
-      <div className="rp-col-toda">
-        <Restante x={x} />
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ alternativa C: lista */
+/* ------------------------------------------------------------------ lista */
 
 /** Coluna de um seletor de duas colunas (como uma roda). */
 function Roda<T extends string | number>({
@@ -765,23 +508,36 @@ function Roda<T extends string | number>({
 
 function CorpoLista({ x }: { x: Rascunho }) {
   const { r } = x;
-  const [aberta, setAberta] = useState<string | null>('freq');
-  const linha = (id: string, icone: NomeIcone, rotulo: string, valor: string, corpo: ReactNode) => (
-    <div className="rp-li" data-aberta={aberta === id ? '' : undefined}>
+  // Abertos de início: o que quase sempre se ajusta (frequência e dias). O resto mostra o valor e abre ao tocar.
+  const [abertas, setAbertas] = useState<ReadonlySet<string>>(() => new Set(['freq', 'dias']));
+  const alternar = (id: string) =>
+    setAbertas((a) => {
+      const n = new Set(a);
+      if (!n.delete(id)) n.add(id);
+      return n;
+    });
+  const linha = (
+    id: string,
+    icone: NomeIconeApp,
+    rotulo: string,
+    valor: string,
+    corpo: ReactNode,
+  ) => (
+    <div className="rp-li" data-aberta={abertas.has(id) ? '' : undefined}>
       <button
         type="button"
         className="rp-li-cab"
-        aria-expanded={aberta === id}
-        onClick={() => setAberta(aberta === id ? null : id)}
+        aria-expanded={abertas.has(id)}
+        onClick={() => alternar(id)}
       >
         <span className="rp-li-ic">
-          <Icone nome={icone} tamanho={16} />
+          <Ic nome={icone} tamanho={16} />
         </span>
         <span className="rp-li-rot">{rotulo}</span>
         <span className="rp-li-val">{valor}</span>
         <Icone nome="chev" tamanho={16} />
       </button>
-      {aberta === id && <div className="rp-li-corpo">{corpo}</div>}
+      {abertas.has(id) && <div className="rp-li-corpo">{corpo}</div>}
     </div>
   );
   const freqTxt =
@@ -794,7 +550,7 @@ function CorpoLista({ x }: { x: Rascunho }) {
     <div className="rp-lista">
       {linha(
         'modo',
-        'refresh',
+        'repetir',
         'Como conta',
         r.mode === 'calendar' ? 'Em datas fixas' : 'Depois de feita',
         <Escolhas
@@ -863,7 +619,6 @@ function CorpoLista({ x }: { x: Rascunho }) {
 
 export function EditorRepetir(p: Props) {
   const x = useRascunho(p);
-  const v = VARIANTE;
   const rodape = (
     <>
       {p.regra && (
@@ -890,10 +645,10 @@ export function EditorRepetir(p: Props) {
       celular={p.celular}
       aoFechar={p.aoFechar}
       rodape={rodape}
-      classe={`janela--rp janela--${v}`}
+      classe="janela--rp janela--lista"
     >
       <div className="rp-resumo" aria-live="polite">
-        <Icone nome="refresh" tamanho={18} />
+        <Ic nome="repetir" tamanho={18} />
         <span className="rp-resumo-txt">
           <b>{resumoRegra(x.final)}</b>
           <span>
@@ -902,9 +657,7 @@ export function EditorRepetir(p: Props) {
           </span>
         </span>
       </div>
-      {v === 'blocos' && <CorpoBlocos x={x} />}
-      {v === 'calendario' && <CorpoCalendario x={x} celular={p.celular} />}
-      {v === 'lista' && <CorpoLista x={x} />}
+      <CorpoLista x={x} />
       {x.mudouDatas && p.atrasadas > 0 && (
         <Alerta tom="aviso" titulo="As datas recomeçam hoje" className="rp-alerta">
           {p.atrasadas === 1

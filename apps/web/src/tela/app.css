@@ -4161,22 +4161,6 @@ html {
 .rp-escolhas .rp-escolha + .rp-escolha {
   border-top: 1px solid var(--geg-contorno);
 }
-.rp-cartoes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.janela-veu[data-larg='celular'] .rp-cartoes {
-  grid-template-columns: minmax(0, 1fr);
-}
-.rp-cartoes .rp-escolha {
-  border: 1px solid var(--geg-contorno);
-  border-radius: 12px;
-}
-.rp-cartoes .rp-escolha[data-marcada] {
-  border-color: var(--geg-primaria);
-  box-shadow: 0 0 0 1px var(--geg-primaria);
-}
 .rp-escolhas .rp-escolha[data-marcada] {
   background: color-mix(in srgb, var(--geg-primaria-suave) 45%, transparent);
 }
@@ -4274,14 +4258,6 @@ html {
 .rp-un {
   font-size: 14px;
   color: var(--geg-texto-2);
-}
-.rp-intervalo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 600;
 }
 /* dias da semana, dia do mês, data anual */
 .rp-sem {
@@ -4403,110 +4379,18 @@ html {
 .dp-data:focus,
 .rp-escolha-btn:focus-visible,
 .rp-var:focus-visible,
-:is(.rp-sem, .rp-grade, .rp-meses, .rp-blocos, .rp-roda, .cal-grade) button:focus-visible,
+:is(.rp-sem, .rp-grade, .rp-meses, .rp-roda, .cal-grade) button:focus-visible,
 .rp-li-cab:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--geg-foco);
 }
 
-/* Alternativa A: blocos */
-.rp-blocos {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-.janela-veu[data-larg='celular'] .rp-blocos {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.rp-bloco {
-  display: grid;
-  justify-items: start;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--geg-contorno);
-  border-radius: 12px;
-  background: none;
-  color: var(--geg-texto);
-  font: inherit;
-  font-size: 13.5px;
-  text-align: left;
-  cursor: pointer;
-}
-.rp-bloco:hover {
-  background: var(--geg-neutro-tonal);
-}
-.rp-bloco[aria-checked='true'] {
-  border-color: var(--geg-primaria);
-  background: color-mix(in srgb, var(--geg-primaria-suave) 55%, transparent);
-  box-shadow: 0 0 0 1px var(--geg-primaria);
-}
-.rp-glifo {
-  width: 49px;
-  height: 19px;
-}
-.rp-glifo .g-vazio {
-  fill: var(--geg-contorno-forte);
-  opacity: 0.55;
-}
-.rp-glifo .g-cheio {
-  fill: var(--geg-primaria);
-}
-.rp-det {
-  display: grid;
-  gap: 10px;
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--geg-superficie-2);
-}
-.rp-det-rot {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--geg-texto-2);
-}
-.rp-det-rot ~ .rp-intervalo {
-  margin-top: 4px;
-  padding-top: 12px;
-  border-top: 1px solid var(--geg-contorno);
-}
-
-/* Alternativa B: calendário */
-.janela--calendario {
-  width: min(820px, 100%);
-}
-.rp-duas {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  column-gap: 24px;
-}
-.janela-veu[data-larg='celular'] .rp-duas {
-  grid-template-columns: minmax(0, 1fr);
-}
-.rp-col--cal {
-  padding-top: 16px;
-}
-.rp-col-toda {
-  grid-column: 1 / -1;
-}
-.rp-escolhido {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 13px;
-  color: var(--geg-texto-2);
-}
-.rp-escolhido b {
-  color: var(--geg-texto);
-}
 .cal {
   display: grid;
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--geg-contorno);
   border-radius: 14px;
-}
-.janela-veu[data-larg='celular'] .rp-duas > .cal {
-  margin-top: 12px;
 }
 .cal-cab {
   display: flex;
@@ -4583,7 +4467,7 @@ html {
   color: var(--geg-texto-2);
 }
 
-/* Alternativa C: lista */
+/* Editor Repetir: lista */
 .rp-lista {
   display: grid;
   margin-top: 12px;

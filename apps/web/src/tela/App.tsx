@@ -55,7 +55,7 @@ import {
 } from './status';
 import { SeletorPrio, type EstiloPrio } from './prioridade';
 import { IndicadorProg, type CorProg, type EstiloBarra, type NumProg } from './progresso';
-import { IconeDeArea, type EstiloIcone } from './icones';
+import { Ic, IconeDeArea, type EstiloIcone } from './icones';
 import {
   Detalhe,
   RecipienteDetalhe,
@@ -284,7 +284,7 @@ function MarcaVez({ t }: { t: Tarefa }) {
       title={rotuloRegra(r)}
       aria-label={`Repete: ${rotuloRegra(r)}${texto ? `; esta vez: ${texto}` : ''}`}
     >
-      <Icone nome="refresh" tamanho={12} />
+      <Ic nome="repetir" tamanho={12} />
       {texto && <span>{texto}</span>}
     </span>
   );

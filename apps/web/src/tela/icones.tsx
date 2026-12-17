@@ -76,3 +76,33 @@ export function IconeDeArea({
     </svg>
   );
 }
+
+/** Ícones que o conjunto do DS ainda não tem (proposta ao DS em DESIGN_FEEDBACK). Mesmo traço do `Icone`. */
+const EXTRAS = {
+  /** Repetição de tarefa: duas setas em laço. Distinto de `refresh`, que é Hábitos. */
+  repetir: 'M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3',
+} as const;
+
+export type NomeIconeApp = NomeIcone | keyof typeof EXTRAS;
+
+/** `Icone` do DS, mais os ícones próprios do app. */
+export function Ic({ nome, tamanho = 20 }: { nome: NomeIconeApp; tamanho?: number }) {
+  if (!(nome in EXTRAS)) return <Icone nome={nome as NomeIcone} tamanho={tamanho} />;
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={tamanho}
+      height={tamanho}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="geg-icone"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={EXTRAS[nome as keyof typeof EXTRAS]} />
+    </svg>
+  );
+}

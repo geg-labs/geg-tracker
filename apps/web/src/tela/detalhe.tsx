@@ -52,6 +52,7 @@ import {
   rotuloPrazo,
 } from './visoes';
 import { observarDicas } from './encaixe';
+import { Ic, type NomeIconeApp } from './icones';
 
 export type FormaDetalhe = 'lateral' | 'dialogo';
 export type FormaDetalheCel = 'pagina';
@@ -380,7 +381,7 @@ export type IdProp =
 `herdado`: o valor mostrado vem da tarefa-mãe (a subtarefa não tem um próprio). */
 export interface D {
   id: IdProp;
-  icone: NomeIcone;
+  icone: NomeIconeApp;
   rotulo: string;
   vazio: boolean;
   valor: ReactNode;
@@ -535,7 +536,7 @@ function EstiloBlocos({ por, alvo, c }: { por: Record<IdProp, D>; alvo: D; c: Ct
             {ds.map((d) => (
               <Campo key={d.id} d={d} c={c} classe="db-bloco" alinhar="esquerda">
                 <span className="db-rot">
-                  <Icone nome={d.icone} tamanho={13} />
+                  <Ic nome={d.icone} tamanho={13} />
                   {d.rotulo}
                 </span>
                 <span className="db-val">
@@ -983,7 +984,7 @@ export function useProps(
   const dataPadrao = t.prazo ?? (t.plano && 'dia' in t.plano ? t.plano.dia : 0);
   ds.push({
     id: 'repete',
-    icone: 'refresh',
+    icone: 'repetir',
     rotulo: 'Repetir',
     largura: 344,
     vazio: !regra,

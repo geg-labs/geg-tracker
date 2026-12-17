@@ -21,6 +21,7 @@ import { ComJanela, IcArea, Painel } from './controles';
 import { useProps, type D, type IdProp } from './detalhe';
 import type { Heranca } from './visoes';
 import { observarEncaixe } from './encaixe';
+import { Ic } from './icones';
 
 const CHIPS: IdProp[] = (
   ['area', 'prio', 'prazo', 'plano', 'repete', 'tempo', 'objetivo'] as IdProp[]
@@ -46,7 +47,7 @@ const Chip = forwardRef<
       onClick={aoPressionar}
       {...r}
     >
-      {area ? <IcArea a={area} tam={13} /> : <Icone nome={d.icone} tamanho={13} />}
+      {area ? <IcArea a={area} tam={13} /> : <Ic nome={d.icone} tamanho={13} />}
       {!soIcone && <span className="cr-chip-txt">{d.vazio ? d.rotulo : d.texto}</span>}
     </button>
   );

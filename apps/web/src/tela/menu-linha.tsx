@@ -14,6 +14,7 @@ import { Op } from './controles';
 import { dataCurta, deIso, iso } from './detalhe';
 import { rotuloPrazo } from './visoes';
 import { observarEncaixe } from './encaixe';
+import { Ic } from './icones';
 
 /** Onde o menu abre: no ponteiro (computador) ou junto da tarefa destacada (celular). */
 export type ModoMenu = 'cursor' | 'junto';
@@ -141,7 +142,7 @@ function Acoes({
         )}
         {t.vez && (
           <Op
-            inicio={<Icone nome="refresh" tamanho={16} />}
+            inicio={<Ic nome="repetir" tamanho={16} />}
             rotulo="Encerrar repetição"
             aoPressionar={feito(() => a.encerrar(t.id))}
           />

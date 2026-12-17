@@ -633,6 +633,18 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 - **Proposta**: um modo `compacto` (ou `soIcone`) no `Botao`, com a dica do rótulo automática, e uma `BarraAcoes`
   que decide sozinha quando encolher pelo espaço do contêiner.
 
+## 44. Janela de configuração, calendário próprio e ícone de repetir
+
+- **Contexto**: o editor Repetir (TAREFAS §8 item 10) precisou de uma janela grande dentro do aparelho da
+  demonstração; o `Dialogo` do DS vai para o primeiro `.geg-app` da página. As datas usavam o seletor nativo,
+  diferente em cada sistema. O conjunto de ícones não tem "repetir" e `refresh` já é Hábitos.
+- **Soluções locais**: `Janela` (caixa central no computador, folha de altura cheia no celular, rodapé fixo);
+  `Estepe` (− número +, sem a setinha nativa); `GradeCalendario` e `CampoData` (gatilho com a data longa que abre
+  o calendário no lugar); lista de ajustes recolhível (rótulo, valor atual, chevron); seletor em roda de duas
+  colunas; ícone `repetir` desenhado no app com o traço do DS (`icones.tsx`).
+- **Proposta**: `Dialogo` com destino configurável (contêiner) e variante folha; `CampoNumero` com estepe;
+  `Calendario` e `CampoData` no DS; `ListaAjustes` recolhível; ícone `repeat` no conjunto.
+
 ## Histórico
 
 | Data | Mudança |
@@ -657,3 +669,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-16 | Tela montada (8e, rodada 1): proposta 42 (preferência com prévia); proposta 40 sem o submenu (planejar saiu do menu). |
 | 2026-12-16 | Tela montada (8e, rodada 2): proposta 42 com linha recolhível, ícone `gear` parecido com `sun` e barra de rolagem. |
 | 2026-12-16 | App web, primeira entrega: proposta 43 (barra de ações que encolhe para ícones). |
+| 2026-12-17 | Recorrência (editor Repetir, rodada 4): proposta 44 (janela, calendário próprio, lista de ajustes, ícone de repetir). |
