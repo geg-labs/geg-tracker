@@ -36,6 +36,7 @@ import {
 } from './dados';
 import { tonsDaArea } from './areas';
 import { Pilula, STATUS, STATUS_VEZ, SeletorStatus, pendente, rotuloVez } from './status';
+import { CampoData } from './calendario';
 import { EditorRepetir } from './repetir';
 import { diaAbs, hojeIso, resumoRegra, rotuloRegra } from './repeticao';
 import { IndicadorPrio, NIVEIS, tonsPrio } from './prioridade';
@@ -172,20 +173,13 @@ function OpsDia({
         ))}
       </Grupo>
       <Grupo titulo="Outro dia">
-        <label className="dp-campo-data">
-          <Icone nome="cal" tamanho={16} />
-          <input
-            type="date"
-            value={valor != null ? iso(valor) : ''}
-            onChange={(e) => {
-              if (e.target.value) {
-                aoMudar(deIso(e.target.value));
-                fechar();
-              }
-            }}
-            aria-label="Escolher data"
-          />
-        </label>
+        <CampoData
+          valor={valor != null ? iso(valor) : null}
+          aoEscolher={(d) => {
+            aoMudar(deIso(d));
+            fechar();
+          }}
+        />
       </Grupo>
       {valor != null && (
         <Grupo>
@@ -820,20 +814,13 @@ export function useProps(
             />
           </Grupo>
           <Grupo titulo="Outro dia">
-            <label className="dp-campo-data">
-              <Icone nome="cal" tamanho={16} />
-              <input
-                type="date"
-                value={t.plano && 'dia' in t.plano ? iso(t.plano.dia) : ''}
-                aria-label="Escolher dia"
-                onChange={(e) => {
-                  if (e.target.value) {
-                    m({ plano: { dia: deIso(e.target.value) } });
-                    f();
-                  }
-                }}
-              />
-            </label>
+            <CampoData
+              valor={t.plano && 'dia' in t.plano ? iso(t.plano.dia) : null}
+              aoEscolher={(d) => {
+                m({ plano: { dia: deIso(d) } });
+                f();
+              }}
+            />
           </Grupo>
           {t.plano && (
             <Grupo>

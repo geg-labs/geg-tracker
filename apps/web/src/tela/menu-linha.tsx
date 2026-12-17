@@ -3,6 +3,7 @@ computador, segurar no celular. Nada novo aparece visível na linha.
 Itens: selecionar (8d), adicionar subtarefa, duplicar, abrir e excluir (com desfazer). Planejar saiu do menu
 (decisão do usuário, 8e): fica no detalhe e na barra de lote. O objetivo fica no detalhe e na tela de objetivos.
 Celular: o menu abre **junto da tarefa** (abaixo, ou acima se não couber), com a tarefa **destacada sobre um véu**. */
+import { CampoData } from './calendario';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as KE } from 'react';
 import { createPortal } from 'react-dom';
 import { Icone } from '@geg-labs/react';
@@ -53,20 +54,13 @@ export const rotuloPlanoAcao = (p?: Plano) =>
         ? 'Planejada para esta semana'
         : 'Planejada para a próxima semana';
 
-/** Escolher um dia: campo de data. */
+/** Escolher um dia: o calendário do app (no lugar do seletor nativo). */
 function OutroDia({ valor, aoEscolher }: { valor?: Plano; aoEscolher: (d: number) => void }) {
   return (
-    <label className="dp-campo-data cm-data">
-      <Icone nome="cal" tamanho={16} />
-      <input
-        type="date"
-        value={valor && 'dia' in valor ? iso(valor.dia) : ''}
-        aria-label="Escolher dia"
-        onChange={(e) => {
-          if (e.target.value) aoEscolher(deIso(e.target.value));
-        }}
-      />
-    </label>
+    <CampoData
+      valor={valor && 'dia' in valor ? iso(valor.dia) : null}
+      aoEscolher={(d) => aoEscolher(deIso(d))}
+    />
   );
 }
 

@@ -231,12 +231,14 @@ export function Janela({
   aoFechar,
   rodape,
   children,
+  classe,
 }: {
   titulo: ReactNode;
   celular: boolean;
   aoFechar: () => void;
   rodape: ReactNode;
   children: ReactNode;
+  classe?: string;
 }) {
   const ancora = useRef<HTMLSpanElement>(null);
   const caixa = useRef<HTMLDivElement>(null);
@@ -269,7 +271,7 @@ export function Janela({
           >
             <div
               ref={caixa}
-              className="janela"
+              className={`janela${classe ? ` ${classe}` : ''}`}
               role="dialog"
               aria-modal="true"
               aria-labelledby={id}
