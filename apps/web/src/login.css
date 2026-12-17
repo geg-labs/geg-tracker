@@ -1,4 +1,4 @@
-/* Login: versões em validação (rodada 1). A tela atual continua em app.css (.login, .login-caixa). */
+/* Login, rodada 2: caixa refinada no celular, dividida no computador (a partir de 720 px do container). */
 .login-host {
   container: login / inline-size;
   padding: 0;
@@ -6,13 +6,81 @@
 }
 .login-v {
   display: grid;
-  place-items: center;
   min-height: 100%;
-  padding: 24px;
-  box-sizing: border-box;
   color: var(--geg-texto);
 }
+
+/* ---------------------------------------------------------------- painel da marca (só no computador) */
+.login-marca {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  padding: 48px;
+  align-content: center;
+  color: #fff;
+  background: linear-gradient(150deg, var(--geg-icone-inicio), var(--geg-icone-fim));
+}
+.login-v[data-painel='claro'] .login-marca {
+  background: var(--geg-primaria-suave);
+  color: var(--geg-sobre-primaria-suave);
+}
+.login-marca .geg-cobrinha {
+  color: #fff;
+}
+.login-padrao {
+  position: absolute;
+  inset: 0;
+  /* Textura que emenda, no estilo do pattern do ícone (gerada; ver apps/web/android-icons/README.md). */
+  background: url('./marca/padrao.png') 0 0 / 1000px repeat;
+  opacity: 0.16;
+  pointer-events: none;
+}
+.login-marca-txt {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.login-marca-nome {
+  margin: 10px 0 0;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.login-v[data-logo='nome'] .login-marca-nome {
+  margin-top: 0;
+  font-size: 44px;
+  line-height: 1.05;
+}
+.login-marca-frase {
+  margin: 0;
+  font-size: 17px;
+  max-width: 26ch;
+  opacity: 0.92;
+}
+.login-logo-contorno {
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.45),
+    0 6px 18px rgb(0 0 0 / 0.18);
+}
+.login-glifo {
+  display: grid;
+  color: #fff;
+}
+.login-glifo[data-claro] {
+  color: var(--geg-primaria);
+}
+
+/* ---------------------------------------------------------------- formulário */
+.login-lado {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
 .login-form {
+  position: relative;
   width: min(380px, 100%);
   display: grid;
   gap: 18px;
@@ -29,7 +97,10 @@
   font-weight: 800;
   letter-spacing: -0.01em;
 }
-.login-cab p {
+.login-cab-entrar {
+  display: none;
+}
+.login-cab-frase {
   margin: 0;
   font-size: 14px;
   color: var(--geg-texto-2);
@@ -63,100 +134,108 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-
-/* A · caixa refinada: um cartão no centro */
-.login-v[data-v='caixa'] .login-form {
-  padding: 32px 28px 28px;
-  border: 1px solid var(--geg-contorno);
-  border-radius: var(--geg-raio-cartao);
-  background: var(--geg-superficie);
+.login-v[data-botao='campo'] .login-acao .geg-botao {
+  border-radius: var(--geg-raio-campo);
 }
-@container login (max-width: 480px) {
-  .login-v[data-v='caixa'] .login-form {
-    padding: 8px 0 0;
-    border: 0;
-    background: none;
+
+/* erros */
+.login-erro--faixa {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--geg-raio-campo);
+  background: var(--geg-erro-suave);
+  color: var(--geg-sobre-erro-suave);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.login-erro--faixa svg {
+  flex: none;
+  margin-top: 1px;
+}
+.login-form[data-treme] .login-campos {
+  animation: login-treme 360ms var(--geg-mov-curva-padrao, ease) 1;
+}
+@keyframes login-treme {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-form[data-treme] .login-campos {
+    animation: none;
   }
 }
 
-/* B · dividida: marca à esquerda no computador; no topo no celular */
-.login-v[data-v='dividida'] {
-  padding: 0;
-  place-items: stretch;
-  grid-template-rows: auto 1fr;
+/* ---------------------------------------------------------------- identidade no celular */
+.login-cobra {
+  position: relative;
+  display: block;
+  height: 18px;
+  margin: -6px -8px -10px;
 }
-.login-marca {
-  display: grid;
-  align-content: end;
-  gap: 8px;
-  padding: 28px 24px 22px;
-  background: var(--geg-primaria-suave);
-  color: var(--geg-sobre-primaria-suave);
+.login-faixa {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 132px;
+  overflow: hidden;
+  background: linear-gradient(150deg, var(--geg-icone-inicio), var(--geg-icone-fim));
 }
-.login-marca-nome {
-  margin: 8px 0 0;
-  font-size: 22px;
-  font-weight: 800;
+.login-faixa .login-padrao {
+  opacity: 0.22;
 }
-.login-marca-frase {
-  margin: 0;
-  font-size: 15px;
-  max-width: 28ch;
+.login-v[data-topo='pattern'] .login-lado {
+  place-items: start center;
+  padding-top: 96px;
 }
-.login-v[data-v='dividida'] .login-form {
-  align-self: start;
-  justify-self: center;
-  padding: 28px 24px;
-  box-sizing: border-box;
+.login-v[data-topo='pattern'] .login-cab-logo .geg-icone-app {
+  box-shadow:
+    0 0 0 4px var(--geg-superficie),
+    0 6px 18px rgb(0 0 0 / 0.18);
 }
-.login-cab--form {
-  justify-items: start;
-  text-align: left;
+
+/* ---------------------------------------------------------------- celular: caixa refinada */
+@container login (max-width: 719px) {
+  .login-lado {
+    place-items: start center;
+    padding-top: 64px;
+  }
 }
+
+/* ---------------------------------------------------------------- computador: dividida */
 @container login (min-width: 720px) {
-  .login-v[data-v='dividida'] {
-    grid-template-rows: none;
-    grid-template-columns: minmax(280px, 42%) 1fr;
+  .login-v {
+    grid-template-columns: minmax(300px, 42%) 1fr;
   }
   .login-marca {
-    padding: 48px;
-    align-content: center;
+    display: grid;
   }
-  .login-marca-nome {
-    font-size: 30px;
+  .login-faixa,
+  .login-cobra,
+  .login-cab-logo,
+  .login-cab-nome {
+    display: none;
   }
-  .login-marca-frase {
-    font-size: 17px;
+  .login-v[data-topo='pattern'] .login-lado {
+    place-items: center;
+    padding-top: 24px;
   }
-  .login-v[data-v='dividida'] .login-form {
-    align-self: center;
+  .login-cab {
+    justify-items: start;
+    text-align: left;
   }
-}
-
-/* C · mínima: ícone, campos e o botão; no celular o botão fica preso embaixo */
-.login-v[data-v='minima'] .login-form {
-  gap: 22px;
-}
-@container login (max-width: 480px) {
-  .login-v[data-v='minima'] {
-    place-items: stretch;
-    padding: 0;
-  }
-  .login-v[data-v='minima'] .login-form {
-    width: 100%;
-    min-height: 100%;
-    display: flex;
-    flex-direction: column;
-    padding: 48px 20px 0;
-    box-sizing: border-box;
-  }
-  .login-v[data-v='minima'] .login-acao {
-    margin-top: auto;
-    position: sticky;
-    bottom: 0;
-    margin-inline: -20px;
-    padding: 12px 20px 20px;
-    background: var(--geg-superficie);
-    border-top: 1px solid var(--geg-contorno);
+  .login-cab-entrar {
+    display: inline;
   }
 }

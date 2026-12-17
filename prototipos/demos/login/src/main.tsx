@@ -35,34 +35,98 @@ function Quadro({ larg, erro }: { larg: 'celular' | 'desktop'; erro: string }) {
   );
 }
 
+type Eixo = keyof VarianteLogin;
+const EIXOS: { eixo: Eixo; rotulo: string; opcoes: { valor: string; rotulo: string }[] }[] = [
+  {
+    eixo: 'painel',
+    rotulo: 'Painel da marca (computador)',
+    opcoes: [
+      { valor: 'pattern', rotulo: 'P1 · Pattern da logo' },
+      { valor: 'cobrinha', rotulo: 'P2 · Cobrinha' },
+      { valor: 'claro', rotulo: 'P3 · Laranja claro' },
+    ],
+  },
+  {
+    eixo: 'logo',
+    rotulo: 'Logo no painel',
+    opcoes: [
+      { valor: 'icone', rotulo: 'L1 · Ícone' },
+      { valor: 'glifo', rotulo: 'L2 · Só o glifo' },
+      { valor: 'nome', rotulo: 'L3 · Só o nome' },
+    ],
+  },
+  {
+    eixo: 'topo',
+    rotulo: 'Identidade no celular',
+    opcoes: [
+      { valor: 'cobrinha', rotulo: 'C1 · Cobrinha' },
+      { valor: 'pattern', rotulo: 'C2 · Faixa com pattern' },
+      { valor: 'nada', rotulo: 'C3 · Nada' },
+    ],
+  },
+  {
+    eixo: 'botao',
+    rotulo: 'Raio do botão',
+    opcoes: [
+      { valor: 'pilula', rotulo: 'R1 · Pílula (DS)' },
+      { valor: 'campo', rotulo: 'R2 · Igual ao campo' },
+    ],
+  },
+  {
+    eixo: 'erro',
+    rotulo: 'Erro: formato',
+    opcoes: [
+      { valor: 'campo', rotulo: 'E1 · No campo' },
+      { valor: 'faixa', rotulo: 'E2 · Faixa' },
+      { valor: 'alerta', rotulo: 'E3 · Alerta' },
+      { valor: 'treme', rotulo: 'E4 · Treme + campo' },
+    ],
+  },
+  {
+    eixo: 'texto',
+    rotulo: 'Erro: texto',
+    opcoes: [
+      { valor: 'direto', rotulo: 'T1 · Direto' },
+      { valor: 'conversa', rotulo: 'T2 · Conversa' },
+      { valor: 'tecnico', rotulo: 'T3 · Técnico' },
+    ],
+  },
+];
+
 function Pagina() {
   const [tema, setTema] = useState<'claro' | 'escuro'>('claro');
-  const [v, setV] = useState<VarianteLogin>('caixa');
+  const [v, setV] = useState<VarianteLogin>({
+    painel: 'pattern',
+    logo: 'icone',
+    botao: 'pilula',
+    topo: 'cobrinha',
+    erro: 'campo',
+    texto: 'direto',
+  });
   const [erro, setErro] = useState('invalid_credentials');
   definirVarianteLogin(v);
+  const chave = Object.values(v).join('-');
   return (
     <GegProvider perfil={PERFIL} tema={tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela de login · rodada 1</p>
-        <h1>Login refinado</h1>
+        <p className="sobre">GEG Tracker · tela de login · rodada 2</p>
+        <h1>Login: caixa no celular, dividida no computador</h1>
         <p>
-          A tela atual e três versões. Preencha e toque em Entrar: o envio é simulado (quase um segundo
-          “Entrando…”) e termina com o resultado escolhido em “Ao entrar”. Deixe um campo vazio para ver o aviso
-          de preenchimento.
+          Uma tela só, que troca pela largura. Os seletores mostram o que ainda está em aberto. Preencha e toque em
+          Entrar: o envio é simulado e termina com o resultado de “Ao entrar”. Deixe um campo vazio para ver o
+          aviso de preenchimento.
         </p>
       </header>
       <div className="controles">
-        <Segmentado
-          rotulo="Versão"
-          valor={v}
-          aoMudar={(x) => setV(x as VarianteLogin)}
-          opcoes={[
-            { valor: 'atual', rotulo: 'Atual' },
-            { valor: 'caixa', rotulo: 'A · Caixa refinada' },
-            { valor: 'dividida', rotulo: 'B · Dividida' },
-            { valor: 'minima', rotulo: 'C · Mínima' },
-          ]}
-        />
+        {EIXOS.map((e) => (
+          <Segmentado
+            key={e.eixo}
+            rotulo={e.rotulo}
+            valor={v[e.eixo]}
+            aoMudar={(x) => setV((a) => ({ ...a, [e.eixo]: x }))}
+            opcoes={e.opcoes}
+          />
+        ))}
         <Segmentado
           rotulo="Ao entrar"
           valor={erro}
@@ -88,20 +152,21 @@ function Pagina() {
         <div className="variante-texto">
           <h2>O que dá para comparar</h2>
           <ul>
-            <li><b>Comum às três versões</b> · “Mostrar” a senha dentro do campo, botão maior com “Entrando…”, erro num aviso do design system em duas partes (o que houve, o que fazer). Enter envia; o foco é visível.</li>
-            <li><b>A · Caixa refinada</b> · a tela atual num cartão, com nome e uma frase curta. No celular o cartão some e fica só o conteúdo.</li>
-            <li><b>B · Dividida</b> · no computador, a marca e uma frase do produto num painel laranja suave à esquerda; no celular, o painel vira uma faixa no topo e o formulário diz “Entrar”.</li>
-            <li><b>C · Mínima</b> · só o ícone e os campos; no celular o botão fica preso embaixo, perto do polegar e acima do teclado.</li>
+            <li><b>Painel</b> · P1: o degradê do ícone com o pattern da logo (tirado do ícone que você mandou) e texto branco. P2: o degradê com a cobrinha do design system. P3: o laranja claro da rodada 1.</li>
+            <li><b>Logo sobre o pattern</b> · L1: o ícone do app com um contorno branco (como no cabeçalho expressivo do DS). L2: só o glifo das barras, em branco. L3: sem logo, o nome maior.</li>
+            <li><b>Raio do botão</b> · no perfil do app (raio “suave”) todo botão é pílula e todo campo tem 14 px: é a regra do design system, a mesma dos outros botões do app. R2 mostra o botão com o raio do campo; se preferir, a mudança vale para o app todo (vira proposta no DS), não só para o login.</li>
+            <li><b>Identidade no celular</b> · C1: a cobrinha numa linha sobre o ícone. C2: faixa com o degradê e o pattern no topo, com o ícone apoiado nela. C3: sem nada.</li>
+            <li><b>Erro</b> · formato: no próprio campo (como os outros campos do DS), numa faixa acima do botão, no Alerta da rodada 1, ou os campos tremem e o texto fica no campo. Texto: direto, conversa ou técnico. Os textos estão no topo de Login.tsx.</li>
           </ul>
         </div>
         <div className="molduras">
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
-            <Quadro key={`c${v}`} larg="celular" erro={erro} />
+            <Quadro key={`c${chave}`} larg="celular" erro={erro} />
           </figure>
           <figure>
             <figcaption>Computador</figcaption>
-            <Quadro key={`d${v}`} larg="desktop" erro={erro} />
+            <Quadro key={`d${chave}`} larg="desktop" erro={erro} />
           </figure>
         </div>
       </section>

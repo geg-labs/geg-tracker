@@ -75,7 +75,10 @@ await p.getByLabel('Usuário').fill(USUARIO);
 await p.getByLabel('Senha', { exact: true }).fill('senha-errada-de-proposito');
 await p.getByRole('button', { name: 'Entrar' }).click();
 await p.locator('.login-erro').waitFor();
-assert.match(await p.locator('.login-erro').textContent(), /não conferem/);
+assert.match(
+  await p.locator('.login-erro').first().textContent(),
+  /incorretos|não batem|inválidas/,
+);
 await p.getByLabel('Senha', { exact: true }).fill(SENHA);
 await p.getByRole('button', { name: 'Entrar' }).click();
 await p.getByRole('button', { name: 'Configurações' }).waitFor();
