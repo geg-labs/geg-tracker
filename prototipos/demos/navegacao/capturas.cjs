@@ -14,14 +14,14 @@ const { chromium } = require('playwright');
   const marcar = async (r) => { await p.locator('.controles').getByRole('radio', { name: r, exact: true }).click(); await p.waitForTimeout(250); };
   for (const tema of ['Escuro', 'Claro']) {
     await marcar(tema);
-    for (const d of ['Só a cor (escolhido)', 'Fundo neutro leve']) {
+    for (const d of ['Só a cor (padrão)', 'Cor e fundo (acessibilidade)']) {
       await marcar(d);
       await desk().locator('.nav-lateral').screenshot({ path: `${out}/${tema}_${d.slice(0, 4)}_d.png` });
       await cel().locator('.geg-nav').screenshot({ path: `${out}/${tema}_${d.slice(0, 4)}_c.png` });
     }
   }
   await marcar('Escuro');
-  await marcar('Só a cor (escolhido)');
+  await marcar('Só a cor (padrão)');
   for (const c of ['Laranja', 'Verde', 'Rosa']) {
     await marcar(c);
     await desk().locator('.geg-lateral-marca').screenshot({ path: `${out}/logo_${c}.png` });

@@ -7,7 +7,6 @@ import { GegProvider, Segmentado } from '@geg-labs/react';
 import { DEFAULT_PREFERENCES } from '@geg/schemas';
 import { configDe, principaisDe } from '../../src/dados/preferencias';
 import { App } from '../../src/tela/App';
-import { definirDestaqueNav, type DestaqueNav } from '../../src/tela/app-shell';
 import { CORES, perfilCom } from '../../src/marca/cores';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area, type Tarefa } from '../../src/tela/dados';
@@ -120,10 +119,8 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => configDe(DEFAULT_PREFERENCES));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
-  const [destaque, setDestaque] = useState<DestaqueNav>('cor');
-  definirDestaqueNav(destaque);
   const perfil = useMemo(() => perfilCom(cfg.cor), [cfg.cor]);
-  const chave = destaque;
+  const chave = 'nav';
   return (
     <GegProvider perfil={perfil} tema={cfg.tema} className="pagina">
       <header className="topo">
@@ -132,17 +129,17 @@ function Pagina() {
         <p>
           Escolhido: o item ativo fica só com o texto e o ícone na cor principal, trocando de cor com suavidade; a
           logo acompanha a cor. A cobrinha que corre até a tela nova virou preferência (Configurações gerais →
-          Ao trocar de tela). Falta ver se o fundo neutro leve parece botão.
+          Ao trocar de tela). Para quem distingue mal as cores, “Cor e fundo” acrescenta um fundo cinza suave (também preferência).
         </p>
       </header>
       <div className="controles">
         <Segmentado
-          rotulo="Destaque"
-          valor={destaque}
-          aoMudar={(x) => setDestaque(x as DestaqueNav)}
+          rotulo="Destaque (preferência)"
+          valor={cfg.prefs.navFundo ?? 'cor'}
+          aoMudar={(x) => mudar({ prefs: { ...cfg.prefs, navFundo: x } })}
           opcoes={[
-            { valor: 'cor', rotulo: 'Só a cor (escolhido)' },
-            { valor: 'neutro', rotulo: 'Fundo neutro leve' },
+            { valor: 'cor', rotulo: 'Só a cor (padrão)' },
+            { valor: 'fundo', rotulo: 'Cor e fundo (acessibilidade)' },
           ]}
         />
         <Segmentado
@@ -174,7 +171,7 @@ function Pagina() {
         <div className="variante-texto">
           <h2>O que dá para comparar</h2>
           <ul>
-            <li><b>Destaque</b> · Só a cor: texto e ícone do item ativo na cor principal, sem fundo nem marca (escolhido). Fundo neutro leve: um cinza bem suave, sem contorno, atrás do item; desliza de um item ao outro.</li>
+            <li><b>Destaque</b> · Só a cor: texto e ícone do item ativo na cor principal, sem fundo nem marca (escolhido). Cor e fundo: além da cor, um cinza bem suave atrás do item, que desliza de um item ao outro; é preferência de acessibilidade (Configurações gerais → Destaque da tela atual).</li>
             <li><b>Ao trocar de tela</b> · Suave: a cor passa de um item ao outro em um quarto de segundo. Cobrinha: um trecho de cobrinha corre pela margem da lateral (ou pela borda de cima da barra, no celular) até o item novo, e a cor chega com ela. Com as animações desligadas ou com “menos movimento” no sistema, a troca é instantânea.</li>
             <li><b>Cor principal e logo</b> · sete cores, salvas na conta; a logo acompanha a cor (no laranja, fica como a original).</li>
             <li><b>Configurações</b> · agora são duas páginas: as gerais (tema, cor, animações, áreas, conta), pela engrenagem no pé da lateral, e as da tabela, pela engrenagem de Tarefas. Uma leva à outra.</li>

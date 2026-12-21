@@ -17,6 +17,8 @@ const shape = {
   animations: z.enum(['on', 'off']),
   /** Ao trocar de tela na navegação: troca de cor suave ou a cobrinha que rasteja até o item novo. */
   navTransition: z.enum(['smooth', 'snake']),
+  /** Destaque do item ativo na navegação: só a cor, ou cor e fundo (acessibilidade: não depende só da cor). */
+  navHighlight: z.enum(['color', 'background']),
   // Prioridade e status
   priorityDisplay: z.enum(['number', 'pill']),
   statusDisplay: z.enum(['pill', 'compact']),
@@ -61,6 +63,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   accentColor: 'orange',
   animations: 'on',
   navTransition: 'smooth',
+  navHighlight: 'color',
   priorityDisplay: 'number',
   statusDisplay: 'pill',
   compactStatusPosition: 'start',

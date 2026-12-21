@@ -25,6 +25,7 @@ const PREFS = {
   cabecalhos: ['columnHeaders', { ocultos: 'hidden', visiveis: 'visible' }],
   anim: ['animations', { origem: 'on', nenhuma: 'off' }],
   nav: ['navTransition', { suave: 'smooth', cobrinha: 'snake' }],
+  navFundo: ['navHighlight', { cor: 'color', fundo: 'background' }],
 } as const satisfies Record<string, [keyof UserPreferences, Record<string, string>]>;
 
 /** Demais campos da `Config` da tela que são escolhas fechadas. */

@@ -13,13 +13,9 @@ import { Logo } from '../marca/logo';
 import { IconeEngrenagem } from './icones';
 import './nav.css';
 
-/** Destaque do destino ativo: só a cor (texto e ícone na cor principal; decidido, padrão) ou, em validação, um
-fundo neutro leve atrás do item. */
+/** Destaque do destino ativo (preferência da conta): só a cor (texto e ícone na cor principal; padrão) ou cor e
+um fundo neutro leve atrás do item, para quem distingue mal as cores. */
 export type DestaqueNav = 'cor' | 'neutro';
-let DESTAQUE: DestaqueNav = 'cor';
-export const definirDestaqueNav = (d: DestaqueNav) => {
-  DESTAQUE = d;
-};
 /** Ao trocar de tela (preferência da conta): suave (padrão) ou a cobrinha que rasteja até o item novo. */
 export type TransicaoNav = 'suave' | 'cobrinha';
 
@@ -84,6 +80,7 @@ export function Aparelho({
   mes,
   destinoInicial = 'tarefas',
   transicao = 'suave',
+  destaque = 'cor',
 }: {
   larg: 'celular' | 'desktop';
   tarefas: (abrirConfig: () => void) => ReactNode;
@@ -94,6 +91,7 @@ export function Aparelho({
   mes?: ReactNode;
   destinoInicial?: Destino;
   transicao?: TransicaoNav;
+  destaque?: DestaqueNav;
 }) {
   const [destino, setDestino] = useState<Destino>(destinoInicial);
   const [config, setConfig] = useState<'geral' | 'tarefas' | null>(null);
@@ -101,7 +99,6 @@ export function Aparelho({
     setDestino(d as Destino);
     setConfig(null);
   };
-  const destaque = DESTAQUE;
 
   // Indicador do destino ativo: mede o item na navegação visível (lateral ou barra de baixo).
   const raiz = useRef<HTMLDivElement>(null);

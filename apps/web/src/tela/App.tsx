@@ -110,6 +110,8 @@ type Prefs = {
   anim: Anim;
   /** Ao trocar de tela na navegação. */
   nav?: 'suave' | 'cobrinha';
+  /** Destaque da tela atual na navegação (acessibilidade). */
+  navFundo?: 'cor' | 'fundo';
 };
 
 /** Dica rica da área (a Dica do DS só aceita texto): nome na cor da área e, se houver, o objetivo do mês.
@@ -1339,6 +1341,7 @@ export function App({
         larg={larg}
         destinoInicial={destinoInicial}
         transicao={prefs.nav === 'cobrinha' ? 'cobrinha' : 'suave'}
+        destaque={prefs.navFundo === 'fundo' ? 'neutro' : 'cor'}
         mes={mes}
         inicio={
           comInicio

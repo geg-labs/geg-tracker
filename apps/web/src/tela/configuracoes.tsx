@@ -286,6 +286,10 @@ export function Configuracoes({
       { v: 'suave', rotulo: 'Suave', padrao: true },
       { v: 'cobrinha', rotulo: 'Cobrinha' },
     ],
+    navFundo: [
+      { v: 'cor', rotulo: 'Só a cor', padrao: true },
+      { v: 'fundo', rotulo: 'Cor e fundo' },
+    ],
     prio: [
       { v: 'numero', rotulo: 'Número', padrao: true, previa: am('prio', 'prio', 'numero') },
       { v: 'pilula', rotulo: 'Pílula', previa: am('prio', 'prio', 'pilula') },
@@ -399,6 +403,7 @@ export function Configuracoes({
   const P = cfg.prefs as Record<
     | 'anim'
     | 'nav'
+    | 'navFundo'
     | 'barra'
     | 'cabecalhos'
     | 'corProg'
@@ -471,6 +476,18 @@ export function Configuracoes({
               valor={P.nav}
               aoMudar={pref('nav')}
               opcoes={o.nav}
+            />
+          </Linha>
+          <Linha
+            titulo="Destaque da tela atual"
+            texto="Na navegação, a tela em que você está fica com o texto e o ícone na cor principal. Com fundo, ganha também um fundo cinza suave, que ajuda quem distingue mal as cores."
+            resumo={atual(o.navFundo, P.navFundo)}
+          >
+            <Escolhas
+              rotulo="Destaque da tela atual"
+              valor={P.navFundo}
+              aoMudar={pref('navFundo')}
+              opcoes={o.navFundo}
             />
           </Linha>
         </section>

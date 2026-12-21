@@ -671,7 +671,7 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   invólucro em volta da `Lateral` (que não aceita itens no pé).
 - **Escolha do usuário (rodada 2)**: destaque **só pela cor** (texto e ícone na cor principal, sem fundo nem
   marca), trocando de cor com suavidade; a cobrinha que rasteja até o item novo virou **preferência** ("Ao trocar
-  de tela"). Fundo neutro leve ainda em avaliação (risco de parecer botão).
+  de tela"). O fundo neutro leve virou preferência de acessibilidade (não depender só da cor).
 - **Proposta**: `Lateral`/`NavegacaoInferior` com `destaque?: 'pilula' | 'cor' | 'neutro'` e
   `transicao?: 'nenhuma' | 'suave' | 'cobrinha'` (o rastro medido dentro do componente) e um
   `rodape?: ReactNode` na `Lateral`.
