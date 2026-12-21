@@ -63,7 +63,7 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 | Início (Hoje e Semana) | `tela/inicio/` (regras em `grupos.ts`) | Q1 hierarquia A ícone × B fundo; Q2 prazos depois × pílulas; Q4 atrasada sem plano no placar (fora × conta); Q5 foco +2 × +4 | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
 | Mês (objetivos e ritmo) | `tela/mes/` (modelo e ritmo em `ritmo.ts`, sobre `pace`) | A lista × B cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | Navegação e cor (rodada 1 da análise) | `tela/app-shell.tsx` + `nav.css`, `marca/cores.ts`, `marca/logo.tsx` | decidido: destaque só pela cor, troca suave (cobrinha como preferência), logo segue a cor; cor e fundo como preferência de acessibilidade | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
-| Login (no ar) | `src/Login.tsx` + `login.css` + `marca/cobras.tsx` | decidido G2, O1, F2, B1 (cobrinha própria do botão, no ritmo do painel), V2, N2; em aberto só a largura do botão: L1 largura dos campos (padrão) × L2 mais estreito | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
+| Login (no ar, decidido) | `src/Login.tsx` + `login.css` + `marca/cobras.tsx` | — (decidido: G2, O1, F2, B1, V2, N2, L1) | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
 
 Início e Mês estão no app real como **provisórios** (pedido do usuário, 2026-12-17): o Início com as tarefas
 reais (versões padrão de Q1–Q5); o Mês com dados de exemplo (`tela/mes/exemplo.ts`) e um aviso, até os objetivos

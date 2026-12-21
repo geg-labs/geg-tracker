@@ -17,12 +17,8 @@ const { chromium } = require('playwright');
     await f.getByLabel('Senha', { exact: true }).fill('123456');
     await f.getByRole('button', { name: 'Entrar' }).click();
   };
-  for (const l of ['L1 · Largura dos campos', 'L2 · Mais estreito']) {
-    await marcar(l);
-    await cel().screenshot({ path: `${out}/cel_${l.slice(0, 2)}.png` });
-    await desk().screenshot({ path: `${out}/desk_${l.slice(0, 2)}.png` });
-  }
-  await marcar('L1 · Largura dos campos');
+  await cel().screenshot({ path: `${out}/cel.png` });
+  await desk().screenshot({ path: `${out}/desk.png` });
   // botão: hover e pressionado
   const bt = desk().getByRole('button', { name: 'Entrar' });
   await bt.hover(); await p.waitForTimeout(500);

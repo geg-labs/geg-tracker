@@ -6,9 +6,8 @@
  * ao entrar, as cobrinhas engrossam até cobrir a tela (A2).
  * Rodada 4 (análise de 2026-12-21, ANALISE_USUARIO §3b), decidido: G2 logo em bloco (ícone com o nome embaixo),
  * O1 olho para ver a senha, F2 frase "Tarefas, hábitos e objetivos num lugar só." (no computador ela fica só no
- * painel), B1 cobrinhas no botão só no hover, V2 entrada de 0,8 s, N2 erros sem campo numa linha sob o botão;
- * autopreenchimento sem azul, carga em paralelo com a entrada. Em aberto (`definirVarianteLogin`, demo em
- * prototipos/demos/login): a largura do botão Entrar. Os rótulos dos campos, o botão "Entrar" e a classe
+ * painel), B1 cobrinhas no botão só no hover, V2 entrada de 0,8 s, N2 erros sem campo numa linha sob o botão,
+ * L1 botão na largura dos campos; autopreenchimento sem azul, carga em paralelo com a entrada. Os rótulos dos campos, o botão "Entrar" e a classe
  * `login-erro` valem em todas, para o e2e. */
 import { Botao, Campo, Icone } from '@geg-labs/react';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
@@ -16,17 +15,6 @@ import { api, ErroApi } from './dados/api';
 import { Cobras } from './marca/cobras';
 import { Glifo, Logo } from './marca/logo';
 import './login.css';
-
-export interface VarianteLogin {
-  /** Botão Entrar: L1 na largura dos campos, mais afastado deles; L2 mais estreito, centralizado. */
-  botao: 'largo' | 'estreito';
-}
-let VARIANTE: VarianteLogin = {
-  botao: 'largo',
-};
-export const definirVarianteLogin = (v: VarianteLogin) => {
-  VARIANTE = v;
-};
 
 type CodigoErro = 'vazio' | 'invalid_credentials' | 'too_many_attempts' | 'rede';
 const TEXTOS: Record<CodigoErro, string> = {
@@ -117,7 +105,6 @@ export function Login({
   const cobrasBotao = useRef<HTMLSpanElement>(null);
   const fim = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(fim.current), []);
-  const v = VARIANTE;
 
   const enviar = async (ev: FormEvent) => {
     ev.preventDefault();
@@ -161,7 +148,7 @@ export function Login({
 
   return (
     <main className="login login-host">
-      <div className="login-v" data-botao={v.botao}>
+      <div className="login-v">
         <aside className="login-marca">
           <Cobras movimento="deriva" />
           <div className="login-marca-txt">
