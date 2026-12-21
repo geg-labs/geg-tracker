@@ -38,6 +38,48 @@ function Quadro({ larg, erro }: { larg: 'celular' | 'desktop'; erro: string }) {
 type Eixo = keyof VarianteLogin;
 const EIXOS: { eixo: Eixo; rotulo: string; opcoes: { valor: string; rotulo: string }[] }[] = [
   {
+    eixo: 'logo',
+    rotulo: 'Logo com o nome',
+    opcoes: [
+      { valor: 'lado', rotulo: 'G1 · Lado a lado' },
+      { valor: 'bloco', rotulo: 'G2 · Bloco, nome embaixo' },
+      { valor: 'glifo', rotulo: 'G3 · Glifo antes do nome' },
+    ],
+  },
+  {
+    eixo: 'ver',
+    rotulo: 'Ver a senha',
+    opcoes: [
+      { valor: 'olho', rotulo: 'O1 · Olho' },
+      { valor: 'texto', rotulo: 'O2 · Texto' },
+    ],
+  },
+  {
+    eixo: 'frase',
+    rotulo: 'Frase',
+    opcoes: [
+      { valor: 'nenhuma', rotulo: 'F1 · Nenhuma' },
+      { valor: 'reune', rotulo: 'F2 · Tarefas, hábitos e objetivos…' },
+      { valor: 'volta', rotulo: 'F3 · Bom te ver de novo.' },
+    ],
+  },
+  {
+    eixo: 'cobras',
+    rotulo: 'Cobrinhas do botão',
+    opcoes: [
+      { valor: 'hover', rotulo: 'B1 · Só no hover' },
+      { valor: 'sempre', rotulo: 'B2 · Sempre, discretas' },
+    ],
+  },
+  {
+    eixo: 'entrada',
+    rotulo: 'Entrada',
+    opcoes: [
+      { valor: 'rapida', rotulo: 'V1 · 0,65 s' },
+      { valor: 'media', rotulo: 'V2 · 0,8 s' },
+    ],
+  },
+  {
     eixo: 'geral',
     rotulo: 'Erro que não é de campo',
     opcoes: [
@@ -52,6 +94,11 @@ function Pagina() {
   const [tema, setTema] = useState<'claro' | 'escuro'>('claro');
   const [v, setV] = useState<VarianteLogin>({
     geral: 'faixa',
+    logo: 'lado',
+    ver: 'olho',
+    frase: 'nenhuma',
+    cobras: 'hover',
+    entrada: 'rapida',
   });
   const [erro, setErro] = useState('');
   definirVarianteLogin(v);
@@ -59,13 +106,11 @@ function Pagina() {
   return (
     <GegProvider perfil={PERFIL} tema={tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela de login · rodada 3</p>
-        <h1>Login: erros sem campo</h1>
+        <p className="sobre">GEG Tracker · tela de login · rodada 4</p>
+        <h1>Login: logo, senha, frase, botão e entrada</h1>
         <p>
-          Já decidido: caixa no celular, dividida no computador, painel com a cobrinha (agora deslizando devagar) e
-          só o glifo, botão pílula, erro de campo no próprio campo, texto direto, celular centralizado, cobrinhas no
-          botão e a entrada A2. Preencha e toque em Entrar: com “Entra” você vê a entrada; com os outros resultados,
-          onde fica cada erro.
+          Os pontos da sua análise. Troque as versões nos controles; passe o mouse no Entrar, segure o clique e solte;
+          preencha e toque em Entrar com “Entra” para ver a entrada mais curta.
         </p>
       </header>
       <div className="controles">
@@ -103,10 +148,13 @@ function Pagina() {
         <div className="variante-texto">
           <h2>O que dá para comparar</h2>
           <ul>
+            <li><b>Logo</b> · G1 ícone e nome numa linha; G2 ícone maior com o nome logo abaixo, como um bloco; G3 só o glifo pequeno, na cor principal, antes do nome. No computador vale o mesmo para o glifo do painel.</li>
+            <li><b>Ver a senha</b> · O1 olho (riscado quando a senha está à mostra), com o nome “Mostrar senha” para leitores de tela; O2 o texto, como antes.</li>
+            <li><b>Frase</b> · sai “Entre para ver o seu dia”. F1 sem frase; F2 “Tarefas, hábitos e objetivos num lugar só.”; F3 “Bom te ver de novo.”.</li>
+            <li><b>Botão</b> · B1 as cobrinhas aparecem só no hover; B2 ficam sempre, bem discretas, por baixo do texto, e acendem no hover. Em todas: ao sair do hover elas esmaecem devagar, sem sumir de repente; segurando o clique o desenho aperta e balança; a cada clique, a mexidinha.</li>
+            <li><b>Entrada</b> · a mesma A2, mais rápida: V1 0,65 s, V2 0,8 s (era 1 s). No app, os dados começam a carregar junto com a animação.</li>
+            <li><b>Corrigido</b> · o autopreenchimento do navegador não pinta mais os campos de azul.</li>
             <li><b>Erros</b> · usuário ou senha incorretos e campo vazio continuam no campo. “Muitas tentativas” e “Sem conexão” não dependem do que foi digitado: ficam no formulário, sempre no mesmo lugar. N1 numa faixa acima do botão, N2 numa linha sob o botão, N3 no topo, antes dos campos.</li>
-            <li><b>Decidido: A2</b> · ao entrar, as cobrinhas são riscadas e engrossam até cobrir a tela de laranja; depois o fundo assenta e o app surge com um esmaecer curto. Quem pediu menos movimento no sistema não vê animação.</li>
-            <li><b>Decidido na rodada 3</b> · celular centralizado (por enquanto); no hover (ou com o foco do teclado) as cobrinhas grossas do painel aparecem por dentro do botão, discretas, e deslizam; a cada clique elas dão uma mexidinha.</li>
-            <li><b>Painel do computador</b> · a cobrinha agora desliza devagar (cada traço num ritmo, de 19 a 31 s).</li>
           </ul>
         </div>
         <div className="molduras">

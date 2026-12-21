@@ -323,9 +323,9 @@ Versões:
 - **Q2**: relatório em rolagem, como uma revisão narrada ("Em dezembro você…").
 
 ## Ordem das rodadas (uma demo e um deploy por rodada)
-1. **Base visual**: cor principal + destaque e transição da navegação + página de Configurações gerais (§1, §2,
+1. ✅ **Base visual**: cor principal + destaque e transição da navegação + página de Configurações gerais (§1, §2,
    parte de §3d).
-2. **Login** (§3b), que é rápido.
+2. ✅ **Login** (§3b), que é rápido: versões G, O, F, B e V na demo do login, padrões no ar (2026-12-21).
 3. **Tarefas** (§3d): cartões do detalhe, textos, linha aberta, áreas com cor personalizada, mais ícones. Os
    níveis de subtarefa entram quando a resposta vier.
 4. **Início** (§3c), com E1/E2 de objetivos no dia.

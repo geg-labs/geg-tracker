@@ -70,11 +70,28 @@
   display: grid;
   color: #fff;
 }
+/* Logo com o nome. G1 (lado): glifo e nome numa linha. G2 (bloco): glifo maior, nome logo abaixo. G3 (glifo):
+   glifo pequeno, na altura das letras, antes do nome. */
 .login-marca-nome {
-  margin: 10px 0 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
   font-size: 32px;
   font-weight: 800;
   letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+[data-logo='bloco'] .login-marca-nome {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+[data-logo='glifo'] .login-marca-nome {
+  gap: 10px;
+}
+.login-marca-nome + .login-marca-frase {
+  margin-top: 4px;
 }
 .login-marca-frase {
   margin: 0;
@@ -103,14 +120,27 @@
   gap: 6px;
   text-align: center;
 }
-.login-cab-logo {
-  margin-bottom: 8px;
-}
 .login-cab h1 {
   margin: 0;
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.01em;
+}
+.login-cab-nome {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+[data-logo='bloco'] .login-cab-nome {
+  flex-direction: column;
+  gap: 12px;
+}
+[data-logo='glifo'] .login-cab-nome {
+  gap: 9px;
+}
+.login-cab-glifo {
+  display: grid;
+  color: var(--geg-primaria);
 }
 .login-cab-entrar {
   display: none;
@@ -137,6 +167,31 @@
 }
 .login-ver:hover {
   background: var(--geg-primaria-suave);
+}
+.login-ver--olho {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--geg-texto-2);
+}
+.login-ver--olho:hover {
+  color: var(--geg-texto);
+  background: var(--geg-neutro-tonal, var(--geg-primaria-suave));
+}
+
+/* Autopreenchimento do navegador: sem o fundo azul (ou amarelo), na cor do campo e do texto, nos dois temas. */
+.login input:-webkit-autofill,
+.login input:-webkit-autofill:hover,
+.login input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--geg-texto);
+  caret-color: var(--geg-texto);
+  box-shadow: 0 0 0 1000px var(--geg-superficie-2) inset;
+  transition: background-color 9999s 0s;
+}
+.login input:autofill {
+  background-color: transparent;
 }
 .login-ver:focus-visible {
   outline: 2px solid var(--geg-foco);
@@ -175,7 +230,9 @@
   margin-top: -6px;
 }
 
-/* botão: cobrinhas deslizando por dentro no hover */
+/* botão: cobrinhas grossas por dentro, por baixo do texto. B1 aparecem no hover (ou foco); B2 ficam sempre,
+   bem discretas, e acendem no hover. Elas deslizam o tempo todo, então sair do hover só esmaece devagar, sem
+   parar de repente; pressionado, o desenho aperta e se mexe mais rápido; a cada clique, uma mexidinha (PULSO). */
 .login-botao {
   position: relative;
   overflow: hidden;
@@ -184,48 +241,47 @@
 .login-botao-txt {
   position: relative;
 }
+.login-botao-fundo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 700ms cubic-bezier(0.2, 0, 0, 1);
+}
+.login-botao-fundo[data-cobras='sempre'] {
+  opacity: 0.32;
+}
+.login-botao:hover .login-botao-fundo,
+.login-botao:focus-visible .login-botao-fundo {
+  opacity: 0.55;
+  transition-duration: 280ms;
+}
 .login-botao-cobras.cobras {
-  /* Como no painel do computador: o desenho inteiro na largura do botão, que mostra só a faixa do meio,
-     com os traços grossos e pouco contraste. */
+  /* Como no painel do computador: o desenho inteiro na largura do botão, que mostra só a faixa do meio. */
   inset: 50% 0 auto;
   height: auto;
   aspect-ratio: 412 / 212;
   transform: translateY(-50%);
   color: #fff;
-  opacity: 0;
-  transition: opacity var(--geg-mov-media, 240ms) ease;
+  transition: transform 380ms cubic-bezier(0.3, 0, 0.2, 1);
 }
 .login-botao-cobras path {
   animation-duration: calc(7s + var(--i) * 2s);
-  animation-play-state: paused;
 }
-.login-botao:hover .login-botao-cobras,
-.login-botao:focus-visible .login-botao-cobras {
-  opacity: 0.55;
+.login-botao:active .login-botao-fundo {
+  opacity: 0.7;
+  transition-duration: 120ms;
 }
-.login-botao:hover .login-botao-cobras path,
-.login-botao:focus-visible .login-botao-cobras path {
-  animation-play-state: running;
+.login-botao:active .login-botao-cobras.cobras {
+  transform: translateY(-50%) scale(1.08, 1.25);
+  animation: botao-aperta 420ms ease-in-out infinite alternate;
 }
-
-/* no clique (ou toque), as cobrinhas de dentro dão uma mexidinha */
-.login-botao-cobras--pulso.cobras {
-  animation: botao-pulso 560ms cubic-bezier(0.3, 0, 0.2, 1);
-}
-@keyframes botao-pulso {
-  0% {
-    opacity: 0.2;
-    transform: translateY(-50%);
+@keyframes botao-aperta {
+  from {
+    transform: translateY(-50%) scale(1.08, 1.25) translateX(-6px);
   }
-  30% {
-    opacity: 0.7;
-    transform: translateY(-50%) translateX(-10px) scaleY(1.18);
-  }
-  65% {
-    transform: translateY(-50%) translateX(6px) scaleY(0.94);
-  }
-  100% {
-    transform: translateY(-50%);
+  to {
+    transform: translateY(-50%) scale(1.08, 1.25) translateX(6px);
   }
 }
 
@@ -244,13 +300,14 @@
   inset: 0;
   background: var(--geg-superficie);
   opacity: 0;
-  animation: entrada-fundo 380ms ease 720ms forwards;
+  animation: entrada-fundo calc(380ms * var(--k, 1)) ease calc(720ms * var(--k, 1)) forwards;
 }
 /* cobre: os traços são riscados e engrossam até cobrir a tela de laranja; depois assenta */
 .login-entrada .cobras path {
   animation:
-    cobra-desenho 420ms cubic-bezier(0.3, 0, 0.2, 1) forwards,
-    entrada-engrossa 520ms cubic-bezier(0.5, 0, 0.3, 1) 300ms forwards;
+    cobra-desenho calc(420ms * var(--k, 1)) cubic-bezier(0.3, 0, 0.2, 1) forwards,
+    entrada-engrossa calc(520ms * var(--k, 1)) cubic-bezier(0.5, 0, 0.3, 1)
+      calc(300ms * var(--k, 1)) forwards;
 }
 
 @keyframes entrada-engrossa {
@@ -272,7 +329,6 @@
   .login-marca {
     display: grid;
   }
-  .login-cab-logo,
   .login-cab-nome {
     display: none;
   }
@@ -287,7 +343,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cobras path,
-  .login-botao-cobras--pulso.cobras {
+  .login-botao-cobras.cobras {
     animation: none !important;
   }
 }

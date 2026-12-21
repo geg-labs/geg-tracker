@@ -45,6 +45,12 @@ function naOrdemDe(local: Tarefa[], doServidor: Tarefa[]): Tarefa[] {
   });
 }
 
+/** Rede da carga inicial: a sessão, as áreas e as tarefas. */
+async function buscar() {
+  const [eu, listaAreas, lista] = await Promise.all([api.eu(), api.areas(), api.tarefas()]);
+  return { eu, listaAreas, lista };
+}
+
 type Estado =
   | { fase: 'carregando' }
   | { fase: 'login' }
@@ -64,8 +70,7 @@ export function Raiz() {
   const salvas = useRef<{ cfg: Config; principais: ConfigPrincipais } | null>(null);
   const larg = useLargura();
 
-  const carregarAreas = useCallback(async () => {
-    const lista = await api.areas();
+  const aplicarAreas = useCallback((lista: CategoryDto[]) => {
     const todas = lista.map(areaDe);
     definirAreas(
       todas.filter((_, i) => lista[i]!.archivedAt == null),
@@ -73,45 +78,51 @@ export function Raiz() {
     );
     setAreas(lista);
   }, []);
+  const carregarAreas = useCallback(async () => aplicarAreas(await api.areas()), [aplicarAreas]);
+  /** Começa a carga já no login, em paralelo com a animação de entrar. */
+  const preCarga = useRef<ReturnType<typeof buscar> | null>(null);
 
-  const carregar = useCallback(async () => {
-    setEstado({ fase: 'carregando' });
-    try {
-      const eu = await api.eu();
-      const hoje: Hoje = {
-        dia: logicalDay(Date.now(), eu.timezone, eu.dayStart),
-        weekStart: eu.weekStart,
-      };
-      definirHoje(hoje.dia, hoje.weekStart);
-      diaCarregado.current = { dia: hoje.dia, tz: eu.timezone, dayStart: eu.dayStart };
-      const [, lista] = await Promise.all([carregarAreas(), api.tarefas()]);
-      const ts = tarefasDe(hoje, lista);
-      atual.current = ts;
-      setTarefasEstado(ts);
-      sinc.current = new Sincronizador(hoje, ts, {
-        recarregada: (doServidor, base) => {
-          if (atual.current !== base) return;
-          const ordenadas = naOrdemDe(base, doServidor);
-          sinc.current?.definirBase(ordenadas);
-          atual.current = ordenadas;
-          setTarefasEstado(ordenadas);
-        },
-        falhou: (doServidor) => {
-          atual.current = doServidor;
-          setTarefasEstado(doServidor);
-          setAviso('Não deu para salvar · a lista voltou ao que está salvo; tente de novo');
-        },
-      });
-      const c = configDe(eu.preferences);
-      const p = principaisDe(eu.preferences);
-      salvas.current = { cfg: c, principais: p };
-      setCfg(c);
-      setPrincipais(p);
-      setEstado({ fase: 'pronto', hoje, prefs: eu.preferences });
-    } catch (e) {
-      if (!(e instanceof ErroApi && e.status === 401)) setEstado({ fase: 'erro' });
-    }
-  }, [carregarAreas]);
+  const carregar = useCallback(
+    async (adiantada?: ReturnType<typeof buscar> | null) => {
+      setEstado({ fase: 'carregando' });
+      try {
+        const { eu, listaAreas, lista } = await (adiantada ?? buscar());
+        aplicarAreas(listaAreas);
+        const hoje: Hoje = {
+          dia: logicalDay(Date.now(), eu.timezone, eu.dayStart),
+          weekStart: eu.weekStart,
+        };
+        definirHoje(hoje.dia, hoje.weekStart);
+        diaCarregado.current = { dia: hoje.dia, tz: eu.timezone, dayStart: eu.dayStart };
+        const ts = tarefasDe(hoje, lista);
+        atual.current = ts;
+        setTarefasEstado(ts);
+        sinc.current = new Sincronizador(hoje, ts, {
+          recarregada: (doServidor, base) => {
+            if (atual.current !== base) return;
+            const ordenadas = naOrdemDe(base, doServidor);
+            sinc.current?.definirBase(ordenadas);
+            atual.current = ordenadas;
+            setTarefasEstado(ordenadas);
+          },
+          falhou: (doServidor) => {
+            atual.current = doServidor;
+            setTarefasEstado(doServidor);
+            setAviso('Não deu para salvar · a lista voltou ao que está salvo; tente de novo');
+          },
+        });
+        const c = configDe(eu.preferences);
+        const p = principaisDe(eu.preferences);
+        salvas.current = { cfg: c, principais: p };
+        setCfg(c);
+        setPrincipais(p);
+        setEstado({ fase: 'pronto', hoje, prefs: eu.preferences });
+      } catch (e) {
+        if (!(e instanceof ErroApi && e.status === 401)) setEstado({ fase: 'erro' });
+      }
+    },
+    [aplicarAreas],
+  );
 
   useEffect(() => {
     quandoSair(() => setEstado({ fase: 'login' }));
@@ -173,7 +184,18 @@ export function Raiz() {
   const perfil = useMemo(() => perfilCom(cor), [cor]);
   return (
     <GegProvider perfil={perfil} tema={tema} className="pagina">
-      {estado.fase === 'login' && <Login entrou={() => void carregar()} />}
+      {estado.fase === 'login' && (
+        <Login
+          autenticou={() => {
+            preCarga.current = buscar();
+            preCarga.current.catch(() => {});
+          }}
+          entrou={() => {
+            void carregar(preCarga.current);
+            preCarga.current = null;
+          }}
+        />
+      )}
       {estado.fase === 'carregando' && <div className="carregando" aria-busy="true" />}
       {estado.fase === 'erro' && (
         <div className="em-breve">

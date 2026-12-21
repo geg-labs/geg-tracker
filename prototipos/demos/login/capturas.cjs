@@ -1,4 +1,4 @@
-// Capturas da demonstração do login (rodada 3). Antes: LOCAL=1 ../build.sh login e um servidor em :4610 servindo local/.
+// Capturas da demonstração do login (rodada 4). Antes: LOCAL=1 ../build.sh login e um servidor em :4610 servindo local/.
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();
@@ -17,36 +17,36 @@ const { chromium } = require('playwright');
     await f.getByLabel('Senha', { exact: true }).fill('123456');
     await f.getByRole('button', { name: 'Entrar' }).click();
   };
-  for (const tema of ['Claro', 'Escuro']) {
-    await marcar(tema);
-    await cel().screenshot({ path: `${out}/cel_${tema}.png` });
-    await desk().screenshot({ path: `${out}/desk_${tema}.png` });
+  // logo × frase
+  for (const [g, fr] of [['G1 · Lado a lado', 'F1 · Nenhuma'], ['G2 · Bloco, nome embaixo', 'F2 · Tarefas, hábitos e objetivos…'], ['G3 · Glifo antes do nome', 'F3 · Bom te ver de novo.']]) {
+    await marcar(g); await marcar(fr);
+    await cel().screenshot({ path: `${out}/cel_${g.slice(0, 2)}.png` });
+    await desk().screenshot({ path: `${out}/desk_${g.slice(0, 2)}.png` });
   }
+  await marcar('G1 · Lado a lado'); await marcar('F1 · Nenhuma');
+  await marcar('Escuro');
+  await cel().screenshot({ path: `${out}/cel_escuro.png` });
   await marcar('Claro');
-  // hover do botão
-  await desk().getByRole('button', { name: 'Entrar' }).hover();
-  await p.waitForTimeout(600);
+  // olho
+  await cel().getByLabel('Senha', { exact: true }).fill('segredo');
+  await cel().getByRole('button', { name: 'Mostrar senha' }).click();
+  await cel().locator('.login-campos').screenshot({ path: `${out}/olho_aberto.png` });
+  // botão: B2 parado, hover, pressionado
+  await marcar('B2 · Sempre, discretas');
+  await desk().locator('.login-acao').screenshot({ path: `${out}/b2.png` });
+  const bt = desk().getByRole('button', { name: 'Entrar' });
+  await bt.hover(); await p.waitForTimeout(500);
   await desk().locator('.login-acao').screenshot({ path: `${out}/hover.png` });
-  // erros sem campo
-  await marcar('Muitas tentativas');
-  for (const n of ['N1 · Faixa acima do botão', 'N2 · Linha sob o botão', 'N3 · No topo do formulário']) {
-    await marcar(n); await enviar(cel()); await cel().locator('.login-erro').first().waitFor(); await p.waitForTimeout(200);
-    await cel().screenshot({ path: `${out}/geral_${n.slice(0, 2)}.png` });
-  }
-  await marcar('N1 · Faixa acima do botão');
-  await marcar('Senha errada'); await enviar(cel()); await cel().locator('.login-erro').first().waitFor(); await p.waitForTimeout(200);
-  await cel().screenshot({ path: `${out}/campo_senha.png` });
-  // entrada: quadros da animação
+  await p.mouse.down(); await p.waitForTimeout(300);
+  await desk().locator('.login-acao').screenshot({ path: `${out}/pressionado.png` });
+  await p.mouse.move(5, 5); await p.mouse.up(); await p.waitForTimeout(300);
+  await desk().locator('.login-acao').screenshot({ path: `${out}/saindo.png` });
+  await marcar('B1 · Só no hover');
+  // entrada V1
   await marcar('Entra');
-  for (const a of ['A2']) {
-    await enviar(desk());
-    await p.waitForTimeout(900 + 260);
-    for (const [k, ms] of [[1, 0], [2, 280], [3, 280], [4, 300]]) {
-      if (ms) await p.waitForTimeout(ms);
-      await desk().screenshot({ path: `${out}/entrada_${a.slice(0, 2)}_${k}.png` });
-    }
-    await p.waitForTimeout(800);
-  }
+  await enviar(desk());
+  await p.waitForTimeout(900 + 150);
+  for (const k of [1, 2, 3]) { await desk().screenshot({ path: `${out}/entrada_${k}.png` }); await p.waitForTimeout(180); }
   console.log(erros.join('\n') || 'sem erros');
   await b.close();
 })();
