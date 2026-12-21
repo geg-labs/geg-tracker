@@ -1,4 +1,4 @@
-// Capturas da demonstração do login (rodada 4). Antes: LOCAL=1 ../build.sh login e um servidor em :4610 servindo local/.
+// Capturas da demonstração do login (rodada 5). Antes: LOCAL=1 ../build.sh login e um servidor em :4610 servindo local/.
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();
@@ -17,32 +17,20 @@ const { chromium } = require('playwright');
     await f.getByLabel('Senha', { exact: true }).fill('123456');
     await f.getByRole('button', { name: 'Entrar' }).click();
   };
-  // logo × frase
-  for (const [g, fr] of [['G1 · Lado a lado', 'F1 · Nenhuma'], ['G2 · Bloco, nome embaixo', 'F2 · Tarefas, hábitos e objetivos…'], ['G3 · Glifo antes do nome', 'F3 · Bom te ver de novo.']]) {
-    await marcar(g); await marcar(fr);
-    await cel().screenshot({ path: `${out}/cel_${g.slice(0, 2)}.png` });
-    await desk().screenshot({ path: `${out}/desk_${g.slice(0, 2)}.png` });
+  for (const l of ['L1 · Largura dos campos', 'L2 · Mais estreito']) {
+    await marcar(l);
+    await cel().screenshot({ path: `${out}/cel_${l.slice(0, 2)}.png` });
+    await desk().screenshot({ path: `${out}/desk_${l.slice(0, 2)}.png` });
   }
-  await marcar('G1 · Lado a lado'); await marcar('F1 · Nenhuma');
-  await marcar('Escuro');
-  await cel().screenshot({ path: `${out}/cel_escuro.png` });
-  await marcar('Claro');
-  // olho
-  await cel().getByLabel('Senha', { exact: true }).fill('segredo');
-  await cel().getByRole('button', { name: 'Mostrar senha' }).click();
-  await cel().locator('.login-campos').screenshot({ path: `${out}/olho_aberto.png` });
-  // botão: B2 parado, hover, pressionado
-  await marcar('B2 · Sempre, discretas');
-  await desk().locator('.login-acao').screenshot({ path: `${out}/b2.png` });
+  await marcar('L1 · Largura dos campos');
+  // botão: hover e pressionado
   const bt = desk().getByRole('button', { name: 'Entrar' });
   await bt.hover(); await p.waitForTimeout(500);
   await desk().locator('.login-acao').screenshot({ path: `${out}/hover.png` });
   await p.mouse.down(); await p.waitForTimeout(300);
   await desk().locator('.login-acao').screenshot({ path: `${out}/pressionado.png` });
   await p.mouse.move(5, 5); await p.mouse.up(); await p.waitForTimeout(300);
-  await desk().locator('.login-acao').screenshot({ path: `${out}/saindo.png` });
-  await marcar('B1 · Só no hover');
-  // entrada V1
+  // entrada (V2)
   await marcar('Entra');
   await enviar(desk());
   await p.waitForTimeout(900 + 150);

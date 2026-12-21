@@ -325,7 +325,7 @@ Versões:
 ## Ordem das rodadas (uma demo e um deploy por rodada)
 1. ✅ **Base visual**: cor principal + destaque e transição da navegação + página de Configurações gerais (§1, §2,
    parte de §3d).
-2. ✅ **Login** (§3b), que é rápido: versões G, O, F, B e V na demo do login, padrões no ar (2026-12-21).
+2. ✅ **Login** (§3b), que é rápido: decidido G2, O1, F2, B1, V2 e N2 (2026-12-21); em aberto a largura do botão (L1 × L2).
 3. **Tarefas** (§3d): cartões do detalhe, textos, linha aberta, áreas com cor personalizada, mais ícones. Os
    níveis de subtarefa entram quando a resposta vier.
 4. **Início** (§3c), com E1/E2 de objetivos no dia.

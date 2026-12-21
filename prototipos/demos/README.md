@@ -14,7 +14,7 @@ marcada como "em aberto".
 | `inicio/` | Início (Hoje e Semana), rodada 1 com alternativas de hierarquia e de próximos prazos | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
 | `mes/` | Mês (objetivos, ritmo, fechamento pendente, rascunho do próximo mês), rodada 1 com A · lista × B · cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | `navegacao/` | Navegação (rodada 2): destaque só pela cor × fundo neutro leve, troca suave × cobrinha (preferência), cor principal e logo tingida; Configurações gerais | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
-| `login/` | Login rodada 4 (análise): logo com o nome, olho × texto, frase, cobrinhas do botão, duração da entrada e erro sem campo | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
+| `login/` | Login rodada 5: ritmo vertical refeito e largura do botão (L1 × L2); o resto decidido | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
 
 ## Como construir
 

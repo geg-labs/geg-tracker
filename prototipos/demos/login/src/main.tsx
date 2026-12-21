@@ -38,79 +38,28 @@ function Quadro({ larg, erro }: { larg: 'celular' | 'desktop'; erro: string }) {
 type Eixo = keyof VarianteLogin;
 const EIXOS: { eixo: Eixo; rotulo: string; opcoes: { valor: string; rotulo: string }[] }[] = [
   {
-    eixo: 'logo',
-    rotulo: 'Logo com o nome',
+    eixo: 'botao',
+    rotulo: 'Botão Entrar',
     opcoes: [
-      { valor: 'lado', rotulo: 'G1 · Lado a lado' },
-      { valor: 'bloco', rotulo: 'G2 · Bloco, nome embaixo' },
-      { valor: 'glifo', rotulo: 'G3 · Glifo antes do nome' },
-    ],
-  },
-  {
-    eixo: 'ver',
-    rotulo: 'Ver a senha',
-    opcoes: [
-      { valor: 'olho', rotulo: 'O1 · Olho' },
-      { valor: 'texto', rotulo: 'O2 · Texto' },
-    ],
-  },
-  {
-    eixo: 'frase',
-    rotulo: 'Frase',
-    opcoes: [
-      { valor: 'nenhuma', rotulo: 'F1 · Nenhuma' },
-      { valor: 'reune', rotulo: 'F2 · Tarefas, hábitos e objetivos…' },
-      { valor: 'volta', rotulo: 'F3 · Bom te ver de novo.' },
-    ],
-  },
-  {
-    eixo: 'cobras',
-    rotulo: 'Cobrinhas do botão',
-    opcoes: [
-      { valor: 'hover', rotulo: 'B1 · Só no hover' },
-      { valor: 'sempre', rotulo: 'B2 · Sempre, discretas' },
-    ],
-  },
-  {
-    eixo: 'entrada',
-    rotulo: 'Entrada',
-    opcoes: [
-      { valor: 'rapida', rotulo: 'V1 · 0,65 s' },
-      { valor: 'media', rotulo: 'V2 · 0,8 s' },
-    ],
-  },
-  {
-    eixo: 'geral',
-    rotulo: 'Erro que não é de campo',
-    opcoes: [
-      { valor: 'faixa', rotulo: 'N1 · Faixa acima do botão' },
-      { valor: 'abaixo', rotulo: 'N2 · Linha sob o botão' },
-      { valor: 'topo', rotulo: 'N3 · No topo do formulário' },
+      { valor: 'largo', rotulo: 'L1 · Largura dos campos' },
+      { valor: 'estreito', rotulo: 'L2 · Mais estreito' },
     ],
   },
 ];
 
 function Pagina() {
   const [tema, setTema] = useState<'claro' | 'escuro'>('claro');
-  const [v, setV] = useState<VarianteLogin>({
-    geral: 'faixa',
-    logo: 'lado',
-    ver: 'olho',
-    frase: 'nenhuma',
-    cobras: 'hover',
-    entrada: 'rapida',
-  });
+  const [v, setV] = useState<VarianteLogin>({ botao: 'largo' });
   const [erro, setErro] = useState('');
   definirVarianteLogin(v);
   const chave = Object.values(v).join('-');
   return (
     <GegProvider perfil={PERFIL} tema={tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela de login · rodada 4</p>
-        <h1>Login: logo, senha, frase, botão e entrada</h1>
+        <p className="sobre">GEG Tracker · tela de login · rodada 5</p>
+        <h1>Login: espaços e botão</h1>
         <p>
-          Os pontos da sua análise. Troque as versões nos controles; passe o mouse no Entrar, segure o clique e solte;
-          preencha e toque em Entrar com “Entra” para ver a entrada mais curta.
+          Decidido na rodada 4: G2, O1, F2, B1, V2 e N2. Agora: o ritmo vertical refeito e a largura do botão.
         </p>
       </header>
       <div className="controles">
@@ -148,13 +97,10 @@ function Pagina() {
         <div className="variante-texto">
           <h2>O que dá para comparar</h2>
           <ul>
-            <li><b>Logo</b> · G1 ícone e nome numa linha; G2 ícone maior com o nome logo abaixo, como um bloco; G3 só o glifo pequeno, na cor principal, antes do nome. No computador vale o mesmo para o glifo do painel.</li>
-            <li><b>Ver a senha</b> · O1 olho (riscado quando a senha está à mostra), com o nome “Mostrar senha” para leitores de tela; O2 o texto, como antes.</li>
-            <li><b>Frase</b> · sai “Entre para ver o seu dia”. F1 sem frase; F2 “Tarefas, hábitos e objetivos num lugar só.”; F3 “Bom te ver de novo.”.</li>
-            <li><b>Botão</b> · B1 as cobrinhas aparecem só no hover; B2 ficam sempre, bem discretas, por baixo do texto, e acendem no hover. Em todas: ao sair do hover elas esmaecem devagar, sem sumir de repente; segurando o clique o desenho aperta e balança; a cada clique, a mexidinha.</li>
-            <li><b>Entrada</b> · a mesma A2, mais rápida: V1 0,65 s, V2 0,8 s (era 1 s). No app, os dados começam a carregar junto com a animação.</li>
-            <li><b>Corrigido</b> · o autopreenchimento do navegador não pinta mais os campos de azul.</li>
-            <li><b>Erros</b> · usuário ou senha incorretos e campo vazio continuam no campo. “Muitas tentativas” e “Sem conexão” não dependem do que foi digitado: ficam no formulário, sempre no mesmo lugar. N1 numa faixa acima do botão, N2 numa linha sob o botão, N3 no topo, antes dos campos.</li>
+            <li><b>Espaços</b> · ritmo fixo: espaços curtos dentro de cada bloco e 32 px entre o cabeçalho, os campos e o botão. No celular o conjunto fica um pouco acima do centro.</li>
+            <li><b>Botão</b> · L1 na largura dos campos, agora mais afastado; L2 mais estreito, centralizado no celular e alinhado à esquerda no computador.</li>
+            <li><b>Frase (F2)</b> · no celular, sob o nome, quebrando em linhas equilibradas; no computador ela fica só no painel, sem repetir.</li>
+            <li><b>Hover</b> · o botão não clareia mais; quem acende são as cobrinhas.</li>
           </ul>
         </div>
         <div className="molduras">

@@ -4,12 +4,12 @@
  * (agora deslizando devagar) e só o glifo; botão pílula do DS; erro de campo no próprio campo; texto direto.
  * Rodada 3, decidido: celular centralizado; cobrinhas dentro do botão (hover discreto e mexidinha no clique);
  * ao entrar, as cobrinhas engrossam até cobrir a tela (A2).
- * Rodada 4 (análise de 2026-12-21, ANALISE_USUARIO §3b), em aberto (`definirVarianteLogin`, demo em
- * prototipos/demos/login): a logo com o nome, o olho × texto para ver a senha, a frase, as cobrinhas do botão
- * e a duração da entrada; e onde ficam os erros que não são de um campo. Já valem em todas: o autopreenchimento
- * sem o fundo azul do navegador, a saída suave do hover, o movimento enquanto o botão está pressionado e a carga
- * dos dados em paralelo com a entrada. Os rótulos dos campos, o botão "Entrar" e a classe `login-erro` valem em
- * todas, para o e2e. */
+ * Rodada 4 (análise de 2026-12-21, ANALISE_USUARIO §3b), decidido: G2 logo em bloco (ícone com o nome embaixo),
+ * O1 olho para ver a senha, F2 frase "Tarefas, hábitos e objetivos num lugar só." (no computador ela fica só no
+ * painel), B1 cobrinhas no botão só no hover, V2 entrada de 0,8 s, N2 erros sem campo numa linha sob o botão;
+ * autopreenchimento sem azul, carga em paralelo com a entrada. Em aberto (`definirVarianteLogin`, demo em
+ * prototipos/demos/login): a largura do botão Entrar. Os rótulos dos campos, o botão "Entrar" e a classe
+ * `login-erro` valem em todas, para o e2e. */
 import { Botao, Campo, Icone } from '@geg-labs/react';
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { api, ErroApi } from './dados/api';
@@ -18,26 +18,11 @@ import { Glifo, Logo } from './marca/logo';
 import './login.css';
 
 export interface VarianteLogin {
-  /** Erros sem campo (muitas tentativas, sem conexão): faixa acima do botão, linha sob o botão, ou no topo. */
-  geral: 'faixa' | 'abaixo' | 'topo';
-  /** Logo com o nome: G1 lado a lado, G2 ícone maior com o nome embaixo num bloco, G3 glifo pequeno antes do nome. */
-  logo: 'lado' | 'bloco' | 'glifo';
-  /** Ver a senha: O1 ícone de olho, O2 texto. */
-  ver: 'olho' | 'texto';
-  /** Frase sob o título: F1 nenhuma, F2 o que o app reúne, F3 boas-vindas. */
-  frase: 'nenhuma' | 'reune' | 'volta';
-  /** Cobrinhas do botão: B1 só no hover, B2 sempre, discretas, por baixo do texto. */
-  cobras: 'hover' | 'sempre';
-  /** Entrada: V1 ~650 ms, V2 ~800 ms. */
-  entrada: 'rapida' | 'media';
+  /** Botão Entrar: L1 na largura dos campos, mais afastado deles; L2 mais estreito, centralizado. */
+  botao: 'largo' | 'estreito';
 }
 let VARIANTE: VarianteLogin = {
-  geral: 'faixa',
-  logo: 'lado',
-  ver: 'olho',
-  frase: 'nenhuma',
-  cobras: 'hover',
-  entrada: 'rapida',
+  botao: 'largo',
 };
 export const definirVarianteLogin = (v: VarianteLogin) => {
   VARIANTE = v;
@@ -53,14 +38,10 @@ const TEXTOS: Record<CodigoErro, string> = {
 /** Onde o erro aparece: num campo (vazio, credenciais) ou no formulário (os que não dependem do que foi digitado). */
 type Lugar = 'usuario' | 'senha' | 'geral';
 
-const FRASES: Record<VarianteLogin['frase'], string | null> = {
-  nenhuma: null,
-  reune: 'Tarefas, hábitos e objetivos num lugar só.',
-  volta: 'Bom te ver de novo.',
-};
+const FRASE = 'Tarefas, hábitos e objetivos num lugar só.';
 
-/** Duração da entrada: as cobrinhas engrossam até cobrir a tela e o fundo assenta (os tempos do CSS escalam). */
-const ENTRADA_MS: Record<VarianteLogin['entrada'], number> = { rapida: 650, media: 800 };
+/** Duração da entrada: as cobrinhas engrossam até cobrir a tela e o fundo assenta. */
+const ENTRADA_MS = 800;
 
 /** Olho (ver a senha) no traço dos ícones do DS; riscado quando a senha está à mostra. */
 function Olho({ riscado }: { riscado: boolean }) {
@@ -79,6 +60,29 @@ function Olho({ riscado }: { riscado: boolean }) {
       <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
       <circle cx="12" cy="12" r="3" />
       {riscado && <path d="M4 4l16 16" />}
+    </svg>
+  );
+}
+
+/** Cobrinha do botão: dois traços grossos que atravessam o botão, um descendo até a parte de baixo, sob o
+ * texto, e outro rente ao topo; deslizam no ritmo das cobras do painel (19 e 25 s). */
+function CobraBotao() {
+  return (
+    <svg
+      className="login-botao-cobras"
+      viewBox="0 0 400 48"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M-60 6 C 20 2, 70 44, 160 44 S 290 4, 360 8 S 440 30, 470 40"
+        style={{ '--i': 0 } as CSSProperties}
+      />
+      <path
+        d="M-60 -4 C 40 10, 120 14, 210 2 S 360 -6, 470 6"
+        style={{ '--i': 1 } as CSSProperties}
+      />
     </svg>
   );
 }
@@ -131,7 +135,7 @@ export function Login({
     try {
       await entrar(usuario.trim(), senha);
       autenticou?.();
-      const ms = reduzido() ? 0 : ENTRADA_MS[v.entrada];
+      const ms = reduzido() ? 0 : ENTRADA_MS;
       if (!ms) return entrou();
       setEntrando(true);
       fim.current = setTimeout(entrou, ms);
@@ -149,7 +153,7 @@ export function Login({
 
   const noCampo = (l: 'usuario' | 'senha') => (erro?.lugar === l ? TEXTOS[erro.codigo] : undefined);
   const geral = erro?.lugar === 'geral' && (
-    <p role="alert" className="login-erro login-erro--geral" data-onde={v.geral}>
+    <p role="alert" className="login-erro login-erro--geral" data-onde="abaixo">
       <Icone nome="alert" tamanho={16} />
       {TEXTOS[erro.codigo]}
     </p>
@@ -157,17 +161,17 @@ export function Login({
 
   return (
     <main className="login login-host">
-      <div className="login-v" data-logo={v.logo}>
+      <div className="login-v" data-botao={v.botao}>
         <aside className="login-marca">
           <Cobras movimento="deriva" />
           <div className="login-marca-txt">
             <p className="login-marca-nome">
               <span className="login-glifo">
-                <Glifo tamanho={v.logo === 'glifo' ? 30 : v.logo === 'bloco' ? 60 : 40} />
+                <Glifo tamanho={60} />
               </span>
               GEG Tracker
             </p>
-            <p className="login-marca-frase">Tarefas, hábitos e objetivos do mês num lugar só.</p>
+            <p className="login-marca-frase">{FRASE}</p>
           </div>
         </aside>
 
@@ -176,20 +180,13 @@ export function Login({
             <header className="login-cab">
               <h1>
                 <span className="login-cab-nome">
-                  {v.logo === 'glifo' ? (
-                    <span className="login-cab-glifo">
-                      <Glifo tamanho={22} />
-                    </span>
-                  ) : (
-                    <Logo tamanho={v.logo === 'bloco' ? 64 : 40} />
-                  )}
+                  <Logo tamanho={64} />
                   GEG Tracker
                 </span>
                 <span className="login-cab-entrar">Entrar</span>
               </h1>
-              {FRASES[v.frase] && <p className="login-cab-frase">{FRASES[v.frase]}</p>}
+              <p className="login-cab-frase">{FRASE}</p>
             </header>
-            {v.geral === 'topo' && geral}
             <div className="login-campos">
               <Campo
                 rotulo="Usuário"
@@ -210,26 +207,15 @@ export function Login({
                 erro={noCampo('senha')}
                 className={noCampo('senha') ? 'login-erro' : undefined}
                 fim={
-                  v.ver === 'olho' ? (
-                    <button
-                      type="button"
-                      className="login-ver login-ver--olho"
-                      aria-label={ver ? 'Ocultar senha' : 'Mostrar senha'}
-                      title={ver ? 'Ocultar senha' : 'Mostrar senha'}
-                      onClick={() => setVer((x) => !x)}
-                    >
-                      <Olho riscado={ver} />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="login-ver"
-                      aria-pressed={ver}
-                      onClick={() => setVer((x) => !x)}
-                    >
-                      {ver ? 'Ocultar' : 'Mostrar'}
-                    </button>
-                  )
+                  <button
+                    type="button"
+                    className="login-ver login-ver--olho"
+                    aria-label={ver ? 'Ocultar senha' : 'Mostrar senha'}
+                    title={ver ? 'Ocultar senha' : 'Mostrar senha'}
+                    onClick={() => setVer((x) => !x)}
+                  >
+                    <Olho riscado={ver} />
+                  </button>
                 }
               />
               {erro && erro.lugar !== 'geral' && (
@@ -238,7 +224,6 @@ export function Login({
                 </p>
               )}
             </div>
-            {v.geral === 'faixa' && geral}
             <div className="login-acao">
               <Botao
                 type="submit"
@@ -247,13 +232,13 @@ export function Login({
                 carregando={enviando}
                 className="login-botao"
               >
-                <span className="login-botao-fundo" data-cobras={v.cobras} ref={cobrasBotao}>
-                  <Cobras className="login-botao-cobras" movimento="deriva" />
+                <span className="login-botao-fundo" ref={cobrasBotao}>
+                  <CobraBotao />
                 </span>
                 <span className="login-botao-txt">{enviando ? 'Entrando…' : 'Entrar'}</span>
               </Botao>
             </div>
-            {v.geral === 'abaixo' && geral}
+            {geral}
           </form>
         </div>
       </div>
@@ -261,7 +246,7 @@ export function Login({
         <div
           className="login-entrada"
           aria-hidden="true"
-          style={{ '--k': ENTRADA_MS[v.entrada] / 1000 } as CSSProperties}
+          style={{ '--k': ENTRADA_MS / 1000 } as CSSProperties}
         >
           <Cobras movimento="desenho" largura={1.4} />
         </div>
