@@ -245,7 +245,7 @@
 }
 .login-botao:hover .login-botao-fundo,
 .login-botao:focus-visible .login-botao-fundo {
-  opacity: 0.55;
+  opacity: 0.3;
   transition-duration: 280ms;
 }
 .login-botao-cobras {
@@ -281,7 +281,7 @@
 /* Pressionado: as cobrinhas ficam mais fortes e o desenho inteiro desliza um pouco mais rápido que o ritmo
    do painel (um passo de 2,4 s somado ao deslizar de cada traço). */
 .login-botao:active .login-botao-fundo {
-  opacity: 0.75;
+  opacity: 0.45;
   transition-duration: 160ms;
 }
 .login-botao:active .login-botao-cobras {
