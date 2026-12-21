@@ -659,6 +659,22 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   dentro dão uma mexidinha.
 - **Proposta**: `Cobrinha` com `movimento?: 'deriva' | 'desenho'` ; perfil de movimento decide a velocidade.
 
+## 46. Destaque e transição do destino ativo na navegação
+
+- **Contexto**: o usuário não gostou da pílula `--geg-primaria-suave` atrás do item ativo da `Lateral` e da
+  `NavegacaoInferior` e pediu transição suave ao trocar de destino, com opções que usem a cobrinha (análise de
+  2026-12-21).
+- **Solução local** (`apps/web/src/tela/app-shell.tsx`, `nav.css`): a pílula é anulada por CSS e um indicador
+  próprio é medido sobre o item ativo (`[aria-current=page]`), o que permite animar de um item ao outro.
+  Destaques: barra fina, fundo neutro, cobrinha ondulada sob o nome, ponto. Transições: deslizar, esmaecer,
+  cobrinha que rasteja pelo trilho da lateral, riscar. A engrenagem das Configurações gerais fica fora do DS, num
+  invólucro em volta da `Lateral` (que não aceita itens no pé).
+- **Proposta**: `Lateral`/`NavegacaoInferior` com `destaque?: 'pilula' | 'barra' | 'neutro' | 'cobrinha' |
+  'ponto'` e `transicao?: 'nenhuma' | 'desliza' | 'esmaece' | 'rasteja' | 'risca'` (o indicador medido dentro do
+  componente) e um `rodape?: ReactNode` na `Lateral`.
+- **Observação sobre a cor principal**: trocar `marca.primaria` também tinge os neutros (superfície, contornos) com
+  o matiz da cor. Fica bonito, mas vale documentar no DS que a cor da marca muda o fundo.
+
 ## Histórico
 
 | Data | Mudança |
@@ -686,3 +702,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-17 | Recorrência (editor Repetir, rodada 4): proposta 44 (janela, calendário próprio, lista de ajustes, ícone de repetir). |
 | 2026-12-17 | Login (rodadas 2–3): proposta 45 (cobrinha em movimento, desenho na entrada, cobrinha no botão). |
 | 2026-12-17 | Login decidido: entrada A2 (cobrinhas engrossam até cobrir a tela) registrada na proposta 45. |
+| 2026-12-21 | Navegação: proposta 46 (destaque e transição do destino ativo; rodapé na Lateral; cor da marca tinge os neutros). |

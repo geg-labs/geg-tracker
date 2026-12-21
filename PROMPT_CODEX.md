@@ -62,6 +62,7 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 | Tarefas (recorrência) | `apps/web/src/tela` | — (aprovada) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
 | Início (Hoje e Semana) | `tela/inicio/` (regras em `grupos.ts`) | Q1 hierarquia A ícone × B fundo; Q2 prazos depois × pílulas; Q4 atrasada sem plano no placar (fora × conta); Q5 foco +2 × +4 | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
 | Mês (objetivos e ritmo) | `tela/mes/` (modelo e ritmo em `ritmo.ts`, sobre `pace`) | A lista × B cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
+| Navegação e cor (rodada 1 da análise) | `tela/app-shell.tsx` + `nav.css`, `marca/cores.ts`, `marca/logo.tsx` | destaque D1–D4 × transição T1–T4 (padrão D1 + T1); logo L1 fixa × L2 tingida | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
 | Login (no ar) | `src/Login.tsx` + `login.css` + `marca/cobras.tsx` | só o lugar dos erros sem campo: N1 faixa (padrão) × N2 sob o botão × N3 topo | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
 
 Início e Mês estão no app real como **provisórios** (pedido do usuário, 2026-12-17): o Início com as tarefas

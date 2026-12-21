@@ -106,3 +106,41 @@ export function Ic({ nome, tamanho = 20 }: { nome: NomeIconeApp; tamanho?: numbe
     </svg>
   );
 }
+
+/** Engrenagem com dentes (a "gear" do DS lembra um sol; proposta no DESIGN_FEEDBACK). */
+const ENGRENAGEM = (() => {
+  const n = 8,
+    ext = 10,
+    int = 7.6,
+    p: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2,
+      d = Math.PI / n;
+    const pt = (r: number, t: number) =>
+      `${(12 + r * Math.cos(t)).toFixed(2)} ${(12 + r * Math.sin(t)).toFixed(2)}`;
+    p.push(
+      pt(int, a - d * 0.95),
+      pt(ext, a - d * 0.5),
+      pt(ext, a + d * 0.5),
+      pt(int, a + d * 0.95),
+    );
+  }
+  return `M${p.join('L')}Z`;
+})();
+export function IconeEngrenagem({ tamanho = 19 }: { tamanho?: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={tamanho}
+      height={tamanho}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={ENGRENAGEM} />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}

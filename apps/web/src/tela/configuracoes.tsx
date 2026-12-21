@@ -7,6 +7,7 @@ import { Caixa, Icone } from '@geg-labs/react';
 import { COLUNAS, type Coluna, type LadoFolhas, type PosControles } from './controles';
 import type { FormaAdd } from './criar';
 import type { FormaDetalhe } from './detalhe';
+import { CORES, type CorPrincipal } from '../marca/cores';
 
 export type Tema = 'claro' | 'escuro';
 /** Amostra: a linha real da tabela, com as preferências da opção (fornecida pela tela). */
@@ -21,6 +22,7 @@ export type PropsAmostra = {
 
 export interface Config {
   tema: Tema;
+  cor: CorPrincipal;
   prefs: Record<string, string>;
   formaD: FormaDetalhe;
   addD: FormaAdd;
@@ -185,6 +187,38 @@ function EsqCel({
   );
 }
 
+/** Cor principal: amostras redondas (radiogroup), cada uma com o nome embaixo. */
+function Cores({ valor, aoMudar }: { valor: CorPrincipal; aoMudar: (c: CorPrincipal) => void }) {
+  return (
+    <div className="cfg-cores" role="radiogroup" aria-label="Cor principal">
+      {(Object.keys(CORES) as CorPrincipal[]).map((c) => (
+        <button
+          key={c}
+          type="button"
+          role="radio"
+          aria-checked={c === valor}
+          className="cfg-cor"
+          onClick={() => aoMudar(c)}
+        >
+          <span
+            className="cfg-cor-amostra"
+            style={{ background: CORES[c].base }}
+            aria-hidden="true"
+          >
+            {c === valor && <Icone nome="check" tamanho={16} />}
+          </span>
+          <span className="cfg-cor-nome">
+            {CORES[c].nome}
+            {c === 'laranja' && <small> · padrão</small>}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Configurações gerais (aparência, áreas, conta) ou só as da tabela de tarefas; sem `escopo`, tudo junto
+(as demonstrações). `outra` leva à outra página. */
 export function Configuracoes({
   cfg,
   mudar,
@@ -193,6 +227,8 @@ export function Configuracoes({
   celular,
   extra,
   sair,
+  escopo,
+  outra,
 }: {
   cfg: Config;
   mudar: (m: Partial<Config>) => void;
@@ -201,7 +237,11 @@ export function Configuracoes({
   celular: boolean;
   /** Grupos do app depois dos de exibição (ex.: Áreas). */ extra?: ReactNode;
   /** Sair da conta, no fim da página. */ sair?: () => void;
+  escopo?: 'geral' | 'tarefas';
+  outra?: () => void;
 }) {
+  const geral = escopo !== 'tarefas';
+  const tabela = escopo !== 'geral';
   const pref = (k: string) => (v: string) => mudar({ prefs: { ...cfg.prefs, [k]: v } });
   const am = (tipo: TipoAmostra, k: string, v: string) => (
     <Amostra tipo={tipo} prefs={{ ...cfg.prefs, [k]: v }} />
@@ -372,256 +412,281 @@ export function Configuracoes({
   return (
     <div className="cfg" data-celular={celular ? '' : undefined}>
       <header className="cfg-cab">
-        <button
-          type="button"
-          className="cfg-voltar"
-          onClick={voltar}
-          aria-label="Voltar para Tarefas"
-        >
+        <button type="button" className="cfg-voltar" onClick={voltar} aria-label="Voltar">
           <Icone nome="chev" tamanho={18} />
         </button>
-        <h2>Configurações</h2>
+        <h2>{escopo === 'tarefas' ? 'Configurações da tabela' : 'Configurações'}</h2>
       </header>
+      {outra && (
+        <button type="button" className="cfg-outra" onClick={outra}>
+          <span>
+            <b>{escopo === 'tarefas' ? 'Configurações gerais' : 'Configurações da tabela'}</b>
+            <small>
+              {escopo === 'tarefas'
+                ? 'Tema, cor principal, áreas e conta'
+                : 'Colunas, prioridade, status, progresso e criação de tarefas'}
+            </small>
+          </span>
+          <Icone nome="chev" tamanho={16} />
+        </button>
+      )}
 
-      <section className="cfg-grupo" aria-labelledby="cfg-g1">
-        <h3 id="cfg-g1">Aparência</h3>
-        <Linha titulo="Tema" resumo={atual(o.tema, cfg.tema)}>
-          <Escolhas
-            rotulo="Tema"
-            valor={cfg.tema}
-            aoMudar={(v) => mudar({ tema: v })}
-            opcoes={o.tema}
-          />
-        </Linha>
-        <Linha
-          titulo="Animações"
-          texto="Painéis, folhas e o destaque da tarefa criada entram e saem com movimento."
-          resumo={atual(o.anim, P.anim)}
-        >
-          <Escolhas rotulo="Animações" valor={P.anim} aoMudar={pref('anim')} opcoes={o.anim} />
-        </Linha>
-      </section>
+      {geral && (
+        <section className="cfg-grupo" aria-labelledby="cfg-g1">
+          <h3 id="cfg-g1">Aparência</h3>
+          <Linha titulo="Tema" resumo={atual(o.tema, cfg.tema)}>
+            <Escolhas
+              rotulo="Tema"
+              valor={cfg.tema}
+              aoMudar={(v) => mudar({ tema: v })}
+              opcoes={o.tema}
+            />
+          </Linha>
+          <Linha
+            titulo="Cor principal"
+            texto="A cor de botões, destaques e seleção em todo o app."
+            resumo={CORES[cfg.cor]?.nome ?? CORES.laranja.nome}
+          >
+            <Cores valor={cfg.cor} aoMudar={(c) => mudar({ cor: c })} />
+          </Linha>
+          <Linha
+            titulo="Animações"
+            texto="Painéis, folhas e o destaque da tarefa criada entram e saem com movimento."
+            resumo={atual(o.anim, P.anim)}
+          >
+            <Escolhas rotulo="Animações" valor={P.anim} aoMudar={pref('anim')} opcoes={o.anim} />
+          </Linha>
+        </section>
+      )}
 
-      <section className="cfg-grupo" aria-labelledby="cfg-g2">
-        <h3 id="cfg-g2">Prioridade e status</h3>
-        <Linha
-          titulo="Prioridade"
-          texto="Só o número, ou o número com o nome do nível."
-          resumo={atual(o.prio, P.prio)}
-        >
-          <Escolhas rotulo="Prioridade" valor={P.prio} aoMudar={pref('prio')} opcoes={o.prio} />
-        </Linha>
-        <Linha titulo='Cor de "Fazendo"' resumo={atual(o.fazendo, P.fazendo)}>
-          <Escolhas
-            rotulo='Cor de "Fazendo"'
-            valor={P.fazendo}
-            aoMudar={pref('fazendo')}
-            opcoes={o.fazendo}
-          />
-        </Linha>
-        <Linha
-          titulo='Destaque de "Fazendo"'
-          texto="Além da pílula, um fundo suave na linha inteira."
-          resumo={atual(o.destaque, P.destaque)}
-        >
-          <Escolhas
-            rotulo='Destaque de "Fazendo"'
-            valor={P.destaque}
-            aoMudar={pref('destaque')}
-            opcoes={o.destaque}
-          />
-        </Linha>
-        <Linha
-          titulo='Fundo de "Concluída"'
-          texto="Em Concluídas e nas tarefas que você acabou de concluir."
-          resumo={atual(o.fundoOk, P.fundoOk)}
-        >
-          <Escolhas
-            rotulo='Fundo de "Concluída"'
-            valor={P.fundoOk}
-            aoMudar={pref('fundoOk')}
-            opcoes={o.fundoOk}
-          />
-        </Linha>
-      </section>
+      {tabela && (
+        <>
+          <section className="cfg-grupo" aria-labelledby="cfg-g2">
+            <h3 id="cfg-g2">Prioridade e status</h3>
+            <Linha
+              titulo="Prioridade"
+              texto="Só o número, ou o número com o nome do nível."
+              resumo={atual(o.prio, P.prio)}
+            >
+              <Escolhas rotulo="Prioridade" valor={P.prio} aoMudar={pref('prio')} opcoes={o.prio} />
+            </Linha>
+            <Linha titulo='Cor de "Fazendo"' resumo={atual(o.fazendo, P.fazendo)}>
+              <Escolhas
+                rotulo='Cor de "Fazendo"'
+                valor={P.fazendo}
+                aoMudar={pref('fazendo')}
+                opcoes={o.fazendo}
+              />
+            </Linha>
+            <Linha
+              titulo='Destaque de "Fazendo"'
+              texto="Além da pílula, um fundo suave na linha inteira."
+              resumo={atual(o.destaque, P.destaque)}
+            >
+              <Escolhas
+                rotulo='Destaque de "Fazendo"'
+                valor={P.destaque}
+                aoMudar={pref('destaque')}
+                opcoes={o.destaque}
+              />
+            </Linha>
+            <Linha
+              titulo='Fundo de "Concluída"'
+              texto="Em Concluídas e nas tarefas que você acabou de concluir."
+              resumo={atual(o.fundoOk, P.fundoOk)}
+            >
+              <Escolhas
+                rotulo='Fundo de "Concluída"'
+                valor={P.fundoOk}
+                aoMudar={pref('fundoOk')}
+                opcoes={o.fundoOk}
+              />
+            </Linha>
+          </section>
 
-      <section className="cfg-grupo" aria-labelledby="cfg-g3">
-        <h3 id="cfg-g3">Área e progresso</h3>
-        <Linha titulo="Ícone da área" resumo={atual(o.icone, P.icone)}>
-          <Escolhas
-            rotulo="Ícone da área"
-            valor={P.icone}
-            aoMudar={pref('icone')}
-            opcoes={o.icone}
-          />
-        </Linha>
-        <Linha
-          titulo="Barra de progresso"
-          texto="Em tarefas com subtarefas."
-          resumo={atual(o.barra, P.barra)}
-        >
-          <Escolhas
-            rotulo="Barra de progresso"
-            valor={P.barra}
-            aoMudar={pref('barra')}
-            opcoes={o.barra}
-          />
-        </Linha>
-        <Linha titulo="Número do progresso" resumo={atual(o.numero, P.numero)}>
-          <Escolhas
-            rotulo="Número do progresso"
-            valor={P.numero}
-            aoMudar={pref('numero')}
-            opcoes={o.numero}
-          />
-        </Linha>
-        <Linha titulo="Cor do progresso" resumo={atual(o.corProg, P.corProg)}>
-          <Escolhas
-            rotulo="Cor do progresso"
-            valor={P.corProg}
-            aoMudar={pref('corProg')}
-            opcoes={o.corProg}
-          />
-        </Linha>
-      </section>
+          <section className="cfg-grupo" aria-labelledby="cfg-g3">
+            <h3 id="cfg-g3">Área e progresso</h3>
+            <Linha titulo="Ícone da área" resumo={atual(o.icone, P.icone)}>
+              <Escolhas
+                rotulo="Ícone da área"
+                valor={P.icone}
+                aoMudar={pref('icone')}
+                opcoes={o.icone}
+              />
+            </Linha>
+            <Linha
+              titulo="Barra de progresso"
+              texto="Em tarefas com subtarefas."
+              resumo={atual(o.barra, P.barra)}
+            >
+              <Escolhas
+                rotulo="Barra de progresso"
+                valor={P.barra}
+                aoMudar={pref('barra')}
+                opcoes={o.barra}
+              />
+            </Linha>
+            <Linha titulo="Número do progresso" resumo={atual(o.numero, P.numero)}>
+              <Escolhas
+                rotulo="Número do progresso"
+                valor={P.numero}
+                aoMudar={pref('numero')}
+                opcoes={o.numero}
+              />
+            </Linha>
+            <Linha titulo="Cor do progresso" resumo={atual(o.corProg, P.corProg)}>
+              <Escolhas
+                rotulo="Cor do progresso"
+                valor={P.corProg}
+                aoMudar={pref('corProg')}
+                opcoes={o.corProg}
+              />
+            </Linha>
+          </section>
 
-      {!celular && (
-        <section className="cfg-grupo" aria-labelledby="cfg-g4">
-          <h3 id="cfg-g4">
-            Colunas da tabela <small>só no computador</small>
-          </h3>
-          <Linha titulo="Colunas visíveis" texto="Também em Ordenar → Colunas." resumo={nomesCols}>
-            <div className="cfg-cols">
-              <div className="cfg-caixas">
-                {COLUNAS.map((x) => (
-                  <Caixa
-                    key={x.c}
-                    rotulo={x.nota ? `${x.r} (${x.nota})` : x.r}
-                    marcado={cfg.cols.has(x.c)}
-                    aoMudar={() => alternarCol(x.c)}
-                  />
-                ))}
-              </div>
-              <span className="cfg-previa cfg-previa--larga" aria-hidden="true">
-                <Amostra
-                  tipo="colunas"
-                  prefs={{ ...cfg.prefs, cabecalhos: 'visiveis' }}
-                  cols={cfg.cols}
+          {!celular && (
+            <section className="cfg-grupo" aria-labelledby="cfg-g4">
+              <h3 id="cfg-g4">
+                Colunas da tabela <small>só no computador</small>
+              </h3>
+              <Linha
+                titulo="Colunas visíveis"
+                texto="Também em Ordenar → Colunas."
+                resumo={nomesCols}
+              >
+                <div className="cfg-cols">
+                  <div className="cfg-caixas">
+                    {COLUNAS.map((x) => (
+                      <Caixa
+                        key={x.c}
+                        rotulo={x.nota ? `${x.r} (${x.nota})` : x.r}
+                        marcado={cfg.cols.has(x.c)}
+                        aoMudar={() => alternarCol(x.c)}
+                      />
+                    ))}
+                  </div>
+                  <span className="cfg-previa cfg-previa--larga" aria-hidden="true">
+                    <Amostra
+                      tipo="colunas"
+                      prefs={{ ...cfg.prefs, cabecalhos: 'visiveis' }}
+                      cols={cfg.cols}
+                    />
+                  </span>
+                </div>
+              </Linha>
+              <Linha titulo="Títulos das colunas" resumo={atual(o.cab, P.cabecalhos)}>
+                <Escolhas
+                  rotulo="Títulos das colunas"
+                  valor={P.cabecalhos}
+                  aoMudar={pref('cabecalhos')}
+                  opcoes={o.cab}
                 />
-              </span>
-            </div>
-          </Linha>
-          <Linha titulo="Títulos das colunas" resumo={atual(o.cab, P.cabecalhos)}>
-            <Escolhas
-              rotulo="Títulos das colunas"
-              valor={P.cabecalhos}
-              aoMudar={pref('cabecalhos')}
-              opcoes={o.cab}
-            />
-          </Linha>
-        </section>
+              </Linha>
+            </section>
+          )}
+
+          <section className="cfg-grupo" aria-labelledby="cfg-g5">
+            <h3 id="cfg-g5">Criar tarefas</h3>
+            {!celular && (
+              <Linha
+                titulo="Adicionar no computador"
+                texto="O atalho N também abre a criação."
+                resumo={atual(o.addD, cfg.addD)}
+              >
+                <Escolhas
+                  rotulo="Adicionar tarefa no computador"
+                  valor={cfg.addD}
+                  aoMudar={(v) => mudar({ addD: v })}
+                  opcoes={o.addD}
+                />
+              </Linha>
+            )}
+            <Linha
+              titulo={celular ? 'Adicionar' : 'Adicionar no celular'}
+              resumo={atual(o.addC, cfg.addC)}
+            >
+              <Escolhas
+                rotulo="Adicionar tarefa no celular"
+                valor={cfg.addC}
+                aoMudar={(v) => mudar({ addC: v })}
+                opcoes={o.addC}
+              />
+            </Linha>
+            <Linha
+              titulo="Subtarefa no fim da lista"
+              texto="Uma linha “+ Adicionar subtarefa” no fim de cada lista de subtarefas aberta. Sem ela, use o menu da tarefa."
+              resumo={atual(o.subFim, cfg.subFim)}
+            >
+              <Escolhas
+                rotulo="Adicionar subtarefa no fim"
+                valor={cfg.subFim}
+                aoMudar={(v) => mudar({ subFim: v })}
+                opcoes={o.subFim}
+              />
+            </Linha>
+          </section>
+
+          {!celular && (
+            <section className="cfg-grupo" aria-labelledby="cfg-g6">
+              <h3 id="cfg-g6">Abrir e selecionar</h3>
+              <Linha
+                titulo="Detalhe da tarefa"
+                texto="No celular, o detalhe abre em tela cheia."
+                resumo={atual(o.detalhe, cfg.formaD)}
+              >
+                <Escolhas
+                  rotulo="Detalhe da tarefa"
+                  valor={cfg.formaD}
+                  aoMudar={(v) => mudar({ formaD: v })}
+                  opcoes={o.detalhe}
+                />
+              </Linha>
+              <Linha
+                titulo="Caixa ao passar o mouse"
+                texto="Para selecionar várias. Sem ela, use “Selecionar” na barra ou no menu da tarefa."
+                resumo={atual(o.caixa, cfg.caixaHover)}
+              >
+                <Escolhas
+                  rotulo="Caixa ao passar o mouse"
+                  valor={cfg.caixaHover}
+                  aoMudar={(v) => mudar({ caixaHover: v })}
+                  opcoes={o.caixa}
+                />
+              </Linha>
+            </section>
+          )}
+
+          <section className="cfg-grupo" aria-labelledby="cfg-g7">
+            <h3 id="cfg-g7">Barra de controles{!celular && <small>no celular</small>}</h3>
+            <Linha
+              titulo="Posição"
+              texto="Embaixo fica mais perto do polegar."
+              resumo={atual(o.posC, cfg.posC)}
+            >
+              <Escolhas
+                rotulo="Barra de controles no celular"
+                valor={cfg.posC}
+                aoMudar={(v) => mudar({ posC: v })}
+                opcoes={o.posC}
+              />
+            </Linha>
+            <Linha
+              titulo="Opções abrem"
+              texto="Filtros, ordem e visualização."
+              resumo={atual(o.folhasC, cfg.folhasC)}
+            >
+              <Escolhas
+                rotulo="Opções abrem no celular"
+                valor={cfg.folhasC}
+                aoMudar={(v) => mudar({ folhasC: v })}
+                opcoes={o.folhasC}
+              />
+            </Linha>
+          </section>
+        </>
       )}
-
-      <section className="cfg-grupo" aria-labelledby="cfg-g5">
-        <h3 id="cfg-g5">Criar tarefas</h3>
-        {!celular && (
-          <Linha
-            titulo="Adicionar no computador"
-            texto="O atalho N também abre a criação."
-            resumo={atual(o.addD, cfg.addD)}
-          >
-            <Escolhas
-              rotulo="Adicionar tarefa no computador"
-              valor={cfg.addD}
-              aoMudar={(v) => mudar({ addD: v })}
-              opcoes={o.addD}
-            />
-          </Linha>
-        )}
-        <Linha
-          titulo={celular ? 'Adicionar' : 'Adicionar no celular'}
-          resumo={atual(o.addC, cfg.addC)}
-        >
-          <Escolhas
-            rotulo="Adicionar tarefa no celular"
-            valor={cfg.addC}
-            aoMudar={(v) => mudar({ addC: v })}
-            opcoes={o.addC}
-          />
-        </Linha>
-        <Linha
-          titulo="Subtarefa no fim da lista"
-          texto="Uma linha “+ Adicionar subtarefa” no fim de cada lista de subtarefas aberta. Sem ela, use o menu da tarefa."
-          resumo={atual(o.subFim, cfg.subFim)}
-        >
-          <Escolhas
-            rotulo="Adicionar subtarefa no fim"
-            valor={cfg.subFim}
-            aoMudar={(v) => mudar({ subFim: v })}
-            opcoes={o.subFim}
-          />
-        </Linha>
-      </section>
-
-      {!celular && (
-        <section className="cfg-grupo" aria-labelledby="cfg-g6">
-          <h3 id="cfg-g6">Abrir e selecionar</h3>
-          <Linha
-            titulo="Detalhe da tarefa"
-            texto="No celular, o detalhe abre em tela cheia."
-            resumo={atual(o.detalhe, cfg.formaD)}
-          >
-            <Escolhas
-              rotulo="Detalhe da tarefa"
-              valor={cfg.formaD}
-              aoMudar={(v) => mudar({ formaD: v })}
-              opcoes={o.detalhe}
-            />
-          </Linha>
-          <Linha
-            titulo="Caixa ao passar o mouse"
-            texto="Para selecionar várias. Sem ela, use “Selecionar” na barra ou no menu da tarefa."
-            resumo={atual(o.caixa, cfg.caixaHover)}
-          >
-            <Escolhas
-              rotulo="Caixa ao passar o mouse"
-              valor={cfg.caixaHover}
-              aoMudar={(v) => mudar({ caixaHover: v })}
-              opcoes={o.caixa}
-            />
-          </Linha>
-        </section>
-      )}
-
-      <section className="cfg-grupo" aria-labelledby="cfg-g7">
-        <h3 id="cfg-g7">Barra de controles{!celular && <small>no celular</small>}</h3>
-        <Linha
-          titulo="Posição"
-          texto="Embaixo fica mais perto do polegar."
-          resumo={atual(o.posC, cfg.posC)}
-        >
-          <Escolhas
-            rotulo="Barra de controles no celular"
-            valor={cfg.posC}
-            aoMudar={(v) => mudar({ posC: v })}
-            opcoes={o.posC}
-          />
-        </Linha>
-        <Linha
-          titulo="Opções abrem"
-          texto="Filtros, ordem e visualização."
-          resumo={atual(o.folhasC, cfg.folhasC)}
-        >
-          <Escolhas
-            rotulo="Opções abrem no celular"
-            valor={cfg.folhasC}
-            aoMudar={(v) => mudar({ folhasC: v })}
-            opcoes={o.folhasC}
-          />
-        </Linha>
-      </section>
-      {extra}
-      {sair && (
+      {geral && extra}
+      {geral && sair && (
         <section className="cfg-grupo cfg-conta" aria-labelledby="cfg-conta">
           <h3 id="cfg-conta">Conta</h3>
           <button type="button" className="cfg-linha-cab cfg-sair" onClick={sair}>

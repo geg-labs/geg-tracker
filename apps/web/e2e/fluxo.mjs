@@ -81,10 +81,10 @@ assert.match(
 );
 await p.getByLabel('Senha', { exact: true }).fill(SENHA);
 await p.getByRole('button', { name: 'Entrar' }).click();
-await p.getByRole('button', { name: 'Configurações' }).waitFor();
+await p.getByRole('button', { name: 'Configurações', exact: true }).waitFor();
 
-passo('área: criar e renomear nas Configurações');
-await p.getByRole('button', { name: 'Configurações' }).click();
+passo('área: criar e renomear nas Configurações gerais');
+await p.getByRole('button', { name: 'Configurações', exact: true }).click();
 await p.getByRole('button', { name: 'Nova área', exact: true }).click();
 await assentar(p);
 const novaArea = p.locator('.ar-linha', { hasText: 'Nova área' }).last();
@@ -97,7 +97,7 @@ await assentar(p);
 await p.locator('.ar-linha', { hasText: AREA }).waitFor();
 await p.waitForTimeout(400);
 await p.screenshot({ path: join(CAPTURAS, 'computador-areas.png') });
-await p.getByRole('button', { name: 'Voltar para Tarefas' }).click();
+await p.getByRole('button', { name: 'Voltar' }).click();
 
 passo('tarefa com 2 subtarefas');
 await p.getByRole('tab', { name: 'Todas' }).click();
@@ -228,7 +228,7 @@ await p
 
 passo('preferência salva na conta: prioridade em pílula');
 const abrirGrupos = async () => {
-  await p.getByRole('button', { name: 'Configurações' }).click();
+  await p.getByRole('button', { name: 'Configurações da tabela' }).click();
   while (await p.locator('.cfg-linha-cab[aria-expanded=false]').count())
     await p.locator('.cfg-linha-cab[aria-expanded=false]').first().click();
 };
@@ -254,13 +254,42 @@ await p
   .click();
 await assentar(p);
 
-passo('tema claro');
+passo('cor principal salva na conta e tema claro (Configurações gerais)');
+const gerais = async () => {
+  await p.locator('.cfg-outra', { hasText: 'Configurações gerais' }).click();
+  while (await p.locator('.cfg-linha-cab[aria-expanded=false]').count())
+    await p.locator('.cfg-linha-cab[aria-expanded=false]').first().click();
+};
+await gerais();
+await p
+  .getByRole('radiogroup', { name: 'Cor principal' })
+  .getByRole('radio', { name: /Verde/ })
+  .click();
+await assentar(p);
+await p.reload();
+await p.getByRole('button', { name: 'Configurações', exact: true }).click();
+while (await p.locator('.cfg-linha-cab[aria-expanded=false]').count())
+  await p.locator('.cfg-linha-cab[aria-expanded=false]').first().click();
+assert.equal(
+  await p
+    .getByRole('radiogroup', { name: 'Cor principal' })
+    .getByRole('radio', { name: /Verde/ })
+    .getAttribute('aria-checked'),
+  'true',
+  'cor mantida depois de recarregar',
+);
+await p.waitForTimeout(300);
+await p.screenshot({ path: join(CAPTURAS, 'computador-cor-verde.png') });
+await p
+  .getByRole('radiogroup', { name: 'Cor principal' })
+  .getByRole('radio', { name: /Laranja/ })
+  .click();
 await p
   .getByRole('radiogroup', { name: 'Tema' })
   .getByRole('radio', { name: /^Claro/ })
   .click();
 await assentar(p);
-await p.getByRole('button', { name: 'Voltar para Tarefas' }).click();
+await p.getByRole('button', { name: 'Voltar' }).click();
 await p.waitForTimeout(400);
 await p.screenshot({ path: join(CAPTURAS, 'computador-claro.png') });
 await ctx.storageState({ path: join(CAPTURAS, 'sessao.json') });
@@ -280,7 +309,8 @@ await c.goto(URL);
 await c.locator('.geg-nav').waitFor();
 await c.waitForTimeout(400);
 await c.screenshot({ path: join(CAPTURAS, 'celular-claro.png') });
-await c.getByRole('button', { name: 'Configurações' }).click();
+await c.getByRole('button', { name: 'Configurações da tabela' }).click();
+await c.locator('.cfg-outra', { hasText: 'Configurações gerais' }).click();
 await c.locator('.cfg-linha-cab', { hasText: 'Tema' }).click();
 await c
   .getByRole('radiogroup', { name: 'Tema' })

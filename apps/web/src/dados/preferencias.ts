@@ -29,6 +29,18 @@ const PREFS = {
 /** Demais campos da `Config` da tela que são escolhas fechadas. */
 const CAMPOS = {
   tema: ['theme', { escuro: 'dark', claro: 'light' }],
+  cor: [
+    'accentColor',
+    {
+      laranja: 'orange',
+      terracota: 'terracotta',
+      verde: 'green',
+      petroleo: 'teal',
+      azul: 'blue',
+      roxo: 'purple',
+      rosa: 'pink',
+    },
+  ],
   formaD: ['detailDesktop', { lateral: 'side_panel', dialogo: 'dialog' }],
   addD: ['addDesktop', { 'linha-fim': 'end_row', barra: 'toolbar' }],
   addC: ['addMobile', { 'fab-mini': 'fab', barra: 'toolbar', 'linha-fim': 'end_row' }],

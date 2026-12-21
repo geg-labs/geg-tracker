@@ -1,0 +1,251 @@
+/* Navegação: destaque próprio do destino ativo (no lugar da pílula do DS) e transições entre os itens.
+   O indicador (.nav-ind) é posicionado sobre o item ativo medido em app-shell.tsx. */
+.aparelho {
+  position: relative;
+}
+
+/* Coluna da lateral: a lateral do DS + engrenagem das Configurações gerais no pé */
+.nav-lateral {
+  display: none;
+  min-height: 0;
+  flex-direction: column;
+  border-right: 1px solid var(--geg-contorno);
+}
+@container geg-tela (min-width: 600px) {
+  .nav-lateral {
+    display: flex;
+  }
+}
+.nav-lateral .geg-lateral {
+  flex: 1;
+  border-right: 0;
+}
+.nav-config {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin: 0 8px 12px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: var(--geg-raio-controle);
+  background: none;
+  color: var(--geg-texto-2);
+  font: var(--geg-peso-navegacao) 11px/1.2 var(--geg-fonte);
+  cursor: pointer;
+  transition:
+    color var(--geg-mov-curta, 160ms),
+    background-color var(--geg-mov-curta, 160ms);
+}
+@container geg-tela (min-width: 1024px) {
+  .nav-config {
+    flex-direction: row;
+    gap: 10px;
+    margin: 0 12px 14px;
+    padding: 0 10px;
+    min-height: 40px;
+    font-size: 14px;
+  }
+}
+.nav-config:hover,
+.nav-config[aria-pressed='true'] {
+  color: var(--geg-texto);
+  background: var(--geg-neutro-tonal);
+}
+.nav-config:focus-visible {
+  outline: 2px solid var(--geg-foco);
+  outline-offset: 2px;
+}
+
+/* Sem a pílula do DS: o item ativo só muda a cor do texto e do ícone */
+.aparelho .geg-lateral,
+.aparelho .geg-nav {
+  position: relative;
+  z-index: 2;
+  background: transparent;
+}
+.aparelho .geg-lateral [aria-current='page'],
+.aparelho .geg-lateral [aria-current='page'] i,
+.aparelho .geg-nav [aria-current='page'] i {
+  background: none !important;
+}
+.aparelho .geg-lateral button,
+.aparelho .geg-nav button {
+  transition: color 220ms ease;
+}
+.aparelho .geg-lateral button:hover:not([aria-current='page']),
+.aparelho .geg-nav button:hover:not([aria-current='page']) {
+  color: var(--geg-texto);
+}
+.aparelho[data-destaque='barra'] [aria-current='page'],
+.aparelho[data-destaque='ponto'] [aria-current='page'] {
+  color: var(--geg-primaria-texto) !important;
+}
+.aparelho[data-destaque='cobra'] [aria-current='page'],
+.aparelho[data-destaque='ponto'] [aria-current='page'] {
+  font-weight: 750;
+}
+.aparelho[data-destaque='neutro'] [aria-current='page'] {
+  color: var(--geg-texto) !important;
+}
+.aparelho[data-destaque='neutro'] [aria-current='page'] i {
+  color: var(--geg-primaria-texto);
+}
+.aparelho[data-destaque='cobra'] [aria-current='page'] {
+  color: var(--geg-texto) !important;
+}
+
+/* Indicador */
+.nav-ind {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.aparelho[data-destaque='neutro'] .nav-ind {
+  z-index: 1;
+}
+.aparelho[data-destaque='barra'] .nav-ind {
+  border-radius: 3px;
+  background: var(--geg-primaria);
+}
+.aparelho[data-destaque='neutro'] .nav-ind {
+  border-radius: var(--geg-raio-chip);
+  background: var(--geg-neutro-tonal);
+}
+.aparelho[data-destaque='ponto'] .nav-ind {
+  border-radius: 50%;
+  background: var(--geg-primaria);
+}
+.nav-ind svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.nav-ind path,
+.nav-rastro path {
+  fill: none;
+  stroke: var(--geg-primaria);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* T1 · desliza: o mesmo indicador escorrega até o item novo */
+.aparelho[data-pronto][data-transicao='desliza'] .nav-ind {
+  transition:
+    left 320ms cubic-bezier(0.3, 0.7, 0.2, 1),
+    top 320ms cubic-bezier(0.3, 0.7, 0.2, 1),
+    width 320ms cubic-bezier(0.3, 0.7, 0.2, 1),
+    height 320ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* T2 · esmaece: o antigo some enquanto o novo aparece */
+.aparelho[data-transicao='esmaece'] .nav-ind--entra {
+  animation: nav-aparece 260ms ease both;
+}
+.nav-ind--sai {
+  animation: nav-some 220ms ease both;
+}
+@keyframes nav-aparece {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes nav-some {
+  to {
+    opacity: 0;
+  }
+}
+
+/* T3 · rasteja: um trecho de cobrinha percorre o caminho do item antigo ao novo; o destaque surge no fim */
+.nav-rastro {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  overflow: visible;
+}
+.nav-rastro path {
+  stroke-width: 3;
+  stroke-dasharray: 0.32 1.4;
+  stroke-dashoffset: 0.32;
+  animation: nav-rasteja 460ms cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+@keyframes nav-rasteja {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+.aparelho[data-transicao='rasteja'] .nav-ind--entra {
+  animation: nav-aparece 200ms ease 300ms both;
+}
+
+/* T4 · risca: o destaque é desenhado no item novo */
+.aparelho[data-transicao='risca'] .nav-ind--entra {
+  animation: nav-risca 340ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+.aparelho[data-transicao='risca'][data-destaque='cobra'] .nav-ind--entra {
+  animation: none;
+}
+.aparelho[data-transicao='risca'][data-destaque='cobra'] .nav-ind--entra path {
+  stroke-dasharray: 1;
+  animation: nav-desenha 420ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+@keyframes nav-risca {
+  from {
+    clip-path: inset(0 100% 0 0 round 3px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 3px);
+  }
+}
+@keyframes nav-desenha {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Animações desligadas (Configurações) ou menos movimento no sistema: troca instantânea */
+.app-raiz[data-anim='nenhuma'] .nav-ind,
+.app-raiz[data-anim='nenhuma'] .nav-ind path {
+  transition: none !important;
+  animation: none !important;
+}
+.app-raiz[data-anim='nenhuma'] .nav-rastro,
+.app-raiz[data-anim='nenhuma'] .nav-ind--sai {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-ind,
+  .nav-ind path {
+    transition: none !important;
+    animation: none !important;
+  }
+  .nav-rastro,
+  .nav-ind--sai {
+    display: none;
+  }
+}
+
+/* Logo tingida pela cor principal (L2) */
+.geg-logo-cor .geg-logo {
+  mix-blend-mode: luminosity;
+}
+
+/* Nas Configurações gerais, nenhum destino fica destacado (a engrenagem fica) */
+.aparelho[data-config-geral] .nav-ind,
+.aparelho[data-config-geral] .nav-rastro {
+  display: none;
+}
+.aparelho[data-config-geral] [aria-current='page'] {
+  color: var(--geg-texto-2) !important;
+  font-weight: inherit;
+}
+.aparelho[data-config-geral] [aria-current='page'] i {
+  color: inherit !important;
+}

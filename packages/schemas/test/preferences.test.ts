@@ -25,6 +25,11 @@ describe('readPreferences', () => {
     expect(p.progressStyle).toBe('thin');
     expect(p).not.toHaveProperty('chaveVelha');
   });
+  it('cor principal: laranja por padrão; valor desconhecido volta ao laranja', () => {
+    expect(readPreferences(null).accentColor).toBe('orange');
+    expect(readPreferences({ accentColor: 'teal' }).accentColor).toBe('teal');
+    expect(readPreferences({ accentColor: 'neon' }).accentColor).toBe('orange');
+  });
 });
 
 describe('primitivos de tarefa', () => {

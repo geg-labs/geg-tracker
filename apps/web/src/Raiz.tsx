@@ -5,26 +5,20 @@
 import { logicalDay } from '@geg/domain';
 import type { CategoryDto, UserPreferences } from '@geg/schemas';
 import { Alerta, GegProvider, Vazio } from '@geg-labs/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GrupoAreas } from './Areas';
 import { Login } from './Login';
 import { areaDe, tarefasDe, type Hoje } from './dados/adaptar';
 import { api, ErroApi, quandoSair } from './dados/api';
 import { configDe, patchPreferencias, principaisDe } from './dados/preferencias';
 import { Sincronizador } from './dados/sincronizar';
+import { perfilCom } from './marca/cores';
 import { App, type Largura } from './tela/App';
 import { Mes } from './tela/mes/mes';
 import { OBJETIVOS_EXEMPLO, PROXIMO_EXEMPLO } from './tela/mes/exemplo';
 import type { Config } from './tela/configuracoes';
 import { definirAreas, type Tarefa } from './tela/dados';
-import perfil from './tela/perfil.json';
 import { definirHoje, type ConfigPrincipais } from './tela/visoes';
-
-const PERFIL = {
-  ...perfil,
-  cabecalho: { estilo: 'neutro' },
-  cobrinha: { ...perfil.cobrinha, posicao: 'nenhuma' },
-};
 
 /** Celular abaixo de 600 px (mesmo corte em que o DS troca a barra inferior pela lateral). */
 function useLargura(): Largura {
@@ -175,8 +169,10 @@ export function Raiz() {
   };
 
   const tema = cfg?.tema ?? 'escuro';
+  const cor = cfg?.cor ?? 'laranja';
+  const perfil = useMemo(() => perfilCom(cor), [cor]);
   return (
-    <GegProvider perfil={PERFIL} tema={tema} className="pagina">
+    <GegProvider perfil={perfil} tema={tema} className="pagina">
       {estado.fase === 'login' && <Login entrou={() => void carregar()} />}
       {estado.fase === 'carregando' && <div className="carregando" aria-busy="true" />}
       {estado.fase === 'erro' && (

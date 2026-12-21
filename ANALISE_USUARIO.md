@@ -3,6 +3,9 @@
 Lista enviada pelo usuário depois de revisar o que estava no ar, agrupada por tela, com as decisões dele no fim.
 Cada rodada: demo com versões em `prototipos/demos/`, artifact e deploy. Marque aqui o que for entregue.
 
+**Entregue**: rodada 1 (2026-12-21) — cor principal, destaque/transição da navegação (padrão D1 + T1, versões em
+`prototipos/demos/navegacao`), logo L1 × L2, Configurações gerais × da tabela. Aguardando a escolha do usuário.
+
 ## Contexto
 O usuário revisou o que foi feito e mandou uma análise geral. Os dois primeiros pontos:
 

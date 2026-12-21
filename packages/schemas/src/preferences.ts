@@ -12,6 +12,8 @@ export const TaskColumn = z.enum(['area', 'goal', 'progress', 'estimate', 'plan'
 const shape = {
   // Aparência
   theme: z.enum(['dark', 'light']),
+  /** Cor principal do app (Configurações gerais → Aparência). */
+  accentColor: z.enum(['orange', 'terracotta', 'green', 'teal', 'blue', 'purple', 'pink']),
   animations: z.enum(['on', 'off']),
   // Prioridade e status
   priorityDisplay: z.enum(['number', 'pill']),
@@ -54,6 +56,7 @@ export type UserPreferences = z.infer<typeof Strict>;
 /** Padrões aprovados na tela Tarefas (1–8e). */
 export const DEFAULT_PREFERENCES: UserPreferences = {
   theme: 'dark',
+  accentColor: 'orange',
   animations: 'on',
   priorityDisplay: 'number',
   statusDisplay: 'pill',
