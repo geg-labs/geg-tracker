@@ -4,51 +4,30 @@ DS, escolhidos pela largura do aparelho). Configurações: as da tabela abrem pe
 (aparência, áreas, conta) pela engrenagem no pé da lateral, e uma leva à outra.
 O conteúdo fica num contêiner próprio (`.moldura`), onde se prendem folhas, menus, avisos e a barra de lote.
 
-Destaque do destino ativo (análise do usuário, 2026-12-21): a pílula do DS sai e entra um indicador próprio,
-medido sobre o item ativo, que permite transições entre os itens. Em validação (`definirVarianteNav`, demo em
-prototipos/demos/navegacao). */
+Destaque do destino ativo (análise do usuário, 2026-12-21): a pílula do DS sai. Decidido: só a cor (texto e
+ícone na cor principal), trocando com suavidade; a cobrinha que rasteja até o item novo é preferência da conta.
+O fundo neutro segue como alternativa na demo (prototipos/demos/navegacao). */
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Lateral, NavegacaoInferior, Vazio, type DestinoNav } from '@geg-labs/react';
 import { Logo } from '../marca/logo';
 import { IconeEngrenagem } from './icones';
 import './nav.css';
 
-export interface VarianteNav {
-  /** barra fina ao lado · fundo neutro · cobrinha sob o nome · ponto */
-  destaque: 'barra' | 'neutro' | 'cobra' | 'ponto';
-  /** desliza de um item ao outro · esmaece · cobrinha que rasteja · riscado no item novo */
-  transicao: 'desliza' | 'esmaece' | 'rasteja' | 'risca';
-}
-let VARIANTE_NAV: VarianteNav = { destaque: 'barra', transicao: 'desliza' };
-export const definirVarianteNav = (v: VarianteNav) => {
-  VARIANTE_NAV = v;
+/** Destaque do destino ativo: só a cor (texto e ícone na cor principal; decidido, padrão) ou, em validação, um
+fundo neutro leve atrás do item. */
+export type DestaqueNav = 'cor' | 'neutro';
+let DESTAQUE: DestaqueNav = 'cor';
+export const definirDestaqueNav = (d: DestaqueNav) => {
+  DESTAQUE = d;
 };
+/** Ao trocar de tela (preferência da conta): suave (padrão) ou a cobrinha que rasteja até o item novo. */
+export type TransicaoNav = 'suave' | 'cobrinha';
 
 type Ret = { x: number; y: number; w: number; h: number };
-type Medida = { item: Ret; icone: Ret; rotulo: Ret; largo: boolean; lateral: boolean };
+type Medida = { item: Ret; icone: Ret; largo: boolean; lateral: boolean };
 
-/** Onde fica o indicador de cada destaque, a partir do item ativo medido. */
-function caixaDe(d: VarianteNav['destaque'], m: Medida): Ret {
-  const { item, icone, rotulo, largo, lateral } = m;
-  const cx = icone.x + icone.w / 2;
-  switch (d) {
-    case 'barra':
-      return lateral
-        ? { x: item.x + 1, y: item.y + item.h * 0.2, w: 3, h: item.h * 0.6 }
-        : { x: cx - 14, y: item.y - 5, w: 28, h: 3 };
-    case 'neutro':
-      return largo ? item : icone;
-    case 'cobra':
-      return { x: rotulo.x - 2, y: rotulo.y + rotulo.h + (largo ? 0 : 1), w: rotulo.w + 4, h: 7 };
-    case 'ponto':
-      return largo
-        ? { x: item.x + item.w - 18, y: item.y + item.h / 2 - 3, w: 6, h: 6 }
-        : { x: cx - 3, y: icone.y - 7, w: 6, h: 6 };
-  }
-}
-
-const ONDA =
-  'M0 3.5 Q 6.25 0.5 12.5 3.5 T 25 3.5 T 37.5 3.5 T 50 3.5 T 62.5 3.5 T 75 3.5 T 87.5 3.5 T 100 3.5';
+/** Caixa do destaque: o fundo neutro cobre a linha (lateral larga) ou o ícone; na cor só, o próprio item. */
+const caixaDe = (d: DestaqueNav, m: Medida): Ret => (d === 'neutro' && !m.largo ? m.icone : m.item);
 
 /** Rastro da cobrinha entre o item antigo e o novo (transição "rasteja"). Corre por um trilho fora dos nomes:
 a margem esquerda dos itens na lateral, a borda de cima da barra de baixo. */
@@ -104,6 +83,7 @@ export function Aparelho({
   inicio,
   mes,
   destinoInicial = 'tarefas',
+  transicao = 'suave',
 }: {
   larg: 'celular' | 'desktop';
   tarefas: (abrirConfig: () => void) => ReactNode;
@@ -113,6 +93,7 @@ export function Aparelho({
   /** Mês (protótipo); sem ele, "em breve". */
   mes?: ReactNode;
   destinoInicial?: Destino;
+  transicao?: TransicaoNav;
 }) {
   const [destino, setDestino] = useState<Destino>(destinoInicial);
   const [config, setConfig] = useState<'geral' | 'tarefas' | null>(null);
@@ -120,7 +101,7 @@ export function Aparelho({
     setDestino(d as Destino);
     setConfig(null);
   };
-  const v = VARIANTE_NAV;
+  const destaque = DESTAQUE;
 
   // Indicador do destino ativo: mede o item na navegação visível (lateral ou barra de baixo).
   const raiz = useRef<HTMLDivElement>(null);
@@ -146,7 +127,6 @@ export function Aparelho({
       setMedida({
         item: it,
         icone: rel(item.querySelector('i')),
-        rotulo: rel(item.querySelector('span')),
         lateral: nav.classList.contains('geg-lateral'),
         largo: nav.classList.contains('geg-lateral') && it.w > 120,
       });
@@ -158,7 +138,7 @@ export function Aparelho({
   }, [destino, larg]);
   useLayoutEffect(() => {
     if (!medida) return;
-    const caixa = caixaDe(v.destaque, medida);
+    const caixa = caixaDe(destaque, medida);
     const u = ultima.current;
     if (u && u.destino !== destino) setAntes({ caixa: u.caixa, chave: Date.now() });
     ultima.current = { destino, caixa, lateral: medida.lateral };
@@ -169,19 +149,17 @@ export function Aparelho({
     const x = setTimeout(() => setAntes(null), 560);
     return () => clearTimeout(x);
   }, [antes]);
-  const caixa = medida && caixaDe(v.destaque, medida);
-  const estilo = (c: Ret) => ({ left: c.x, top: c.y, width: c.w, height: c.h });
-  const indicador = (c: Ret, extra = '', chave?: string | number) => (
-    <span key={chave} className={`nav-ind${extra}`} style={estilo(c)} aria-hidden="true">
-      {v.destaque === 'cobra' && (
-        <svg viewBox="0 0 100 7" preserveAspectRatio="none">
-          <path d={ONDA} pathLength={1} />
-        </svg>
-      )}
-    </span>
+  const caixa = medida && caixaDe(destaque, medida);
+  const cobrinha = transicao === 'cobrinha';
+  // O fundo neutro desliza de um item ao outro; com a cobrinha, surge no item novo quando ela chega.
+  const fundo = caixa && destaque === 'neutro' && (
+    <span
+      key={cobrinha ? destino : 'fixo'}
+      className={`nav-ind${antes && cobrinha ? ' nav-ind--entra' : ''}`}
+      style={{ left: caixa.x, top: caixa.y, width: caixa.w, height: caixa.h }}
+      aria-hidden="true"
+    />
   );
-  // Esmaecer, riscar e rastejar remontam o indicador no item novo; deslizar move o mesmo.
-  const remonta = v.transicao !== 'desliza';
 
   const conteudo = config ? (
     configuracoes(
@@ -214,8 +192,8 @@ export function Aparelho({
     <div
       ref={raiz}
       className={`aparelho aparelho--${larg}`}
-      data-destaque={v.destaque}
-      data-transicao={v.transicao}
+      data-destaque={destaque}
+      data-transicao={transicao}
       data-pronto={pronto ? '' : undefined}
       data-config-geral={config === 'geral' ? '' : undefined}
     >
@@ -239,15 +217,10 @@ export function Aparelho({
           <NavegacaoInferior {...nav} />
         </div>
       </div>
-      {antes &&
-        caixa &&
-        v.transicao === 'esmaece' &&
-        indicador(antes.caixa, ' nav-ind--sai', `s${antes.chave}`)}
-      {antes && caixa && v.transicao === 'rasteja' && medida && (
+      {antes && caixa && cobrinha && medida && (
         <Rastro key={antes.chave} de={antes.caixa} para={caixa} m={medida} />
       )}
-      {caixa &&
-        indicador(caixa, antes && remonta ? ' nav-ind--entra' : '', remonta ? destino : 'fixo')}
+      {fundo}
     </div>
   );
 }

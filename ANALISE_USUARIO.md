@@ -4,7 +4,9 @@ Lista enviada pelo usuário depois de revisar o que estava no ar, agrupada por t
 Cada rodada: demo com versões em `prototipos/demos/`, artifact e deploy. Marque aqui o que for entregue.
 
 **Entregue**: rodada 1 (2026-12-21) — cor principal, destaque/transição da navegação (padrão D1 + T1, versões em
-`prototipos/demos/navegacao`), logo L1 × L2, Configurações gerais × da tabela. Aguardando a escolha do usuário.
+`prototipos/demos/navegacao`), logo L1 × L2, Configurações gerais × da tabela. Escolha do usuário (rodada 2 da navegação):
+destaque só pela cor, troca suave, a cobrinha como preferência "Ao trocar de tela", logo acompanha a cor; fundo
+neutro leve ainda em avaliação.
 
 ## Contexto
 O usuário revisou o que foi feito e mandou uma análise geral. Os dois primeiros pontos:

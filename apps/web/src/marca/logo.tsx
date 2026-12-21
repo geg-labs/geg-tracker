@@ -3,13 +3,6 @@
 `Glifo` são as três barras retas do ícone, medidas do `ic_launcher_monochrome`, em `currentColor`. */
 import logo from './logo-128.png';
 
-/** L1: a logo fica sempre laranja (é a marca) · L2: a logo acompanha a cor principal. Em validação. */
-export type VarianteLogo = 'fixa' | 'cor';
-let VARIANTE_LOGO: VarianteLogo = 'fixa';
-export const definirVarianteLogo = (v: VarianteLogo) => {
-  VARIANTE_LOGO = v;
-};
-
 export function Logo({ tamanho }: { tamanho: number }) {
   const raio = 'calc(var(--geg-raio-cartao) * .6 + 2px)';
   const img = (
@@ -20,11 +13,11 @@ export function Logo({ tamanho }: { tamanho: number }) {
       height={tamanho}
       alt=""
       draggable={false}
-      style={{ borderRadius: raio, display: 'block', flex: 'none' }}
+      style={{ borderRadius: raio, display: 'block', flex: 'none', mixBlendMode: 'luminosity' }}
     />
   );
-  if (VARIANTE_LOGO === 'fixa') return img;
-  // Tingida: o pattern e a sombra mantêm a luminosidade e ganham o matiz da cor principal.
+  // Decidido (2026-12-21): a logo acompanha a cor principal. O pattern e a sombra mantêm a luminosidade e ganham
+  // o matiz da cor (no laranja, fica igual à original).
   return (
     <span
       className="geg-logo-cor"

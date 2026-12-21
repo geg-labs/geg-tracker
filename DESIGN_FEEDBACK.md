@@ -669,9 +669,12 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
   Destaques: barra fina, fundo neutro, cobrinha ondulada sob o nome, ponto. Transições: deslizar, esmaecer,
   cobrinha que rasteja pelo trilho da lateral, riscar. A engrenagem das Configurações gerais fica fora do DS, num
   invólucro em volta da `Lateral` (que não aceita itens no pé).
-- **Proposta**: `Lateral`/`NavegacaoInferior` com `destaque?: 'pilula' | 'barra' | 'neutro' | 'cobrinha' |
-  'ponto'` e `transicao?: 'nenhuma' | 'desliza' | 'esmaece' | 'rasteja' | 'risca'` (o indicador medido dentro do
-  componente) e um `rodape?: ReactNode` na `Lateral`.
+- **Escolha do usuário (rodada 2)**: destaque **só pela cor** (texto e ícone na cor principal, sem fundo nem
+  marca), trocando de cor com suavidade; a cobrinha que rasteja até o item novo virou **preferência** ("Ao trocar
+  de tela"). Fundo neutro leve ainda em avaliação (risco de parecer botão).
+- **Proposta**: `Lateral`/`NavegacaoInferior` com `destaque?: 'pilula' | 'cor' | 'neutro'` e
+  `transicao?: 'nenhuma' | 'suave' | 'cobrinha'` (o rastro medido dentro do componente) e um
+  `rodape?: ReactNode` na `Lateral`.
 - **Observação sobre a cor principal**: trocar `marca.primaria` também tinge os neutros (superfície, contornos) com
   o matiz da cor. Fica bonito, mas vale documentar no DS que a cor da marca muda o fundo.
 

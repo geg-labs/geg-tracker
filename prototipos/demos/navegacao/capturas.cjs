@@ -12,48 +12,29 @@ const { chromium } = require('playwright');
   const cel = () => figs.nth(0), desk = () => figs.nth(1);
   const out = process.argv[2] || '.';
   const marcar = async (r) => { await p.locator('.controles').getByRole('radio', { name: r, exact: true }).click(); await p.waitForTimeout(250); };
-  const navD = () => desk().locator('.nav-lateral');
-  const navC = () => cel().locator('.geg-nav');
   for (const tema of ['Escuro', 'Claro']) {
     await marcar(tema);
-    for (const d of ['D1 · Barra', 'D2 · Fundo neutro', 'D3 · Cobrinha', 'D4 · Ponto']) {
+    for (const d of ['Só a cor (escolhido)', 'Fundo neutro leve']) {
       await marcar(d);
-      await navD().screenshot({ path: `${out}/${tema}_${d.slice(0, 2)}_d.png` });
-      await navC().screenshot({ path: `${out}/${tema}_${d.slice(0, 2)}_c.png` });
+      await desk().locator('.nav-lateral').screenshot({ path: `${out}/${tema}_${d.slice(0, 4)}_d.png` });
+      await cel().locator('.geg-nav').screenshot({ path: `${out}/${tema}_${d.slice(0, 4)}_c.png` });
     }
   }
-  // transições: quadros no meio do movimento (computador e celular)
   await marcar('Escuro');
-  for (const d of ['D1 · Barra', 'D3 · Cobrinha']) {
-    await marcar(d);
-    for (const t of ['T1 · Desliza', 'T2 · Esmaece', 'T3 · Cobrinha rasteja', 'T4 · Riscado']) {
-      await marcar(t);
-      await desk().locator('.geg-lateral').getByRole('button', { name: 'Hábitos' }).click();
-      for (const ms of [90, 180]) {
-        await p.waitForTimeout(ms === 90 ? 90 : 90);
-        await navD().screenshot({ path: `${out}/tr_${d.slice(0, 2)}_${t.slice(0, 2)}_${ms}.png` });
-      }
-      await p.waitForTimeout(700);
-      await navD().screenshot({ path: `${out}/tr_${d.slice(0, 2)}_${t.slice(0, 2)}_fim.png` });
-      await cel().locator('.geg-nav').getByRole('button', { name: 'Revisão' }).click();
-      await p.waitForTimeout(150);
-      await navC().screenshot({ path: `${out}/trc_${d.slice(0, 2)}_${t.slice(0, 2)}_150.png` });
-      await p.waitForTimeout(700);
-    }
-  }
-  // cores e logo
-  for (const l of ['L1 · Sempre laranja', 'L2 · Segue a cor']) {
-    await marcar(l);
-    for (const c of ['Verde', 'Azul', 'Rosa']) {
-      await marcar(c);
-      await desk().screenshot({ path: `${out}/cor_${c}_${l.slice(0, 2)}.png` });
-    }
+  await marcar('Só a cor (escolhido)');
+  for (const c of ['Laranja', 'Verde', 'Rosa']) {
+    await marcar(c);
+    await desk().locator('.geg-lateral-marca').screenshot({ path: `${out}/logo_${c}.png` });
   }
   await marcar('Laranja');
-  // configurações gerais
+  await marcar('Cobrinha');
+  await desk().locator('.geg-lateral').getByRole('button', { name: 'Hábitos' }).click();
+  await p.waitForTimeout(120);
+  await desk().locator('.nav-lateral').screenshot({ path: `${out}/cobrinha_meio.png` });
+  await p.waitForTimeout(700);
   await desk().locator('.nav-config').click();
   await p.waitForTimeout(250);
-  await desk().getByRole('button', { name: /Cor principal/ }).click();
+  await desk().getByRole('button', { name: /Ao trocar de tela/ }).click({ timeout: 3000 });
   await p.waitForTimeout(200);
   await desk().screenshot({ path: `${out}/config_geral_d.png` });
   console.log(erros.join('\n') || 'sem erros');

@@ -108,6 +108,8 @@ type Prefs = {
   fundoOk: FundoConcluida;
   cabecalhos: Cabecalhos;
   anim: Anim;
+  /** Ao trocar de tela na navegação. */
+  nav?: 'suave' | 'cobrinha';
 };
 
 /** Dica rica da área (a Dica do DS só aceita texto): nome na cor da área e, se houver, o objetivo do mês.
@@ -1336,6 +1338,7 @@ export function App({
       <Aparelho
         larg={larg}
         destinoInicial={destinoInicial}
+        transicao={prefs.nav === 'cobrinha' ? 'cobrinha' : 'suave'}
         mes={mes}
         inicio={
           comInicio

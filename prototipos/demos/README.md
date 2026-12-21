@@ -13,7 +13,7 @@ marcada como "em aberto".
 | `recorrencia/` | Tela Tarefas com séries que repetem e o editor Repetir (aprovado na rodada 4) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
 | `inicio/` | Início (Hoje e Semana), rodada 1 com alternativas de hierarquia e de próximos prazos | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
 | `mes/` | Mês (objetivos, ritmo, fechamento pendente, rascunho do próximo mês), rodada 1 com A · lista × B · cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
-| `navegacao/` | Destaque do destino ativo (D1–D4), transições (T1–T4), cor principal e logo fixa × tingida; Configurações gerais | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
+| `navegacao/` | Navegação (rodada 2): destaque só pela cor × fundo neutro leve, troca suave × cobrinha (preferência), cor principal e logo tingida; Configurações gerais | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
 | `login/` | Login rodada 2: caixa no celular, dividida no computador; versões de painel, logo, raio do botão, identidade e erro | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
 
 ## Como construir

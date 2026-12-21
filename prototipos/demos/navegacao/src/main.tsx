@@ -7,9 +7,8 @@ import { GegProvider, Segmentado } from '@geg-labs/react';
 import { DEFAULT_PREFERENCES } from '@geg/schemas';
 import { configDe, principaisDe } from '../../src/dados/preferencias';
 import { App } from '../../src/tela/App';
-import { definirVarianteNav, type VarianteNav } from '../../src/tela/app-shell';
+import { definirDestaqueNav, type DestaqueNav } from '../../src/tela/app-shell';
 import { CORES, perfilCom } from '../../src/marca/cores';
-import { definirVarianteLogo, type VarianteLogo } from '../../src/marca/logo';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area, type Tarefa } from '../../src/tela/dados';
 import { definirHoje, type ConfigPrincipais } from '../../src/tela/visoes';
@@ -121,44 +120,38 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => configDe(DEFAULT_PREFERENCES));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
-  const [nav, setNav] = useState<VarianteNav>({ destaque: 'barra', transicao: 'desliza' });
-  const [logo, setLogo] = useState<VarianteLogo>('fixa');
-  definirVarianteNav(nav);
-  definirVarianteLogo(logo);
+  const [destaque, setDestaque] = useState<DestaqueNav>('cor');
+  definirDestaqueNav(destaque);
   const perfil = useMemo(() => perfilCom(cfg.cor), [cfg.cor]);
-  const chave = `${nav.destaque}-${nav.transicao}-${logo}`;
+  const chave = destaque;
   return (
     <GegProvider perfil={perfil} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · navegação e cor · rodada 1</p>
+        <p className="sobre">GEG Tracker · navegação e cor · rodada 2</p>
         <h1>Destaque da navegação, transições e cor principal</h1>
         <p>
-          A pílula laranja-clara atrás do item ativo saiu. Escolha um destaque e uma transição e troque de tela
-          na lateral (computador) ou na barra de baixo (celular) para ver o movimento. A cor principal também
-          está nas Configurações gerais (engrenagem no pé da lateral).
+          Escolhido: o item ativo fica só com o texto e o ícone na cor principal, trocando de cor com suavidade; a
+          logo acompanha a cor. A cobrinha que corre até a tela nova virou preferência (Configurações gerais →
+          Ao trocar de tela). Falta ver se o fundo neutro leve parece botão.
         </p>
       </header>
       <div className="controles">
         <Segmentado
           rotulo="Destaque"
-          valor={nav.destaque}
-          aoMudar={(x) => setNav((v) => ({ ...v, destaque: x as VarianteNav['destaque'] }))}
+          valor={destaque}
+          aoMudar={(x) => setDestaque(x as DestaqueNav)}
           opcoes={[
-            { valor: 'barra', rotulo: 'D1 · Barra' },
-            { valor: 'neutro', rotulo: 'D2 · Fundo neutro' },
-            { valor: 'cobra', rotulo: 'D3 · Cobrinha' },
-            { valor: 'ponto', rotulo: 'D4 · Ponto' },
+            { valor: 'cor', rotulo: 'Só a cor (escolhido)' },
+            { valor: 'neutro', rotulo: 'Fundo neutro leve' },
           ]}
         />
         <Segmentado
-          rotulo="Transição"
-          valor={nav.transicao}
-          aoMudar={(x) => setNav((v) => ({ ...v, transicao: x as VarianteNav['transicao'] }))}
+          rotulo="Ao trocar de tela (preferência)"
+          valor={cfg.prefs.nav ?? 'suave'}
+          aoMudar={(x) => mudar({ prefs: { ...cfg.prefs, nav: x } })}
           opcoes={[
-            { valor: 'desliza', rotulo: 'T1 · Desliza' },
-            { valor: 'esmaece', rotulo: 'T2 · Esmaece' },
-            { valor: 'rasteja', rotulo: 'T3 · Cobrinha rasteja' },
-            { valor: 'risca', rotulo: 'T4 · Riscado' },
+            { valor: 'suave', rotulo: 'Suave (padrão)' },
+            { valor: 'cobrinha', rotulo: 'Cobrinha' },
           ]}
         />
         <Segmentado
@@ -166,15 +159,6 @@ function Pagina() {
           valor={cfg.cor}
           aoMudar={(x) => mudar({ cor: x as Config['cor'] })}
           opcoes={(Object.keys(CORES) as Config['cor'][]).map((c) => ({ valor: c, rotulo: CORES[c].nome }))}
-        />
-        <Segmentado
-          rotulo="Logo"
-          valor={logo}
-          aoMudar={(x) => setLogo(x as VarianteLogo)}
-          opcoes={[
-            { valor: 'fixa', rotulo: 'L1 · Sempre laranja' },
-            { valor: 'cor', rotulo: 'L2 · Segue a cor' },
-          ]}
         />
         <Segmentado
           rotulo="Tema"
@@ -190,10 +174,9 @@ function Pagina() {
         <div className="variante-texto">
           <h2>O que dá para comparar</h2>
           <ul>
-            <li><b>Destaque</b> · D1: traço fino na cor principal ao lado do item (no celular, em cima do ícone), texto na cor. D2: fundo cinza suave, só o ícone na cor. D3: uma cobrinha ondulada sob o nome. D4: um ponto na cor (no fim da linha no computador, em cima do ícone no celular).</li>
-            <li><b>Transição</b> · T1: o destaque escorrega até o item novo. T2: o antigo some enquanto o novo aparece. T3: um trecho de cobrinha percorre o caminho do item antigo ao novo, e o destaque surge no fim. T4: o destaque é riscado no item novo (a cobrinha é desenhada). Com as animações desligadas ou com “menos movimento” no sistema, a troca é instantânea.</li>
-            <li><b>Cor principal</b> · sete cores, cada uma com um tom mais escuro no tema claro para o texto e os botões passarem no contraste. Fica salva na conta (Configurações gerais → Aparência).</li>
-            <li><b>Logo</b> · L1 fica sempre laranja, como o ícone do app no celular. L2 acompanha a cor: o pattern e a sombra mantêm o desenho e ganham o tom da cor escolhida.</li>
+            <li><b>Destaque</b> · Só a cor: texto e ícone do item ativo na cor principal, sem fundo nem marca (escolhido). Fundo neutro leve: um cinza bem suave, sem contorno, atrás do item; desliza de um item ao outro.</li>
+            <li><b>Ao trocar de tela</b> · Suave: a cor passa de um item ao outro em um quarto de segundo. Cobrinha: um trecho de cobrinha corre pela margem da lateral (ou pela borda de cima da barra, no celular) até o item novo, e a cor chega com ela. Com as animações desligadas ou com “menos movimento” no sistema, a troca é instantânea.</li>
+            <li><b>Cor principal e logo</b> · sete cores, salvas na conta; a logo acompanha a cor (no laranja, fica como a original).</li>
             <li><b>Configurações</b> · agora são duas páginas: as gerais (tema, cor, animações, áreas, conta), pela engrenagem no pé da lateral, e as da tabela, pela engrenagem de Tarefas. Uma leva à outra.</li>
           </ul>
         </div>

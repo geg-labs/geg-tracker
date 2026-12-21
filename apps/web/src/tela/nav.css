@@ -57,7 +57,7 @@
   outline-offset: 2px;
 }
 
-/* Sem a pílula do DS: o item ativo só muda a cor do texto e do ícone */
+/* Sem a pílula do DS: o item ativo fica com texto e ícone na cor principal, trocando com suavidade */
 .aparelho .geg-lateral,
 .aparelho .geg-nav {
   position: relative;
@@ -70,20 +70,18 @@
   background: none !important;
 }
 .aparelho .geg-lateral button,
-.aparelho .geg-nav button {
-  transition: color 220ms ease;
+.aparelho .geg-nav button,
+.aparelho .geg-lateral button i,
+.aparelho .geg-nav button i {
+  transition: color 260ms ease;
 }
 .aparelho .geg-lateral button:hover:not([aria-current='page']),
 .aparelho .geg-nav button:hover:not([aria-current='page']) {
   color: var(--geg-texto);
 }
-.aparelho[data-destaque='barra'] [aria-current='page'],
-.aparelho[data-destaque='ponto'] [aria-current='page'] {
+.aparelho[data-destaque='cor'] [aria-current='page'],
+.aparelho[data-destaque='cor'] [aria-current='page'] i {
   color: var(--geg-primaria-texto) !important;
-}
-.aparelho[data-destaque='cobra'] [aria-current='page'],
-.aparelho[data-destaque='ponto'] [aria-current='page'] {
-  font-weight: 750;
 }
 .aparelho[data-destaque='neutro'] [aria-current='page'] {
   color: var(--geg-texto) !important;
@@ -91,76 +89,34 @@
 .aparelho[data-destaque='neutro'] [aria-current='page'] i {
   color: var(--geg-primaria-texto);
 }
-.aparelho[data-destaque='cobra'] [aria-current='page'] {
-  color: var(--geg-texto) !important;
-}
 
-/* Indicador */
+/* Fundo neutro (alternativa): leve, sem contorno, desliza de um item ao outro */
 .nav-ind {
   position: absolute;
-  z-index: 3;
+  z-index: 1;
   pointer-events: none;
   box-sizing: border-box;
-}
-.aparelho[data-destaque='neutro'] .nav-ind {
-  z-index: 1;
-}
-.aparelho[data-destaque='barra'] .nav-ind {
-  border-radius: 3px;
-  background: var(--geg-primaria);
-}
-.aparelho[data-destaque='neutro'] .nav-ind {
   border-radius: var(--geg-raio-chip);
-  background: var(--geg-neutro-tonal);
+  background: color-mix(in srgb, var(--geg-neutro-tonal) 70%, transparent);
 }
-.aparelho[data-destaque='ponto'] .nav-ind {
-  border-radius: 50%;
-  background: var(--geg-primaria);
-}
-.nav-ind svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.nav-ind path,
-.nav-rastro path {
-  fill: none;
-  stroke: var(--geg-primaria);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
-/* T1 · desliza: o mesmo indicador escorrega até o item novo */
-.aparelho[data-pronto][data-transicao='desliza'] .nav-ind {
+.aparelho[data-pronto][data-transicao='suave'] .nav-ind {
   transition:
     left 320ms cubic-bezier(0.3, 0.7, 0.2, 1),
     top 320ms cubic-bezier(0.3, 0.7, 0.2, 1),
     width 320ms cubic-bezier(0.3, 0.7, 0.2, 1),
     height 320ms cubic-bezier(0.3, 0.7, 0.2, 1);
 }
-
-/* T2 · esmaece: o antigo some enquanto o novo aparece */
-.aparelho[data-transicao='esmaece'] .nav-ind--entra {
-  animation: nav-aparece 260ms ease both;
-}
-.nav-ind--sai {
-  animation: nav-some 220ms ease both;
+.nav-ind--entra {
+  animation: nav-aparece 200ms ease 240ms both;
 }
 @keyframes nav-aparece {
   from {
     opacity: 0;
-    transform: scale(0.92);
-  }
-}
-@keyframes nav-some {
-  to {
-    opacity: 0;
+    transform: scale(0.94);
   }
 }
 
-/* T3 · rasteja: um trecho de cobrinha percorre o caminho do item antigo ao novo; o destaque surge no fim */
+/* Cobrinha (preferência): um trecho de cobrinha corre pelo trilho do item antigo ao novo; a cor chega com ela */
 .nav-rastro {
   position: absolute;
   z-index: 3;
@@ -168,73 +124,50 @@
   overflow: visible;
 }
 .nav-rastro path {
+  fill: none;
+  stroke: var(--geg-primaria);
   stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
   stroke-dasharray: 0.32 1.4;
   stroke-dashoffset: 0.32;
-  animation: nav-rasteja 460ms cubic-bezier(0.45, 0, 0.25, 1) both;
+  animation: nav-rasteja 380ms cubic-bezier(0.45, 0, 0.25, 1) both;
 }
 @keyframes nav-rasteja {
   to {
     stroke-dashoffset: -1;
   }
 }
-.aparelho[data-transicao='rasteja'] .nav-ind--entra {
-  animation: nav-aparece 200ms ease 300ms both;
-}
-
-/* T4 · risca: o destaque é desenhado no item novo */
-.aparelho[data-transicao='risca'] .nav-ind--entra {
-  animation: nav-risca 340ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
-}
-.aparelho[data-transicao='risca'][data-destaque='cobra'] .nav-ind--entra {
-  animation: none;
-}
-.aparelho[data-transicao='risca'][data-destaque='cobra'] .nav-ind--entra path {
-  stroke-dasharray: 1;
-  animation: nav-desenha 420ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
-}
-@keyframes nav-risca {
-  from {
-    clip-path: inset(0 100% 0 0 round 3px);
-  }
-  to {
-    clip-path: inset(0 0 0 0 round 3px);
-  }
-}
-@keyframes nav-desenha {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+.aparelho[data-pronto][data-transicao='cobrinha'] [aria-current='page'],
+.aparelho[data-pronto][data-transicao='cobrinha'] [aria-current='page'] i {
+  transition-delay: 220ms;
 }
 
 /* Animações desligadas (Configurações) ou menos movimento no sistema: troca instantânea */
-.app-raiz[data-anim='nenhuma'] .nav-ind,
-.app-raiz[data-anim='nenhuma'] .nav-ind path {
-  transition: none !important;
+.app-raiz[data-anim='nenhuma'] .geg-lateral button,
+.app-raiz[data-anim='nenhuma'] .geg-lateral button i,
+.app-raiz[data-anim='nenhuma'] .geg-nav button,
+.app-raiz[data-anim='nenhuma'] .geg-nav button i,
+.app-raiz[data-anim='nenhuma'] .nav-ind {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+.app-raiz[data-anim='nenhuma'] .nav-ind {
   animation: none !important;
 }
-.app-raiz[data-anim='nenhuma'] .nav-rastro,
-.app-raiz[data-anim='nenhuma'] .nav-ind--sai {
+.app-raiz[data-anim='nenhuma'] .nav-rastro {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-ind,
-  .nav-ind path {
+  .aparelho .geg-lateral button,
+  .aparelho .geg-nav button {
     transition: none !important;
     animation: none !important;
   }
-  .nav-rastro,
-  .nav-ind--sai {
+  .nav-rastro {
     display: none;
   }
-}
-
-/* Logo tingida pela cor principal (L2) */
-.geg-logo-cor .geg-logo {
-  mix-blend-mode: luminosity;
 }
 
 /* Nas Configurações gerais, nenhum destino fica destacado (a engrenagem fica) */

@@ -282,6 +282,10 @@ export function Configuracoes({
       { v: 'origem', rotulo: 'Ligadas', padrao: true },
       { v: 'nenhuma', rotulo: 'Desligadas' },
     ],
+    nav: [
+      { v: 'suave', rotulo: 'Suave', padrao: true },
+      { v: 'cobrinha', rotulo: 'Cobrinha' },
+    ],
     prio: [
       { v: 'numero', rotulo: 'Número', padrao: true, previa: am('prio', 'prio', 'numero') },
       { v: 'pilula', rotulo: 'Pílula', previa: am('prio', 'prio', 'pilula') },
@@ -394,6 +398,7 @@ export function Configuracoes({
   };
   const P = cfg.prefs as Record<
     | 'anim'
+    | 'nav'
     | 'barra'
     | 'cabecalhos'
     | 'corProg'
@@ -455,6 +460,18 @@ export function Configuracoes({
             resumo={atual(o.anim, P.anim)}
           >
             <Escolhas rotulo="Animações" valor={P.anim} aoMudar={pref('anim')} opcoes={o.anim} />
+          </Linha>
+          <Linha
+            titulo="Ao trocar de tela"
+            texto="Suave: o destaque muda de cor com calma. Cobrinha: uma cobrinha corre até a tela nova."
+            resumo={atual(o.nav, P.nav)}
+          >
+            <Escolhas
+              rotulo="Ao trocar de tela"
+              valor={P.nav}
+              aoMudar={pref('nav')}
+              opcoes={o.nav}
+            />
           </Linha>
         </section>
       )}
