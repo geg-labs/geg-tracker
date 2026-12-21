@@ -1,0 +1,373 @@
+# Análise do usuário (2026-12-21) e rodadas planejadas
+
+Lista enviada pelo usuário depois de revisar o que estava no ar, agrupada por tela, com as decisões dele no fim.
+Cada rodada: demo com versões em `prototipos/demos/`, artifact e deploy. Marque aqui o que for entregue.
+
+## Contexto
+O usuário revisou o que foi feito e mandou uma análise geral. Os dois primeiros pontos:
+
+1. **Cor principal configurável**: poder trocar a cor do app, além do laranja.
+2. **Destaque da navegação**: ele não gosta da pílula laranja-clara atrás do item ativo na lateral. Quer opções
+   de destaque novo e uma **transição suave** quando o item muda, algumas com **cobrinhas**.
+
+Pela regra da sessão, escolha visual vira versões na demo, não pergunta. A rodada 2 do Mês (abaixo, já
+aprovada) fica depois disso.
+
+O que achei no código:
+- O DS monta o tema inteiro a partir de `perfil.marca.primaria` em tempo de execução (`GegProvider` →
+  `criarTemas`), então trocar a cor é trocar o perfil passado ao provider.
+  - O perfil está em `apps/web/src/tela/perfil.json` e é montado em `Raiz.tsx`.
+  - O laranja tem ajustes em `sobrescrever` para o tema claro.
+- As preferências ficam em `users.preferences` (JSON). Uma chave nova não precisa de migração:
+  - entra em `packages/schemas/src/preferences.ts` (padrão e leitura tolerante);
+  - passa por `dados/preferencias.ts`.
+- A lateral e a barra de baixo são `Lateral`/`NavegacaoInferior` do DS. O destaque vem do CSS do DS
+  (`.geg-lateral [aria-current=page]` com `--geg-primaria-suave`). Sobrescrevo localmente, sem tocar no
+  geg-design, e registro uma proposta no DESIGN_FEEDBACK.
+
+## 1. Cor principal
+- **Preferência** `accentColor` em `preferences.ts`. A paleta tem uns 7 tons escolhidos para funcionar nos
+  temas claro e escuro:
+  - laranja (atual, padrão);
+  - terracota;
+  - verde;
+  - petróleo;
+  - azul;
+  - roxo;
+  - rosa.
+
+  Cada tom tem os ajustes de contraste do tema claro, como o laranja tem hoje; confiro o contraste do texto
+  primário com o validador do DS (`validarPerfil` avisa).
+- **Mapa de cores**: novo `apps/web/src/marca/cores.ts` com o mapa cor → `marca` do perfil. Função
+  `perfilCom(cor)` usada em `Raiz.tsx` e nas demos.
+- **Configurações → Aparência**: linha "Cor principal" com amostras redondas, no padrão das outras escolhas
+  (`Escolhas`/`Linha` em `configuracoes.tsx`), salva na conta e aplicada na hora.
+- **A logo acompanha a cor?** Duas versões na demo:
+  - **L1**: a logo fica sempre laranja (é a marca);
+  - **L2**: a logo segue a cor, com o PNG tingido via CSS e o glifo em branco.
+- **Testes**: schemas (chave nova, padrão e valor inválido caindo no padrão) e e2e (trocar a cor e recarregar
+  mantém).
+
+## 2. Destaque do item ativo e transição
+Vale na lateral do computador e na barra de baixo do celular. Arquivos:
+- `tela/app-shell.tsx`: um indicador absoluto medido pelo item ativo, que dá a posição para as transições;
+- novo `tela/nav.css`.
+
+Sem biblioteca: CSS e um `useLayoutEffect` que mede o item.
+
+**Destaque (D)**, versões:
+- **D1 · Barra lateral**: traço vertical fino na cor principal à esquerda do item; texto e ícone na cor
+  principal; sem fundo.
+- **D2 · Fundo neutro**: pílula em cinza da superfície (sem laranja); só o ícone na cor principal.
+- **D3 · Cobrinha sob o item**: um traço curto e ondulado da cobrinha sob o texto (no celular, sob o ícone);
+  texto em negrito.
+- **D4 · Ponto**: ponto pequeno na cor principal antes do texto (no celular, acima do ícone); texto em
+  negrito.
+
+**Transição (T)**, versões:
+- **T1 · Deslizar**: o indicador escorrega do item antigo ao novo (posição e altura, ~260 ms, easing suave).
+- **T2 · Esmaecer**: o antigo some e o novo aparece no lugar, cruzados.
+- **T3 · Cobrinha que rasteja**: o indicador vira um traço ondulado que se estica do item antigo até o novo e
+  recolhe na ponta, como uma cobra indo.
+- **T4 · Cobrinha desenhada**: o destaque do novo item é riscado na hora (`stroke-dashoffset`, como a entrada
+  do login).
+
+Com "menos movimento" no sistema ou Animações desligadas nas Configurações, a troca é instantânea.
+
+## 3. Demo e entrega
+- Demo nova `prototipos/demos/navegacao`:
+  - eixos D1–D4, T1–T4, Cor (a paleta) e L1/L2;
+  - app em celular e computador;
+  - clicar nos destinos mostra a transição.
+- O app real fica com:
+  - **D1 + T1** como padrão até a escolha (sai a pílula, de que ele não gosta);
+  - a cor principal já configurável nas Configurações.
+- Docs:
+  - TAREFAS §6 / Configurações (cor principal);
+  - DESIGN_FEEDBACK (proposta: indicador animado e cor por preferência no `Lateral`/`NavegacaoInferior`);
+  - ROADMAP;
+  - PROMPT_CODEX "Onde paramos";
+  - README de demos.
+- Checagens: `pnpm typecheck && pnpm lint && pnpm format:check && pnpm test`, e2e em segundo plano.
+- Commit e push no branch; criar o artifact da demo; deploy para `main`, conferindo o run.
+- Mando ao usuário só a gravação/captura das transições de cobrinha (T3/T4), que vale ver em movimento.
+
+## 3b. Login, rodada 4 (pontos da análise)
+Arquivos: `Login.tsx`, `login.css`, demo `prototipos/demos/login`.
+
+- **Logo "jogada", pouco harmoniosa**:
+  - no celular, o ícone 48 está solto sobre o título;
+  - no painel, o glifo está solto sobre o nome.
+
+  Versões:
+  - **G1**: ícone e nome lado a lado, numa linha (lockup);
+  - **G2**: ícone maior com o nome logo abaixo, como um bloco único;
+  - **G3**: só o nome com o glifo pequeno embutido antes, no lugar do ícone.
+- **Autocomplete azul**: neutralizar o fundo do autofill do navegador. Usar `:-webkit-autofill` /
+  `:autofill`, com `box-shadow` inset na cor do campo e `-webkit-text-fill-color` do texto, nos dois temas.
+  Sem versões, é correção.
+- **Mostrar/Ocultar**: versões
+  - **O1**: ícone de olho (olho / olho riscado; desenhar no traço do DS se não houver) com `aria-label`;
+  - **O2**: texto, como hoje.
+- **Frase "Entre para ver o seu dia"**: o usuário não gosta. Versões de texto:
+  - **F1**: sem frase;
+  - **F2**: "Tarefas, hábitos e objetivos num lugar só.";
+  - **F3**: "Bom te ver de novo.".
+- **Botão Entrar**:
+  - hover refinado;
+  - uma cobrinha também por baixo (versões: **B1** cobrinha só no hover × **B2** cobrinha sempre visível,
+    discreta, por baixo);
+  - a cobrinha mexe enquanto o botão está pressionado (`:active`), não só depois do clique;
+  - a saída do hover deixa de sumir de repente: transição de opacidade e o movimento desacelera até parar,
+    em vez de cortar a animação.
+- **Entrada**: o usuário gostou, mas quer mais rápida. Encurtar de 1000 ms para ~650 ms (traço mais rápido,
+  engrossar mais cedo) e começar a carregar os dados do app em paralelo com a animação. Versões **V1** ~650 ms
+  × **V2** ~800 ms.
+
+## 3c. Início, rodada 2 (pontos da análise)
+Arquivos: `tela/inicio/*` e `grupos.ts`; demo `prototipos/demos/inicio`.
+
+**Geral**
+- O seletor Hoje/Semana destoa da estética do app. Versões:
+  - **S1**: abas com sublinhado (mesma linguagem do destaque da navegação escolhido);
+  - **S2**: título grande clicável ("Hoje ▾" / "Semana") no cabeçalho;
+  - **S3**: duas palavras soltas, a ativa em negrito com cobrinha curta sob ela.
+
+**Hoje**
+- O placar "0 de 0" solto e o "+1" extra não se explicam:
+  - esconder o placar quando não há nada para hoje;
+  - o "+N" ganha rótulo ("+1 feita fora do plano") ou sai. Versões: **P1** sem +N × **P2** com rótulo.
+- **Vazio**: tirar a frase longa. Versões:
+  - **V1**: a seção "Para hoje" some;
+  - **V2**: a seção fica com "Vazio" discreto.
+- **Nomes das seções**: renomear "Próximos prazos" e "Se sobrar tempo". Candidatos, como versões de texto:
+  - "Vence em breve" / "Prazos chegando";
+  - "Sugestões" / "Pode adiantar".
+- **"Todas as tarefas"**:
+  - vira um link com seta que mostra claramente que leva a Tarefas;
+  - ao voltar para Início, ele abre em Hoje. Hoje volta em Semana: o estado da aba precisa ser corrigido, e a
+    aba deve lembrar a última escolha só dentro do Início, sem vazar.
+- **Linha de tarefa verbosa** ("sem data nem prioridade"): tirar o texto de ausência, mostrar só o que existe
+  (área, prazo, prioridade).
+- **Abrir os detalhes da tarefa a partir do Início**: reutilizar o painel ou página de detalhe da tela Tarefas
+  (`tela/detalhe.tsx`), como já acontece lá.
+- **Agenda do dia**: depende da conexão com o calendário (abaixo). Até lá, um bloco "Agenda" com os
+  compromissos que já existem no app (tarefas com horário, se houver).
+
+**Semana**
+- **Calendário**: o usuário gostou do calendário pequeno, mas os símbolos não se explicam (losango etc.).
+  - Símbolos mais claros: prazo obrigatório × data alvo × planejado.
+  - Uma legenda curta e uma dica ao passar o mouse ou tocar.
+- **"Foco da semana"**: não ficou claro o que é. Explicar com um subtítulo ("o que você marcou como foco")
+  ou trocar o nome. Versões de nome.
+- **"Prazos da semana"**:
+  - está jogado e o nome é ruim;
+  - reorganizar em blocos: prazos (agrupados por dia), próximos prazos (depois da semana), tarefas demoradas
+    (estimativa alta);
+  - formatação no padrão das listas do app.
+
+**Calendário externo**
+- Mostrar no Hoje (agenda) e na Semana só os eventos "do topo" (dia inteiro), não todos.
+- Isso é uma integração nova (OAuth com Google Agenda ou um link ICS), que fica para depois desta rodada e
+  pede decisão: qual calendário e como conectar. Entra como pergunta ao usuário e item do ROADMAP, não nesta
+  rodada visual.
+
+## 3d. Tarefas (pontos da análise)
+Arquivos: `tela/detalhe.tsx`, `tela/*` da tabela, `Areas.tsx`, `tela/configuracoes.tsx`, `tela/icones.tsx`.
+
+- **Subtarefa de subtarefa**: hoje é bloqueado de propósito, porque a regra decidida é de **dois níveis**
+  (DOMAIN §3 Hierarquia, TAREFAS 8d).
+  - Mudar isso mexe no domínio: progresso derivado em cascata, status derivado da mãe, mover e seleção em
+    lote, recorrência de subtarefa.
+  - É **regra de negócio: perguntar ao usuário** quantos níveis (3? ilimitado?) antes de implementar.
+  - Depois: DOMAIN (exemplo numérico) + teste + API + tela.
+- **Laranja nos cartões do detalhe** (fundo laranja-claro dos cartões Status, Prioridade, Quando…). Versões
+  do fundo dos cartões:
+  - **K1**: superfície neutra (cinza quente);
+  - **K2**: sem fundo, só contorno fino;
+  - **K3**: tom da cor principal bem mais leve (o atual, suavizado).
+
+  Segue a cor principal escolhida (item 1).
+- **Texto agressivo**: a explicação no menu "Ideal até" está em caixa alta. Mudar para texto normal, menor, em
+  cor secundária. Rever todas as explicações em caixa alta dos menus (é o cabeçalho de seção sendo usado como
+  explicação).
+- **Linha aberta no detalhe forte demais**: a linha da tarefa com o detalhe aberto deve ter a mesma intensidade
+  suave do hover.
+- **Criar e editar área** (`Areas.tsx`):
+  - clicar no nome edita no lugar;
+  - clicar no ícone abre um mini menu com os ícones, as cores atuais e uma **cor personalizada** (seletor de
+    cor);
+  - consertar o travamento ao escolher a cor;
+  - paleta de cores da área com tons próprios, levemente deslocados, para não copiar a do Notion. O modelo da
+    área precisa aceitar cor personalizada (hex): confirmar no schema da área/categoria; se for enum, ampliar
+    com `#rrggbb` validado (zod), sem migração se a coluna já for texto.
+- **Mais ícones de área**: ampliar o conjunto em `tela/icones.tsx` (casa, trabalho, saúde, estudo, dinheiro,
+  viagem, pessoas, lazer, esporte, música, pets, carro, comida, compras, espiritualidade, projeto…), no traço
+  do DS.
+- **Configurações gerais × configurações da tabela**:
+  - uma página "Configurações" geral (destino ou acesso pela engrenagem da lateral) com aparência (tema, cor
+    principal, animações), áreas e conta (sair);
+  - as configurações da tela Tarefas ficam só com o que é da tabela (colunas, prioridade, status, progresso,
+    criação, detalhe).
+
+## 4. Mês, rodada 2 (refeita com a análise)
+A análise muda a ideia da tela.
+
+**Duas partes separadas**, como no Notion do usuário:
+- **Progresso**: os objetivos para acompanhar, sem poluição.
+- **Registrar**: todos os itens de todos os objetivos juntos, ordenados pela prioridade do objetivo, para
+  registrar rápido.
+
+Isso substitui o "abrir o objetivo e registrar dentro" da rodada 1. A preocupação dele é que os objetivos
+compitam com as tarefas comuns. Por isso o equilíbrio objetivo × tarefa vem no Hoje e na Semana (ponto aberto
+abaixo).
+
+**Cabeçalho**
+- Sai a linha verbosa "6 objetivos 1 cumprido…" e sai o "Dia 19 de 31 · faltam 12 dias".
+- Entram dois números grandes, legíveis de relance: **"X% do mês passou"** e **"Y% dos objetivos
+  concluídos"**.
+- A situação vira indicador compacto (pontos coloridos com número, clicáveis para filtrar).
+
+**Progresso (lista de objetivos)**
+- O ícone vira o **da área do objetivo**. No exemplo aparecia a etiqueta genérica porque as áreas não estão
+  configuradas no app. No app, os exemplos passam a usar as áreas reais do usuário quando existirem.
+- **Barra**: o traço preto não se explica. Versões:
+  - **B1**: cor por situação (verde no ritmo, amarelo abaixo, vermelho muito abaixo);
+  - **B2**: cor da área, com a marca do esperado como uma cobrinha curta;
+  - **B3**: cor da área, com a parte que falta para o esperado hachurada.
+
+  Em todas, legenda curta "a marca é onde você deveria estar hoje" (dica ao passar o mouse ou tocar).
+- **Aberto menos poluído**: motivação + lista enxuta dos itens com progresso, sem botões de registro (eles
+  ficam na parte Registrar).
+
+**Registrar**
+- Cada item aparece como o que ele é:
+  - **tarefa**: caixa de concluir, como uma tarefa da tela Tarefas;
+  - **quantidade** ("10 aulas"): contador com **+ menor**;
+  - **hábito**: grade dos dias do mês. O usuário perguntou se a grade fica boa nos objetivos ou só em Hábitos.
+    Minha recomendação: mostrar no Registrar a grade compacta dos dias do mês (marcar hoje com um toque) e
+    deixar a grade completa e o histórico para Hábitos. Versões:
+    - **H1**: grade compacta aqui;
+    - **H2**: só "hoje ✓" aqui, grade só em Hábitos.
+- Ordenado pela prioridade do objetivo, com o nome do objetivo como rótulo pequeno.
+
+**Rascunho do próximo mês**
+- Deixa de ocupar uma coluna. Versões:
+  - **J1**: botão discreto "Rascunho de janeiro · 3" no cabeçalho, que abre uma janela;
+  - **J2**: linha recolhida no fim da página;
+  - **J3**: ícone com contador ao lado do título do mês.
+
+**Editar objetivo**
+- **Modo de edição** (botão "Editar objetivos"), com aviso sobre editar ao longo do mês: mudar compromisso no
+  meio do mês muda o ritmo, e a mudança fica registrada para o fechamento.
+- Nele: editar título, motivação, área, prioridade e itens; criar objetivo (formulário único, compromisso
+  padrão = restante).
+- A regra do aviso é sugestão de texto. Se "editar no meio do mês" precisar de regra de domínio (ex.: guardar o
+  compromisso original), **perguntar ao usuário**.
+
+**Ritmo em números (PRODUCT §7)**
+- `detalheRitmo` em `ritmo.ts`, com teste, mostrado no detalhe do item: esperado até hoje, diferença,
+  necessário por semana, previsão, data estimada (estimativa).
+
+**Ponto aberto: objetivo no Hoje e na Semana**
+Como os itens de objetivo aparecem ao lado das tarefas comuns sem competir.
+
+Proposta em versões na demo do Início (item 3c), para avaliar junto:
+- **E1**: bloco próprio "Objetivos hoje", com os itens que pedem algo hoje (abaixo do ritmo ou hábito de hoje);
+- **E2**: misturados na lista do dia, com marca do objetivo, dentro do limite de foco.
+
+**Entrega**: demo `prototipos/demos/mes` com os eixos B, H e J; artifact `50f0992b-…`; o app fica com B1, H1
+e J1.
+
+## 5. Hábitos, rodada 1 (protótipo)
+O usuário diz que é essencial ver os dias do mês. A tela Hábitos é nova (hoje "Em breve"). Os hábitos ainda não
+estão na API (etapa 4, `tracker` já está no domínio), então ela começa como protótipo com dados de exemplo, como
+o Mês.
+
+Conteúdo:
+- lista de hábitos com a **grade dos dias do mês** (feito, pulado, vazio, hoje), marcar hoje com um toque e
+  registrar retroativo tocando no dia;
+- sequência atual e % do mês;
+- meta do hábito (ex.: 20 dias).
+
+Versões:
+- **G1**: grade em linha (31 quadradinhos por hábito, compacta);
+- **G2**: calendário do mês por hábito (7 colunas, como um mês de agenda).
+
+Um gráfico de evolução por mês fica na Revisão (abaixo), com um atalho a partir do hábito.
+
+O mesmo componente de grade é usado no Registrar do Mês (H1).
+
+## 6. Revisão, rodada 1 (protótipo)
+Também é uma tela nova. Estatísticas (PRODUCT §8), com o mês atual e a comparação com os anteriores.
+
+Blocos:
+- **Objetivos**: cumpridos, parciais, não alcançados; taxa por mês.
+- **Tarefas**: concluídas, atrasadas, prazos cumpridos (alvo × obrigatório separados).
+- **Hábitos**: evolução por mês por hábito (gráfico de linha ou barras, % de dias cumpridos), com heatmap.
+- **Por área**: onde o tempo foi.
+
+Tarefas já têm dados reais na API: concluídas, atrasadas e prazos podem ser reais desde já; objetivos e
+hábitos ficam com exemplo até as etapas 4 e 5.
+
+Ler a skill de dataviz antes dos gráficos. Usar os componentes de gráfico do DS (`GraficoMeta`,
+`CalendarioMes`…) onde servirem; registrar no DESIGN_FEEDBACK o que faltar.
+
+Versões:
+- **Q1**: painel de cartões com números grandes e um gráfico por bloco;
+- **Q2**: relatório em rolagem, como uma revisão narrada ("Em dezembro você…").
+
+## Ordem das rodadas (uma demo e um deploy por rodada)
+1. **Base visual**: cor principal + destaque e transição da navegação + página de Configurações gerais (§1, §2,
+   parte de §3d).
+2. **Login** (§3b), que é rápido.
+3. **Tarefas** (§3d): cartões do detalhe, textos, linha aberta, áreas com cor personalizada, mais ícones. Os
+   níveis de subtarefa entram quando a resposta vier.
+4. **Início** (§3c), com E1/E2 de objetivos no dia.
+5. **Mês** (§4) e **Hábitos** (§5) juntos, porque compartilham a grade e o Registrar.
+6. **Revisão** (§6).
+
+7. **Google Agenda** (rodada própria, depois da 4).
+
+Lista do usuário completa ("cabou", 2026-12-21).
+
+## Decisões do usuário (2026-12-21)
+
+**Subtarefas: níveis ilimitados.** Muda DOMAIN §3 e TAREFAS 8d, na rodada 3.
+- Domínio:
+  - progresso e status derivados em cascata (folhas contam; a mãe deriva das filhas, recursivo);
+  - mover impede ciclo (não pode mover para dentro de um descendente);
+  - a área segue a raiz;
+  - a recorrência continua só no primeiro nível. Se surgir dúvida, pergunto.
+- Exemplos numéricos no DOMAIN + testes.
+- API: `parent_id` já é lista de adjacência; validar ciclo.
+- Tela:
+  - recuo por nível com limite visual (a partir do 4º nível o recuo para de crescer e aparece "↳ n");
+  - "Adicionar subtarefa" em qualquer nível;
+  - seleção em lote ignora descendentes de marcados.
+- e2e: criar neto e concluir em cascata.
+
+**Calendário: Google Agenda.** Só leitura, só eventos de dia inteiro.
+- Precisa de um cliente OAuth do Google (o usuário cria no Google Cloud; passo a passo no doc).
+- Segredos via `wrangler secret`, nunca no chat.
+- Tabela nova para o token, com migração gerada por `db:generate`, filtrada por `user_id`.
+- Rota de conexão e de leitura com cache curto.
+- ADR em ARCHITECTURE §10.
+- Botão "Conectar Google Agenda" nas Configurações gerais.
+- Na rodada 4 o Início já reserva o bloco Agenda com dados de exemplo; a integração real é a rodada 7.
+
+**Editar objetivo no mês: vale o novo e guarda o antigo.**
+- O compromisso alterado guarda o original e a data da mudança: no domínio, um histórico de compromisso do
+  `goal_item` (versão), nunca sobrescrever.
+- Ritmo e progresso usam o atual.
+- O fechamento mostra "ajustado de 10 para 6 em 15/12".
+- DOMAIN com exemplo e teste.
+- Na rodada 5 (protótipo) o modo de edição já mostra o aviso e o "ajustado de"; o modelo real vem na etapa 5.
+
+**Grade de hábito no Mês**: fica como versões H1 × H2 (a minha recomendação é H1, grade compacta).
+
+## Verificação
+- Testes de schemas verdes.
+- e2e: login, tarefas e troca de cor que persiste.
+- Demo de navegação com as 4×4 combinações funcionando nos dois tamanhos e temas.
+- Site com a nova lateral e a cor configurável.

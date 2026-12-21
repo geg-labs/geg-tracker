@@ -73,6 +73,10 @@ etapa 3) e no ar; o e2e usa os mesmos rótulos em todas as versões dos erros.
 
 1. As escolhas da tabela acima (ordem combinada: login → Mês → Hábitos).
 
+**Próximos passos**: seguir as rodadas de [ANALISE_USUARIO.md](ANALISE_USUARIO.md) (análise do usuário de
+2026-12-21, com decisões: subtarefas em níveis ilimitados, Google Agenda, compromisso editado guarda o original).
+A lista abaixo é anterior a ela e foi absorvida pelas rodadas.
+
 **Próximos passos, em ordem**:
 
 1. Para cada escolha feita: apagar as versões descartadas e registrar a decisão no documento da tela.
