@@ -229,9 +229,9 @@
   overflow: hidden;
   isolation: isolate;
 }
-/* O hover do DS clareia o botão no tema escuro e apaga as cobrinhas: aqui a cor fica, e quem acende são elas. */
+/* O hover do DS muda demais a cor do botão (no tema escuro, clareia e apaga as cobrinhas): aqui muda só um terço. */
 .login-botao.geg-botao--primario:hover:not(:disabled) {
-  background: var(--geg-primaria);
+  background: color-mix(in srgb, var(--geg-primaria) 65%, var(--geg-primaria-hover));
 }
 .login-botao-txt {
   position: relative;
@@ -259,7 +259,7 @@
 .login-botao-cobras path {
   fill: none;
   stroke: currentColor;
-  stroke-width: 11px;
+  stroke-width: 18px;
   stroke-linecap: round;
   stroke-opacity: 0.5;
   vector-effect: non-scaling-stroke;
@@ -267,7 +267,7 @@
   animation-delay: calc(var(--i) * -9s);
 }
 .login-botao-cobras path + path {
-  stroke-width: 8px;
+  stroke-width: 13px;
   stroke-opacity: 0.35;
 }
 @keyframes cobra-botao {
@@ -278,11 +278,19 @@
     transform: translateX(36px);
   }
 }
-/* Mesmo ritmo das cobras grandes do painel (19 a 31 s por traço): pressionado, elas ficam mais fortes e
-   seguem deslizando devagar. */
+/* Pressionado: as cobrinhas ficam mais fortes e o desenho inteiro desliza um pouco mais rápido que o ritmo
+   do painel (um passo de 2,4 s somado ao deslizar de cada traço). */
 .login-botao:active .login-botao-fundo {
   opacity: 0.75;
   transition-duration: 160ms;
+}
+.login-botao:active .login-botao-cobras {
+  animation: cobra-pressa 2.4s ease-in-out infinite alternate;
+}
+@keyframes cobra-pressa {
+  to {
+    transform: translateX(-48px);
+  }
 }
 
 /* ---------------------------------------------------------------- animação de entrar */
@@ -350,6 +358,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cobras path,
+  .login-botao-cobras,
   .login-botao-cobras path {
     animation: none !important;
   }
