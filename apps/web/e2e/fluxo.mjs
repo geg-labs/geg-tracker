@@ -67,6 +67,7 @@ const doServidor = async (p, titulo) => (await tarefasDaApi(p)).find((t) => t.ti
 // ---------------------------------------------------------------- computador
 const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
 const p = await ctx.newPage();
+p.setDefaultTimeout(8000);
 observar(p);
 await p.goto(URL);
 
@@ -342,35 +343,74 @@ await p.getByRole('button', { name: 'Voltar' }).click();
 await p.waitForTimeout(400);
 await p.screenshot({ path: join(CAPTURAS, 'computador-claro.png') });
 
-passo('Início: abre em Hoje, detalhe pela linha, separar para a semana, volta em Hoje');
+passo('Início: criar no plano, concluir e desfazer, replanejar, semana, detalhe, volta em Hoje');
 const inicio = p.getByRole('button', { name: 'Início', exact: true });
 const doInicio = `Início ${Date.now()}`;
-await p.getByRole('tab', { name: 'Todas' }).click();
-await p.getByRole('button', { name: 'Nova tarefa' }).click();
+const aba = (nome) => p.getByRole('tab', { name: nome });
+await inicio.click();
+await p.keyboard.press('n');
 await p.getByPlaceholder('Nova tarefa').fill(doInicio);
 await p.keyboard.press('Enter');
 await p.keyboard.press('Escape');
 await assentar(p);
-await inicio.click();
-await p.getByRole('tab', { name: 'Semana', exact: true }).click();
-await p.getByRole('button', { name: 'Separar tarefas' }).click();
-await p.getByLabel('Buscar tarefa').fill(doInicio);
-await p.locator('.in-separar .in-ln', { hasText: doInicio }).click();
-await p.getByRole('button', { name: /^Pronto/ }).click();
-await assentar(p);
-assert.ok((await doServidor(p, doInicio)).plannedWeek, 'separada para a semana no servidor');
-await p.locator('.in-abrir', { hasText: doInicio }).click();
-await p.getByLabel(`Detalhe: ${doInicio}`).waitFor();
-await p.waitForTimeout(300);
+const hojeServidor = (await doServidor(p, doInicio)).plannedDate;
+assert.ok(hojeServidor, 'criada no Início já nasce planejada para hoje');
+const linhaDe = (lista) =>
+  p.getByRole('list', { name: lista }).locator('.ln', { hasText: doInicio });
+await linhaDe('Plano de hoje').waitFor();
 await p.screenshot({ path: join(CAPTURAS, 'computador-inicio.png') });
+await aba('Semana').click();
+const [cartao, amanha] = [
+  p.locator('.in-dias li', { hasText: doInicio }),
+  p.getByRole('region', { name: 'amanhã' }),
+];
+await cartao.dragTo(amanha);
+await amanha.locator('li', { hasText: doInicio }).waitFor();
+await assentar(p);
+assert.ok(
+  (await doServidor(p, doInicio)).plannedDate > hojeServidor,
+  'arrastar na semana muda o dia no servidor',
+);
+await p.screenshot({ path: join(CAPTURAS, 'computador-inicio-semana.png') });
+await p.locator('.aviso-acao').getByRole('button', { name: 'Desfazer' }).click();
+await aba('Hoje').click();
+await linhaDe('Plano de hoje').locator('.ln-abrir').click();
+await p.getByLabel(`Detalhe: ${doInicio}`).waitFor();
 await p.keyboard.press('Escape');
+await assentar(p);
+// Vencida e sem dia: aparece em Replanejar, muda de dia e continua ali, com desfazer, até sair da aba.
+const vencida = await doServidor(p, doInicio);
+await p.evaluate(
+  ([id, dia]) =>
+    fetch(`/api/v1/tasks/${id}`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ plan: { type: 'clear' }, deadline: dia }),
+    }).then((r) => {
+      if (!r.ok) throw new Error(`PATCH ${r.status}`);
+    }),
+  [vencida.id, '2026-01-05'],
+);
+await p.reload();
+await inicio.click();
+await aba('Replanejar').click();
+await p.getByRole('button', { name: `Novo dia para ${doInicio}: escolher` }).click();
+await p.waitForTimeout(300);
+await p.screenshot({ path: join(CAPTURAS, 'computador-inicio-replanejar.png') });
+await p.locator('.painel .op', { hasText: 'Amanhã' }).click();
+await p.getByText('Foi para amanhã').waitFor();
+await assentar(p);
+assert.ok((await doServidor(p, doInicio)).plannedDate > hojeServidor, 'replanejada no servidor');
+await aba('Hoje').click();
+await aba('Replanejar').click();
+assert.equal(
+  await p.getByRole('list', { name: doInicio }).count(),
+  0,
+  'a replanejada sai da lista ao voltar',
+);
 await p.getByRole('button', { name: 'Tarefas', exact: true }).click();
 await inicio.click();
-assert.equal(
-  await p.getByRole('tab', { name: 'Hoje', exact: true }).getAttribute('aria-selected'),
-  'true',
-  'o Início volta em Hoje',
-);
+assert.equal(await aba('Hoje').getAttribute('aria-selected'), 'true', 'o Início volta em Hoje');
 await ctx.storageState({ path: join(CAPTURAS, 'sessao.json') });
 await ctx.close();
 
@@ -383,6 +423,7 @@ const cel = await b.newContext({
   storageState: join(CAPTURAS, 'sessao.json'),
 });
 const c = await cel.newPage();
+c.setDefaultTimeout(8000);
 observar(c);
 await c.goto(URL);
 await c.locator('.geg-nav').waitFor();
@@ -401,6 +442,26 @@ for (const width of [320, 360, 390]) {
     assert.equal(fora, 0, `${nome} em ${width}px`);
   }
 }
+await c.getByRole('button', { name: 'Início', exact: true }).click();
+for (const width of [320, 390]) {
+  await c.setViewportSize({ width, height: 844 });
+  for (const nome of ['Hoje', 'Semana', /^Replanejar|Replanejar$/, 'Tempo livre', 'Feitas']) {
+    await c.getByRole('tab', { name: nome }).click();
+    await c.waitForTimeout(150);
+    const sobra = await c.locator('.rolagem').evaluate((x) => x.scrollWidth - x.clientWidth);
+    assert.equal(sobra, 0, `Início, ${nome} em ${width}px`);
+    if (width === 390)
+      await c.screenshot({
+        path: join(
+          CAPTURAS,
+          `celular-inicio-${String(nome)
+            .replace(/[^a-zA-Z]/g, '')
+            .toLowerCase()}.png`,
+        ),
+      });
+  }
+}
+await c.getByRole('button', { name: 'Tarefas', exact: true }).click();
 await c.getByRole('button', { name: 'Configurações da tabela' }).click();
 await c.getByRole('heading', { name: 'Configurações da tabela' }).waitFor();
 await c.getByRole('button', { name: 'Ajustes', exact: true }).click();

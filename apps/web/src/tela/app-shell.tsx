@@ -1,5 +1,5 @@
 /* Componente 8e: a tela Tarefas dentro do app. Navegação de cinco destinos (PROPOSTA_PLANEJAMENTO §2):
-Início · Tarefas · Mês · Hábitos · Revisão — lateral no computador, barra inferior no celular (componentes do
+Início · Tarefas · Hábitos · Mês · Revisão — lateral no computador, barra inferior no celular (componentes do
 DS, escolhidos pela largura do aparelho). Configurações: as da tabela abrem pela engrenagem de Tarefas; as gerais
 (aparência, áreas, conta) pela engrenagem no pé da lateral ou por "Ajustes" na barra do celular, e uma leva à outra.
 O conteúdo fica num contêiner próprio (`.moldura`), onde se prendem folhas, menus, avisos e a barra de lote.
@@ -66,12 +66,12 @@ export type Destino = 'inicio' | 'tarefas' | 'mes' | 'habitos' | 'revisao';
 const DESTINOS: DestinoNav[] = [
   { valor: 'inicio', rotulo: 'Início', icone: 'home' },
   { valor: 'tarefas', rotulo: 'Tarefas', icone: 'check' },
-  { valor: 'mes', rotulo: 'Mês', icone: 'cal' },
   { valor: 'habitos', rotulo: 'Hábitos', icone: 'refresh' },
+  { valor: 'mes', rotulo: 'Mês', icone: 'cal' },
   { valor: 'revisao', rotulo: 'Revisão', icone: 'chart' },
 ];
 const TEXTO: Record<Exclude<Destino, 'tarefas'>, string> = {
-  inicio: 'Hoje e Semana: executar o dia e distribuir a semana.',
+  inicio: 'Executar o dia e distribuir a semana.',
   mes: 'Objetivos do mês, ritmo e rascunho do próximo mês.',
   habitos: 'Consistência, histórico e mapas de calor.',
   revisao: 'Fechamento mensal, estatísticas e comparações.',
@@ -98,7 +98,7 @@ export function Aparelho({
     origem: string,
   ) => ReactNode;
   /** Início (Hoje e Semana); sem ele, o destino mostra "em breve". */
-  inicio?: (irTarefas: () => void) => ReactNode;
+  inicio?: () => ReactNode;
   /** Mês (protótipo); sem ele, "em breve". */
   mes?: ReactNode;
   destinoInicial?: Destino;
@@ -186,7 +186,7 @@ export function Aparelho({
   ) : destino === 'tarefas' ? (
     tarefas(() => setCaminho(['tarefas']))
   ) : destino === 'inicio' && inicio ? (
-    inicio(() => ir('tarefas'))
+    inicio()
   ) : destino === 'mes' && mes ? (
     mes
   ) : (

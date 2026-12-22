@@ -28,6 +28,9 @@ import {
   pendingOccurrences,
   pace,
   periodWindow,
+  placeInDay,
+  suggestDays,
+  type DayFacts,
   plan,
   recordingRate,
   snapshotDiverges,
@@ -645,5 +648,44 @@ describe('E26 — subtarefas em vários níveis', () => {
     expect(status(viagem('todo').kids![1]!).status).toBe('doing');
     expect(status(viagem('todo')).status).toBe('doing');
     expect(status(viagem('done'))).toMatchObject({ status: 'done', completedDay: '2026-01-12' });
+  });
+});
+
+describe('E27 — Onde a tarefa aparece no Início (hoje 16/dez, semana de 13/dez)', () => {
+  const lugar = (x: Partial<DayFacts<string>>) =>
+    placeInDay(
+      { plannedDate: null, plannedWeek: null, deadline: null, ...x },
+      '2026-12-16',
+      '2026-12-13',
+    );
+  it('o dia planejado manda, mesmo com prazo vencido ou de hoje', () => {
+    expect(lugar({ plannedDate: '2026-12-16', deadline: '2026-12-14' })).toEqual({ kind: 'plan' });
+    expect(lugar({ plannedDate: '2026-12-18', deadline: '2026-12-14' })).toEqual({
+      kind: 'scheduled',
+      day: '2026-12-18',
+    });
+  });
+  it('vence hoje sem estar no plano: aviso à parte, também se o dia planejado passou', () => {
+    expect(lugar({ deadline: '2026-12-16' })).toEqual({ kind: 'due' });
+    expect(lugar({ plannedDate: '2026-12-14', deadline: '2026-12-16' })).toEqual({ kind: 'due' });
+  });
+  it('para replanejar: dia que passou, semana que passou ou prazo vencido sem plano', () => {
+    expect(lugar({ plannedDate: '2026-12-15' })).toEqual({ kind: 'replan' });
+    expect(lugar({ plannedWeek: '2026-12-06' })).toEqual({ kind: 'replan' });
+    expect(lugar({ deadline: '2026-12-14' })).toEqual({ kind: 'replan' });
+  });
+  it('vencida levada para esta semana sai de replanejar; com prazo à frente, aparece no dia do prazo', () => {
+    expect(lugar({ plannedWeek: '2026-12-13', deadline: '2026-12-14' })).toEqual({ kind: 'week' });
+    expect(lugar({ deadline: '2026-12-20' })).toEqual({ kind: 'scheduled', day: '2026-12-20' });
+    expect(lugar({})).toEqual({ kind: 'none' });
+  });
+});
+
+describe('E28 — Sugestão de dia ao replanejar (4 h por dia)', () => {
+  it('hoje com 200 min: 30 cabe hoje; 60 vai para amanhã; 90 não cabe na metade de amanhã → dia 2', () => {
+    expect(suggestDays([30, 60, 90], [200, 0, 0, 0])).toEqual([0, 1, 2]);
+  });
+  it('não coube em nenhum dia → último', () => {
+    expect(suggestDays([300], [200, 0, 0])).toEqual([2]);
   });
 });

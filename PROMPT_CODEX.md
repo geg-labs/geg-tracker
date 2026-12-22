@@ -60,15 +60,14 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 | Página | Código | Escolhas abertas | Link |
 |---|---|---|---|
 | Tarefas (recorrência) | `apps/web/src/tela` | — (aprovada) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
-| Início (Hoje e Semana) | `tela/inicio/` (regras em `grupos.ts`) | rodada 3: dia D1 lista única (no app) × D2 uma de cada vez × D3 dois níveis; S1 abas niveladas (no app) × S2 dias da semana | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
-| Início, exploração da estrutura | `prototipos/demos/inicio-calmo/` (o app não muda) | rodada 6: **Z, a escolhida** (abas da U, barra de hábitos fixa), no celular com abas só de ícone e hábitos junto das tarefas; antes, rodada 5: sem lateral, abre por cima: **T faixa (recomendada)** × U abas × V frase × W blocos × X dias × Y linhas, com sete lugares para os hábitos; antes, rodada 4 (lateral recusada): R hábitos no topo × S hábitos na lateral; antes, rodada 3, a partir da L (escolha do usuário), com a linha real de Tarefas: M uma coluna × N margem viva × O gaveta × P em andamento × Q dias lado a lado; A a L continuam para comparar; detalhes em ANALISE_USUARIO | <https://claude.ai/artifact/Aob3vBFrgo8E8saqFUKAGx> |
+| Início (no ar, decidido) | `tela/inicio/` (regras: `packages/domain/src/dayplan.ts` e `grupos.ts`) | — (decidido: proposta Z; eventos e hábitos entram quando houver dados) | <https://claude.ai/artifact/Aob3vBFrgo8E8saqFUKAGx> |
 | Mês (objetivos e ritmo) | `tela/mes/` (modelo e ritmo em `ritmo.ts`, sobre `pace`) | A lista × B cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | Navegação e cor (rodada 1 da análise) | `tela/app-shell.tsx` + `nav.css`, `marca/cores.ts`, `marca/logo.tsx` | decidido: destaque só pela cor, troca suave (cobrinha como preferência), logo segue a cor; cor e fundo como preferência de acessibilidade | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
 | Login (no ar, decidido) | `src/Login.tsx` + `login.css` + `marca/cobras.tsx` | — (decidido: G2, O1, F2, B1, V2, N2, L1) | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
 | Tarefas (rodada 3 da análise, no ar) | `tela/detalhe.tsx`, `tela/lote.tsx`, `Areas.tsx`, `tela/icones.tsx` | — (decidido: cartões K1, cinza neutro) | <https://claude.ai/artifact/R2Rky2ju4bDBG8CfRQjcXe> |
 
-Início e Mês estão no app real como **provisórios** (pedido do usuário, 2026-12-17): o Início com as tarefas
-reais (versões padrão da rodada 3, sem objetivos nem agenda); o Mês com dados de exemplo (`tela/mes/exemplo.ts`) e um aviso, até os objetivos
+O Início está decidido e no ar (2026-12-22). O Mês está no app como **provisório** (pedido do usuário, 2026-12-17),
+com dados de exemplo (`tela/mes/exemplo.ts`) e um aviso, até os objetivos
 chegarem à API (etapa 5). O login está decidido (rodadas 1–3, ROADMAP
 etapa 3) e no ar; o e2e usa os mesmos rótulos em todas as versões dos erros.
 
@@ -80,15 +79,14 @@ marcada. Detalhes pequenos: decidir e avisar.
 
 1. As escolhas da tabela acima (ordem combinada: login → Mês → Hábitos).
 
-**Próximos passos**: escolhas da rodada 4 (Início), depois rodada 5 (Mês e Hábitos). Seguir as rodadas de [ANALISE_USUARIO.md](ANALISE_USUARIO.md) (análise do usuário de
+**Próximos passos**: rodada 5 (Mês e Hábitos). Seguir as rodadas de [ANALISE_USUARIO.md](ANALISE_USUARIO.md) (análise do usuário de
 2026-12-21, com decisões: subtarefas em níveis ilimitados, Google Agenda, compromisso editado guarda o original).
 A lista abaixo é anterior a ela e foi absorvida pelas rodadas.
 
 **Próximos passos, em ordem**:
 
 1. Para cada escolha feita: apagar as versões descartadas e registrar a decisão no documento da tela.
-2. Início: levar as regras de `inicio/grupos.ts` para `packages/domain` (exemplos no DOMAIN.md), ligar no app
-   real (tirar `comInicio`) e e2e.
+2. Início: ligar hábitos (etapa 4) e eventos (Google Agenda, rodada 7) nos lugares já aprovados na demonstração.
 3. Mês: depende da etapa 5 (objetivos na API: schema, rotas, domínio já existe); o modelo de `ritmo.ts` vira o
    DTO real, e a regra "situação = pior item com previsão" vai para o domínio com exemplo.
 4. Mês, rodada 2 (A lista × B cartões, refinadas), depois Hábitos.

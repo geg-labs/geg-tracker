@@ -1,8 +1,10 @@
-/* Regras do Início (Hoje e Semana), PROPOSTA_PLANEJAMENTO §3–4. PROTÓTIPO: ficam aqui, sobre as linhas da tela
-(datas relativas a hoje), até o usuário aprovar a rodada; depois viram domínio em packages/domain, com exemplos
-no DOMAIN.md. Recebem as linhas já expandidas (cada vez de uma série é uma linha, ver repeticao.ts). */
+/* O que cada parte do Início mostra (DOMAIN.md §5.9), a partir das linhas da tela: datas relativas a hoje e cada vez
+de uma série como uma linha (repeticao.ts). Onde a tarefa entra e o dia sugerido são regras do domínio
+(`placeInDay`, `suggestDays`); aqui ficam a ordem, as sugestões de tempo livre e os textos. */
+import { placeInDay, suggestDays, type DayPlacement } from '@geg/domain';
 import { pendente } from '../status';
-import { percorrer, statusDe, type Tarefa } from '../dados';
+import { ehRapida, percorrer, statusDe, type Plano, type Tarefa } from '../dados';
+import { curto, maiuscula } from './datas';
 
 export interface Item {
   t: Tarefa;
@@ -11,246 +13,162 @@ export interface Item {
 }
 
 /** Tarefas e subtarefas numa lista só (a mãe com subtarefas também entra, com o status derivado). */
-export function achatar(ts: Tarefa[]): Item[] {
-  return percorrer(ts).map(({ t, maes }) => ({
+export const achatar = (ts: Tarefa[]): Item[] =>
+  percorrer(ts).map(({ t, maes }) => ({
     t: t.filhos?.length ? { ...t, status: statusDe(t) } : t,
     mae: maes.at(-1),
   }));
+
+const diaPlano = (t: Tarefa) => (t.plano && 'dia' in t.plano ? t.plano.dia : null);
+const semanaPlano = (t: Tarefa) => (t.plano && 'semana' in t.plano ? t.plano.semana : null);
+
+/** Lugar da tarefa aberta. A vez de uma série já tem o dia dela: a de hoje está no plano, seja prazo ou não. */
+export function lugar(t: Tarefa): DayPlacement<number> {
+  if (t.vez && (t.prazo ?? diaPlano(t)) === 0) return { kind: 'plan' };
+  const fatos = {
+    plannedDate: diaPlano(t),
+    plannedWeek: semanaPlano(t),
+    deadline: t.prazo ?? null,
+  };
+  return placeInDay(fatos, 0, 0);
 }
 
-const aberta = (t: Tarefa) => pendente(statusDe(t));
-const diaPlano = (t: Tarefa) => (t.plano && 'dia' in t.plano ? t.plano.dia : undefined);
-const semanaPlano = (t: Tarefa) => (t.plano && 'semana' in t.plano ? t.plano.semana : undefined);
-/** Fechada hoje (concluída ou cancelada/pulada). */
-const fechadaHoje = (t: Tarefa) => !aberta(t) && t.fechada === 0;
-
-/* ------------------------------------------------------------------ Hoje */
-
-export type IdGrupo = 'atrasadas' | 'prazoHoje' | 'planoHoje' | 'proximos';
-export interface Grupo {
-  id: IdGrupo;
-  titulo: string;
-  itens: Item[];
-}
 export interface Sugestao extends Item {
   pontos: number;
-  /** Os dois fatores que mais pesaram, fora a prioridade, que a linha já mostra ("parada há 6 semanas"). Vazio
-   * quando não há o que dizer. */
-  motivo: string;
 }
-export interface Hoje {
-  grupos: Grupo[];
-  /** Abertas com o dia planejado no passado: não voltam sozinhas (aviso para replanejar). */
-  anteriores: Item[];
-  /** Todas, da mais pontuada à menos; a tela mostra 3 por vez. */
+export interface Inicio {
+  /** Abertas planejadas para hoje. */
+  plano: Item[];
+  /** Vencem hoje e não estão no plano. */
+  vencem: Item[];
+  /** Ficaram para trás: sem um dia que ainda valha. */
+  replanejar: Item[];
+  /** Abertas num dia à frente (o planejado ou, sem ele, o do prazo). */
+  futuro: { it: Item; dia: number }[];
+  /** Planejadas para esta semana, sem dia nem prazo à frente. */
+  semDia: Item[];
+  /** Para o tempo livre: abertas sem dia, da mais pontuada à menos. */
   sugestoes: Sugestao[];
-  placar: { feitas: number; total: number };
-  /** Tudo o que foi concluído hoje, planejado ou não (sem as mães, que seguem as subtarefas). */
+  /** Concluídas hoje, planejadas ou não (sem as mães, que seguem as subtarefas). */
   feitas: Item[];
+  /** Do plano de hoje, quantas já foram feitas. */
+  progresso: { feitas: number; total: number };
 }
 
-const TITULOS: Record<IdGrupo, string> = {
-  atrasadas: 'Atrasadas',
-  prazoHoje: 'Prazo hoje',
-  planoHoje: 'Para hoje',
-  proximos: 'Vence em breve',
-};
+const prio = (t: Tarefa) => t.prio ?? 9;
+const porPrazo = (a: Item, b: Item) =>
+  (a.t.prazo ?? 999) - (b.t.prazo ?? 999) || prio(a.t) - prio(b.t);
 
-/**
- * Cada tarefa aparece uma vez, no primeiro grupo cuja regra casar (§3.1):
- * atrasadas (aberta e prazo < hoje) · prazo hoje · planejei para hoje · próximos prazos (1–7 dias, abertas) ·
- * aviso "ficaram de dias anteriores" (aberta e dia planejado < hoje) · se sobrar tempo (sugestões).
- * Fechadas hoje continuam no grupo (riscadas), para o placar fazer sentido; fechadas antes somem.
- *
- * Placar (§3.2): contadas = prazo hoje ∪ planejadas hoje (cada uma uma vez; a atrasada planejada hoje conta).
- * Com `atrasadasContam` (questão 4), as atrasadas abertas não planejadas para hoje também contam.
- * feitas = contadas concluídas. O que foi concluído hoje fora das contadas aparece em `feitas`, sem mudar o placar.
- * Hábitos entram na etapa 4.
- */
-export interface RegrasHoje {
-  /** Questão 4 (em aberto): a atrasada que não foi planejada para hoje também entra no placar? */
-  atrasadasContam?: boolean;
-  /** Questão 5 (em aberto): quanto o foco da semana soma na sugestão (proposta: 2). */
-  pesoFoco?: number;
-}
-
-export function montarHoje(linhas: Tarefa[], regras: RegrasHoje = {}): Hoje {
-  const itens = achatar(linhas);
-  const vistos = new Set<string>();
-  const grupo = (id: IdGrupo, regra: (t: Tarefa) => boolean): Grupo => {
-    const g = itens.filter(
-      ({ t }) => !vistos.has(t.id) && (aberta(t) || fechadaHoje(t)) && regra(t),
-    );
-    g.forEach(({ t }) => vistos.add(t.id));
-    return { id, titulo: TITULOS[id], itens: ordenar(g) };
+export function montarInicio(linhas: Tarefa[]): Inicio {
+  const r: Inicio = {
+    plano: [],
+    vencem: [],
+    replanejar: [],
+    futuro: [],
+    semDia: [],
+    sugestoes: [],
+    feitas: [],
+    progresso: { feitas: 0, total: 0 },
   };
-  const grupos = [
-    grupo('atrasadas', (t) => aberta(t) && t.prazo != null && t.prazo < 0),
-    grupo('prazoHoje', (t) => t.prazo === 0),
-    grupo('planoHoje', (t) => diaPlano(t) === 0),
-    grupo('proximos', (t) => aberta(t) && t.prazo != null && t.prazo >= 1 && t.prazo <= 7),
-  ];
-  // O que vence em breve vem por data: a pergunta ali é "o que chega primeiro".
-  grupos[3]!.itens.sort((a, b) => a.t.prazo! - b.t.prazo!);
-  const anteriores = itens.filter(({ t }) => {
-    const d = diaPlano(t);
-    return !vistos.has(t.id) && aberta(t) && d != null && d < 0;
-  });
-  anteriores.forEach(({ t }) => vistos.add(t.id));
-
-  const atrasada = (t: Tarefa) => t.prazo != null && t.prazo < 0 && aberta(t);
-  const contadas = itens.filter(
-    ({ t }) =>
-      t.prazo === 0 || diaPlano(t) === 0 || (regras.atrasadasContam === true && atrasada(t)),
-  );
-  const placar = {
-    feitas: contadas.filter(({ t }) => statusDe(t) === 'done').length,
-    total: contadas.filter(({ t }) => statusDe(t) !== 'cancelled').length,
-  };
-
-  const candidatas = itens.filter(({ t }) => {
-    const s = semanaPlano(t);
-    return (
-      !vistos.has(t.id) &&
-      aberta(t) &&
-      diaPlano(t) == null &&
-      (s == null || s === 0) &&
-      !t.filhos?.length
-    );
-  });
-  const sugestoes = candidatas
-    .map((i) => ({ ...i, ...pontuar(i.t, regras.pesoFoco) }))
-    .sort((a, b) => b.pontos - a.pontos || (b.t.criada ?? 0) - (a.t.criada ?? 0));
-  const feitas = itens.filter(
-    ({ t }) => statusDe(t) === 'done' && t.fechada === 0 && !t.filhos?.length,
-  );
-  return { grupos, anteriores, sugestoes, placar, feitas };
-}
-
-/** Dentro do grupo: abertas antes das fechadas; depois prioridade (0 = máxima, vazia por último) e data. */
-function ordenar(g: Item[]): Item[] {
-  const p = (t: Tarefa) => t.prio ?? 9;
-  const d = (t: Tarefa) => t.prazo ?? diaPlano(t) ?? 99;
-  return [...g].sort(
-    (a, b) => Number(!aberta(a.t)) - Number(!aberta(b.t)) || p(a.t) - p(b.t) || d(a.t) - d(b.t),
-  );
-}
-
-/**
- * Pontos de uma sugestão (§3.3, adaptado à prioridade 0–4 do app):
- *   peso(prioridade) × 2, com peso = 4 − nível (0 → 4 … 4 → 0; sem prioridade → 0)
- * + (prazo em ≤ 14 dias ? (14 − dias) / 2 : 0)
- * + min(dias desde a criação / 14, 3)
- * + (no foco da semana ? pesoFoco : 0), pesoFoco = 2 na proposta (questão 5 compara com 4)
- * Ex.: prioridade 1 (muito alta), criada há 45 dias, no foco, sem prazo → 3×2 + 3 + 2 = 11.
- */
-export function pontuar(t: Tarefa, pesoFoco = 2): { pontos: number; motivo: string } {
-  const f: { v: number; txt: string }[] = [];
-  if (t.prazo != null && t.prazo >= 0 && t.prazo <= 14)
-    f.push({ v: (14 - t.prazo) / 2, txt: `prazo em ${t.prazo} ${t.prazo === 1 ? 'dia' : 'dias'}` });
-  const idade = t.criada ?? 0;
-  if (idade >= 7) {
-    const sem = Math.floor(idade / 7);
-    f.push({
-      v: Math.min(idade / 14, 3),
-      txt: `parada há ${sem} ${sem === 1 ? 'semana' : 'semanas'}`,
-    });
+  let doPlanoFeitas = 0;
+  for (const it of achatar(linhas)) {
+    const { t } = it;
+    if (!pendente(t.status)) {
+      if (t.status !== 'done' || t.filhos?.length || t.fechada !== 0) continue;
+      r.feitas.push(it);
+      if (lugar(t).kind === 'plan') doPlanoFeitas++;
+      continue;
+    }
+    const l = lugar(t);
+    if (l.kind === 'plan') r.plano.push(it);
+    else if (l.kind === 'due') r.vencem.push(it);
+    else if (l.kind === 'replan') r.replanejar.push(it);
+    else if (l.kind === 'scheduled') r.futuro.push({ it, dia: l.day });
+    else if (l.kind === 'week' && semanaPlano(t) === 0) r.semDia.push(it);
+    const livre =
+      l.kind === 'none' || l.kind === 'week' || (l.kind === 'scheduled' && diaPlano(t) == null);
+    if (livre && !t.vez && !t.filhos?.length && (semanaPlano(t) ?? 0) === 0)
+      r.sugestoes.push({ ...it, pontos: pontuar(t) });
   }
-  if (semanaPlano(t) === 0) f.push({ v: pesoFoco, txt: 'separada para a semana' });
-  const prio = t.prio != null ? (4 - t.prio) * 2 : 0;
-  const pontos = prio + f.reduce((s, x) => s + x.v, 0) + (idade < 7 ? idade / 14 : 0);
-  const motivo = [...f]
-    .sort((a, b) => b.v - a.v)
-    .slice(0, 2)
-    .map((x) => x.txt)
-    .join(' · ');
-  return { pontos: Math.round(pontos * 10) / 10, motivo };
-}
-
-/* ------------------------------------------------------------------ Semana */
-
-/** Demorada: estimativa de 2 h ou mais (dias, semanas e meses sempre são). Ex.: 90 min → não; 120 min → sim. */
-export const demorada = (t: Tarefa) =>
-  !!t.tempo &&
-  (t.tempo.un === 'min' ? t.tempo.n >= 120 : t.tempo.un === 'h' ? t.tempo.n >= 2 : true);
-
-/** O que dá para separar para uma semana: aberta, sem plano, sem subtarefas e que não é a vez de uma série. */
-export const semPlano = (linhas: Tarefa[]): Item[] =>
-  ordenar(achatar(linhas).filter(({ t }) => aberta(t) && !t.plano && !t.vez && !t.filhos?.length));
-
-export interface Dia {
-  /** Dias a partir de hoje. */
-  rel: number;
-  planejadas: Item[];
-  prazos: Item[];
-  /** "Ideal até" neste dia (sem prazo obrigatório no mesmo dia). */
-  ideais: Item[];
-}
-export interface Semana {
-  /** Dias da semana (do primeiro dia configurado ao último), relativos a hoje. */
-  dias: Dia[];
-  /** Planejadas para a semana, sem dia. */
-  foco: Item[];
-  /** Prazos da semana (e atrasados), em ordem de data, com onde estão planejados. */
-  prazos: Item[];
-  /** Prazos das duas semanas seguintes, em ordem de data. */
-  depois: Item[];
-  /** Demoradas (2 h ou mais) abertas e ainda sem dia, da maior prioridade à menor. */
-  demoradas: Item[];
-  placar: { feitas: number; total: number };
+  // No plano: primeiro o que vence hoje, depois as vencidas, depois a prioridade.
+  const peso = (t: Tarefa) => (t.prazo === 0 ? 0 : t.prazo != null && t.prazo < 0 ? 1 : 2);
+  r.plano.sort((a, b) => peso(a.t) - peso(b.t) || prio(a.t) - prio(b.t));
+  r.vencem.sort((a, b) => prio(a.t) - prio(b.t));
+  r.replanejar.sort(porPrazo);
+  r.semDia.sort((a, b) => prio(a.t) - prio(b.t));
+  r.sugestoes.sort((a, b) => b.pontos - a.pontos || (b.t.criada ?? 0) - (a.t.criada ?? 0));
+  r.progresso = { feitas: doPlanoFeitas, total: doPlanoFeitas + r.plano.length };
+  return r;
 }
 
 /**
- * Semana `desloc` (0 = esta) a partir do primeiro dia `inicio` (0 = domingo), com hoje no dia da semana `hojeDow`.
- * Foco: plano na semana, sem dia. Por dia: planejadas naquele dia. Prazos: prazo dentro da semana; na semana
- * atual também os atrasados. Depois: prazo nos 14 dias após a semana. Demoradas: estimativa de 2 h ou mais, sem dia
- * nem prazo já listado. Placar: planejadas na semana (foco + por dia) concluídas de todas elas.
+ * Pontos de uma sugestão (PROPOSTA_PLANEJAMENTO §3.3, adaptado à prioridade 0–4 do app):
+ *   (4 − nível) × 2 (sem prioridade → 0) + (prazo em ≤ 14 dias ? (14 − dias) / 2 : 0)
+ * + min(dias desde a criação / 14, 3) + (planejada para a semana ? 2 : 0)
+ * Ex.: prioridade 1, criada há 45 dias, na semana, sem prazo → 6 + 3 + 2 = 11.
  */
-export function montarSemana(
-  linhas: Tarefa[],
-  hojeDow: number,
-  inicio: number,
-  desloc = 0,
-): Semana {
-  const primeiro = -((hojeDow - inicio + 7) % 7) + 7 * desloc;
-  const ultimo = primeiro + 6;
-  const itens = achatar(linhas).filter(({ t }) => !t.filhos?.length);
-  const viva = (t: Tarefa) => aberta(t) || (t.fechada != null && t.fechada <= 7);
-  const dias: Dia[] = Array.from({ length: 7 }, (_, i) => {
-    const rel = primeiro + i;
-    return {
-      rel,
-      planejadas: ordenar(itens.filter(({ t }) => viva(t) && diaPlano(t) === rel)),
-      prazos: ordenar(itens.filter(({ t }) => viva(t) && t.prazo === rel)),
-      ideais: ordenar(itens.filter(({ t }) => aberta(t) && t.alvo === rel && t.prazo !== rel)),
-    };
-  });
-  const foco = ordenar(itens.filter(({ t }) => viva(t) && semanaPlano(t) === desloc));
-  const prazos = itens
-    .filter(
-      ({ t }) =>
-        t.prazo != null &&
-        ((t.prazo >= primeiro && t.prazo <= ultimo && viva(t)) ||
-          (desloc === 0 && t.prazo < primeiro && aberta(t))),
-    )
-    .sort((a, b) => a.t.prazo! - b.t.prazo!);
-  const depois = itens
-    .filter(({ t }) => aberta(t) && t.prazo != null && t.prazo > ultimo && t.prazo <= ultimo + 14)
-    .sort((a, b) => a.t.prazo! - b.t.prazo!);
-  const listadas = new Set([...foco, ...prazos, ...depois].map(({ t }) => t.id));
-  const demoradas = ordenar(
-    itens.filter(({ t }) => aberta(t) && demorada(t) && diaPlano(t) == null && !listadas.has(t.id)),
-  );
-  const planejadas = [...foco, ...dias.flatMap((d) => d.planejadas)];
-  return {
-    dias,
-    foco,
-    prazos,
-    depois,
-    demoradas,
-    placar: {
-      feitas: planejadas.filter(({ t }) => statusDe(t) === 'done').length,
-      total: planejadas.filter(({ t }) => statusDe(t) !== 'cancelled').length,
-    },
-  };
+export function pontuar(t: Tarefa): number {
+  const pontos =
+    (t.prio != null ? (4 - t.prio) * 2 : 0) +
+    (t.prazo != null && t.prazo >= 0 && t.prazo <= 14 ? (14 - t.prazo) / 2 : 0) +
+    Math.min((t.criada ?? 0) / 14, 3) +
+    (semanaPlano(t) === 0 ? 2 : 0);
+  return Math.round(pontos * 10) / 10;
 }
+
+/** Minutos para somar o dia: rápida 5, sem estimativa 15; dias, semanas e meses contam 2 h do dia. */
+export function minutos(t: Tarefa): number {
+  const fs = t.filhos?.filter((f) => pendente(statusDe(f)));
+  if (fs?.length) return fs.reduce((s, f) => s + minutos(f), 0);
+  if (t.tempo) return t.tempo.un === 'min' ? t.tempo.n : t.tempo.un === 'h' ? t.tempo.n * 60 : 120;
+  return ehRapida(t) ? 5 : 15;
+}
+export const carga = (xs: Item[]) => xs.reduce((s, x) => s + minutos(x.t), 0);
+/** "25 min", "1 h", "2 h 30". */
+export function duracao(min: number): string {
+  if (min < 60) return `${Math.max(5, Math.round(min / 5) * 5)} min`;
+  const q = Math.round(min / 30) / 2;
+  return `${Math.floor(q)} h${q % 1 ? ' 30' : ''}`;
+}
+
+/** Dia sugerido para cada uma que ficou para trás, contando o que já há em hoje e nos sete dias seguintes. */
+export function sugerirDias(i: Inicio, xs: Item[]): Map<string, number> {
+  const usado = Array.from({ length: 8 }, (_, d) =>
+    d === 0
+      ? carga([...i.plano, ...i.vencem, ...i.feitas])
+      : carga(i.futuro.filter((f) => f.dia === d).map((f) => f.it)),
+  );
+  const dias = suggestDays(
+    xs.map((x) => minutos(x.t)),
+    usado,
+  );
+  return new Map(xs.map((x, n) => [x.t.id, dias[n]!]));
+}
+
+const ha = (d: number) => (d === -1 ? 'ontem' : `há ${-d} dias`);
+/** Por que está em Replanejar: "Venceu há 11 dias, sem dia planejado", "Planejada para seg, 14, há 2 dias". */
+export function origem(t: Tarefa): string {
+  const d = diaPlano(t);
+  const s = semanaPlano(t);
+  if (t.vez) return `${t.prazo != null ? 'Venceu' : 'Era para'} ${ha((t.prazo ?? d)!)}, repete`;
+  const p =
+    d != null
+      ? `planejada para ${curto(d)}`
+      : s != null
+        ? s === -1
+          ? 'planejada para a semana passada'
+          : `planejada para ${-s} semanas atrás`
+        : 'sem dia planejado';
+  if (t.prazo != null && t.prazo < 0) return `Venceu ${ha(t.prazo)}, ${p}`;
+  return d != null ? `${maiuscula(p)}, ${ha(d)}` : maiuscula(p);
+}
+
+/** Como o campo e o aviso chamam o novo plano: "Amanhã", "Sex, 18", "Esta semana". */
+export const nomePlano = (p: Plano | undefined, dia: (n: number) => string): string =>
+  !p
+    ? 'Sem dia'
+    : 'dia' in p
+      ? maiuscula(dia(p.dia))
+      : p.semana === 0
+        ? 'Esta semana'
+        : 'Próxima semana';

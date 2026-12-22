@@ -18,7 +18,6 @@ import {
   type Objetivo,
   type Situacao,
 } from './ritmo';
-import '../inicio/inicio.css';
 import './mes.css';
 
 /* ------------------------------------------------------------------ alternativas da rodada */
@@ -126,7 +125,7 @@ export function Mes({ larg, objetivos, proximo, fechamento, aviso }: PropsMes) {
       </p>
 
       {fechamento && (
-        <button type="button" className="in-aviso" onClick={() => setRevisao(true)}>
+        <button type="button" className="ms-aviso" onClick={() => setRevisao(true)}>
           <Icone nome="info" tamanho={16} />
           <span>
             Falta fechar <b>{fechamento.mes}</b>: {fechamento.objetivos} objetivos esperam o
@@ -207,7 +206,7 @@ export function Mes({ larg, objetivos, proximo, fechamento, aviso }: PropsMes) {
             </>
           }
         >
-          <p className="in-janela-txt">
+          <p className="ms-janela-txt">
             Os números de {fechamento.mes} já estão certos; a revisão registra o resultado de cada
             objetivo e o destino do que ficou pendente. Se não for feita em{' '}
             {fechamento.diasRestantes} dias, o mês é congelado como está.

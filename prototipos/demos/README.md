@@ -20,6 +20,9 @@ marcada como "em aberto".
 
 ## Como construir
 
+`inicio/` e `inicio-calmo/` são histórico: o Início escolhido está no app e o código antigo saiu de `tela/inicio`. Para
+construir as duas de novo, use o commit `4623aa2` (`git worktree add ../inicio-antigo 4623aa2`).
+
 ```bash
 prototipos/demos/build.sh recorrencia            # dist/: React pela CDN (import map do index.html)
 LOCAL=1 prototipos/demos/build.sh recorrencia    # local/: React embutido, para abrir sem internet e capturar

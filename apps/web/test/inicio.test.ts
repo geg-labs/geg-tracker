@@ -1,6 +1,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Tarefa } from '../src/tela/dados';
-import { montarHoje, montarSemana, pontuar } from '../src/tela/inicio/grupos';
+import {
+  duracao,
+  minutos,
+  montarInicio,
+  origem,
+  pontuar,
+  sugerirDias,
+  type Item,
+} from '../src/tela/inicio/grupos';
 import { definirHoje } from '../src/tela/visoes';
 
 // Hoje: quarta, 16/12/2026 (semana de domingo 13 a sábado 19).
@@ -16,116 +24,90 @@ const T = (titulo: string, extra: Partial<Tarefa> = {}): Tarefa => ({
   criada: 1,
   ...extra,
 });
+const nomes = (xs: Item[]) => xs.map((x) => x.t.titulo);
 
-describe('Hoje: grupos sem duplicação (PROPOSTA §3.1)', () => {
-  const rocha = T('Rocha', { prazo: 0, plano: { dia: 0 } });
-  const resenha = T('Resenha', { prazo: 0 });
-  const pr = T('Revisar PR', { plano: { dia: 0 } });
-  const reserva = T('Reserva', { plano: { dia: 0 }, status: 'done', fechada: 0 });
-  const atrasada = T('Atrasada', { prazo: -2, plano: { dia: 0 } });
-  const amanha = T('Amanhã', { prazo: 1 });
-  const ontem = T('Plano de ontem', { plano: { dia: -1 } });
-  const solta = T('Solta', { prio: 1, criada: 45, plano: { semana: 0 } });
-  const h = montarHoje([rocha, resenha, pr, reserva, atrasada, amanha, ontem, solta]);
-  const ids = (g: string) => h.grupos.find((x) => x.id === g)!.itens.map((i) => i.t.titulo);
-
-  it('cada tarefa aparece uma vez, no primeiro grupo que casar', () => {
-    expect(ids('atrasadas')).toEqual(['Atrasada']);
-    expect(ids('prazoHoje')).toEqual(['Rocha', 'Resenha']);
-    expect(ids('planoHoje')).toEqual(['Revisar PR', 'Reserva']);
-    expect(ids('proximos')).toEqual(['Amanhã']);
-    expect(h.anteriores.map((i) => i.t.titulo)).toEqual(['Plano de ontem']);
-    expect(h.sugestoes.map((i) => i.t.titulo)).toEqual(['Solta']);
+describe('Início: cada tarefa num lugar (DOMAIN §5.9)', () => {
+  const d = montarInicio([
+    T('Plano', { plano: { dia: 0 }, prio: 1 }),
+    T('Plano que vence hoje', { plano: { dia: 0 }, prazo: 0 }),
+    T('Vencida no plano', { plano: { dia: 0 }, prazo: -2 }),
+    T('Vence hoje', { prazo: 0 }),
+    T('Vencida sem dia', { prazo: -11 }),
+    T('Vencida adiada', { prazo: -2, plano: { dia: 1 } }),
+    T('Vencida na semana', { prazo: -2, plano: { semana: 0 } }),
+    T('De ontem', { plano: { dia: -1 } }),
+    T('Prazo sábado', { prazo: 3 }),
+    T('Solta'),
+    T('Feita do plano', { plano: { dia: 0 }, status: 'done', fechada: 0 }),
+    T('Feita por fora', { status: 'done', fechada: 0 }),
+    T('Feita ontem', { plano: { dia: 0 }, status: 'done', fechada: 1 }),
+    T('Pulada', { plano: { dia: 0 }, status: 'cancelled', fechada: 0 }),
+  ]);
+  it('plano, vence hoje e replanejar', () => {
+    expect(nomes(d.plano)).toEqual(['Plano que vence hoje', 'Vencida no plano', 'Plano']);
+    expect(nomes(d.vencem)).toEqual(['Vence hoje']);
+    expect(nomes(d.replanejar)).toEqual(['Vencida sem dia', 'De ontem']);
   });
-
-  it('vence em breve: por data, não por prioridade', () => {
-    const x = montarHoje([
-      T('Em 6 dias', { prazo: 6, prio: 0 }),
-      T('Em 2 dias', { prazo: 2, prio: 3 }),
+  it('à frente: pelo dia planejado ou, sem ele, pelo prazo', () => {
+    expect(d.futuro.map((f) => [f.it.t.titulo, f.dia])).toEqual([
+      ['Vencida adiada', 1],
+      ['Prazo sábado', 3],
     ]);
-    expect(x.grupos[3]!.itens.map((i) => i.t.titulo)).toEqual(['Em 2 dias', 'Em 6 dias']);
+    expect(nomes(d.semDia)).toEqual(['Vencida na semana']);
   });
-
-  it('placar: prazo hoje ∪ planejadas hoje, cada uma uma vez (a atrasada planejada hoje conta)', () => {
-    // Contadas: Rocha, Resenha, PR, Reserva (feita) e a Atrasada planejada hoje.
-    expect(h.placar).toEqual({ feitas: 1, total: 5 });
+  it('progresso só conta o plano: 1 feita de 4; a feita por fora aparece em Feitas', () => {
+    expect(d.progresso).toEqual({ feitas: 1, total: 4 });
+    expect(nomes(d.feitas)).toEqual(['Feita do plano', 'Feita por fora']);
   });
-
-  it('concluída hoje fora das contadas vira extra', () => {
-    const x = montarHoje([pr, T('Sugestão feita', { status: 'done', fechada: 0 })]);
-    expect(x.placar).toEqual({ feitas: 0, total: 1 });
+  it('tempo livre: o que está aberto e sem dia', () => {
+    expect(nomes(d.sugestoes).sort()).toEqual(['Prazo sábado', 'Solta', 'Vencida na semana']);
   });
 });
 
-describe('Hoje: questões em aberto como interruptores (PROPOSTA §8)', () => {
-  const pr = T('Revisar PR', { plano: { dia: 0 } });
-  const atrasada = T('Atrasada sem plano', { prazo: -3 });
-  it('questão 4: a atrasada não planejada fica fora do placar por padrão e entra com atrasadasContam', () => {
-    expect(montarHoje([pr, atrasada]).placar).toEqual({ feitas: 0, total: 1 });
-    expect(montarHoje([pr, atrasada], { atrasadasContam: true }).placar).toEqual({
-      feitas: 0,
-      total: 2,
-    });
-  });
-  it('questão 5: foco da semana com peso 4 → 3×2 + 3 + 4 = 13', () => {
-    const t = T('Atualizar portfólio', { prio: 1, criada: 45, plano: { semana: 0 } });
-    expect(pontuar(t, 4).pontos).toBe(13);
-    expect(pontuar(t, 4).motivo).toBe('separada para a semana · parada há 6 semanas');
+describe('Início: tarefa que repete', () => {
+  const vez = (dia: string) => ({ serie: 's', dia, modelo: 'Aluguel' });
+  it('a vez de hoje está no plano, mesmo quando a data é prazo; a atrasada vai para replanejar', () => {
+    const d = montarInicio([
+      T('Hoje', { prazo: 0, vez: vez('2026-12-16') }),
+      T('Atrasada', { prazo: -1, vez: vez('2026-12-15') }),
+    ]);
+    expect(nomes(d.plano)).toEqual(['Hoje']);
+    expect(nomes(d.replanejar)).toEqual(['Atrasada']);
+    expect(d.vencem).toEqual([]);
+    expect(origem(d.replanejar[0]!.t)).toBe('Venceu ontem, repete');
   });
 });
 
-describe('Hoje: pontos das sugestões (PROPOSTA §3.3, prioridade 0–4)', () => {
-  it('prioridade 1, criada há 45 dias, no foco da semana, sem prazo → 3×2 + 3 + 2 = 11', () => {
-    const p = pontuar(T('Atualizar portfólio', { prio: 1, criada: 45, plano: { semana: 0 } }));
-    expect(p.pontos).toBe(11);
-    expect(p.motivo).toBe('parada há 6 semanas · separada para a semana');
-  });
-  it('sem nada a dizer, o motivo fica vazio', () => {
-    expect(pontuar(T('x', { prio: 1 })).motivo).toBe('');
-  });
-  it('prazo em 4 dias soma (14 − 4) / 2 = 5, mais a idade (1/14)', () => {
-    expect(pontuar(T('x', { prazo: 4 })).pontos).toBe(5.1);
-  });
-});
-
-describe('Semana (PROPOSTA §4)', () => {
-  const ts = [
-    T('Foco', { plano: { semana: 0 } }),
-    T('Sexta', { plano: { dia: 2 } }),
-    T('Feita seg', { plano: { dia: -2 }, status: 'done', fechada: 2 }),
-    T('Prazo sáb', { prazo: 3 }),
-    T('Atrasada', { prazo: -5 }),
-    T('Próxima semana', { plano: { semana: 1 } }),
-  ];
-  const s = montarSemana(ts, 3, 0);
-  it('sete dias de domingo a sábado, relativos a hoje (quarta)', () => {
-    expect(s.dias.map((d) => d.rel)).toEqual([-3, -2, -1, 0, 1, 2, 3]);
-    expect(s.dias[5]!.planejadas.map((i) => i.t.titulo)).toEqual(['Sexta']);
-  });
-  it('foco, prazos (com atrasados) e placar das planejadas', () => {
-    expect(s.foco.map((i) => i.t.titulo)).toEqual(['Foco']);
-    expect(s.prazos.map((i) => i.t.titulo)).toEqual(['Atrasada', 'Prazo sáb']);
-    expect(s.placar).toEqual({ feitas: 1, total: 3 });
-  });
-  it('ideal até, prazos das duas semanas seguintes e demoradas sem dia', () => {
-    const x = montarSemana(
-      [
-        T('Ideal sex', { alvo: 2 }),
-        T('Ideal e prazo sex', { alvo: 2, prazo: 2 }),
-        T('Prazo em 10 dias', { prazo: 10 }), // sábado (+3) + 14 = até +17
-        T('Prazo em 18 dias', { prazo: 18 }),
-        T('Longa', { tempo: { n: 3, un: 'h' } }),
-        T('90 min', { tempo: { n: 90, un: 'min' } }),
-        T('Longa com dia', { tempo: { n: 1, un: 'd' }, plano: { dia: 1 } }),
-      ],
-      3,
-      0,
+describe('Início: textos e contas', () => {
+  it('origem de cada uma em Replanejar', () => {
+    expect(origem(T('', { prazo: -11 }))).toBe('Venceu há 11 dias, sem dia planejado');
+    expect(origem(T('', { prazo: -1, plano: { dia: -2 } }))).toBe(
+      'Venceu ontem, planejada para seg, 14',
     );
-    expect(x.dias[5]!.ideais.map((i) => i.t.titulo)).toEqual(['Ideal sex']);
-    expect(x.depois.map((i) => i.t.titulo)).toEqual(['Prazo em 10 dias']);
-    expect(x.demoradas.map((i) => i.t.titulo)).toEqual(['Longa']);
+    expect(origem(T('', { plano: { dia: -2 } }))).toBe('Planejada para seg, 14, há 2 dias');
+    expect(origem(T('', { plano: { semana: -1 } }))).toBe('Planejada para a semana passada');
   });
-  it('próxima semana: só o que foi planejado para ela', () => {
-    expect(montarSemana(ts, 3, 0, 1).foco.map((i) => i.t.titulo)).toEqual(['Próxima semana']);
+  it('pontos: prioridade 1, 45 dias, na semana → 11', () => {
+    expect(pontuar(T('', { prio: 1, criada: 45, plano: { semana: 0 } }))).toBe(11);
+  });
+  it('minutos: sem estimativa 15, rápida 5, 1 dia conta 2 h; subtarefas abertas somam', () => {
+    expect(minutos(T(''))).toBe(15);
+    expect(minutos(T('', { rapida: true }))).toBe(5);
+    expect(minutos(T('', { tempo: { n: 1, un: 'd' } }))).toBe(120);
+    expect(
+      minutos(
+        T('', { filhos: [T('a', { tempo: { n: 1, un: 'h' } }), T('b', { status: 'done' })] }),
+      ),
+    ).toBe(60);
+    expect([duracao(25), duracao(60), duracao(145)]).toEqual(['25 min', '1 h', '2 h 30']);
+  });
+  it('sugere dias pelo que cabe: hoje com 3 h de plano recebe 1 h; a de 2 h vai para amanhã', () => {
+    const h = (x: number) => ({ tempo: { n: x, un: 'h' as const } });
+    const d = montarInicio([
+      T('Plano', { plano: { dia: 0 }, ...h(3) }),
+      T('A', { prazo: -3, ...h(1) }),
+      T('B', { prazo: -2, ...h(2) }),
+    ]);
+    expect([...sugerirDias(d, d.replanejar).values()]).toEqual([0, 1]);
   });
 });

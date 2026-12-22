@@ -3,6 +3,9 @@
 > **Status: em validação com o usuário.** Nada daqui está implementado no schema, no domínio ou na API.
 > Depois de validado, o conteúdo vai para PRODUCT.md, DOMAIN.md e ARCHITECTURE.md, e este arquivo sai.
 >
+> **Início decidido e no app (2026-12-22)**: as §§3 e 4 abaixo são o histórico. Valem o DOMAIN §5.9 (regras) e o
+> ANALISE_USUARIO "Rodada 6" (tela). A ordem da navegação é Início, Tarefas, Hábitos, Mês, Revisão.
+>
 > Protótipo interativo com os componentes reais do geg-design:
 > <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd> (abas Hoje, Semana, Tarefas e "Áreas e cores").
 

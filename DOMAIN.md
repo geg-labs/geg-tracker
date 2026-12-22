@@ -320,6 +320,29 @@ São sempre exibidos como estimativas.
 
   O fechamento automático **não decide destinos**: os itens pendentes continuam nas tarefas.
 
+### 5.9 Onde a tarefa aparece no Início
+Regra pura em `packages/domain/src/dayplan.ts` (`placeInDay`). Cada tarefa **aberta** entra em um lugar só, o
+primeiro que casar:
+
+| # | Lugar | Regra |
+|---|---|---|
+| 1 | Num dia à frente | `planned_date > hoje` (o plano manda: adiada, sai de hoje mesmo vencida) |
+| 2 | Plano de hoje | `planned_date = hoje` |
+| 3 | Vence hoje, fora do plano | `deadline = hoje` |
+| 4 | Replanejar | `planned_date < hoje` |
+| 5 | Semana, sem dia | `planned_week` ≥ semana atual; se o prazo é à frente, aparece no dia do prazo |
+| 6 | Replanejar | `planned_week` passada, ou `deadline < hoje` sem plano |
+| 7 | Num dia à frente | `deadline > hoje` |
+| 8 | Nenhum | sem datas |
+
+- **Tarefa que repete**: o dia da vez vem da regra. A vez de hoje está no plano de hoje, seja a data prazo ou dia
+  planejado. A atrasada aparece em Replanejar e só pode ser feita ou pulada.
+- **Progresso do dia** = concluídas do plano de hoje ÷ (abertas do plano + concluídas do plano). O que foi feito fora
+  do plano aparece em Feitas e não muda a conta; canceladas e puladas não contam.
+- **Dia sugerido** ao replanejar (`suggestDays`): na ordem da lista, o primeiro dia em que os minutos cabem. Hoje até
+  4 h; os sete dias seguintes só até a metade, 2 h, para sobrar espaço. Não coube em nenhum: o último. Sem estimativa
+  conta 15 min; rápida, 5; dias, semanas e meses contam 2 h.
+
 ## 6. Exemplos de referência (viram testes)
 
 **E1 — Continuação com tarefas.** Objetivo de dez com 4 tarefas binárias. Em dez, concluo "Selecionar
@@ -441,6 +464,15 @@ Hotel (`todo`), Carro (`cancelled`).
 - Status: Reservas `doing`, então Viagem `doing`. Hotel concluído em 12/jan → Reservas e Viagem `done`, com
   `completed_day = 2026-01-12`. Reabrir o Hotel volta as duas a `doing`.
 
+**E27 — Onde a tarefa aparece no Início.** Hoje 16/dez, semana de 13/dez.
+- Planejada para 16/dez e vencida em 14/dez → plano de hoje. Planejada para 18/dez e vencida em 14/dez → dia 18.
+- Vence em 16/dez, sem dia ou com o dia em 14/dez → vence hoje, fora do plano.
+- Planejada para 15/dez, ou para a semana de 06/dez, ou vencida em 14/dez sem plano → replanejar.
+- Vencida em 14/dez e levada para a semana de 13/dez → semana, sem dia. Só com prazo em 20/dez → dia 20.
+
+**E28 — Dia sugerido.** Hoje já tem 200 min. Tarefas de 30, 60 e 90 min → hoje (230), amanhã (60) e o dia seguinte
+(90 passaria de 120 amanhã). Uma de 300 min não cabe em nenhum dia → o último.
+
 ## 7. Fluxo de fechamento (dados)
 
 1. `PeriodReview` criado como `draft` na primeira abertura. As decisões ficam em `draft_data` e
@@ -455,6 +487,7 @@ Hotel (`todo`), Carro (`cancelled`).
    conclusão. Destinos já aplicados **não** são desfeitos automaticamente.
 
 ## 8. Questões em aberto
+- **Mudar o dia de uma vez só** de uma tarefa que repete: hoje só dá para fazer ou pular; mudar o dia muda a série.
 - Progresso de objetivos anuais: agregar os mensais ou só os itens próprios (§5.5)?
 - Previsão para tarefas de conclusão: mantida fora do MVP.
 - Períodos personalizados: modelo previsto (`custom`), sem interface no MVP.

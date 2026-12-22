@@ -531,3 +531,7 @@ proposta **Z**.
 - **No app** (não só na demonstração): "Ajustes" entra na barra de baixo do celular e abre as Configurações gerais; os
   controles de Tarefas cabem a partir de 320 px (antes, a engrenagem sumia em telas de até uns 380 px).
 - **Regra de padronização**: componente que já existe em Tarefas (abas, linha, menu, calendário) é usado como está.
+- **No app desde 2026-12-22** (`apps/web/src/tela/inicio/`, regras no DOMAIN §5.9). Fora por enquanto, porque ainda não
+  têm dados na API: faixa de eventos e hábitos. Também ficou fora arrastar para ordenar o plano, já que tarefas não têm
+  ordem manual (DOMAIN §3). A vez de uma tarefa que repete não muda de dia: em Replanejar, o botão é "Pular esta vez".
+- **Navegação**: Início, Tarefas, Hábitos, Mês, Revisão (pedido do usuário).
