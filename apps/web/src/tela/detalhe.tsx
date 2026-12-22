@@ -512,6 +512,13 @@ function Mostrar({ d, n }: { d: D; c: Ctx; n?: ReactNode }) {
   );
 }
 
+/** Fundo dos blocos, em aberto na demo de Tarefas: K1 neutro (padrão), K2 só contorno, K3 cor principal leve. */
+export type Cartoes = 'neutro' | 'contorno' | 'leve';
+let CARTOES: Cartoes = 'neutro';
+export const definirCartoes = (c: Cartoes) => {
+  CARTOES = c;
+};
+
 /** Blocos: propriedades agrupadas pelo que respondem (agora · quando · onde), em blocos tocáveis. */
 function EstiloBlocos({ por, alvo, c }: { por: Record<IdProp, D>; alvo: D; c: Ctx }) {
   const grupos: [string, D[]][] = [
@@ -520,18 +527,18 @@ function EstiloBlocos({ por, alvo, c }: { por: Record<IdProp, D>; alvo: D; c: Ct
     ['Onde', COM_OBJETIVOS ? [por.area, por.objetivo] : [por.area]],
   ];
   return (
-    <div className="db">
+    <div className="db" data-cartoes={CARTOES}>
       {grupos.map(([nome, ds]) => (
         <section key={nome} className="db-grupo" aria-label={nome}>
-          <h4 className="db-tit">
-            {nome}
+          <div className="db-cab">
+            <h4 className="db-tit">{nome}</h4>
             {nome === 'Quando' && alvo.vazio && (
               <Campo d={alvo} c={c} classe="db-mais">
                 <Icone nome="plus" tamanho={12} />
                 Ideal até
               </Campo>
             )}
-          </h4>
+          </div>
           <div className="db-grade">
             {ds.map((d) => (
               <Campo key={d.id} d={d} c={c} classe="db-bloco" alinhar="esquerda">

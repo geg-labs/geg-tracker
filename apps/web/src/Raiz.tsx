@@ -215,7 +215,7 @@ export function Raiz() {
           principais={principais}
           mudarPrincipais={setPrincipais}
           sair={() => void sair()}
-          areas={<GrupoAreas areas={areas} mudou={carregarAreas} />}
+          areas={<GrupoAreas areas={areas} mudou={carregarAreas} celular={larg === 'celular'} />}
           comInicio
           mes={
             <Mes

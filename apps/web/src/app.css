@@ -56,91 +56,148 @@ body,
   color: var(--geg-erro);
 }
 
-/* Áreas (grupo das Configurações) */
+/* Áreas (grupo das Configurações): ícone e nome editáveis no lugar */
 .ar-linha {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  border-bottom: 1px solid color-mix(in srgb, var(--geg-contorno) 60%, transparent);
 }
 .ar-marca {
   flex: none;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
 }
-.ar-linha > .cfg-linha {
+.ar-marca:hover,
+.ar-marca[aria-expanded='true'] {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.ar-nome {
   flex: 1;
   min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--geg-texto);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  cursor: text;
 }
-.ar-linha[data-arquivada] .ar-marca,
-.ar-linha[data-arquivada] .cfg-linha-cab b {
-  opacity: 0.55;
+.ar-nome:hover {
+  background: color-mix(in srgb, var(--geg-texto) 4%, transparent);
 }
-.ar-editar {
-  display: grid;
-  gap: 16px;
-  padding: 4px 6px 16px;
+.ar-nome:focus {
+  outline: none;
+  background: color-mix(in srgb, var(--geg-texto) 4%, transparent);
+  box-shadow: 0 0 0 1px var(--geg-foco);
 }
-.ar-grupo {
-  display: grid;
-  gap: 8px;
-}
-.ar-rotulo {
-  font-size: 12px;
-  font-weight: 700;
+.ar-estado {
+  font-size: 12.5px;
   color: var(--geg-texto-2);
 }
-.ar-cores,
-.ar-icones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.ar-linha[data-arquivada] :is(.ar-marca, .ar-nome) {
+  opacity: 0.55;
+}
+.ar-linha > .ar-erro {
+  flex-basis: 100%;
+  padding: 0 0 10px 44px;
+}
+.ar-aparencia {
+  display: grid;
+  gap: 10px;
+  padding: 8px;
+}
+.ar-cores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: 8px 4px;
+  justify-items: center;
 }
 .ar-cor {
+  position: relative;
+  box-sizing: border-box;
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 2px solid transparent;
+  border: 0;
   outline-offset: 2px;
   padding: 0;
   cursor: pointer;
 }
-.ar-cor[aria-checked='true'] {
+.ar-cor[aria-checked='true'],
+.ar-cor[data-marcada] {
   box-shadow:
     0 0 0 2px var(--geg-superficie),
     0 0 0 4px var(--geg-texto);
 }
+/* cor livre: o anel de cores; escolhida, mostra o tom no miolo */
+.ar-cor--livre {
+  background:
+    radial-gradient(circle, var(--ar-livre, var(--geg-superficie)) 0 46%, transparent 48%),
+    conic-gradient(#e0604c, #be9a2c, #5f944a, #2f9490, #4c74cc, #a653ae, #e0604c);
+}
+.ar-cor--livre input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ar-nota {
+  margin: 0 4px;
+  font-size: 12.5px;
+  color: var(--geg-texto-2);
+}
+.ar-icones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--geg-contorno);
+}
 .ar-icone {
-  width: 36px;
-  height: 36px;
+  height: 38px;
   display: grid;
   place-items: center;
+  padding: 0;
   border-radius: 10px;
-  border: 1px solid var(--geg-contorno);
-  background: transparent;
-  color: inherit;
+  border: 0;
+  background: none;
+  color: var(--geg-texto-2);
   cursor: pointer;
 }
 .ar-icone:hover {
+  color: var(--geg-texto);
   background: color-mix(in srgb, var(--geg-texto) 5%, transparent);
 }
 .ar-icone[aria-checked='true'] {
-  border-color: currentColor;
-  background: color-mix(in srgb, currentColor 14%, transparent);
+  color: var(--ar-tom);
+  background: color-mix(in srgb, var(--ar-tom) 16%, transparent);
 }
+.ar-marca:focus-visible,
 .ar-cor:focus-visible,
+.ar-cor:has(:focus-visible),
 .ar-icone:focus-visible {
   outline: 2px solid var(--geg-foco);
 }
-.ar-acoes {
-  display: flex;
-  gap: 8px;
-}
-.ar-excluir {
-  color: var(--geg-erro);
-}
 .ar-nova {
-  padding: 6px 0 0 24px;
+  padding: 8px 0 0;
 }
 
 /* Sair (grupo Conta) */

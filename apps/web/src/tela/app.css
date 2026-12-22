@@ -1873,15 +1873,11 @@ details.prefs[open] {
   margin-inline: -6px;
   padding-right: 6px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--ln-hover, var(--geg-neutro-tonal)) 60%, transparent);
+  /* a mesma intensidade do hover: só diz qual tarefa está no detalhe */
+  background: color-mix(in srgb, var(--ln-hover, var(--geg-neutro-tonal)) 38%, transparent);
 }
 .geg-app[data-tema='escuro'] .ln[data-aberta] {
-  background: color-mix(in srgb, var(--ln-hover, var(--geg-neutro-tonal)) 55%, transparent);
-}
-@media (hover: hover) {
-  .ln[data-aberta]:hover {
-    background: color-mix(in srgb, var(--ln-hover, var(--geg-neutro-tonal)) 70%, transparent);
-  }
+  background: color-mix(in srgb, var(--ln-hover, var(--geg-neutro-tonal)) 30%, transparent);
 }
 /* recipientes */
 .dtc {
@@ -2426,12 +2422,15 @@ details.prefs[open] {
   gap: 12px;
   padding-top: 4px;
 }
-.db-tit {
+.db-cab {
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 26px;
   margin: 0 0 6px;
+}
+.db-tit {
+  margin: 0;
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -2463,17 +2462,31 @@ details.prefs[open] {
   gap: 5px;
   min-height: 60px;
   padding: 9px 11px;
-  border: 0;
+  border: 1px solid var(--db-borda, transparent);
   border-radius: 12px;
-  background: var(--geg-superficie-2);
+  background: var(--db-fundo);
   color: var(--geg-texto);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
+/* Fundo dos blocos. K1 neutro: cinza da cor do texto; K2 contorno: sem fundo; K3 leve: a cor principal bem fraca. */
+.db {
+  --db-fundo: color-mix(in srgb, var(--geg-texto) 5%, var(--geg-superficie));
+  --db-hover: color-mix(in srgb, var(--geg-texto) 9%, var(--geg-superficie));
+}
+.db[data-cartoes='contorno'] {
+  --db-fundo: transparent;
+  --db-hover: color-mix(in srgb, var(--geg-texto) 4%, transparent);
+  --db-borda: var(--geg-contorno);
+}
+.db[data-cartoes='leve'] {
+  --db-fundo: color-mix(in srgb, var(--geg-primaria) 5%, var(--geg-superficie));
+  --db-hover: color-mix(in srgb, var(--geg-primaria) 10%, var(--geg-superficie));
+}
 .db-bloco:hover,
 .db-bloco[aria-expanded='true'] {
-  background: var(--geg-neutro-tonal);
+  background: var(--db-hover);
 }
 .db-rot {
   display: flex;
@@ -2512,7 +2525,7 @@ details.prefs[open] {
   right: 6px;
 }
 .db-bloco.trav:hover {
-  background: var(--geg-superficie-2) !important;
+  background: var(--db-fundo) !important;
 }
 
 /* notas com modelo */

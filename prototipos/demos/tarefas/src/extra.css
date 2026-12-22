@@ -1,0 +1,17 @@
+
+/* Com o painel de detalhe aberto a coluna da lista estreita: os botões da barra ficam só com o ícone
+   (o nome continua no leitor de tela e na dica). */
+.moldura--desktop .tela-princ {
+  container: lista / inline-size;
+}
+@container lista (max-width: 760px) {
+  .ctl--desktop .ctl-acoes .geg-botao {
+    font-size: 0;
+    gap: 0;
+    padding-inline: 9px;
+  }
+  .ctl--desktop .ctl-acoes .geg-botao .ctr {
+    font-size: 11px;
+    margin-left: 4px;
+  }
+}

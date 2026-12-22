@@ -1,14 +1,15 @@
 /* Conjunto único de dados: o mesmo em todas as variantes, para a diferença ser só de design. */
-import type { NomeIcone } from '@geg-labs/core';
+import type { NomeIconeArea } from './icones';
 import type { Regra, Registro } from './repeticao';
 
-export type CorNotion =
+/** Chaves da paleta das áreas (os valores vieram do Notion; as cores em si são próprias, em areas.ts). */
+export type CorArea =
   'default' | 'gray' | 'brown' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'pink' | 'red';
 export interface Area {
   id: string;
   nome: string;
-  cor: CorNotion | string;
-  icone: NomeIcone;
+  cor: CorArea | string;
+  icone: NomeIconeArea;
 }
 export type Status = 'todo' | 'doing' | 'paused' | 'done' | 'cancelled';
 export type Prioridade = 0 | 1 | 2 | 3 | 4 | null;

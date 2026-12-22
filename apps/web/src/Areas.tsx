@@ -1,220 +1,346 @@
 /**
- * Áreas nas Configurações: um grupo com uma linha recolhível por área (mesmo padrão das preferências).
- * Aberta, a linha edita nome, cor (paleta) e ícone, e arquiva ou exclui. Aprovado por enquanto;
- * talvez vá para as configurações gerais do app (TAREFAS.md §8, item 9).
+ * Áreas nas Configurações gerais. Cada linha edita no lugar: tocar no nome renomeia; tocar no ícone abre um
+ * painel pequeno com cores (paleta e cor livre) e ícones; "⋯" arquiva ou exclui. As mudanças aparecem na hora e
+ * são gravadas em seguida, juntas: escolher várias cores seguidas (ou arrastar no seletor) não trava a tela.
  */
-import type { NomeIcone } from '@geg-labs/core';
-import { Botao, Campo, useGeg } from '@geg-labs/react';
-import { uuidv7, type CategoryDto } from '@geg/schemas';
-import { useState } from 'react';
+import { BotaoIcone, Botao, Menu, useGeg } from '@geg-labs/react';
+import { uuidv7, type CategoryDto, type UpdateCategory } from '@geg/schemas';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { api, ErroApi } from './dados/api';
-import { NOTION, tonsDaArea } from './tela/areas';
-import { Linha } from './tela/configuracoes';
-import type { CorNotion } from './tela/dados';
-import { IconeDeArea } from './tela/icones';
+import { EXTRAS_PALETA, PALETA, hexDaCor, nomeDaCor, tonsDaArea } from './tela/areas';
+import { Painel } from './tela/controles';
+import type { CorArea } from './tela/dados';
+import { ICONES_DE_AREA, IconeDeArea, type NomeIconeArea } from './tela/icones';
 
-/** Ícones oferecidos para áreas (do conjunto do DS). */
-const ICONES: NomeIcone[] = [
-  'heart',
-  'folder',
-  'leaf',
-  'book',
-  'globe',
-  'img',
-  'flask',
-  'home',
-  'user',
-  'users',
-  'star',
-  'note',
-  'chart',
-  'music',
-  'calc',
-  'flame',
-  'bell',
-  'tag',
-  'box',
-  'sun',
+/** Espera depois da última mudança antes de gravar. */
+const ESPERA_MS = 300;
+
+const PREDEFINIDAS: { valor: string; rotulo: string }[] = [
+  ...(Object.keys(PALETA) as CorArea[]).map((c) => ({ valor: c, rotulo: PALETA[c].rotulo })),
+  ...EXTRAS_PALETA.map((c) => ({ valor: c.hex, rotulo: c.rotulo })),
 ];
 
-const CORES = Object.keys(NOTION) as CorNotion[];
-
-function Cor({
-  cor,
-  marcada,
-  aoEscolher,
-}: {
-  cor: CorNotion;
-  marcada: boolean;
-  aoEscolher: () => void;
-}) {
+function useForte() {
   const { modo, tema } = useGeg();
-  const t = tonsDaArea(cor, modo, tema.cores.superficie);
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={marcada}
-      aria-label={NOTION[cor].rotulo}
-      title={NOTION[cor].rotulo}
-      className="ar-cor"
-      style={{ background: t.forte }}
-      onClick={aoEscolher}
-    />
-  );
+  return (cor: string | null) => tonsDaArea(cor ?? 'default', modo, tema.cores.superficie).forte;
 }
 
-function EditarArea({
-  a,
-  salvar,
-  erro,
-}: {
-  a: CategoryDto;
-  salvar: (mudanca: Parameters<typeof api.mudarArea>[1] | 'excluir') => void;
-  erro?: string;
-}) {
-  const [nome, setNome] = useState(a.name);
-  const { modo, tema } = useGeg();
-  const forte = tonsDaArea(a.color ?? 'default', modo, tema.cores.superficie).forte;
+const Marca = forwardRef<
+  HTMLButtonElement,
+  { nome: string; cor: string; aoPressionar?: () => void; children: ReactNode }
+>(function Marca({ nome, cor, aoPressionar, children, ...r }, ref) {
   return (
-    <div className="ar-editar">
-      <Campo
-        rotulo="Nome"
-        valor={nome}
-        aoMudar={setNome}
-        onBlur={() => nome.trim() && nome.trim() !== a.name && salvar({ name: nome.trim() })}
-      />
-      <div className="ar-grupo">
-        <span className="ar-rotulo">Cor</span>
-        <div className="ar-cores" role="radiogroup" aria-label="Cor">
-          {CORES.map((c) => (
-            <Cor
-              key={c}
-              cor={c}
-              marcada={(a.color ?? 'default') === c}
-              aoEscolher={() => salvar({ color: c })}
-            />
-          ))}
-        </div>
-      </div>
-      <div className="ar-grupo">
-        <span className="ar-rotulo">Ícone</span>
-        <div className="ar-icones" role="radiogroup" aria-label="Ícone" style={{ color: forte }}>
-          {ICONES.map((i) => (
-            <button
-              key={i}
-              type="button"
-              role="radio"
-              aria-checked={(a.icon ?? 'folder') === i}
-              aria-label={i}
-              className="ar-icone"
-              onClick={() => salvar({ icon: i })}
-            >
-              <IconeDeArea nome={i} tamanho={18} estilo="contorno" />
-            </button>
-          ))}
-        </div>
-      </div>
-      {erro && (
-        <p className="ar-erro" role="alert">
-          {erro}
-        </p>
-      )}
-      <div className="ar-acoes">
-        <Botao
-          variante="fantasma"
-          neutro
-          tamanho="pequeno"
-          aoPressionar={() => salvar({ archived: a.archivedAt == null })}
+    <button
+      ref={ref}
+      type="button"
+      className="ar-marca"
+      style={{ color: cor }}
+      aria-label={`Ícone e cor de ${nome}`}
+      title="Mudar ícone e cor"
+      onClick={aoPressionar}
+      {...r}
+    >
+      {children}
+    </button>
+  );
+});
+
+function Aparencia({ a, salvar }: { a: CategoryDto; salvar: (m: UpdateCategory) => void }) {
+  const forte = useForte();
+  const cor = a.color ?? 'default';
+  const livre = !PREDEFINIDAS.some((c) => c.valor === cor);
+  return (
+    <div className="ar-aparencia">
+      <div className="ar-cores" role="radiogroup" aria-label="Cor">
+        {PREDEFINIDAS.map((c) => (
+          <button
+            key={c.valor}
+            type="button"
+            role="radio"
+            aria-checked={cor === c.valor}
+            aria-label={c.rotulo}
+            title={c.rotulo}
+            className="ar-cor"
+            style={{ background: forte(c.valor) }}
+            onClick={() => salvar({ color: c.valor })}
+          />
+        ))}
+        <label
+          className="ar-cor ar-cor--livre"
+          data-marcada={livre ? '' : undefined}
+          title="Outra cor"
+          style={livre ? ({ '--ar-livre': forte(cor) } as CSSProperties) : undefined}
         >
-          {a.archivedAt == null ? 'Arquivar' : 'Desarquivar'}
-        </Botao>
-        <Botao
-          variante="fantasma"
-          tamanho="pequeno"
-          className="ar-excluir"
-          aoPressionar={() => salvar('excluir')}
-        >
-          Excluir
-        </Botao>
+          <input
+            type="color"
+            aria-label="Outra cor"
+            value={hexDaCor(cor).toLowerCase()}
+            onChange={(e) => salvar({ color: e.target.value.toUpperCase() })}
+          />
+        </label>
+      </div>
+      <p className="ar-nota">
+        {nomeDaCor(cor)}
+        {livre && ' · o tom se ajusta ao tema para continuar legível'}
+      </p>
+      <div
+        className="ar-icones"
+        role="radiogroup"
+        aria-label="Ícone"
+        style={{ '--ar-tom': forte(cor) } as CSSProperties}
+      >
+        {ICONES_DE_AREA.map(([i, rotulo]) => (
+          <button
+            key={i}
+            type="button"
+            role="radio"
+            aria-checked={(a.icon ?? 'folder') === i}
+            aria-label={rotulo}
+            title={rotulo}
+            className="ar-icone"
+            onClick={() => salvar({ icon: i })}
+          >
+            <IconeDeArea nome={i} tamanho={18} estilo="contorno" />
+          </button>
+        ))}
       </div>
     </div>
   );
 }
 
-/** Grupo "Áreas" das Configurações. `mudou` recarrega as áreas no app. */
-export function GrupoAreas({ areas, mudou }: { areas: CategoryDto[]; mudou: () => Promise<void> }) {
-  const [erros, setErros] = useState<Record<string, string>>({});
-  const { modo, tema } = useGeg();
-
-  const salvar = (id: string) => async (m: Parameters<typeof api.mudarArea>[1] | 'excluir') => {
-    try {
-      if (m === 'excluir') await api.excluirArea(id);
-      else await api.mudarArea(id, m);
-      setErros(({ [id]: _, ...resto }) => resto);
-    } catch (e) {
-      const emUso = e instanceof ErroApi && e.codigo === 'category_in_use';
-      setErros((x) => ({
-        ...x,
-        [id]: emUso
-          ? 'A área tem tarefas pendentes · conclua ou mude a área delas antes de excluir'
-          : 'Não deu para salvar · tente de novo',
-      }));
-    }
-    await mudou();
+function LinhaArea({
+  a,
+  nova,
+  celular,
+  salvar,
+  excluir,
+  erro,
+}: {
+  a: CategoryDto;
+  /** Acabou de ser criada: o nome já abre selecionado para digitar. */
+  nova: boolean;
+  celular: boolean;
+  salvar: (m: UpdateCategory) => void;
+  excluir: () => void;
+  erro?: string;
+}) {
+  const forte = useForte();
+  const [nome, setNome] = useState(a.name);
+  const campo = useRef<HTMLInputElement>(null);
+  useEffect(() => setNome(a.name), [a.name]);
+  useEffect(() => {
+    if (nova) campo.current?.select();
+  }, [nova]);
+  const cancelado = useRef(false);
+  const confirmar = () => {
+    const n = nome.trim();
+    if (cancelado.current || !n) setNome(a.name);
+    else if (n !== a.name) salvar({ name: n });
+    cancelado.current = false;
   };
-
-  const nova = async () => {
-    await api.criarArea({
-      id: uuidv7(),
-      name: 'Nova área',
-      color: 'gray',
-      icon: 'folder',
-      sortOrder: areas.length,
-    });
-    await mudou();
-  };
-
-  const ordem = [...areas].sort(
-    (a, b) =>
-      Number(a.archivedAt != null) - Number(b.archivedAt != null) || a.sortOrder - b.sortOrder,
+  const arquivada = a.archivedAt != null;
+  return (
+    <div className="ar-linha" data-arquivada={arquivada ? '' : undefined}>
+      <Painel
+        rotulo={`Ícone e cor de ${a.name}`}
+        titulo={celular ? 'Ícone e cor' : undefined}
+        folha={celular}
+        alinhar="esquerda"
+        largura={332}
+        gatilho={
+          <Marca nome={a.name} cor={forte(a.color)}>
+            <IconeDeArea
+              nome={(a.icon ?? 'folder') as NomeIconeArea}
+              tamanho={18}
+              estilo="contorno"
+            />
+          </Marca>
+        }
+      >
+        <Aparencia a={a} salvar={salvar} />
+      </Painel>
+      <input
+        ref={campo}
+        className="ar-nome"
+        aria-label={`Nome da área ${a.name}`}
+        value={nome}
+        maxLength={80}
+        onChange={(e) => setNome(e.target.value)}
+        onBlur={confirmar}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+          if (e.key === 'Escape') {
+            e.stopPropagation();
+            cancelado.current = true;
+            e.currentTarget.blur();
+          }
+        }}
+      />
+      {arquivada && <span className="ar-estado">Arquivada</span>}
+      <Menu
+        gatilho={<BotaoIcone icone="more" rotulo={`Mais ações de ${a.name}`} tamanhoIcone={18} />}
+        itens={[
+          {
+            rotulo: arquivada ? 'Desarquivar' : 'Arquivar',
+            icone: 'box',
+            aoPressionar: () => salvar({ archived: !arquivada }),
+          },
+          { rotulo: 'Excluir', icone: 'trash', perigo: true, aoPressionar: excluir },
+        ]}
+      />
+      {erro && (
+        <p className="ar-erro" role="alert">
+          {erro}
+        </p>
+      )}
+    </div>
   );
+}
+
+/** O que a lista mostra enquanto a gravação não volta. */
+const aplicar = (a: CategoryDto, m: UpdateCategory | undefined): CategoryDto => {
+  if (!m) return a;
+  const { archived, ...resto } = m;
+  return {
+    ...a,
+    ...resto,
+    ...(archived === undefined ? {} : { archivedAt: archived ? (a.archivedAt ?? 1) : null }),
+  };
+};
+
+export interface ServicoAreas {
+  criarArea: typeof api.criarArea;
+  mudarArea: typeof api.mudarArea;
+  excluirArea: typeof api.excluirArea;
+}
+
+/** Grupo "Áreas" das Configurações. `mudou` recarrega as áreas no app; `servico` troca a API nas demonstrações. */
+export function GrupoAreas({
+  areas,
+  mudou,
+  celular = false,
+  servico = api,
+}: {
+  areas: CategoryDto[];
+  mudou: () => Promise<void>;
+  celular?: boolean;
+  servico?: ServicoAreas;
+}) {
+  const [erros, setErros] = useState<Record<string, string>>({});
+  const [locais, setLocais] = useState<Record<string, UpdateCategory>>({});
+  const [nova, setNova] = useState<string | null>(null);
+  const pendentes = useRef<Record<string, UpdateCategory>>({});
+  const relogio = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const gravando = useRef<Promise<void>>(Promise.resolve());
+
+  const erroDe = (e: unknown) =>
+    e instanceof ErroApi && e.codigo === 'category_in_use'
+      ? 'A área tem tarefas pendentes · conclua ou mude a área delas antes de excluir'
+      : 'Não deu para salvar · tente de novo';
+
+  /** Grava, numa fila, o que se acumulou; as mudanças locais só saem quando a lista recarregada já as tem. */
+  const gravar = useCallback(() => {
+    clearTimeout(relogio.current);
+    const lote = pendentes.current;
+    pendentes.current = {};
+    if (!Object.keys(lote).length) return gravando.current;
+    gravando.current = gravando.current.then(async () => {
+      for (const [id, m] of Object.entries(lote)) {
+        try {
+          await servico.mudarArea(id, m);
+          setErros(({ [id]: _, ...resto }) => resto);
+        } catch (e) {
+          setErros((x) => ({ ...x, [id]: erroDe(e) }));
+        }
+      }
+      await mudou().catch(() => {});
+      setLocais(pendentes.current);
+    });
+    return gravando.current;
+  }, [mudou, servico]);
+
+  // Saiu da tela antes de gravar: grava já.
+  const aoSair = useRef(gravar);
+  useEffect(() => {
+    aoSair.current = gravar;
+  }, [gravar]);
+  useEffect(() => () => void aoSair.current(), []);
+
+  const salvar = (id: string) => (m: UpdateCategory) => {
+    pendentes.current = { ...pendentes.current, [id]: { ...pendentes.current[id], ...m } };
+    setLocais((x) => ({ ...x, [id]: { ...x[id], ...m } }));
+    clearTimeout(relogio.current);
+    relogio.current = setTimeout(() => void gravar(), ESPERA_MS);
+  };
+
+  const excluir = async (id: string) => {
+    await gravar();
+    try {
+      await servico.excluirArea(id);
+    } catch (e) {
+      setErros((x) => ({ ...x, [id]: erroDe(e) }));
+      return;
+    }
+    await mudou().catch(() => {});
+  };
+
+  const criar = async () => {
+    const id = uuidv7();
+    try {
+      await servico.criarArea({
+        id,
+        name: 'Nova área',
+        color: 'gray',
+        icon: 'folder',
+        sortOrder: areas.length,
+      });
+      setErros(({ nova: _, ...resto }) => resto);
+    } catch (e) {
+      setErros((x) => ({ ...x, nova: erroDe(e) }));
+      return;
+    }
+    setNova(id);
+    await mudou().catch(() => {});
+  };
+
+  const ordem = areas
+    .map((a) => aplicar(a, locais[a.id]))
+    .sort(
+      (a, b) =>
+        Number(a.archivedAt != null) - Number(b.archivedAt != null) || a.sortOrder - b.sortOrder,
+    );
   return (
     <section className="cfg-grupo" aria-labelledby="cfg-areas">
       <h3 id="cfg-areas">Áreas</h3>
-      {ordem.map((a) => {
-        const t = tonsDaArea(a.color ?? 'default', modo, tema.cores.superficie);
-        return (
-          <div
-            key={a.id}
-            className="ar-linha"
-            data-arquivada={a.archivedAt != null ? '' : undefined}
-          >
-            <span className="ar-marca" style={{ color: t.forte }} aria-hidden="true">
-              <IconeDeArea
-                nome={(a.icon ?? 'folder') as NomeIcone}
-                tamanho={17}
-                estilo="contorno"
-              />
-            </span>
-            <Linha
-              titulo={a.name}
-              resumo={
-                a.archivedAt != null
-                  ? 'Arquivada'
-                  : (NOTION[(a.color ?? 'default') as CorNotion]?.rotulo ?? '')
-              }
-            >
-              <EditarArea a={a} salvar={salvar(a.id)} erro={erros[a.id]} />
-            </Linha>
-          </div>
-        );
-      })}
+      {ordem.map((a) => (
+        <LinhaArea
+          key={a.id}
+          a={a}
+          nova={nova === a.id}
+          celular={celular}
+          salvar={salvar(a.id)}
+          excluir={() => void excluir(a.id)}
+          erro={erros[a.id]}
+        />
+      ))}
       <div className="ar-nova">
-        <Botao variante="fantasma" tamanho="pequeno" icone="plus" aoPressionar={nova}>
+        <Botao variante="fantasma" tamanho="pequeno" icone="plus" aoPressionar={() => void criar()}>
           Nova área
         </Botao>
       </div>
+      {erros.nova && (
+        <p className="ar-erro" role="alert">
+          {erros.nova}
+        </p>
+      )}
     </section>
   );
 }
