@@ -31,7 +31,7 @@ function Recado({ r, abrir }: { r: R3; abrir: () => void }) {
 }
 
 /* ------------------------------------------------------------------ agenda: hoje e os próximos sete dias */
-function Agenda({ r, ate = 7, so }: { r: R3; ate?: number; so?: number }) {
+export function Agenda({ r, ate = 7, so }: { r: R3; ate?: number; so?: number }) {
   const evs = r.d.agenda.filter((e) => (so != null ? e.dia === so : e.dia >= 0 && e.dia <= ate));
   // O mesmo evento em dias seguidos vira um só, com começo e fim.
   const juntos: { titulo: string; de: number; ate: number }[] = [];
@@ -57,18 +57,18 @@ function Agenda({ r, ate = 7, so }: { r: R3; ate?: number; so?: number }) {
 
 /* ------------------------------------------------------------------ hábitos */
 /** Ao apontar, o ícone vira o que o toque faz: concluir (✓) ou somar (+). */
-function AnelAcao({ h, hs, celular, tam }: PH & { h: HabHoje; tam: number }) {
+export function AnelAcao({ h, hs, celular, tam }: PH & { h: HabHoje; tam: number }) {
   const soma = h.tipo === 'quantidade';
   return (
     <Marca h={h} hs={hs} celular={celular} classe="hb-marca u-anel">
       <Anel h={h} tam={tam} icone />
       <svg className="u-acao" viewBox="0 0 16 16" aria-hidden="true" data-pronto={pronto(h) ? '' : undefined}>
-        <path d={soma ? 'M8 3.500v9M3.500 8h9' : h.tipo === 'escala' ? 'M4 5.500h8M4 8h8M4 10.500h5' : h.hoje === 1 ? 'M4.500 4.500l7 7M11.500 4.500l-7 7' : 'M3.600 8.400l2.900 2.900 5.900-6.300'} />
+        <path d={soma ? 'M8 3.500v9M3.500 8h9' : h.tipo === 'escala' ? 'M4 12l.7-2.600 5.900-5.900 1.900 1.900-5.900 5.900z' : h.hoje === 1 ? 'M4 7h5.500a2.800 2.800 0 0 1 0 5.600H7M6.300 4.300L3.600 7l2.700 2.700' : 'M3.600 8.400l2.900 2.900 5.900-6.300'} />
       </svg>
     </Marca>
   );
 }
-const HabFaixa = ({ hs, celular }: PH) => (
+export const HabFaixa = ({ hs, celular }: PH) => (
   <ul className="hb-aneis u-habs" aria-label="Hábitos de hoje">
     {hs.lista.map((h) => (
       <Item key={h.id} h={h} className="hb-an">
@@ -78,7 +78,7 @@ const HabFaixa = ({ hs, celular }: PH) => (
     ))}
   </ul>
 );
-const HabLista = ({ hs, celular }: PH) => (
+export const HabLista = ({ hs, celular }: PH) => (
   <ul className="u-hablista" aria-label="Hábitos de hoje">
     {hs.lista.map((h) => (
       <Item key={h.id} h={h} className="hb-an">
@@ -91,7 +91,7 @@ const HabLista = ({ hs, celular }: PH) => (
 );
 
 /* ------------------------------------------------------------------ progresso do que foi proposto */
-function Progresso({ r }: { r: R3 }) {
+export function Progresso({ r }: { r: R3 }) {
   const f = r.feitas.length, t = f + r.plano.length;
   if (!t) return null;
   return (
@@ -102,7 +102,7 @@ function Progresso({ r }: { r: R3 }) {
 }
 
 /* ------------------------------------------------------------------ recolher pela esquerda */
-function Recolhe({ titulo, n, aberta: inicial, lado, children, ...r }: { titulo: string; n?: number; aberta?: boolean; lado?: ReactNode; children: ReactNode } & Record<string, unknown>) {
+export function Recolhe({ titulo, n, aberta: inicial, lado, children, ...r }: { titulo: string; n?: number; aberta?: boolean; lado?: ReactNode; children: ReactNode } & Record<string, unknown>) {
   const [aberta, setAberta] = useState(!!inicial);
   return (
     <section className="r-sec u-rec" aria-label={titulo} {...r}>
@@ -113,7 +113,7 @@ function Recolhe({ titulo, n, aberta: inicial, lado, children, ...r }: { titulo:
 }
 
 /* ------------------------------------------------------------------ replanejar: de onde veio e para onde vai */
-function origem(x: Coisa): string {
+export function origem(x: Coisa): string {
   if (x.obj) return `Objetivo abaixo do ritmo: ${x.fato}`;
   const plano = x.t?.plano && 'dia' in x.t.plano ? x.t.plano.dia : undefined;
   const prazo = x.t?.prazo;

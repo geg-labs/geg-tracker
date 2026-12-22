@@ -37,10 +37,13 @@ const INICIO: Partial<Record<string, Record<string, Valor>>> = {
 export function useHabitos() {
   const { cena } = useContext(Ctx);
   const [v, setV] = useState<Record<string, Valor>>(() => INICIO[cena] ?? {});
+  const [a, setA] = useState<Record<string, Valor[]>>({});
   const por = (id: string, x: Valor) => setV((o) => ({ ...o, [id]: x }));
   return {
-    lista: HABS.map((h) => ({ ...h, hoje: v[h.id] ?? null })),
+    lista: HABS.map((h) => ({ ...h, antes: a[h.id] ?? h.antes, hoje: v[h.id] ?? null })),
     por,
+    /** Corrige um dos seis dias anteriores: feito, pulado, sem registro. */
+    porAntes: (h: HabHoje, i: number) => setA((o) => ({ ...o, [h.id]: h.antes.map((x, k) => (k !== i ? x : x === 'pulado' ? null : cumpre(h, x) ? 'pulado' : h.tipo === 'semana' ? 1 : h.meta)) })),
     /** O toque comum: marca, desmarca ou soma um passo. */
     tocar: (h: HabHoje) => {
       if (h.tipo === 'quantidade') por(h.id, Math.round(((typeof h.hoje === 'number' ? h.hoje : 0) + h.passo!) * 100) / 100);
@@ -51,7 +54,7 @@ export function useHabitos() {
 export type HabHoje = Hab & { hoje: Valor };
 export type Habs = ReturnType<typeof useHabitos>;
 const n = (x: number) => String(x).replace('.', ',');
-const cumpre = (h: Hab, v: Valor) => typeof v === 'number' && v >= (h.tipo === 'semana' ? 1 : h.meta);
+export const cumpre = (h: Hab, v: Valor) => typeof v === 'number' && v >= (h.tipo === 'semana' ? 1 : h.meta);
 const naSemana = (h: HabHoje) => [...h.antes.slice(-HOJE.getDay()), h.hoje].filter((v) => v === 1).length;
 export const fracaoHab = (h: HabHoje) => (h.tipo === 'semana' ? Math.min(1, naSemana(h) / h.meta) : typeof h.hoje === 'number' ? Math.min(1, h.hoje / h.meta) : 0);
 export const pronto = (h: HabHoje) => cumpre(h, h.hoje) || (h.tipo === 'escala' && h.hoje != null) || (h.tipo === 'semana' && fracaoHab(h) >= 1);
@@ -97,7 +100,11 @@ export function Registro({ h, hs, children, celular, classe = 'hb-valor' }: { h:
   );
 }
 /** Marca principal do hábito: um toque registra; na escala, abre as opções. */
-export function Marca({ h, hs, celular, children, classe }: { h: HabHoje; hs: Habs; celular: boolean; children: ReactNode; classe: string }) {
+export function Marca({ h, hs, celular, children: filhos, classe }: { h: HabHoje; hs: Habs; celular: boolean; children: ReactNode; classe: string }) {
+  const [toque, setToque] = useState(0);
+  const antes = useRef(h.hoje);
+  if (antes.current !== h.hoje) { antes.current = h.hoje; if (h.hoje != null) setToque(toque + 1); }
+  const children = <>{filhos}{toque > 0 && <span key={toque} className="hb-onda" data-soma={h.tipo === 'quantidade' && h.hoje !== 'pulado' ? `+${n(h.passo!)}` : undefined} aria-hidden="true" />}</>;
   if (h.tipo === 'escala') return <Registro h={h} hs={hs} celular={celular} classe={classe}>{children}</Registro>;
   return (
     <button type="button" className={classe} aria-pressed={h.hoje != null && h.hoje !== 'pulado'} aria-label={h.tipo === 'quantidade' ? `Somar ${n(h.passo!)} ${h.un} em ${h.nome}` : `Marcar ${h.nome}`} onClick={() => hs.tocar(h)}>{children}</button>

@@ -492,3 +492,25 @@ dia sugerido em etiqueta, "Ver" à direita e seletores da gaveta soltos, que mud
 - **Hábitos**: ao apontar, "+" nos de quantidade e "✓" nos de concluir. Dois lugares para comparar:
   **R, no topo da coluna (recomendada)** × **S, num botão da lateral**.
 - **Tela Tarefas (app)**: círculo de status como padrão e atalhos começar/parar e concluir na linha (TAREFAS §6).
+
+### Rodada 5 (2026-12-22): sem lateral, abre por cima
+
+O usuário não gostou da lateral direita ("nada a ver com a estética") e pediu seis opções preliminares, com algo no topo
+que abre uma seção bem indicada, e os hábitos como escolha à parte.
+
+| | Como abre | Hábitos, por padrão |
+|---|---|---|
+| **T · Faixa que abre (recomendada)** | botões sob a data; a seção fica presa ao botão | um dos botões |
+| U · Abas | abas como as de Tarefas; troca a página | círculos na aba Hoje |
+| V · Frase que abre | trechos da frase | um trecho |
+| W · Blocos com prévia | quatro blocos que já mostram um pouco | bloco com os círculos |
+| X · Dias no topo | para trás, hoje e os próximos dias | linhas depois do plano |
+| Y · Linhas que abrem | linhas com setinha à esquerda; várias abertas | uma linha com os círculos |
+
+- **Hábitos em qualquer uma**: 1 círculos no topo, 2 pílulas que enchem, 3 junto das tarefas, 4 só os que faltam, 5 barra
+  embaixo, 6 botão na data, 7 grade da semana (corrige dias anteriores). O toque tem resposta (o círculo cede, sai uma onda
+  e, nos de quantidade, sobe o valor somado). Completo e apontado, mostra desfazer, somar ou editar.
+- **Replanejar**: campo "Escolher dia" com o menu de plano de Tarefas. Depois da escolha a tarefa continua na lista, com
+  "Foi para amanhã" e Desfazer, e pode mudar de novo; sai quando a seção fecha e abre.
+- **Semana**: sozinha na tela, sete dias em colunas na largura toda, com arrastar entre dias.
+- **Nova tarefa**: o mesmo criador da tela Tarefas, já com o dia preenchido.
