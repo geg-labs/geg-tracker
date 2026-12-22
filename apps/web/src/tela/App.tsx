@@ -64,7 +64,7 @@ import {
 } from './detalhe';
 import { BarraLote, escolhidas, mover, type AplicarLote } from './lote';
 import { Aparelho, type Destino } from './app-shell';
-import { Inicio } from './inicio/inicio';
+import { Inicio, type PropsInicio } from './inicio/inicio';
 import { diaRel, expandir, hojeIso, recolher, rotuloRegra } from './repeticao';
 import { Configuracoes, type Config, type PropsAmostra } from './configuracoes';
 import {
@@ -1263,6 +1263,7 @@ export function App({
   sair,
   areas,
   comInicio,
+  exemploInicio,
   mes,
   destinoInicial,
 }: {
@@ -1278,6 +1279,8 @@ export function App({
   areas: ReactNode;
   /** Início (Hoje e Semana), provisório: as escolhas da rodada seguem em validação na demonstração. */
   comInicio?: boolean;
+  /** Só na demonstração: objetivos e agenda de exemplo no Início, até virem da API. */
+  exemploInicio?: Pick<PropsInicio, 'objetivos' | 'agenda'>;
   /** Mês, provisório (no app, com dados de exemplo até os objetivos chegarem à API). */
   mes?: ReactNode;
   destinoInicial?: Destino;
@@ -1333,7 +1336,15 @@ export function App({
         inicio={
           comInicio
             ? (irTarefas) => (
-                <Inicio larg={larg} linhas={linhas} mudar={acoes.mudar} irTarefas={irTarefas} />
+                <Inicio
+                  larg={larg}
+                  linhas={linhas}
+                  acoes={acoes}
+                  forma={forma}
+                  cor={prefs.fazendo}
+                  irTarefas={irTarefas}
+                  {...exemploInicio}
+                />
               )
             : undefined
         }

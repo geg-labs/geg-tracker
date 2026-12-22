@@ -2497,15 +2497,6 @@ details.prefs[open] {
   --db-fundo: color-mix(in srgb, var(--geg-texto) 5%, var(--geg-superficie));
   --db-hover: color-mix(in srgb, var(--geg-texto) 9%, var(--geg-superficie));
 }
-.db[data-cartoes='contorno'] {
-  --db-fundo: transparent;
-  --db-hover: color-mix(in srgb, var(--geg-texto) 4%, transparent);
-  --db-borda: var(--geg-contorno);
-}
-.db[data-cartoes='leve'] {
-  --db-fundo: color-mix(in srgb, var(--geg-primaria) 5%, var(--geg-superficie));
-  --db-hover: color-mix(in srgb, var(--geg-primaria) 10%, var(--geg-superficie));
-}
 .db-bloco:hover,
 .db-bloco[aria-expanded='true'] {
   background: var(--db-hover);

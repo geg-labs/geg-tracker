@@ -17,13 +17,10 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(400);
   for (const tema of ['Claro', 'Escuro']) {
     await marcar(tema);
-    for (const k of ['K1 · Cinza neutro', 'K2 · Só contorno', 'K3 · Cor bem leve']) {
-      await marcar(k);
-      await desk.screenshot({ path: `${out}/${tema}_${k.slice(0, 2)}_d.png` });
-    }
+    await desk.screenshot({ path: `${out}/${tema}_d.png` });
     await cel.screenshot({ path: `${out}/${tema}_c.png` });
   }
-  await marcar('Claro'); await marcar('K1 · Cinza neutro');
+  await marcar('Claro');
   await desk.locator('.db-mais').click();
   await p.waitForTimeout(250);
   await desk.screenshot({ path: `${out}/ideal.png` });

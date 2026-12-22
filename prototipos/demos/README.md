@@ -11,11 +11,11 @@ marcada como "em aberto".
 | Pasta | Conteúdo | Página |
 |---|---|---|
 | `recorrencia/` | Tela Tarefas com séries que repetem e o editor Repetir (aprovado na rodada 4) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
-| `inicio/` | Início (Hoje e Semana), rodada 1 com alternativas de hierarquia e de próximos prazos | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
+| `inicio/` | Início (Hoje e Semana), rodada 2: seletor, nomes, objetivos no dia, fora do plano, seção vazia; dia cheio e dia sem nada | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
 | `mes/` | Mês (objetivos, ritmo, fechamento pendente, rascunho do próximo mês), rodada 1 com A · lista × B · cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | `navegacao/` | Navegação (rodada 2): destaque só pela cor × fundo neutro leve, troca suave × cobrinha (preferência), cor principal e logo tingida; Configurações gerais | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
 | `login/` | Login decidido (rodada 5): logo em bloco, olho, frase, cobrinha do botão, entrada de 0,8 s | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
-| `tarefas/` | Tarefas (rodada 3 da análise): fundo dos cartões do detalhe K1 × K2 × K3, subtarefas em vários níveis, áreas editadas no lugar | <https://claude.ai/artifact/R2Rky2ju4bDBG8CfRQjcXe> |
+| `tarefas/` | Tarefas (rodada 3 da análise): cartões do detalhe em cinza (K1, decidido), subtarefas em vários níveis, áreas editadas no lugar | <https://claude.ai/artifact/R2Rky2ju4bDBG8CfRQjcXe> |
 
 ## Como construir
 

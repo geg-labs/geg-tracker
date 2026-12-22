@@ -326,9 +326,9 @@ Versões:
 1. ✅ **Base visual**: cor principal + destaque e transição da navegação + página de Configurações gerais (§1, §2,
    parte de §3d).
 2. ✅ **Login** (§3b), que é rápido: decidido G2, O1, F2, B1, V2, N2 e L1 (2026-12-21).
-3. **Tarefas** (§3d): feita e no app (2026-12-22), com subtarefas em níveis ilimitados. Em aberto só o fundo dos
-   cartões do detalhe (K1 × K2 × K3).
-4. **Início** (§3c), com E1/E2 de objetivos no dia.
+3. ✅ **Tarefas** (§3d): no app (2026-12-22), com subtarefas em níveis ilimitados e cartões em cinza (K1).
+4. **Início** (§3c): no app (2026-12-22) com as versões padrão; escolhas em aberto na demonstração, com E1/E2 de
+   objetivos no dia.
 5. **Mês** (§4) e **Hábitos** (§5) juntos, porque compartilham a grade e o Registrar.
 6. **Revisão** (§6).
 

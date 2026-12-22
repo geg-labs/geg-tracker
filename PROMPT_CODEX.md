@@ -60,14 +60,14 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 | Página | Código | Escolhas abertas | Link |
 |---|---|---|---|
 | Tarefas (recorrência) | `apps/web/src/tela` | — (aprovada) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
-| Início (Hoje e Semana) | `tela/inicio/` (regras em `grupos.ts`) | Q1 hierarquia A ícone × B fundo; Q2 prazos depois × pílulas; Q4 atrasada sem plano no placar (fora × conta); Q5 foco +2 × +4 | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
+| Início (Hoje e Semana) | `tela/inicio/` (regras em `grupos.ts`) | rodada 2: seletor S1 abas (padrão) × S2 título × S3 cobrinha; nomes N1 × N2; objetivos E1 bloco × E2 misturados; P1 × P2; V1 × V2 | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
 | Mês (objetivos e ritmo) | `tela/mes/` (modelo e ritmo em `ritmo.ts`, sobre `pace`) | A lista × B cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | Navegação e cor (rodada 1 da análise) | `tela/app-shell.tsx` + `nav.css`, `marca/cores.ts`, `marca/logo.tsx` | decidido: destaque só pela cor, troca suave (cobrinha como preferência), logo segue a cor; cor e fundo como preferência de acessibilidade | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
 | Login (no ar, decidido) | `src/Login.tsx` + `login.css` + `marca/cobras.tsx` | — (decidido: G2, O1, F2, B1, V2, N2, L1) | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
-| Tarefas (rodada 3 da análise, no ar) | `tela/detalhe.tsx`, `tela/lote.tsx`, `Areas.tsx`, `tela/icones.tsx` | fundo dos cartões do detalhe: K1 cinza (padrão) × K2 contorno × K3 cor leve | <https://claude.ai/artifact/R2Rky2ju4bDBG8CfRQjcXe> |
+| Tarefas (rodada 3 da análise, no ar) | `tela/detalhe.tsx`, `tela/lote.tsx`, `Areas.tsx`, `tela/icones.tsx` | — (decidido: cartões K1, cinza neutro) | <https://claude.ai/artifact/R2Rky2ju4bDBG8CfRQjcXe> |
 
 Início e Mês estão no app real como **provisórios** (pedido do usuário, 2026-12-17): o Início com as tarefas
-reais (versões padrão de Q1–Q5); o Mês com dados de exemplo (`tela/mes/exemplo.ts`) e um aviso, até os objetivos
+reais (versões padrão da rodada 2, sem objetivos nem agenda); o Mês com dados de exemplo (`tela/mes/exemplo.ts`) e um aviso, até os objetivos
 chegarem à API (etapa 5). O login está decidido (rodadas 1–3, ROADMAP
 etapa 3) e no ar; o e2e usa os mesmos rótulos em todas as versões dos erros.
 
@@ -75,7 +75,7 @@ etapa 3) e no ar; o e2e usa os mesmos rótulos em todas as versões dos erros.
 
 1. As escolhas da tabela acima (ordem combinada: login → Mês → Hábitos).
 
-**Próximos passos**: rodada 4 (Início). Seguir as rodadas de [ANALISE_USUARIO.md](ANALISE_USUARIO.md) (análise do usuário de
+**Próximos passos**: escolhas da rodada 4 (Início), depois rodada 5 (Mês e Hábitos). Seguir as rodadas de [ANALISE_USUARIO.md](ANALISE_USUARIO.md) (análise do usuário de
 2026-12-21, com decisões: subtarefas em níveis ilimitados, Google Agenda, compromisso editado guarda o original).
 A lista abaixo é anterior a ela e foi absorvida pelas rodadas.
 

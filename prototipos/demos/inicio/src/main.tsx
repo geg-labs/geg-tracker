@@ -1,4 +1,4 @@
-import { StrictMode, useState } from 'react';
+import { StrictMode, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@geg-labs/react/styles.css';
 import '../../src/tela/app.css';
@@ -7,10 +7,16 @@ import { GegProvider, Segmentado } from '@geg-labs/react';
 import { DEFAULT_PREFERENCES } from '@geg/schemas';
 import { configDe, principaisDe } from '../../src/dados/preferencias';
 import { App } from '../../src/tela/App';
-import { definirVarianteInicio, type VarianteInicio } from '../../src/tela/inicio/inicio';
+import {
+  definirVarianteInicio,
+  VARIANTE_INICIAL,
+  type Evento,
+  type VarianteInicio,
+} from '../../src/tela/inicio/inicio';
+import { OBJETIVOS_EXEMPLO } from '../../src/tela/mes/exemplo';
+import { perfilCom } from '../../src/marca/cores';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area, type Tarefa } from '../../src/tela/dados';
-import perfil from '../../src/tela/perfil.json';
 import { definirHoje, type ConfigPrincipais } from '../../src/tela/visoes';
 
 const HOJE = '2026-12-16';
@@ -91,16 +97,27 @@ const TAREFAS: Tarefa[] = [
   T('Ler capítulo 4 de Clean Architecture', 'estudos', 3, { plano: { dia: 2 }, tempo: { n: 40, un: 'min' } }),
   T('Montar estante do escritório', 'casa', 2, { plano: { dia: 3 } }),
   T('Treino de corrida longa', 'saude', 2, { plano: { dia: -3 }, status: 'done', fechada: 3 }),
-  T('Pesquisar curso de inglês', 'estudos', 2, { criada: 30 }),
+  T('Pesquisar curso de inglês', 'estudos', 2, { criada: 30, alvo: 2 }),
+  T('Gravar o curso em vídeo', 'carreira', 2, { criada: 12, tempo: { n: 6, un: 'h' } }),
+  T('Digitalizar os documentos', 'financas', 3, { criada: 25, tempo: { n: 2, un: 'h' } }),
+  T('Renovar o passaporte', 'pessoas', 1, { prazo: 9 }),
+  T('Pagar a segunda parcela do curso', 'estudos', 2, { prazo: 14 }),
   T('Limpar armazenamento do computador', 'casa', 4, { criada: 60 }),
   T('Trocar lâmpada da varanda', 'casa', 3, { criada: 10, rapida: true }),
   T('Atualizar currículo', 'carreira', 1, { status: 'done', fechada: 1 }),
 ];
 
-const PERFIL = { ...perfil, cabecalho: { estilo: 'neutro' }, cobrinha: { ...perfil.cobrinha, posicao: 'nenhuma' } };
+const DIA_VAZIO = TAREFAS.filter((t) => !t.repete && t.prazo == null && !t.plano);
+const AGENDA: Evento[] = [
+  { id: 'e1', titulo: 'Aniversário da Ana', dia: 0 },
+  { id: 'e2', titulo: 'Feira de Natal', dia: 2 },
+  { id: 'e3', titulo: 'Feira de Natal', dia: 3 },
+];
+const EXEMPLO = { objetivos: OBJETIVOS_EXEMPLO, agenda: AGENDA };
+const SO_AGENDA = { agenda: [] as Evento[] };
 
-function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void }) {
-  const [tarefas, setTarefas] = useState(TAREFAS);
+function Aparelho({ larg, cfg, vazio, mudar }: { larg: 'celular' | 'desktop'; cfg: Config; vazio: boolean; mudar: (m: Partial<Config>) => void }) {
+  const [tarefas, setTarefas] = useState(vazio ? DIA_VAZIO : TAREFAS);
   const [principais, setPrincipais] = useState<ConfigPrincipais>(principaisDe(DEFAULT_PREFERENCES));
   return (
     <App
@@ -114,62 +131,54 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
       sair={() => {}}
       areas={null}
       comInicio
+      exemploInicio={vazio ? SO_AGENDA : EXEMPLO}
       destinoInicial="inicio"
     />
   );
 }
 
+const EIXOS: { k: keyof VarianteInicio; rotulo: string; opcoes: [string, string][] }[] = [
+  { k: 'seletor', rotulo: 'Hoje / Semana', opcoes: [['abas', 'S1 · Abas'], ['titulo', 'S2 · Título com menu'], ['cobrinha', 'S3 · Palavras e cobrinha']] },
+  { k: 'nomes', rotulo: 'Nomes das seções', opcoes: [['N1', 'N1 · Vence em breve, Sugestões'], ['N2', 'N2 · Prazos chegando, Pode adiantar']] },
+  { k: 'objetivos', rotulo: 'Objetivos no dia', opcoes: [['bloco', 'E1 · Bloco próprio'], ['misturado', 'E2 · Na lista do dia']] },
+  { k: 'extra', rotulo: 'Feitas fora do plano', opcoes: [['rotulo', 'P2 · Com rótulo'], ['sem', 'P1 · Não mostrar']] },
+  { k: 'vazio', rotulo: 'Seção sem tarefas', opcoes: [['some', 'V1 · Some'], ['vazio', 'V2 · Mostra "Vazio"']] },
+];
+
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => configDe(DEFAULT_PREFERENCES));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
-  const [vari, setVari] = useState<VarianteInicio>({ hier: 'icone', prazos: 'depois' });
+  const [vari, setVari] = useState<VarianteInicio>(VARIANTE_INICIAL);
+  const [dia, setDia] = useState('cheio');
+  const perfil = useMemo(() => perfilCom(cfg.cor), [cfg.cor]);
   definirVarianteInicio(vari);
   return (
-    <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
+    <GegProvider perfil={perfil} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela Início · rodada 1</p>
+        <p className="sobre">GEG Tracker · Início · rodada 2</p>
         <h1>Início: Hoje e Semana</h1>
         <p>
-          Primeira rodada da tela inicial, a partir da proposta de planejamento. Hoje é qua, 16/12/2026 nesta
-          amostra. Tudo é clicável: marque tarefas como feitas (o placar muda), replaneje o que ficou para trás,
-          peça outras sugestões e troque para Semana. As tarefas são as mesmas da tela Tarefas.
+          Hoje é quarta, 16 de dezembro, nesta amostra. Toque no nome de uma tarefa para abrir o detalhe, conclua
+          algumas e passe para Semana. Objetivos e agenda são exemplos: ainda não aparecem no app.
         </p>
       </header>
       <div className="controles">
+        {EIXOS.map((e) => (
+          <Segmentado
+            key={e.k}
+            rotulo={e.rotulo}
+            valor={vari[e.k]}
+            aoMudar={(x) => setVari((v) => ({ ...v, [e.k]: x }) as VarianteInicio)}
+            opcoes={e.opcoes.map(([valor, rotulo]) => ({ valor, rotulo }))}
+          />
+        ))}
         <Segmentado
-          rotulo="Hierarquia do Hoje"
-          valor={vari.hier}
-          aoMudar={(x) => setVari((v) => ({ ...v, hier: x as VarianteInicio['hier'] }))}
+          rotulo="Amostra"
+          valor={dia}
+          aoMudar={setDia}
           opcoes={[
-            { valor: 'icone', rotulo: 'A · Ícone e peso' },
-            { valor: 'fundo', rotulo: 'B · Fundo discreto' },
-          ]}
-        />
-        <Segmentado
-          rotulo="Próximos prazos"
-          valor={vari.prazos}
-          aoMudar={(x) => setVari((v) => ({ ...v, prazos: x as VarianteInicio['prazos'] }))}
-          opcoes={[
-            { valor: 'depois', rotulo: 'Prazos depois do dia' },
-            { valor: 'pilulas', rotulo: 'Prazos em pílulas no topo' },
-          ]}
-        />
-        <Segmentado
-          rotulo="Placar: atrasada sem plano (questão 4)"
-          valor={vari.atrasadasContam ? 'conta' : 'fora'}
-          aoMudar={(x) => setVari((v) => ({ ...v, atrasadasContam: x === 'conta' }))}
-          opcoes={[
-            { valor: 'fora', rotulo: 'Fica fora (proposta)' },
-            { valor: 'conta', rotulo: 'Conta' },
-          ]}
-        />
-        <Segmentado
-          rotulo="Peso do foco nas sugestões (questão 5)"
-          valor={String(vari.pesoFoco ?? 2)}
-          aoMudar={(x) => setVari((v) => ({ ...v, pesoFoco: Number(x) }))}
-          opcoes={[
-            { valor: '2', rotulo: '+2 (proposta)' },
-            { valor: '4', rotulo: '+4' },
+            { valor: 'cheio', rotulo: 'Dia cheio' },
+            { valor: 'vazio', rotulo: 'Dia sem nada' },
           ]}
         />
         <Segmentado
@@ -183,27 +192,14 @@ function Pagina() {
         />
       </div>
       <section className="variante">
-        <div className="variante-texto">
-          <h2>O que dá para comparar</h2>
-          <ul>
-            <li><b>Hierarquia do Hoje</b> · A: cada grupo tem um ícone num círculo, e o peso cai dos prazos para as sugestões (com um fio na lateral dos grupos de prazo). B: prazos e atrasadas em faixas tingidas e as sugestões numa bandeja neutra.</li>
-            <li><b>Próximos prazos</b> · numa lista curta depois do que é do dia (3, com “Mais N”), ou em pílulas roláveis no topo.</li>
-            <li><b>Regras</b> · cada tarefa aparece uma vez, no primeiro grupo que casar: atrasadas, prazo hoje, planejei para hoje, próximos prazos. O placar conta o que tem prazo ou está planejado para hoje; concluir uma sugestão vira “+1 extra”. O que ficou planejado para dias anteriores não volta sozinho: o aviso abre “Replanejar”.</li>
-            <li><b>Questão 4 · atrasada sem plano no placar</b> · “Fica fora”: só conta o que tem prazo hoje ou foi planejado para hoje (“Revisar gastos fixos” está atrasada mas planejada para hoje, então conta nos dois casos). “Conta”: “Enviar nota fiscal”, atrasada desde ontem e sem plano, também entra; o total do placar sobe de 8 para 11 (as vezes atrasadas do aluguel também contam).</li>
-            <li><b>Questão 5 · peso do foco</b> · com +4, o que está no foco da semana (Atualizar portfólio, Agendar check-up) sobe nas sugestões e o motivo passa a citar o foco.</li>
-            <li><b>Se sobrar tempo</b> · três sugestões por vez, com os dois motivos que mais pesaram (prioridade, prazo, tempo parada, foco da semana).</li>
-            <li><b>Semana</b> · no celular, faixa de 7 dias (pontos = planejadas, losango = prazo; tocar filtra), foco da semana com “Escolher dia”, prazos da semana e por dia. No computador abre direto a Semana, com foco, prazos e objetivos ao lado e sete colunas de dias.</li>
-            <li><b>Ainda fora</b> · hábitos no placar (etapa 4) e objetivos abaixo do ritmo (etapa 5).</li>
-          </ul>
-        </div>
         <div className="molduras">
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
-            <Aparelho larg="celular" cfg={cfg} mudar={mudar} />
+            <Aparelho key={dia} larg="celular" cfg={cfg} vazio={dia === 'vazio'} mudar={mudar} />
           </figure>
           <figure>
             <figcaption>Computador</figcaption>
-            <Aparelho larg="desktop" cfg={cfg} mudar={mudar} />
+            <Aparelho key={dia} larg="desktop" cfg={cfg} vazio={dia === 'vazio'} mudar={mudar} />
           </figure>
         </div>
       </section>

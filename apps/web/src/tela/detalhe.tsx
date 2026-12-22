@@ -540,13 +540,6 @@ function Mostrar({ d, n }: { d: D; c: Ctx; n?: ReactNode }) {
   );
 }
 
-/** Fundo dos blocos, em aberto na demo de Tarefas: K1 neutro (padrão), K2 só contorno, K3 cor principal leve. */
-export type Cartoes = 'neutro' | 'contorno' | 'leve';
-let CARTOES: Cartoes = 'neutro';
-export const definirCartoes = (c: Cartoes) => {
-  CARTOES = c;
-};
-
 /** Blocos: propriedades agrupadas pelo que respondem (agora · quando · onde), em blocos tocáveis. */
 function EstiloBlocos({ por, alvo, c }: { por: Record<IdProp, D>; alvo: D; c: Ctx }) {
   const grupos: [string, D[]][] = [
@@ -555,7 +548,7 @@ function EstiloBlocos({ por, alvo, c }: { por: Record<IdProp, D>; alvo: D; c: Ct
     ['Onde', COM_OBJETIVOS ? [por.area, por.objetivo] : [por.area]],
   ];
   return (
-    <div className="db" data-cartoes={CARTOES}>
+    <div className="db">
       {grupos.map(([nome, ds]) => (
         <section key={nome} className="db-grupo" aria-label={nome}>
           <div className="db-cab">
@@ -1260,6 +1253,7 @@ export function RecipienteDetalhe({
   fechar,
   rotulo,
   ancora,
+  voltar = 'Tarefas',
   children,
 }: {
   forma: FormaDetalhe | FormaDetalheCel;
@@ -1267,6 +1261,8 @@ export function RecipienteDetalhe({
   fechar: () => void;
   rotulo: string;
   ancora: HTMLElement | null;
+  /** De onde o detalhe foi aberto (rótulo do voltar, no celular). */
+  voltar?: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -1295,7 +1291,7 @@ export function RecipienteDetalhe({
         <div className="dtc-topo dtc-topo--pagina">
           <button type="button" className="dtc-voltar" onClick={fechar}>
             <Icone nome="chev" tamanho={18} />
-            Tarefas
+            {voltar}
           </button>
         </div>
       )}

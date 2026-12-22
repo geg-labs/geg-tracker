@@ -3,49 +3,40 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1700, height: 1300 } });
+  p.setDefaultTimeout(6000);
   const erros = [];
   p.on('pageerror', (e) => erros.push(String(e)));
+  p.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
   await p.goto('http://localhost:4610/');
-  await p.waitForTimeout(700);
-  const figs = p.locator('.molduras figure');
-  const cel = figs.nth(0), desk = figs.nth(1);
+  await p.waitForTimeout(600);
   const out = process.argv[2] || '.';
-  for (const tema of ['Escuro', 'Claro']) {
-    await p.getByRole('radio', { name: tema, exact: true }).click();
-    for (const [hier, rot] of [['a', 'A · Ícone e peso'], ['b', 'B · Fundo discreto']]) {
-      await p.getByRole('radio', { name: rot }).click();
-      await p.waitForTimeout(200);
-      await cel.screenshot({ path: `${out}/hoje_${hier}_${tema}_c.png` });
-      await desk.getByRole('radio', { name: 'Hoje', exact: true }).click();
-      await p.waitForTimeout(200);
-      await desk.screenshot({ path: `${out}/hoje_${hier}_${tema}_d.png` });
-      await desk.getByRole('radio', { name: 'Semana', exact: true }).click();
-    }
-    await p.waitForTimeout(200);
-    await desk.screenshot({ path: `${out}/semana_${tema}_d.png` });
-    await cel.getByRole('radio', { name: 'Semana', exact: true }).click();
-    await p.waitForTimeout(200);
-    await cel.screenshot({ path: `${out}/semana_${tema}_c.png` });
-    await cel.getByRole('radio', { name: 'Hoje', exact: true }).click();
+  const cel = p.locator('.molduras .moldura--celular'), desk = p.locator('.molduras .aparelho--desktop');
+  const marcar = async (r) => { await p.locator('.controles').getByRole('radio', { name: r, exact: true }).click(); await p.waitForTimeout(250); };
+  const foto = async (n) => { await cel.screenshot({ path: `${out}/${n}_c.png` }); await desk.screenshot({ path: `${out}/${n}_d.png` }); };
+  const aba = async (n) => { for (const f of [cel, desk]) await f.getByRole('tab', { name: n, exact: true }).click(); await p.waitForTimeout(400); };
+  for (const tema of ['Claro', 'Escuro']) {
+    await marcar(tema);
+    await aba('Hoje'); await foto(`hoje_${tema}`);
+    await aba('Semana'); await foto(`semana_${tema}`);
   }
-  // Questões 4 e 5: o placar e as sugestões com as duas leituras.
-  await cel.locator('.in-lista--sug').scrollIntoViewIfNeeded();
-  await cel.screenshot({ path: `${out}/hoje_sug_c.png` });
-  for (const [q, rot] of [['q4', 'Conta'], ['q5', '+4']]) {
-    await p.getByRole('radio', { name: rot, exact: true }).click();
-    await p.waitForTimeout(200);
-    if (q === 'q5') await cel.locator('.in-lista--sug').scrollIntoViewIfNeeded();
-    await p.waitForTimeout(100);
-    await cel.screenshot({ path: `${out}/hoje_${q}_c.png` });
-  }
-  await p.getByRole('radio', { name: 'Fica fora (proposta)' }).click();
-  await p.getByRole('radio', { name: '+2 (proposta)' }).click();
-  await p.getByRole('radio', { name: 'Prazos em pílulas no topo' }).click();
-  await p.waitForTimeout(200);
-  await cel.screenshot({ path: `${out}/hoje_pilulas_c.png` });
-  await cel.getByRole('button', { name: /ficaram de dias anteriores/ }).click();
-  await p.waitForTimeout(300);
-  await cel.screenshot({ path: `${out}/replanejar_c.png` });
+  await cel.locator('.in-blocos').evaluate((e) => (e.closest('.rolagem').scrollTop = 420));
+  await cel.screenshot({ path: `${out}/semana_baixo_c.png` });
+  await cel.locator('.rolagem').evaluate((e) => (e.scrollTop = 0));
+  await cel.locator('.in-faixa button').nth(5).click(); await p.waitForTimeout(200);
+  await cel.screenshot({ path: `${out}/semana_dia_c.png` });
+  await desk.getByRole('button', { name: 'Separar tarefas' }).click(); await p.waitForTimeout(300);
+  await desk.locator('.in-separar .in-ln').first().click();
+  await desk.screenshot({ path: `${out}/separar_d.png` });
+  await p.keyboard.press('Escape');
+  await marcar('Claro');
+  await marcar('S2 · Título com menu'); await cel.locator('.in-titulo-gat').click(); await p.waitForTimeout(250);
+  await foto('s2'); await cel.getByRole('menuitemradio', { name: 'Hoje' }).click();
+  await marcar('S3 · Palavras e cobrinha'); await marcar('E2 · Na lista do dia'); await aba('Hoje'); await foto('s3');
+  await desk.getByRole('button', { name: 'Revisar gastos fixos e cortar assinaturas', exact: true }).click();
+  await cel.getByRole('button', { name: 'Revisar gastos fixos e cortar assinaturas', exact: true }).click();
+  await p.waitForTimeout(400); await foto('detalhe');
+  await marcar('S1 · Abas'); await marcar('Dia sem nada'); await foto('vazio1');
+  await marcar('V2 · Mostra "Vazio"'); await foto('vazio2');
   console.log(erros.join('\n') || 'sem erros');
   await b.close();
 })();

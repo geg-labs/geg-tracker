@@ -34,7 +34,8 @@ export interface Grupo {
 }
 export interface Sugestao extends Item {
   pontos: number;
-  /** Os dois fatores que mais pesaram ("prioridade máxima · parada há 6 semanas"). */
+  /** Os dois fatores que mais pesaram, fora a prioridade, que a linha já mostra ("parada há 6 semanas"). Vazio
+   * quando não há o que dizer. */
   motivo: string;
 }
 export interface Hoje {
@@ -49,8 +50,8 @@ export interface Hoje {
 const TITULOS: Record<IdGrupo, string> = {
   atrasadas: 'Atrasadas',
   prazoHoje: 'Prazo hoje',
-  planoHoje: 'Planejei para hoje',
-  proximos: 'Próximos prazos',
+  planoHoje: 'Para hoje',
+  proximos: 'Vence em breve',
 };
 
 /**
@@ -86,6 +87,8 @@ export function montarHoje(linhas: Tarefa[], regras: RegrasHoje = {}): Hoje {
     grupo('planoHoje', (t) => diaPlano(t) === 0),
     grupo('proximos', (t) => aberta(t) && t.prazo != null && t.prazo >= 1 && t.prazo <= 7),
   ];
+  // O que vence em breve vem por data: a pergunta ali é "o que chega primeiro".
+  grupos[3]!.itens.sort((a, b) => a.t.prazo! - b.t.prazo!);
   const anteriores = itens.filter(({ t }) => {
     const d = diaPlano(t);
     return !vistos.has(t.id) && aberta(t) && d != null && d < 0;
@@ -131,8 +134,6 @@ function ordenar(g: Item[]): Item[] {
   );
 }
 
-const NOME_PRIO = ['máxima', 'muito alta', 'alta', 'média', 'baixa'];
-
 /**
  * Pontos de uma sugestão (§3.3, adaptado à prioridade 0–4 do app):
  *   peso(prioridade) × 2, com peso = 4 − nível (0 → 4 … 4 → 0; sem prioridade → 0)
@@ -143,8 +144,6 @@ const NOME_PRIO = ['máxima', 'muito alta', 'alta', 'média', 'baixa'];
  */
 export function pontuar(t: Tarefa, pesoFoco = 2): { pontos: number; motivo: string } {
   const f: { v: number; txt: string }[] = [];
-  if (t.prio != null && t.prio < 4)
-    f.push({ v: (4 - t.prio) * 2, txt: `prioridade ${NOME_PRIO[t.prio]}` });
   if (t.prazo != null && t.prazo >= 0 && t.prazo <= 14)
     f.push({ v: (14 - t.prazo) / 2, txt: `prazo em ${t.prazo} ${t.prazo === 1 ? 'dia' : 'dias'}` });
   const idade = t.criada ?? 0;
@@ -155,23 +154,35 @@ export function pontuar(t: Tarefa, pesoFoco = 2): { pontos: number; motivo: stri
       txt: `parada há ${sem} ${sem === 1 ? 'semana' : 'semanas'}`,
     });
   }
-  if (semanaPlano(t) === 0) f.push({ v: pesoFoco, txt: 'no foco da semana' });
-  const pontos = f.reduce((s, x) => s + x.v, 0) + (idade < 7 ? idade / 14 : 0);
+  if (semanaPlano(t) === 0) f.push({ v: pesoFoco, txt: 'separada para a semana' });
+  const prio = t.prio != null ? (4 - t.prio) * 2 : 0;
+  const pontos = prio + f.reduce((s, x) => s + x.v, 0) + (idade < 7 ? idade / 14 : 0);
   const motivo = [...f]
     .sort((a, b) => b.v - a.v)
     .slice(0, 2)
     .map((x) => x.txt)
     .join(' · ');
-  return { pontos: Math.round(pontos * 10) / 10, motivo: motivo || 'sem data nem prioridade' };
+  return { pontos: Math.round(pontos * 10) / 10, motivo };
 }
 
 /* ------------------------------------------------------------------ Semana */
+
+/** Demorada: estimativa de 2 h ou mais (dias, semanas e meses sempre são). Ex.: 90 min → não; 120 min → sim. */
+export const demorada = (t: Tarefa) =>
+  !!t.tempo &&
+  (t.tempo.un === 'min' ? t.tempo.n >= 120 : t.tempo.un === 'h' ? t.tempo.n >= 2 : true);
+
+/** O que dá para separar para uma semana: aberta, sem plano, sem subtarefas e que não é a vez de uma série. */
+export const semPlano = (linhas: Tarefa[]): Item[] =>
+  ordenar(achatar(linhas).filter(({ t }) => aberta(t) && !t.plano && !t.vez && !t.filhos?.length));
 
 export interface Dia {
   /** Dias a partir de hoje. */
   rel: number;
   planejadas: Item[];
   prazos: Item[];
+  /** "Ideal até" neste dia (sem prazo obrigatório no mesmo dia). */
+  ideais: Item[];
 }
 export interface Semana {
   /** Dias da semana (do primeiro dia configurado ao último), relativos a hoje. */
@@ -180,13 +191,18 @@ export interface Semana {
   foco: Item[];
   /** Prazos da semana (e atrasados), em ordem de data, com onde estão planejados. */
   prazos: Item[];
+  /** Prazos das duas semanas seguintes, em ordem de data. */
+  depois: Item[];
+  /** Demoradas (2 h ou mais) abertas e ainda sem dia, da maior prioridade à menor. */
+  demoradas: Item[];
   placar: { feitas: number; total: number };
 }
 
 /**
  * Semana `desloc` (0 = esta) a partir do primeiro dia `inicio` (0 = domingo), com hoje no dia da semana `hojeDow`.
  * Foco: plano na semana, sem dia. Por dia: planejadas naquele dia. Prazos: prazo dentro da semana; na semana
- * atual também os atrasados. Placar: planejadas na semana (foco + por dia) concluídas de todas elas.
+ * atual também os atrasados. Depois: prazo nos 14 dias após a semana. Demoradas: estimativa de 2 h ou mais, sem dia
+ * nem prazo já listado. Placar: planejadas na semana (foco + por dia) concluídas de todas elas.
  */
 export function montarSemana(
   linhas: Tarefa[],
@@ -204,6 +220,7 @@ export function montarSemana(
       rel,
       planejadas: ordenar(itens.filter(({ t }) => viva(t) && diaPlano(t) === rel)),
       prazos: ordenar(itens.filter(({ t }) => viva(t) && t.prazo === rel)),
+      ideais: ordenar(itens.filter(({ t }) => aberta(t) && t.alvo === rel && t.prazo !== rel)),
     };
   });
   const foco = ordenar(itens.filter(({ t }) => viva(t) && semanaPlano(t) === desloc));
@@ -215,11 +232,20 @@ export function montarSemana(
           (desloc === 0 && t.prazo < primeiro && aberta(t))),
     )
     .sort((a, b) => a.t.prazo! - b.t.prazo!);
+  const depois = itens
+    .filter(({ t }) => aberta(t) && t.prazo != null && t.prazo > ultimo && t.prazo <= ultimo + 14)
+    .sort((a, b) => a.t.prazo! - b.t.prazo!);
+  const listadas = new Set([...foco, ...prazos, ...depois].map(({ t }) => t.id));
+  const demoradas = ordenar(
+    itens.filter(({ t }) => aberta(t) && demorada(t) && diaPlano(t) == null && !listadas.has(t.id)),
+  );
   const planejadas = [...foco, ...dias.flatMap((d) => d.planejadas)];
   return {
     dias,
     foco,
     prazos,
+    depois,
+    demoradas,
     placar: {
       feitas: planejadas.filter(({ t }) => statusDe(t) === 'done').length,
       total: planejadas.filter(({ t }) => statusDe(t) !== 'cancelled').length,

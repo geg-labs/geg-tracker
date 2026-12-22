@@ -262,6 +262,22 @@ Nenhuma dessas mudanças cria coluna de progresso. O placar do dia e da semana c
 > { atrasadasContam, pesoFoco })`, testados nos dois sentidos). O padrão segue a proposta: atrasada sem plano fora
 > do placar e foco +2.
 
+> **Rodada 2 (2026-12-22)**, a partir da análise do usuário (ANALISE_USUARIO §3c). O que mudou, e vale sobre as
+> seções 3 e 4:
+> - o Início abre sempre em **Hoje**; tocar no nome da tarefa abre o detalhe da tela Tarefas;
+> - o **placar** some sem nada planejado; as concluídas fora do plano ganham rótulo ("+1 feita fora do plano");
+> - a sugestão não repete a prioridade no motivo e, sem o que dizer, fica sem motivo;
+> - "Vence em breve" (1 a 7 dias) vem **por data**: em 2 dias antes de em 6 dias, qualquer que seja a prioridade;
+> - Semana: marcas com legenda (ponto = planejada, bandeira = prazo, anel = ideal até, barra = agenda); **Prazos**
+>   agrupados por dia, com "Depois desta semana" (14 dias depois do fim dela); **Demoradas**: estimativa de 2 h ou
+>   mais e sem dia (90 min → não; 120 min → sim); "Separar tarefas" põe na semana o que não tem plano;
+> - objetivos (itens abaixo do ritmo, até 3) e agenda só na demonstração, até existirem na API. Eles não entram no
+>   placar.
+>
+> As questões 1 e 2 seguiram com A e "depois dos compromissos" (no computador, ao lado); as outras versões saíram
+> do código. As questões 4 e 5 seguem no padrão da proposta. Em aberto na demonstração: seletor (S1 × S2 × S3),
+> nomes (N1 × N2), objetivos no dia (E1 × E2), fora do plano (P1 × P2) e seção vazia (V1 × V2).
+
 1. **Hierarquia do Hoje**: A (ícone e peso) ou B (fundo discreto)?
 2. **Próximos prazos**: depois dos compromissos do dia ou no topo?
 3. **Etapa "Semana" no MVP** (ROADMAP): entra antes do MVP em uso ou logo depois?

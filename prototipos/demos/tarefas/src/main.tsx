@@ -8,7 +8,6 @@ import { GegProvider, Segmentado } from '@geg-labs/react';
 import { DEFAULT_PREFERENCES, type CategoryDto } from '@geg/schemas';
 import { GrupoAreas, type ServicoAreas } from '../../src/Areas';
 import { areaDe } from '../../src/dados/adaptar';
-import { definirCartoes, type Cartoes } from '../../src/tela/detalhe';
 import { configDe, principaisDe } from '../../src/dados/preferencias';
 import { App } from '../../src/tela/App';
 import { perfilCom } from '../../src/marca/cores';
@@ -174,31 +173,19 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
 
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => configDe(DEFAULT_PREFERENCES));
-  const [cartoes, setCartoes] = useState<Cartoes>('neutro');
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
   const perfil = useMemo(() => perfilCom(cfg.cor), [cfg.cor]);
-  definirCartoes(cartoes);
   return (
     <GegProvider perfil={perfil} tema={cfg.tema} className="pagina">
       <header className="topo">
         <p className="sobre">GEG Tracker · Tarefas · análise</p>
         <h1>Detalhe da tarefa e áreas</h1>
         <p>
-          Abra uma tarefa e troque o fundo dos cartões. Para as áreas, abra Configurações: no computador, pelo pé da
+          Abra uma tarefa para ver o detalhe. Para as áreas, abra Configurações: no computador, pelo pé da
           lateral; no celular, pela engrenagem de Tarefas.
         </p>
       </header>
       <div className="controles">
-        <Segmentado
-          rotulo="Cartões do detalhe"
-          valor={cartoes}
-          aoMudar={(x) => setCartoes(x as Cartoes)}
-          opcoes={[
-            { valor: 'neutro', rotulo: 'K1 · Cinza neutro' },
-            { valor: 'contorno', rotulo: 'K2 · Só contorno' },
-            { valor: 'leve', rotulo: 'K3 · Cor bem leve' },
-          ]}
-        />
         <Segmentado
           rotulo="Tema"
           valor={cfg.tema}

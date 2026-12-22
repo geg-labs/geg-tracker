@@ -306,6 +306,36 @@ await assentar(p);
 await p.getByRole('button', { name: 'Voltar' }).click();
 await p.waitForTimeout(400);
 await p.screenshot({ path: join(CAPTURAS, 'computador-claro.png') });
+
+passo('Início: abre em Hoje, detalhe pela linha, separar para a semana, volta em Hoje');
+const inicio = p.getByRole('button', { name: 'Início', exact: true });
+const doInicio = `Início ${Date.now()}`;
+await p.getByRole('tab', { name: 'Todas' }).click();
+await p.getByRole('button', { name: 'Nova tarefa' }).click();
+await p.getByPlaceholder('Nova tarefa').fill(doInicio);
+await p.keyboard.press('Enter');
+await p.keyboard.press('Escape');
+await assentar(p);
+await inicio.click();
+await p.getByRole('tab', { name: 'Semana', exact: true }).click();
+await p.getByRole('button', { name: 'Separar tarefas' }).click();
+await p.getByLabel('Buscar tarefa').fill(doInicio);
+await p.locator('.in-separar .in-ln', { hasText: doInicio }).click();
+await p.getByRole('button', { name: /^Pronto/ }).click();
+await assentar(p);
+assert.ok((await doServidor(p, doInicio)).plannedWeek, 'separada para a semana no servidor');
+await p.locator('.in-abrir', { hasText: doInicio }).click();
+await p.getByLabel(`Detalhe: ${doInicio}`).waitFor();
+await p.waitForTimeout(300);
+await p.screenshot({ path: join(CAPTURAS, 'computador-inicio.png') });
+await p.keyboard.press('Escape');
+await p.getByRole('button', { name: 'Tarefas', exact: true }).click();
+await inicio.click();
+assert.equal(
+  await p.getByRole('tab', { name: 'Hoje', exact: true }).getAttribute('aria-selected'),
+  'true',
+  'o Início volta em Hoje',
+);
 await ctx.storageState({ path: join(CAPTURAS, 'sessao.json') });
 await ctx.close();
 

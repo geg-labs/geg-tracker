@@ -174,6 +174,11 @@ export function IconeDeArea({
 /** Ícones que o conjunto do DS ainda não tem (proposta ao DS em DESIGN_FEEDBACK). Mesmo traço do `Icone`. */
 const EXTRAS = {
   /** Repetição de tarefa: duas setas em laço. Distinto de `refresh`, que é Hábitos. */
+  /** Prazo obrigatório nos calendários do Início. */
+  bandeira: 'M5 22V3M5 4h13l-3 4.5 3 4.5H5',
+  alvo: DE_AREA.alvo,
+  ideia: DE_AREA.ideia,
+  seta: 'M5 12h14M13 6l6 6-6 6',
   repetir: 'M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3',
 } as const;
 
