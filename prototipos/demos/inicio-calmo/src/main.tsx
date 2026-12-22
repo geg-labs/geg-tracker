@@ -4,6 +4,7 @@ import '@geg-labs/react/styles.css';
 import '../../src/tela/app.css';
 import './pagina.css';
 import './propostas.css';
+import './rodada3.css';
 import { GegProvider, Segmentado } from '@geg-labs/react';
 import { DEFAULT_PREFERENCES } from '@geg/schemas';
 import { configDe, principaisDe } from '../../src/dados/preferencias';
@@ -13,7 +14,7 @@ import type { Config } from '../../src/tela/configuracoes';
 import { OBJETIVOS_EXEMPLO } from '../../src/tela/mes/exemplo';
 import type { ConfigPrincipais } from '../../src/tela/visoes';
 import { AGENDA, HABITOS, montarCena, type Cena } from './dados';
-import { Ctx, type Proposta } from './dia';
+import { Ctx, type Densidade, type Proposta } from './dia';
 
 const PROPOSTAS: { k: Proposta; nome: string; ideia: string; ganha: string; custa: string; meses?: string; onde: [string, string][] }[] = [
   {
@@ -53,7 +54,7 @@ const PROPOSTAS: { k: Proposta; nome: string; ideia: string; ganha: string; cust
   },
 ];
 
-function Aparelho({ proposta, larg, cfg, cena, mudar }: { proposta: Proposta; larg: 'celular' | 'desktop'; cfg: Config; cena: Cena; mudar: (m: Partial<Config>) => void }) {
+function Aparelho({ proposta, larg, cfg, cena, mudar, densidade }: { densidade: Densidade; proposta: Proposta; larg: 'celular' | 'desktop'; cfg: Config; cena: Cena; mudar: (m: Partial<Config>) => void }) {
   const [inicial] = useState(() => montarCena(cena));
   const [tarefas, setTarefas] = useState(inicial.tarefas);
   const [principais, setPrincipais] = useState<ConfigPrincipais>(principaisDe(DEFAULT_PREFERENCES));
@@ -63,7 +64,7 @@ function Aparelho({ proposta, larg, cfg, cena, mudar }: { proposta: Proposta; la
     if (!n.delete(id)) n.add(id);
     return n;
   }), []);
-  const ctx = useMemo(() => ({ proposta, habitos: HABITOS, feitos, alternar, planos: inicial.planos }), [proposta, feitos, alternar, inicial]);
+  const ctx = useMemo(() => ({ proposta, habitos: HABITOS, feitos, alternar, planos: inicial.planos, cena, densidade, prefs: cfg.prefs as never }), [proposta, feitos, alternar, inicial, cena, densidade, cfg.prefs]);
   return (
     <Ctx.Provider value={ctx}>
       <App
@@ -122,15 +123,52 @@ const RODADA2: typeof PROPOSTAS = [
     onde: [['Começar', 'opcional: concluir qualquer tarefa também começa'], ['Próximos dias', 'sete números no rodapé, que recebem tarefas arrastadas'], ['O que ficou de fora', 'uma linha que volta para a escolha']],
   },
 ];
+const RODADA3: typeof PROPOSTAS = [
+  {
+    k: 'm', nome: 'M · Uma coluna',
+    ideia: 'A evolução mais direta da L. A semana sobe para o cabeçalho e vira a forma de consultar outros dias: tocar em sexta troca a lista por sexta. O tempo livre passa a ser outro jeito de acrescentar algo ao dia.',
+    ganha: 'Uma leitura só, de cima para baixo, e nada depois das feitas de hoje.', custa: 'Num dia cheio ainda rola, e ver outro dia esconde o de hoje.',
+    meses: 'É a mais previsível: tudo fica sempre no mesmo lugar.',
+    onde: [['Calendário', 'no cabeçalho; recebe tarefas arrastadas'], ['Hábitos', 'linhas com a mesma forma da tarefa: anel, nome, últimos dias e valor'], ['Tempo livre', 'ao lado de "Acrescentar tarefa"'], ['Replanejar', 'aberto de manhã, em uma linha depois que o dia anda']],
+  },
+  {
+    k: 'n', nome: 'N · Margem viva',
+    ideia: 'A lista de hoje à esquerda. À direita, uma margem em que semana e hábitos usam as mesmas sete colunas: dias seguidos viram um fio contínuo, e o dia escolhido abre logo abaixo.',
+    ganha: 'Tarefas, hábitos e tempo se leem juntos, sem quadro nem cartão. O desktop fica bem usado.', custa: 'A margem é a parte mais densa da tela, e no celular ela vai para baixo.',
+    meses: 'O fio ganha sentido com o uso: é o único que mostra constância sem número.',
+    onde: [['Calendário', 'cabeçalho da margem'], ['Próximos dias', 'começa em amanhã; tocar em um dia troca'], ['Hábitos', 'fio da semana, com registro no anel de hoje'], ['Tempo livre', 'ao lado de "Acrescentar tarefa"']],
+  },
+  {
+    k: 'o', nome: 'O · Gaveta',
+    ideia: 'Planejar abre uma gaveta ao lado da lista: replanejar, próximos dias ou tempo livre, um por vez. Quando não falta decidir nada, ela fecha sozinha e a lista ocupa a largura toda.',
+    ganha: 'A passagem de planejar para fazer é visível, e a tela de execução é a mais limpa das cinco.', custa: 'Com a gaveta fechada, o futuro fica a um clique.',
+    meses: 'Quem planeja pouco quase não a vê. Quem planeja muito pode deixá-la aberta.',
+    onde: [['Calendário', 'na gaveta, como lista dos próximos cinco dias'], ['Hábitos', 'anéis no topo, com progresso em volta do ícone'], ['Tempo livre', 'na gaveta'], ['Replanejar', 'na gaveta, aberto de manhã']],
+  },
+  {
+    k: 'p', nome: 'P · Em andamento',
+    ideia: 'O que você está fazendo sobe e ganha a cor principal. Sem nada em andamento, há uma sugestão que dá para dispensar. À esquerda, a frase vira uma lista fixa de filtros.',
+    ganha: 'Iniciar uma tarefa passa a ter efeito na tela, em qualquer ordem.', custa: 'Só compensa para quem marca "Fazendo". A frase perde a forma de frase.',
+    meses: 'Os filtros ficam no mesmo lugar, e a mão decora. A sugestão pode cansar se errar muito.',
+    onde: [['Calendário', 'setas ao lado da data, um dia por vez'], ['Hábitos', 'níveis que enchem; dá para arrastar até o valor'], ['Tempo livre', 'ao lado de "Acrescentar tarefa"'], ['Resumo', 'filtros com contagem']],
+  },
+  {
+    k: 'q', nome: 'Q · Dias lado a lado',
+    ideia: 'O tempo corre da esquerda para a direita: o que ficou para trás, hoje, os próximos dias. Replanejar é arrastar para o lado. Sem pendência, a primeira coluna some e hoje cresce.',
+    ganha: 'A melhor para distribuir a carga, porque origem e destino estão na mesma tela.', custa: 'É a mais cheia. No celular vira abas e perde a vantagem.',
+    meses: 'Boa para quem reorganiza todo dia; excessiva para quem só executa.',
+    onde: [['Calendário', 'a própria direção da tela'], ['Hábitos', 'sete dias em colunas, com a de hoje maior'], ['Tempo livre', 'ao lado de "Acrescentar tarefa"'], ['Replanejar', 'coluna da esquerda, só quando existe']],
+  },
+];
 const MOMENTOS: [Cena, string][] = [['cheio', 'Abrindo o dia'], ['combinado', 'Dia combinado'], ['meio', 'No meio do dia'], ['atrasos', 'Muitos atrasos'], ['feito', 'Tudo feito'], ['leve', 'Dia leve'], ['nada', 'Sem nada']];
-const FAMILIAS: [string, Proposta[]][] = [['Juntas', ['k', 'l']], ['Frase', ['f', 'g']], ['Combinado', ['h', 'i']], ['Dias', ['j']], ['Rodada 1', ['a', 'b', 'c', 'd', 'e', 'atual']]];
+const FAMILIAS: [string, Proposta[]][] = [['Rodada 3, a partir da L', ['m', 'n', 'o', 'p', 'q']], ['Juntas', ['k', 'l']], ['Frase', ['f', 'g']], ['Combinado', ['h', 'i']], ['Dias', ['j']], ['Rodada 1', ['a', 'b', 'c', 'd', 'e', 'atual']]];
 /** Contados por passeio2.cjs, no dia cheio. */
 const TOQUES: Partial<Record<Proposta, number>> = { f: 9, g: 10, h: 7, i: 8, j: 9, k: 8, l: 8 };
-const TODAS = [...RODADA2, ...PROPOSTAS];
+const TODAS = [...RODADA3, ...RODADA2, ...PROPOSTAS];
 
 const CRITICA: [string, string][] = [
   ['Tudo tem o mesmo volume', 'Num dia cheio, a tela no computador mostra perto de 50 controles, 50 ícones e 16 cores de uma vez, antes de rolar. A tarefa de agora e uma sugestão qualquer têm quase o mesmo peso.'],
-  ['A linha responde perguntas que ninguém fez', 'Status, área, repetição, motivo, etiqueta de prioridade, barra e contagem de objetivo cabem numa linha só. Para decidir, bastam o título e um motivo. A prioridade já aparece na ordem.'],
+  ['A linha mostra tudo com a mesma força', 'Status, área, repetição, motivo, prioridade, barra e contagem de objetivo disputam a mesma linha. A informação é útil; falta ordem entre ela e lugar para as ações, que podem esperar o ponteiro ou o toque.'],
   ['O mesmo dado aparece duas ou três vezes', 'O atraso está no título da seção, no texto vermelho e na ordem. O prazo está na lista, nos próximos dias e nas marcas do calendário.'],
   ['Duas colunas iguais dividem a atenção', 'Hoje e o que não é hoje ocupam larguras parecidas. O segundo grupo deveria recuar para a margem, ou esperar ser chamado.'],
   ['O calendário semanal pede legenda', 'Quatro tipos de marca por dia são um gráfico, não uma orientação. Uma pergunta basta aqui: em que dia algo vence?'],
@@ -141,18 +179,20 @@ const CRITICA: [string, string][] = [
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => configDe(DEFAULT_PREFERENCES));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
-  const [k, setK] = useState<Proposta>('k');
+  const [k, setK] = useState<Proposta>('n');
+  const [dens, setDens] = useState<Densidade>('normal');
+  const r3 = RODADA3.some((q) => q.k === k);
   const [vista, setVista] = useState(() => (window.innerWidth < 900 ? 'celular' : 'desktop'));
   const [cena, setCena] = useState<Cena>('cheio');
   const [vez, setVez] = useState(0);
   const perfil = useMemo(() => perfilCom(cfg.cor), [cfg.cor]);
   const x = TODAS.find((q) => q.k === k)!;
-  const lado = RODADA2.some((q) => q.k === k) ? RODADA2 : PROPOSTAS;
+  const lado = r3 ? RODADA3 : RODADA2.some((q) => q.k === k) ? RODADA2 : PROPOSTAS;
   return (
     <GegProvider perfil={perfil} tema={cfg.tema} className="pz">
       <header>
         <h1>Início mais calmo</h1>
-        <p>Doze jeitos de mostrar o mesmo dia, com os mesmos dados de exemplo. Escolha a proposta e o momento do dia, e use como usaria o app.</p>
+        <p>Dezessete jeitos de mostrar o mesmo dia, com os mesmos dados de exemplo. Escolha a proposta e o momento do dia, e use como usaria o app.</p>
       </header>
       <nav className="pz-props" aria-label="Propostas">
         {FAMILIAS.map(([f, ks]) => (
@@ -167,6 +207,7 @@ function Pagina() {
       <div className="pz-ctl">
         <Segmentado rotulo="Ver em" valor={vista} aoMudar={setVista} opcoes={[{ valor: 'desktop', rotulo: 'Computador' }, { valor: 'celular', rotulo: 'Celular' }, { valor: 'todas', rotulo: 'Lado a lado' }]} />
         <Segmentado rotulo="Tema" valor={cfg.tema} aoMudar={(v) => mudar({ tema: v as Config['tema'] })} opcoes={[{ valor: 'claro', rotulo: 'Claro' }, { valor: 'escuro', rotulo: 'Escuro' }]} />
+        {r3 && <Segmentado rotulo="Densidade" valor={dens} aoMudar={(v) => setDens(v as Densidade)} opcoes={[{ valor: 'compacta', rotulo: 'Compacta' }, { valor: 'normal', rotulo: 'Normal' }, { valor: 'detalhada', rotulo: 'Detalhada' }]} />}
         <button type="button" className="k-txt" onClick={() => setVez((n) => n + 1)}>Recomeçar</button>
       </div>
       <div className="pz-momentos" role="group" aria-label="Momento do dia">
@@ -177,7 +218,7 @@ function Pagina() {
           {lado.map((q) => (
             <figure key={q.k}>
               <figcaption>{q.nome}</figcaption>
-              <Aparelho key={`${cena}${vez}`} proposta={q.k} larg="celular" cfg={cfg} cena={cena} mudar={mudar} />
+              <Aparelho key={`${cena}${vez}`} proposta={q.k} larg="celular" cfg={cfg} cena={cena} mudar={mudar} densidade={dens} />
             </figure>
           ))}
         </div>
@@ -185,10 +226,10 @@ function Pagina() {
         <>
           <p className="pz-ideia">{x.ideia}</p>
           <div className="pz-palco" data-vista={vista}>
-            <Aparelho key={`${k}${cena}${vista}${vez}`} proposta={k} larg={vista as 'celular' | 'desktop'} cfg={cfg} cena={cena} mudar={mudar} />
+            <Aparelho key={`${k}${cena}${vista}${vez}`} proposta={k} larg={vista as 'celular' | 'desktop'} cfg={cfg} cena={cena} mudar={mudar} densidade={dens} />
           </div>
           <section className="pz-notas">
-            <div><h2>Ganha</h2><p>{x.ganha}</p><h2>Custa</h2><p>{x.custa}</p>{x.meses && <><h2>Depois de meses</h2><p>{x.meses}</p><h2>Um dia comum</h2><p>{TOQUES[x.k]} toques no celular: planejar, concluir três, adiar uma e marcar dois hábitos.</p></>}</div>
+            <div><h2>Ganha</h2><p>{x.ganha}</p><h2>Custa</h2><p>{x.custa}</p>{x.meses && <><h2>Depois de meses</h2><p>{x.meses}</p>{TOQUES[x.k] && <><h2>Um dia comum</h2><p>{TOQUES[x.k]} toques no celular: planejar, concluir três, adiar uma e marcar dois hábitos.</p></>}</>}</div>
             {x.onde.length > 0 && <div><h2>Onde foi parar</h2><dl>{x.onde.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div>}
           </section>
         </>

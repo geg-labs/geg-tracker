@@ -168,13 +168,14 @@ export function montarCena(c: Cena): Montada {
   if (c === 'leve') return { tarefas: LEVE, feitos: [], planos: {} };
   if (c === 'cheio') return { tarefas: CHEIO, feitos: ['h1'], planos: {} };
   if (c === 'atrasos') return { tarefas: [...CHEIO, ...ATRASADAS], feitos: [], planos: {} };
-  const tarefas = comDia(CHEIO, { 'Enviar nota fiscal de novembro': 0, 'Organizar fotos da viagem': 4, 'Responder e-mail do condomínio': 1 });
+  const tarefas = comDia(CHEIO, {
+    'Mandar proposta para o cliente': 0, 'Enviar nota fiscal de novembro': 0, 'Organizar fotos da viagem': 4, 'Responder e-mail do condomínio': 1 });
   const planos: Montada['planos'] = {};
   for (const t of expandir(tarefas)) if (t.vez && t.prazo != null && t.prazo < 0) planos[t.id] = { dia: 0 };
   const objs = itensDoDia(OBJETIVOS_EXEMPLO).map(({ i }) => i.id);
   objs.forEach((id, k) => (planos[id] = { dia: k === 0 ? 0 : 1 }));
   if (c === 'combinado') return { tarefas, feitos: ['h1'], planos };
-  if (c === 'meio') return { tarefas: concluidas(tarefas, (t) => t.id in planos || /vitamina|nota fiscal/.test(t.titulo)), feitos: ['h1', 'h2'], planos };
+  if (c === 'meio') return { tarefas: concluidas(tarefas.map((t) => (/^Revisar PR/.test(t.titulo) ? { ...t, status: 'doing' as const } : t)), (t) => t.id in planos || /vitamina|nota fiscal/.test(t.titulo)), feitos: ['h1', 'h2'], planos };
   const deHoje = new Set(achatar(expandir(tarefas)).filter(({ t }) => t.id in planos || t.prazo === 0 || (t.plano && 'dia' in t.plano && t.plano.dia === 0)).map(({ t }) => t.id));
   return { tarefas: concluidas(tarefas, (t) => deHoje.has(t.id)), feitos: ['h1', 'h2', 'h3', objs[0]!], planos };
 }

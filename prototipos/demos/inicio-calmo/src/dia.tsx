@@ -7,15 +7,21 @@ import { curto, diaDe, itensDoDia, progresso, type Evento, type ItemDoDia } from
 import { IcArea } from '../../src/tela/controles';
 import { pendente } from '../../src/tela/status';
 import { DIAS, HOJE, INICIO_SEMANA } from '../../src/tela/visoes';
-import type { Habito } from './dados';
+import type { Prefs } from '../../src/tela/App';
+import type { Cena, Habito } from './dados';
 
-export type Proposta = 'atual' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'l';
+export type Densidade = 'compacta' | 'normal' | 'detalhada';
+
+export type Proposta = 'atual' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'l' | 'm' | 'n' | 'o' | 'p' | 'q';
 export const Ctx = createContext<{
   proposta: Proposta;
   habitos: Habito[];
   feitos: Set<string>;
   alternar: (id: string) => void;
   planos: Record<string, Tarefa['plano']>;
+  cena: Cena;
+  densidade: Densidade;
+  prefs: Prefs;
 }>(null!);
 
 export interface Coisa {
@@ -27,6 +33,7 @@ export interface Coisa {
   fato?: string;
   tom?: 'venceu' | 'hoje' | 'obj';
   t?: Tarefa;
+  mae?: Tarefa;
   obj?: ItemDoDia;
 }
 const venceu = (d: number) => (d === -1 ? 'venceu ontem' : `venceu há ${-d} dias`);
@@ -40,6 +47,7 @@ export function coisa({ t, mae }: Item, fato?: string): Coisa {
     fato: fato ?? (p != null && p < 0 ? venceu(p) : p === 0 ? 'vence hoje' : undefined),
     tom: p != null && p < 0 ? 'venceu' : p === 0 ? 'hoje' : undefined,
     t,
+    mae,
   };
 }
 

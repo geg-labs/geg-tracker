@@ -8,6 +8,10 @@ import { defineConfig } from 'vite';
 const trocarInicio = {
   name: 'trocar-inicio',
   enforce: 'pre' as const,
+  // A linha real da tela Tarefas (`No`) não é exportada pelo app; aqui, só no build da demonstração, passa a ser.
+  transform(codigo: string, id: string) {
+    if (id.endsWith('/tela/App.tsx')) return { code: `${codigo}\nexport { No };\n`, map: null };
+  },
   resolveId(id: string, de?: string) {
     if (id === './inicio/inicio' && de?.endsWith('/tela/App.tsx')) return resolve(import.meta.dirname, 'src/inicio.tsx');
   },

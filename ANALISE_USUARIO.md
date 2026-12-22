@@ -444,3 +444,34 @@ Regras do protótipo, **a confirmar com o usuário** antes de ir para o domínio
 - O que vence hoje já está no dia; para sair, precisa ganhar outro dia.
 - "Agora não" não muda nenhuma data. Em H, o que fica abaixo da linha volta a perguntar no dia seguinte.
 - Item de objetivo com dia dado: hoje só existe na demonstração.
+
+### Rodada 3 (2026-12-22): evoluções da L
+
+O usuário escolheu a L como base. Não gostou de: tarefas sem área, prioridade e estado; ordem que parecia obrigatória;
+assumidas, com prazo e a replanejar numa lista só; hábitos como caixas de marcar; rodapé desorganizado; "pedem um dia".
+
+O que vale para as cinco:
+
+- **Tarefa**: é a linha da tela Tarefas, com os mesmos seletores de estado e prioridade, na versão compacta que o app já
+  tem. Densidades compacta, normal e detalhada (área por extenso, tempo e pílula de estado). As ações (concluir,
+  começar, planejar) aparecem ao apontar; no celular, em "⋯".
+- **Liberdade**: qualquer tarefa pode ser iniciada, concluída, adiada ou arrastada. A ordem é só visual.
+- **Três grupos**: "No plano de hoje" (plano para hoje), "Vence hoje, fora do plano" (prazo de hoje sem plano para
+  hoje) e "Para replanejar" (vencidas, deixadas para trás e objetivos sem ritmo), com um dia sugerido por tarefa.
+- **Frase**: resumo e filtro, em tamanho de texto comum e com números ("7 para replanejar").
+- **Cor principal**: hoje, o quanto do dia foi assumido e o que está em andamento.
+
+| | Estrutura | Hábitos | Calendário e próximos dias | Tempo livre |
+|---|---|---|---|---|
+| M · Uma coluna | tudo em sequência | linhas com anel e últimos dias | semana no cabeçalho | ao acrescentar tarefa |
+| N · Margem viva (recomendada) | lista e margem | fio da semana, nas colunas dos dias | margem | ao acrescentar tarefa |
+| O · Gaveta | lista e gaveta que fecha ao terminar de planejar | anéis no topo | gaveta | gaveta |
+| P · Em andamento | filtros à esquerda, "Fazendo agora" no topo | níveis que enchem | setas ao lado da data | ao acrescentar tarefa |
+| Q · Dias lado a lado | antes, hoje, depois | sete dias em colunas | a própria tela | ao acrescentar tarefa |
+
+Regras do protótipo, **a confirmar com o usuário** (somam-se às da rodada 2):
+
+- O que vence hoje **não** entra sozinho no plano (na rodada 2 entrava): fica num grupo próprio até ser incluído.
+- A ordem escolhida ao arrastar vale só para o dia; ainda não existe campo para ela.
+- Pular um item de objetivo o leva para amanhã.
+- Hábitos na demonstração: sim ou não, quantidade com meta diária, vezes por semana e escala. Todos podem ser pulados.
