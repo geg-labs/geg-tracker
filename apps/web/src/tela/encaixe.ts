@@ -23,6 +23,7 @@ function limites(el: HTMLElement): Caixa {
 
 export function encaixar(el: HTMLElement | null | undefined, margem = 8, primeira = true) {
   if (!el) return;
+  const rolagem = el.scrollTop;
   el.style.translate = '';
   el.style.maxHeight = '';
   el.classList.remove('vira');
@@ -61,6 +62,8 @@ export function encaixar(el: HTMLElement | null | undefined, margem = 8, primeir
   if (r.right > lim.right - margem) dx = lim.right - margem - r.right;
   if (r.left + dx < lim.left + margem) dx = lim.left + margem - r.left;
   if (dx) el.style.translate = `${Math.round(dx)}px 0`;
+  // medir solta a altura máxima por um instante, o que zera a rolagem
+  if (rolagem) el.scrollTop = rolagem;
   if (primeira) el.style.animation = anim;
 }
 
@@ -82,7 +85,9 @@ export function observarEncaixe(el: HTMLElement | null | undefined) {
   for (const c of el.children) ro.observe(c); // o conteúdo pode crescer sem mudar o tamanho já limitado do painel
   // rolar a página ou a lista muda o espaço disponível: reencaixa (uma vez por quadro)
   let pedido = 0;
-  const rolou = () => {
+  const rolou = (e: Event) => {
+    // Rolar o próprio painel não muda o espaço; reencaixar aqui soltaria a altura e voltaria a rolagem ao topo.
+    if (e.type === 'scroll' && e.target instanceof Node && el.contains(e.target)) return;
     cancelAnimationFrame(pedido);
     pedido = requestAnimationFrame(() => encaixar(el, 8, false));
   };

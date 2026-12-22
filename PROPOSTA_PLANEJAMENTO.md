@@ -274,9 +274,23 @@ Nenhuma dessas mudanças cria coluna de progresso. O placar do dia e da semana c
 > - objetivos (itens abaixo do ritmo, até 3) e agenda só na demonstração, até existirem na API. Eles não entram no
 >   placar.
 >
-> As questões 1 e 2 seguiram com A e "depois dos compromissos" (no computador, ao lado); as outras versões saíram
-> do código. As questões 4 e 5 seguem no padrão da proposta. Em aberto na demonstração: seletor (S1 × S2 × S3),
-> nomes (N1 × N2), objetivos no dia (E1 × E2), fora do plano (P1 × P2) e seção vazia (V1 × V2).
+> **Rodada 3 (2026-12-22)**, depois da resposta do usuário ("tacar tudo em listas" não serve; título com menu e
+> palavras com cobrinha descartados; nomes ruins; objetivos misturados, mas não só somados; mostrar o que foi cumprido):
+> - **O dia é um só**: vencidas, vencem hoje, planejadas e itens de objetivo na mesma lista, sem títulos de grupo. O
+>   motivo fica na linha ("Venceu há 2 dias", "Vence hoje"). Ordem: primeiro o que tem prazo vencido ou de hoje; depois
+>   planejadas e objetivos pela prioridade. Ex.: objetivo de prioridade 1 vem antes de uma planejada de prioridade 2; no
+>   empate, a tarefa vem antes;
+> - objetivos no dia: só itens abaixo do ritmo, no máximo 3; registrar leva o item para "Feito hoje";
+> - **Feito hoje**: tudo o que foi concluído no dia, planejado ou não. O placar conta só o planejado. Substitui o "+1";
+> - **Tenho um tempo livre**: filtra as sugestões pela estimativa (15 min, 30 min, 1 h, qualquer). Ex.: com 30 min, uma
+>   tarefa de 30 min aparece e uma de 45 min não; sem estimativa, só em "Qualquer" (ou se marcada como rápida). "Fazer
+>   hoje" planeja para hoje;
+> - **Nos próximos dias**: prazos de 1 a 7 dias, agrupados por dia. A agenda do dia fica ao lado da data;
+> - Semana: "Falta escolher o dia" junta o que foi separado e as demoradas (2 h ou mais);
+> - sem nada para hoje, uma frase: "Nada planejado para hoje." ou "Tudo feito por hoje.".
+>
+> Em aberto na demonstração: o dia (D1 lista única, no app × D2 uma de cada vez × D3 dois níveis) e a navegação (S1 abas
+> na altura das de Tarefas, no app × S2 os dias da semana são a navegação). As questões 4 e 5 seguem no padrão.
 
 1. **Hierarquia do Hoje**: A (ícone e peso) ou B (fundo discreto)?
 2. **Próximos prazos**: depois dos compromissos do dia ou no topo?

@@ -60,16 +60,20 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 | Página | Código | Escolhas abertas | Link |
 |---|---|---|---|
 | Tarefas (recorrência) | `apps/web/src/tela` | — (aprovada) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
-| Início (Hoje e Semana) | `tela/inicio/` (regras em `grupos.ts`) | rodada 2: seletor S1 abas (padrão) × S2 título × S3 cobrinha; nomes N1 × N2; objetivos E1 bloco × E2 misturados; P1 × P2; V1 × V2 | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
+| Início (Hoje e Semana) | `tela/inicio/` (regras em `grupos.ts`) | rodada 3: dia D1 lista única (no app) × D2 uma de cada vez × D3 dois níveis; S1 abas niveladas (no app) × S2 dias da semana | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
 | Mês (objetivos e ritmo) | `tela/mes/` (modelo e ritmo em `ritmo.ts`, sobre `pace`) | A lista × B cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | Navegação e cor (rodada 1 da análise) | `tela/app-shell.tsx` + `nav.css`, `marca/cores.ts`, `marca/logo.tsx` | decidido: destaque só pela cor, troca suave (cobrinha como preferência), logo segue a cor; cor e fundo como preferência de acessibilidade | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
 | Login (no ar, decidido) | `src/Login.tsx` + `login.css` + `marca/cobras.tsx` | — (decidido: G2, O1, F2, B1, V2, N2, L1) | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
 | Tarefas (rodada 3 da análise, no ar) | `tela/detalhe.tsx`, `tela/lote.tsx`, `Areas.tsx`, `tela/icones.tsx` | — (decidido: cartões K1, cinza neutro) | <https://claude.ai/artifact/R2Rky2ju4bDBG8CfRQjcXe> |
 
 Início e Mês estão no app real como **provisórios** (pedido do usuário, 2026-12-17): o Início com as tarefas
-reais (versões padrão da rodada 2, sem objetivos nem agenda); o Mês com dados de exemplo (`tela/mes/exemplo.ts`) e um aviso, até os objetivos
+reais (versões padrão da rodada 3, sem objetivos nem agenda); o Mês com dados de exemplo (`tela/mes/exemplo.ts`) e um aviso, até os objetivos
 chegarem à API (etapa 5). O login está decidido (rodadas 1–3, ROADMAP
 etapa 3) e no ar; o e2e usa os mesmos rótulos em todas as versões dos erros.
+
+**Como escolher com o usuário** (2026-12-22): ele gosta de escolher, mas cinco seletores de uma vez foi demais. Nomes e
+gosto: perguntar antes, em texto. Demonstração com 2 ou 3 versões só para o que precisa ser visto, com a recomendação
+marcada. Detalhes pequenos: decidir e avisar.
 
 **Decisões que esperam o usuário**:
 

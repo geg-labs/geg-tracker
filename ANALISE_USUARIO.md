@@ -376,3 +376,10 @@ Lista do usuário completa ("cabou", 2026-12-21).
 - e2e: login, tarefas e troca de cor que persiste.
 - Demo de navegação com as 4×4 combinações funcionando nos dois tamanhos e temas.
 - Site com a nova lateral e a cor configurável.
+
+## Respostas durante a rodada 4 (2026-12-22)
+
+- Início: título com menu e palavras com cobrinha descartados; abas só se na mesma altura das de Tarefas; nomes das
+  seções ruins; quer algo além de listas; objetivos misturados com critério; frase no dia vazio; mostrar o feito hoje.
+- Configurações: a grade de ícones da área não rolava (corrigido: vale para todo painel comprido); prévias também nas
+  gerais (feito); a volta entre gerais e tabela parecia uma nova camada (feito: o voltar diz para onde leva).

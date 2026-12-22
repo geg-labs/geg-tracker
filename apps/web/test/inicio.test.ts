@@ -48,12 +48,12 @@ describe('Hoje: grupos sem duplicação (PROPOSTA §3.1)', () => {
 
   it('placar: prazo hoje ∪ planejadas hoje, cada uma uma vez (a atrasada planejada hoje conta)', () => {
     // Contadas: Rocha, Resenha, PR, Reserva (feita) e a Atrasada planejada hoje.
-    expect(h.placar).toEqual({ feitas: 1, total: 5, extras: 0 });
+    expect(h.placar).toEqual({ feitas: 1, total: 5 });
   });
 
   it('concluída hoje fora das contadas vira extra', () => {
     const x = montarHoje([pr, T('Sugestão feita', { status: 'done', fechada: 0 })]);
-    expect(x.placar).toEqual({ feitas: 0, total: 1, extras: 1 });
+    expect(x.placar).toEqual({ feitas: 0, total: 1 });
   });
 });
 
@@ -61,11 +61,10 @@ describe('Hoje: questões em aberto como interruptores (PROPOSTA §8)', () => {
   const pr = T('Revisar PR', { plano: { dia: 0 } });
   const atrasada = T('Atrasada sem plano', { prazo: -3 });
   it('questão 4: a atrasada não planejada fica fora do placar por padrão e entra com atrasadasContam', () => {
-    expect(montarHoje([pr, atrasada]).placar).toEqual({ feitas: 0, total: 1, extras: 0 });
+    expect(montarHoje([pr, atrasada]).placar).toEqual({ feitas: 0, total: 1 });
     expect(montarHoje([pr, atrasada], { atrasadasContam: true }).placar).toEqual({
       feitas: 0,
       total: 2,
-      extras: 0,
     });
   });
   it('questão 5: foco da semana com peso 4 → 3×2 + 3 + 4 = 13', () => {

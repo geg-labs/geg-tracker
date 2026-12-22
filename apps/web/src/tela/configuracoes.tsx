@@ -2,7 +2,7 @@
 Rodada 2: as preferências ficam agrupadas por títulos (sem caixas em volta) e cada uma começa fechada, mostrando
 só o nome e o valor atual. Aberta, mostra a explicação e os cartões de opção com prévia (a própria linha da tabela
 quando dá; um esquema quando é posição na tela) e a marca "Padrão". */
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { Caixa, Icone } from '@geg-labs/react';
 import { COLUNAS, type Coluna, type LadoFolhas, type PosControles } from './controles';
 import type { FormaAdd } from './criar';
@@ -187,6 +187,37 @@ function EsqCel({
   );
 }
 
+/** Navegação em miniatura: parada (destaque da tela atual) ou trocando de tela em laço. */
+function EsqNav({ fundo, troca }: { fundo?: boolean; troca?: 'suave' | 'cobrinha' }) {
+  return (
+    <span className="esq-nv" data-fundo={fundo ? '' : undefined} data-troca={troca}>
+      {(['home', 'check', 'cal'] as const).map((i, k) => (
+        <span key={i} className="esq-nv-item">
+          <Icone nome={i} tamanho={13} />
+          {['Início', 'Tarefas', 'Mês'][k]}
+        </span>
+      ))}
+      {troca === 'cobrinha' && (
+        <svg viewBox="0 0 8 24" aria-hidden="true">
+          <path pathLength={1} d="M4 0Q8 3 4 6T4 12T4 18T4 24" />
+        </svg>
+      )}
+    </span>
+  );
+}
+/** Um painel que entra e sai (ligadas) ou só aparece e some (desligadas). */
+function EsqAnim({ ligada }: { ligada?: boolean }) {
+  return (
+    <span className="esq esq--pc">
+      <span className="esq-corpo">
+        <i className="esq-barra" />
+        <L n={4} />
+      </span>
+      <i className="esq-painel esq-painel--laco" data-ligada={ligada ? '' : undefined} />
+    </span>
+  );
+}
+
 /** Cor principal: amostras redondas (radiogroup), cada uma com o nome embaixo. */
 function Cores({ valor, aoMudar }: { valor: CorPrincipal; aoMudar: (c: CorPrincipal) => void }) {
   return (
@@ -200,12 +231,22 @@ function Cores({ valor, aoMudar }: { valor: CorPrincipal; aoMudar: (c: CorPrinci
           className="cfg-cor"
           onClick={() => aoMudar(c)}
         >
+          {/* miniatura do app na cor: item de navegação, texto e botão */}
           <span
             className="cfg-cor-amostra"
-            style={{ background: CORES[c].base }}
+            style={{ '--c': CORES[c].base } as CSSProperties}
             aria-hidden="true"
           >
-            {c === valor && <Icone nome="check" tamanho={16} />}
+            <span className="cfg-cor-nav">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="cfg-cor-corpo">
+              <i />
+              <i />
+              <b>{c === valor && <Icone nome="check" tamanho={12} />}</b>
+            </span>
           </span>
           <span className="cfg-cor-nome">
             {CORES[c].nome}
@@ -229,6 +270,7 @@ export function Configuracoes({
   sair,
   escopo,
   outra,
+  origem,
 }: {
   cfg: Config;
   mudar: (m: Partial<Config>) => void;
@@ -239,6 +281,7 @@ export function Configuracoes({
   /** Sair da conta, no fim da página. */ sair?: () => void;
   escopo?: 'geral' | 'tarefas';
   outra?: () => void;
+  /** Para onde o voltar leva (nome da tela ou da outra página). */ origem?: string;
 }) {
   const geral = escopo !== 'tarefas';
   const tabela = escopo !== 'geral';
@@ -279,16 +322,16 @@ export function Configuracoes({
       },
     ],
     anim: [
-      { v: 'origem', rotulo: 'Ligadas', padrao: true },
-      { v: 'nenhuma', rotulo: 'Desligadas' },
+      { v: 'origem', rotulo: 'Ligadas', padrao: true, previa: <EsqAnim ligada /> },
+      { v: 'nenhuma', rotulo: 'Desligadas', previa: <EsqAnim /> },
     ],
     nav: [
-      { v: 'suave', rotulo: 'Suave', padrao: true },
-      { v: 'cobrinha', rotulo: 'Cobrinha' },
+      { v: 'suave', rotulo: 'Suave', padrao: true, previa: <EsqNav troca="suave" /> },
+      { v: 'cobrinha', rotulo: 'Cobrinha', previa: <EsqNav troca="cobrinha" /> },
     ],
     navFundo: [
-      { v: 'cor', rotulo: 'Só a cor', padrao: true },
-      { v: 'fundo', rotulo: 'Cor e fundo' },
+      { v: 'cor', rotulo: 'Só a cor', padrao: true, previa: <EsqNav /> },
+      { v: 'fundo', rotulo: 'Cor e fundo', previa: <EsqNav fundo /> },
     ],
     prio: [
       { v: 'numero', rotulo: 'Número', padrao: true, previa: am('prio', 'prio', 'numero') },
@@ -422,10 +465,22 @@ export function Configuracoes({
   return (
     <div className="cfg" data-celular={celular ? '' : undefined}>
       <header className="cfg-cab">
-        <button type="button" className="cfg-voltar" onClick={voltar} aria-label="Voltar">
+        <button
+          type="button"
+          className="cfg-voltar"
+          onClick={voltar}
+          aria-label={origem ? `Voltar para ${origem}` : 'Voltar'}
+        >
           <Icone nome="chev" tamanho={18} />
+          {origem && <span>{origem}</span>}
         </button>
-        <h2>{escopo === 'tarefas' ? 'Configurações da tabela' : 'Configurações'}</h2>
+        <h2>
+          {escopo === 'tarefas'
+            ? 'Configurações da tabela'
+            : escopo === 'geral'
+              ? 'Configurações gerais'
+              : 'Configurações'}
+        </h2>
       </header>
       {outra && (
         <button type="button" className="cfg-outra" onClick={outra}>

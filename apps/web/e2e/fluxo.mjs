@@ -92,6 +92,22 @@ await nome.fill(AREA);
 await nome.press('Enter');
 await assentar(p);
 await p.getByRole('button', { name: `Ícone e cor de ${AREA}` }).click();
+{
+  // Numa janela baixa o painel rola, e rolar não o devolve ao topo.
+  const tam = p.viewportSize();
+  await p.setViewportSize({ width: tam.width, height: 520 });
+  const painel = p.locator('.painel:has(.ar-icones)');
+  await p.locator('.ar-icones').hover();
+  await p.mouse.wheel(0, 120);
+  await p.waitForTimeout(250);
+  const [topo, resta] = await painel.evaluate((e) => [
+    e.scrollTop,
+    e.scrollHeight - e.clientHeight,
+  ]);
+  assert.ok(resta > 20, 'o painel não cabe na janela baixa');
+  assert.ok(topo >= Math.min(resta, 100) - 1, `o painel de ícones rola (${topo} de ${resta})`);
+  await p.setViewportSize(tam);
+}
 await p.getByRole('radio', { name: 'Anil', exact: true }).click();
 await p.getByRole('radio', { name: 'Viagem', exact: true }).click();
 await p.keyboard.press('Escape');
@@ -267,6 +283,12 @@ await p
   .getByRole('radio', { name: /^Número/ })
   .click();
 await assentar(p);
+
+passo('configurações: gerais abertas pela tabela voltam para a tabela');
+await p.locator('.cfg-outra', { hasText: 'Configurações gerais' }).click();
+assert.equal(await p.locator('.cfg-outra').count(), 0, 'sem atalho para a página de onde se veio');
+await p.getByRole('button', { name: 'Voltar para Configurações da tabela' }).click();
+await p.getByRole('heading', { name: 'Configurações da tabela' }).waitFor();
 
 passo('cor principal salva na conta e tema claro (Configurações gerais)');
 const gerais = async () => {

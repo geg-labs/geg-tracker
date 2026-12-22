@@ -44,7 +44,9 @@ export interface Hoje {
   anteriores: Item[];
   /** Todas, da mais pontuada à menos; a tela mostra 3 por vez. */
   sugestoes: Sugestao[];
-  placar: { feitas: number; total: number; extras: number };
+  placar: { feitas: number; total: number };
+  /** Tudo o que foi concluído hoje, planejado ou não (sem as mães, que seguem as subtarefas). */
+  feitas: Item[];
 }
 
 const TITULOS: Record<IdGrupo, string> = {
@@ -62,7 +64,8 @@ const TITULOS: Record<IdGrupo, string> = {
  *
  * Placar (§3.2): contadas = prazo hoje ∪ planejadas hoje (cada uma uma vez; a atrasada planejada hoje conta).
  * Com `atrasadasContam` (questão 4), as atrasadas abertas não planejadas para hoje também contam.
- * feitas = contadas concluídas. extras = concluídas hoje fora das contadas. Hábitos entram na etapa 4.
+ * feitas = contadas concluídas. O que foi concluído hoje fora das contadas aparece em `feitas`, sem mudar o placar.
+ * Hábitos entram na etapa 4.
  */
 export interface RegrasHoje {
   /** Questão 4 (em aberto): a atrasada que não foi planejada para hoje também entra no placar? */
@@ -100,13 +103,9 @@ export function montarHoje(linhas: Tarefa[], regras: RegrasHoje = {}): Hoje {
     ({ t }) =>
       t.prazo === 0 || diaPlano(t) === 0 || (regras.atrasadasContam === true && atrasada(t)),
   );
-  const idsContadas = new Set(contadas.map(({ t }) => t.id));
   const placar = {
     feitas: contadas.filter(({ t }) => statusDe(t) === 'done').length,
     total: contadas.filter(({ t }) => statusDe(t) !== 'cancelled').length,
-    extras: itens.filter(
-      ({ t }) => statusDe(t) === 'done' && t.fechada === 0 && !idsContadas.has(t.id),
-    ).length,
   };
 
   const candidatas = itens.filter(({ t }) => {
@@ -122,7 +121,10 @@ export function montarHoje(linhas: Tarefa[], regras: RegrasHoje = {}): Hoje {
   const sugestoes = candidatas
     .map((i) => ({ ...i, ...pontuar(i.t, regras.pesoFoco) }))
     .sort((a, b) => b.pontos - a.pontos || (b.t.criada ?? 0) - (a.t.criada ?? 0));
-  return { grupos, anteriores, sugestoes, placar };
+  const feitas = itens.filter(
+    ({ t }) => statusDe(t) === 'done' && t.fechada === 0 && !t.filhos?.length,
+  );
+  return { grupos, anteriores, sugestoes, placar, feitas };
 }
 
 /** Dentro do grupo: abertas antes das fechadas; depois prioridade (0 = máxima, vazia por último) e data. */

@@ -56,6 +56,12 @@ function Rastro({ de, para, m }: { de: Ret; para: Ret; m: Medida }) {
   );
 }
 
+type PaginaConfig = 'geral' | 'tarefas';
+export const TITULO_CONFIG: Record<PaginaConfig, string> = {
+  geral: 'Configurações gerais',
+  tarefas: 'Configurações da tabela',
+};
+
 export type Destino = 'inicio' | 'tarefas' | 'mes' | 'habitos' | 'revisao';
 const DESTINOS: DestinoNav[] = [
   { valor: 'inicio', rotulo: 'Início', icone: 'home' },
@@ -84,7 +90,13 @@ export function Aparelho({
 }: {
   larg: 'celular' | 'desktop';
   tarefas: (abrirConfig: () => void) => ReactNode;
-  configuracoes: (voltar: () => void, escopo: 'geral' | 'tarefas', outra: () => void) => ReactNode;
+  /** `outra` só vem quando a outra página não é a de onde se veio (aí quem leva a ela é o voltar). */
+  configuracoes: (
+    voltar: () => void,
+    escopo: PaginaConfig,
+    outra: (() => void) | undefined,
+    origem: string,
+  ) => ReactNode;
   /** Início (Hoje e Semana); sem ele, o destino mostra "em breve". */
   inicio?: (irTarefas: () => void) => ReactNode;
   /** Mês (protótipo); sem ele, "em breve". */
@@ -94,10 +106,12 @@ export function Aparelho({
   destaque?: DestaqueNav;
 }) {
   const [destino, setDestino] = useState<Destino>(destinoInicial);
-  const [config, setConfig] = useState<'geral' | 'tarefas' | null>(null);
+  // Caminho das configurações abertas: voltar desfaz um passo de cada vez.
+  const [caminho, setCaminho] = useState<PaginaConfig[]>([]);
+  const config = caminho.at(-1) ?? null;
   const ir = (d: string) => {
     setDestino(d as Destino);
-    setConfig(null);
+    setCaminho([]);
   };
 
   // Indicador do destino ativo: mede o item na navegação visível (lateral ou barra de baixo).
@@ -160,12 +174,17 @@ export function Aparelho({
 
   const conteudo = config ? (
     configuracoes(
-      () => setConfig(null),
+      () => setCaminho((c) => c.slice(0, -1)),
       config,
-      () => setConfig(config === 'geral' ? 'tarefas' : 'geral'),
+      caminho.length > 1
+        ? undefined
+        : () => setCaminho((c) => [...c, config === 'geral' ? 'tarefas' : 'geral']),
+      caminho.length > 1
+        ? TITULO_CONFIG[caminho.at(-2)!]
+        : DESTINOS.find((d) => d.valor === destino)!.rotulo,
     )
   ) : destino === 'tarefas' ? (
-    tarefas(() => setConfig('tarefas'))
+    tarefas(() => setCaminho(['tarefas']))
   ) : destino === 'inicio' && inicio ? (
     inicio(() => ir('tarefas'))
   ) : destino === 'mes' && mes ? (
@@ -201,7 +220,7 @@ export function Aparelho({
             type="button"
             className="nav-config"
             aria-pressed={config === 'geral'}
-            onClick={() => setConfig(config === 'geral' ? null : 'geral')}
+            onClick={() => setCaminho(config === 'geral' ? [] : ['geral'])}
           >
             <IconeEngrenagem tamanho={20} />
             <span>Configurações</span>

@@ -1348,7 +1348,7 @@ export function App({
               )
             : undefined
         }
-        configuracoes={(voltar, escopo, outra) => (
+        configuracoes={(voltar, escopo, outra, origem) => (
           <Configuracoes
             cfg={cfg}
             mudar={mudar}
@@ -1359,6 +1359,7 @@ export function App({
             sair={sair}
             escopo={escopo}
             outra={outra}
+            origem={origem}
           />
         )}
         tarefas={(abrirConfig) => (

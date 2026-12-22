@@ -11,7 +11,7 @@ marcada como "em aberto".
 | Pasta | Conteúdo | Página |
 |---|---|---|
 | `recorrencia/` | Tela Tarefas com séries que repetem e o editor Repetir (aprovado na rodada 4) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
-| `inicio/` | Início (Hoje e Semana), rodada 2: seletor, nomes, objetivos no dia, fora do plano, seção vazia; dia cheio e dia sem nada | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
+| `inicio/` | Início (Hoje e Semana), rodada 3: o dia (lista única, uma de cada vez, dois níveis) e a navegação (abas ou dias da semana); dia cheio e dia sem nada | <https://claude.ai/artifact/HLrFF6YXSXTub45cqifQF8> |
 | `mes/` | Mês (objetivos, ritmo, fechamento pendente, rascunho do próximo mês), rodada 1 com A · lista × B · cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | `navegacao/` | Navegação (rodada 2): destaque só pela cor × fundo neutro leve, troca suave × cobrinha (preferência), cor principal e logo tingida; Configurações gerais | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
 | `login/` | Login decidido (rodada 5): logo em bloco, olho, frase, cobrinha do botão, entrada de 0,8 s | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |

@@ -92,17 +92,17 @@ const TAREFAS: Tarefa[] = [
   T('Comprar presente do amigo secreto', 'pessoas', 2, { prazo: 5, plano: { semana: 0 } }),
   T('Organizar fotos da viagem', 'casa', 4, { plano: { dia: -1 } }),
   T('Responder e-mail do condomínio', 'casa', 3, { plano: { dia: -2 } }),
-  T('Agendar check-up anual', 'saude', 3, { plano: { semana: 0 }, criada: 20 }),
+  T('Agendar check-up anual', 'saude', 3, { plano: { semana: 0 }, criada: 20, tempo: { n: 10, un: 'min' } }),
   T('Atualizar portfólio', 'carreira', 1, { plano: { semana: 0 }, criada: 45 }),
   T('Ler capítulo 4 de Clean Architecture', 'estudos', 3, { plano: { dia: 2 }, tempo: { n: 40, un: 'min' } }),
   T('Montar estante do escritório', 'casa', 2, { plano: { dia: 3 } }),
   T('Treino de corrida longa', 'saude', 2, { plano: { dia: -3 }, status: 'done', fechada: 3 }),
-  T('Pesquisar curso de inglês', 'estudos', 2, { criada: 30, alvo: 2 }),
+  T('Pesquisar curso de inglês', 'estudos', 2, { criada: 30, alvo: 2, tempo: { n: 30, un: 'min' } }),
   T('Gravar o curso em vídeo', 'carreira', 2, { criada: 12, tempo: { n: 6, un: 'h' } }),
   T('Digitalizar os documentos', 'financas', 3, { criada: 25, tempo: { n: 2, un: 'h' } }),
   T('Renovar o passaporte', 'pessoas', 1, { prazo: 9 }),
   T('Pagar a segunda parcela do curso', 'estudos', 2, { prazo: 14 }),
-  T('Limpar armazenamento do computador', 'casa', 4, { criada: 60 }),
+  T('Limpar armazenamento do computador', 'casa', 4, { criada: 60, tempo: { n: 45, un: 'min' } }),
   T('Trocar lâmpada da varanda', 'casa', 3, { criada: 10, rapida: true }),
   T('Atualizar currículo', 'carreira', 1, { status: 'done', fechada: 1 }),
 ];
@@ -138,11 +138,8 @@ function Aparelho({ larg, cfg, vazio, mudar }: { larg: 'celular' | 'desktop'; cf
 }
 
 const EIXOS: { k: keyof VarianteInicio; rotulo: string; opcoes: [string, string][] }[] = [
-  { k: 'seletor', rotulo: 'Hoje / Semana', opcoes: [['abas', 'S1 · Abas'], ['titulo', 'S2 · Título com menu'], ['cobrinha', 'S3 · Palavras e cobrinha']] },
-  { k: 'nomes', rotulo: 'Nomes das seções', opcoes: [['N1', 'N1 · Vence em breve, Sugestões'], ['N2', 'N2 · Prazos chegando, Pode adiantar']] },
-  { k: 'objetivos', rotulo: 'Objetivos no dia', opcoes: [['bloco', 'E1 · Bloco próprio'], ['misturado', 'E2 · Na lista do dia']] },
-  { k: 'extra', rotulo: 'Feitas fora do plano', opcoes: [['rotulo', 'P2 · Com rótulo'], ['sem', 'P1 · Não mostrar']] },
-  { k: 'vazio', rotulo: 'Seção sem tarefas', opcoes: [['some', 'V1 · Some'], ['vazio', 'V2 · Mostra "Vazio"']] },
+  { k: 'dia', rotulo: 'O dia', opcoes: [['lista', 'D1 · Lista única'], ['agora', 'D2 · Uma de cada vez'], ['niveis', 'D3 · Dois níveis']] },
+  { k: 'seletor', rotulo: 'Hoje e semana', opcoes: [['abas', 'S1 · Abas niveladas'], ['faixa', 'S2 · Dias da semana']] },
 ];
 
 function Pagina() {
@@ -155,11 +152,11 @@ function Pagina() {
   return (
     <GegProvider perfil={perfil} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · Início · rodada 2</p>
+        <p className="sobre">GEG Tracker · Início · rodada 3</p>
         <h1>Início: Hoje e Semana</h1>
         <p>
-          Hoje é quarta, 16 de dezembro, nesta amostra. Toque no nome de uma tarefa para abrir o detalhe, conclua
-          algumas e passe para Semana. Objetivos e agenda são exemplos: ainda não aparecem no app.
+          Hoje é quarta, 16 de dezembro, nesta amostra. Conclua tarefas para ver o "Feito hoje", filtre o tempo livre e
+          troque de dia. Objetivos e agenda são exemplos: ainda não aparecem no app.
         </p>
       </header>
       <div className="controles">
