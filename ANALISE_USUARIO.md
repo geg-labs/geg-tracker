@@ -413,3 +413,34 @@ Regras que a escolha pode exigir (hoje só na demonstração, a decidir com o us
 - Tarefa vencida ou que vence hoje e foi levada para outro dia sai de hoje. No app ela continuaria aparecendo.
 - Mudar o dia de uma vez só de uma tarefa que repete.
 - E: guardar o combinado do dia (o que foi escolhido, e se vira parte da Revisão).
+
+### Rodada 2 (2026-12-22): frase, combinado e dias
+
+O usuário escolheu amadurecer C (frase), E (combinado) e D (dias), e pediu combinações, estados do dia e avaliação de
+uso por meses. Receios dele: frase virar atrito; combinado virar ritual obrigatório ou camada redundante; juntar tudo e
+recriar a sobrecarga. As propostas da rodada 1 continuam na mesma demonstração.
+
+Ideia que sustenta a rodada: **o combinado não é uma entidade nova**. Estar no dia = plano para hoje ou prazo de hoje.
+Vencidas, deixadas para trás e itens de objetivo abaixo do ritmo fazem uma pergunta só: em que dia isso entra?
+
+| | O que é | Toques num dia comum (celular) |
+|---|---|---|
+| F · Frase e lista | frase como título, lista sempre inteira | 9 |
+| G · Frase em linhas | linhas fixas com número e prévia; lembra o que ficou aberto | 10 |
+| H · Até aqui | uma lista e uma linha que se arrasta: acima é hoje | 7 |
+| I · Só o que falta decidir | sugestão agrupada por dia, aceita de uma vez | 8 |
+| J · Dias em uma linha | um dia aberto por vez, os outros em uma linha | 9 |
+| K · Dias e combinado (recomendada) | J + I dentro do "antes" + frase como título de hoje; no fim, amanhã abre | 8 |
+| L · Três momentos | manhã com H, dia em letra grande, fecho | 8 |
+
+Dia comum = planejar, concluir três, adiar uma, marcar dois hábitos, no dia cheio (contado por `passeio2.cjs`).
+
+Regras do protótipo, **a confirmar com o usuário** antes de ir para o domínio (somam-se às da rodada 1):
+
+- Sugestão: hoje enquanto a soma couber no costume (4 h de exemplo, 30 min de folga); depois, o primeiro dos próximos
+  dias com até 2 h. Vencidas primeiro, depois as deixadas para trás, depois objetivos; por prioridade.
+- Sem estimativa conta 15 min; rápida, 5 min. Ex.: 30 + 35 + 15 (sem estimativa) = 80 min, mostrado como "1 h 30".
+- O costume viria do que foi concluído nas últimas semanas.
+- O que vence hoje já está no dia; para sair, precisa ganhar outro dia.
+- "Agora não" não muda nenhuma data. Em H, o que fica abaixo da linha volta a perguntar no dia seguinte.
+- Item de objetivo com dia dado: hoje só existe na demonstração.

@@ -3,9 +3,12 @@ body { margin: 0; }
 .pz { min-height: 100vh; box-sizing: border-box; padding: 32px max(16px, calc((100vw - 1240px) / 2)) 64px; background: var(--geg-fundo); color: var(--geg-texto); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; line-height: 1.5; overflow-x: clip; }
 .pz > header h1 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
 .pz > header p { margin: 8px 0 0; max-width: 64ch; color: var(--geg-texto-2); }
-.pz-props { display: flex; gap: 4px 22px; margin: 24px 0 14px; overflow-x: auto; border-bottom: 1px solid var(--geg-contorno); scrollbar-width: none; }
-.pz-props button { flex: none; min-height: 44px; padding: 0 0 2px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-weight: 600; color: var(--geg-texto-2); cursor: pointer; }
-.pz-props button[aria-pressed='true'] { color: var(--geg-texto); border-color: var(--geg-primaria); }
+.pz-props { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 24px 0 20px; }
+.pz-props > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; }
+.pz-props small { flex-basis: 100%; font-size: 13px; color: var(--geg-texto-2); }
+.pz-props button, .pz-momentos button { flex: none; min-height: 36px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-weight: 600; color: var(--geg-texto-2); cursor: pointer; }
+.pz :is(.pz-props, .pz-momentos) button[aria-pressed='true'] { color: var(--geg-texto); border-color: var(--geg-primaria); }
+.pz-momentos { display: flex; gap: 0 22px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; }
 .pz-ctl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; }
 .pz-ideia { max-width: 74ch; margin: 22px 0 16px; font-size: 17px; }
 .pz-palco { overflow-x: auto; padding-bottom: 8px; }

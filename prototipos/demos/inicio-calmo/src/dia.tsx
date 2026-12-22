@@ -9,12 +9,13 @@ import { pendente } from '../../src/tela/status';
 import { DIAS, HOJE, INICIO_SEMANA } from '../../src/tela/visoes';
 import type { Habito } from './dados';
 
-export type Proposta = 'atual' | 'a' | 'b' | 'c' | 'd' | 'e';
+export type Proposta = 'atual' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'l';
 export const Ctx = createContext<{
   proposta: Proposta;
   habitos: Habito[];
   feitos: Set<string>;
   alternar: (id: string) => void;
+  planos: Record<string, Tarefa['plano']>;
 }>(null!);
 
 export interface Coisa {
@@ -45,14 +46,14 @@ export function coisa({ t, mae }: Item, fato?: string): Coisa {
 export function useDia(props: PropsInicio, abrir: (id: string) => void) {
   const c = useContext(Ctx);
   // Mudar o dia de uma vez só de uma tarefa que repete ainda não existe no app: aqui fica guardado à parte.
-  const [vezes, setVezes] = useState<Record<string, Tarefa['plano']>>({});
+  const [vezes, setVezes] = useState(c.planos);
   const linhas = useMemo(
     () => props.linhas.map((t) => (t.id in vezes ? { ...t, plano: vezes[t.id] } : t)),
     [props.linhas, vezes],
   );
   const p = { ...props, linhas };
   const planejar = (x: Coisa, plano: Tarefa['plano']) =>
-    x.t?.vez ? setVezes((v) => ({ ...v, [x.id]: plano })) : p.acoes.mudar(x.id, { plano });
+    x.obj || x.t?.vez ? setVezes((v) => ({ ...v, [x.id]: plano })) : p.acoes.mudar(x.id, { plano });
   const [saindo, setSaindo] = useState<Set<string>>(() => new Set());
   const [ultima, setUltima] = useState<{ txt: string; desfazer: () => void } | null>(null);
   const relogio = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -139,6 +140,14 @@ export function useDia(props: PropsInicio, abrir: (id: string) => void) {
     reabrir,
     levar,
     planejar,
+    planos: vezes,
+    esquecer: (id: string) =>
+      setVezes((v) => {
+        const n = { ...v };
+        delete n[id];
+        return n;
+      }),
+    avisar,
     abrir: (x: Coisa) => x.t && abrir(x.id),
     ultima,
     desfazer: () => {

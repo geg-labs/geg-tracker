@@ -1,7 +1,10 @@
 /* Dados de exemplo, os mesmos em todas as propostas. */
 import { definirAreas, type Area, type Tarefa } from '../../src/tela/dados';
 import { definirHoje } from '../../src/tela/visoes';
-import type { Evento } from '../../src/tela/inicio/pecas';
+import { achatar } from '../../src/tela/inicio/grupos';
+import { itensDoDia, type Evento } from '../../src/tela/inicio/pecas';
+import { OBJETIVOS_EXEMPLO } from '../../src/tela/mes/exemplo';
+import { expandir } from '../../src/tela/repeticao';
 
 const HOJE = '2026-12-16';
 definirHoje(HOJE, 0);
@@ -61,9 +64,10 @@ export const CHEIO: Tarefa[] = [
   T('Sessão de fisioterapia', 'saude', 1, {
     repete: { mode: 'calendar', freq: 'week', interval: 1, weekdays: [3], dateRole: 'planned', start: '2026-12-09', until: null, count: 3 },
     registros: [feita('2026-12-09')],
+    tempo: { n: 1, un: 'h' },
   }),
   // Tarefas comuns: hoje é quarta, 16/12 (semana de 13 a 19).
-  T('Escolher fornecedor das flores', 'pessoas', 0, { prazo: 0, plano: { dia: 0 } }),
+  T('Escolher fornecedor das flores', 'pessoas', 0, { prazo: 0, plano: { dia: 0 }, tempo: { n: 30, un: 'min' } }),
   T('Mandar proposta para o cliente', 'carreira', 1, {
     prazo: 0,
     filhos: [
@@ -72,7 +76,7 @@ export const CHEIO: Tarefa[] = [
       T('Enviar por e-mail', 'carreira', null, { tempo: { n: 5, un: 'min' } }),
     ],
   }),
-  T('Revisar gastos fixos e cortar assinaturas', 'financas', 1, { prazo: -2, plano: { dia: 0 } }),
+  T('Revisar gastos fixos e cortar assinaturas', 'financas', 1, { prazo: -2, plano: { dia: 0 }, tempo: { n: 30, un: 'min' } }),
   T('Enviar nota fiscal de novembro', 'financas', 2, { prazo: -1 }),
   T('Revisar PR do módulo de pagamentos', 'carreira', 2, { plano: { dia: 0 }, tempo: { n: 40, un: 'min' } }),
   T('Reservar restaurante do aniversário', 'pessoas', 3, { plano: { dia: 0 }, status: 'done', fechada: 0 }),
@@ -125,3 +129,52 @@ export const HABITOS: Habito[] = [
   H('h3', 'Ler 20 páginas', '011110'),
   H('h4', 'Dormir antes das 23h', '000110'),
 ];
+
+/* ------------------------------------------------------------------ momentos do dia */
+export type Cena = 'cheio' | 'combinado' | 'meio' | 'atrasos' | 'feito' | 'leve' | 'nada';
+export interface Montada {
+  tarefas: Tarefa[];
+  /** Hábitos e itens de objetivo já marcados hoje. */
+  feitos: string[];
+  /** Dia dado a uma vez de série ou a um item de objetivo (o app ainda não guarda isso). */
+  planos: Record<string, Tarefa['plano']>;
+}
+const comDia = (ts: Tarefa[], dias: Record<string, number>) =>
+  ts.map((t) => (t.titulo in dias ? { ...t, plano: { dia: dias[t.titulo]! } } : t));
+/** Conclui hoje as linhas escolhidas (nas séries, registra a vez). */
+function concluidas(ts: Tarefa[], escolhe: (t: Tarefa) => boolean): Tarefa[] {
+  const ids = new Set(expandir(ts).filter((t) => t.status !== 'done' && escolhe(t)).map((t) => t.id));
+  return ts.map((t) => {
+    const vezes = [...ids].filter((id) => id.startsWith(`${t.id}@`)).map((id) => id.split('@')[1]!);
+    if (vezes.length) return { ...t, registros: [...(t.registros ?? []), ...vezes.map((d) => feita(d, HOJE))] };
+    if (!ids.has(t.id)) return t;
+    const fim = { status: 'done' as const, fechada: 0 };
+    return { ...t, ...fim, filhos: t.filhos?.map((f) => (f.status === 'done' ? f : { ...f, ...fim })) };
+  });
+}
+const ATRASADAS: Tarefa[] = [
+  T('Declarar o imposto do MEI', 'financas', 0, { prazo: -6, tempo: { n: 45, un: 'min' } }),
+  T('Devolver o livro da biblioteca', 'estudos', 3, { prazo: -5, rapida: true }),
+  T('Confirmar presença no casamento', 'pessoas', 1, { prazo: -4, rapida: true }),
+  T('Enviar o relatório de horas', 'carreira', 1, { prazo: -3, tempo: { n: 30, un: 'min' } }),
+  T('Marcar o dentista', 'saude', 2, { prazo: -3, rapida: true }),
+  T('Trocar o filtro de água', 'casa', 3, { plano: { dia: -4 } }),
+  T('Escrever o resumo do curso', 'estudos', 2, { plano: { dia: -4 }, tempo: { n: 1, un: 'h' } }),
+  T('Comprar ração', 'casa', 1, { plano: { dia: -3 } }),
+  T('Separar roupas para doar', 'casa', 4, { plano: { dia: -3 }, tempo: { n: 40, un: 'min' } }),
+];
+export function montarCena(c: Cena): Montada {
+  if (c === 'nada') return { tarefas: [], feitos: [], planos: {} };
+  if (c === 'leve') return { tarefas: LEVE, feitos: [], planos: {} };
+  if (c === 'cheio') return { tarefas: CHEIO, feitos: ['h1'], planos: {} };
+  if (c === 'atrasos') return { tarefas: [...CHEIO, ...ATRASADAS], feitos: [], planos: {} };
+  const tarefas = comDia(CHEIO, { 'Enviar nota fiscal de novembro': 0, 'Organizar fotos da viagem': 4, 'Responder e-mail do condomínio': 1 });
+  const planos: Montada['planos'] = {};
+  for (const t of expandir(tarefas)) if (t.vez && t.prazo != null && t.prazo < 0) planos[t.id] = { dia: 0 };
+  const objs = itensDoDia(OBJETIVOS_EXEMPLO).map(({ i }) => i.id);
+  objs.forEach((id, k) => (planos[id] = { dia: k === 0 ? 0 : 1 }));
+  if (c === 'combinado') return { tarefas, feitos: ['h1'], planos };
+  if (c === 'meio') return { tarefas: concluidas(tarefas, (t) => t.id in planos || /vitamina|nota fiscal/.test(t.titulo)), feitos: ['h1', 'h2'], planos };
+  const deHoje = new Set(achatar(expandir(tarefas)).filter(({ t }) => t.id in planos || t.prazo === 0 || (t.plano && 'dia' in t.plano && t.plano.dia === 0)).map(({ t }) => t.id));
+  return { tarefas: concluidas(tarefas, (t) => deHoje.has(t.id)), feitos: ['h1', 'h2', 'h3', objs[0]!], planos };
+}
