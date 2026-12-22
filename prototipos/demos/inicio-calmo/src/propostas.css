@@ -4,7 +4,8 @@
 .k h2, .k h3, .k p, .k ul, .k ol { margin: 0; padding: 0; list-style: none; }
 .k h2 { font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; }
 .k h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; font-weight: 600; color: var(--geg-texto-2); }
-.k button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; }
+/* `:where`: o reset não pode ganhar das classes do app (menus, calendário). */
+:where(.k button:not(.painel *, .folha *)) { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; }
 .k .geg-botao { padding: 0 22px; background: var(--geg-primaria); color: var(--geg-sobre-primaria); font-weight: 650; }
 .k .geg-botao:disabled, .k .geg-botao[aria-disabled='true'] { opacity: 0.45; }
 .k :focus-visible { outline: 2px solid var(--geg-foco); outline-offset: 2px; border-radius: 6px; }

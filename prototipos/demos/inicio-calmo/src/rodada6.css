@@ -1,0 +1,84 @@
+/* Linhas: só o que a tela Tarefas não tem (arrastar, botão no fim da linha). */
+.z-li { position: relative; transition: opacity 0.3s; }
+.z-li[data-saindo] { opacity: 0.45; }
+.z-li:last-child .no:only-child > .ln:only-child { border-bottom: 0; }
+.z-li[data-semdata] .ln-data { visibility: hidden; }
+.z-li[data-alvo]::before { content: ''; position: absolute; z-index: 1; inset: -1px 0 auto; height: 2px; border-radius: 2px; background: var(--geg-primaria); }
+.z-li[data-fim] > ul > .no > .ln { padding-right: 38px; }
+.z-fim { position: absolute; z-index: 1; top: 0; right: 2px; height: 36px; display: grid; place-items: center; }
+.z-lista[data-larg='celular'] .z-fim { height: 42px; }
+.v-rep .z-li .ln { min-height: 32px; border-bottom: 0; }
+.v-rep .z-li .ln :is(.ln-data, .ln-vez) { display: none; }
+
+/* a escolhida: topo fixo, meio rola, barra no mesmo lugar */
+.moldura--desktop .k:has(> .z) { padding: 0; overflow: hidden; }
+.moldura--desktop .z { position: relative; display: flex; flex-direction: column; height: 100%; }
+.k .z > * { max-width: none; margin-inline: 0; }
+.moldura--desktop .z-topo { padding: 22px 14px 0; }
+.z-topo h2 { padding-left: 2px; margin-bottom: 8px !important; }
+.moldura--desktop .z > main { flex: 1; min-height: 0; overflow: auto; padding: 16px 14px 92px; scrollbar-width: thin; }
+.z > main > .r-sec + .r-sec { margin-top: 24px; }
+.z > main > .r-sec { animation: none; }
+.moldura--desktop .k .z > .v-barra { position: absolute; bottom: 18px; left: 50%; translate: -50% 0; margin: 0; width: max-content; max-width: calc(100% - 28px); }
+
+.z-eventos { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.k .z-eventos > ul { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; animation: a-op 0.18s both; }
+.z-eventos li { display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 40px; }
+.z-eventos li > span:last-child { min-width: 0; display: grid; line-height: 1.3; }
+.z-eventos li b { font-weight: 650; }
+.z-eventos li > span:last-child b { display: flex; align-items: center; gap: 6px; }
+.z-eventos li > span:last-child svg { flex: none; color: var(--geg-texto-2); }
+.z-eventos li small { font-size: 12.5px; color: var(--geg-texto-2); }
+.z-eventos .u-folhinha { flex: none; }
+.z-setas { flex: none; display: flex; }
+.z-setas button:disabled { opacity: 0.3; }
+.z-setas button:first-child svg { rotate: 180deg; }
+
+.k[data-larg='celular']:has(> .z) { padding-bottom: 0; }
+.k[data-larg='celular'] .z { display: flex; flex-direction: column; min-height: 100%; }
+.k[data-larg='celular'] .z > main { flex: 1; padding: 14px 0 20px; }
+.k[data-larg='celular'] .z-topo { position: sticky; z-index: 6; top: 0; margin-inline: -10px; padding: 10px 10px 0; background: var(--geg-superficie); }
+.k[data-larg='celular'] .z-topo .geg-abas { gap: 16px; }
+.k[data-larg='celular'] .z > .v-barra { margin: 0 -2px; bottom: 8px; margin-bottom: 8px; }
+.k[data-larg='celular'] .z-eventos > ul { grid-template-columns: 1fr 1fr; gap: 10px; }
+.k[data-larg='celular'] .z-eventos { gap: 2px; }
+.k[data-larg='celular'] .z-eventos li { gap: 8px; }
+.k[data-larg='celular'] .z-eventos li b { font-size: 13px; line-height: 1.2; }
+.k[data-larg='celular'] .z-eventos li > span:last-child svg { display: none; }
+.k[data-larg='celular'] .z-setas { flex-direction: column; margin-right: -6px; }
+.k[data-larg='celular'] .z-setas button { width: 28px; height: 28px; min-width: 0; min-height: 0; }
+
+/* celular: abas que cabem e hábitos em sete lugares */
+.z-tit { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.z-tit h2 { margin: 0 !important; }
+.z-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.k[data-larg='celular'] .z-topo .geg-abas { gap: 0; justify-content: space-between; }
+.k[data-larg='celular'] .z-topo .geg-abas button { position: relative; min-height: 40px; }
+.z-ab { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 34px; }
+.z-ab-ic { position: relative; display: grid; }
+.z-ab-ic small { position: absolute; top: -6px; left: 12px; min-width: 15px; padding: 0 4px; border-radius: 9px; box-shadow: 0 0 0 2px var(--geg-superficie); background: var(--geg-primaria); color: var(--geg-sobre-primaria); font-size: 10px; line-height: 15px; font-weight: 700; text-align: center; }
+.z-ab[data-e='dois'] { flex-direction: column; gap: 3px; font-size: 11.5px; }
+.z-bt { display: flex; align-items: center; gap: 6px; flex: none; min-height: 36px; padding: 0 10px !important; border-radius: 10px; font-weight: 650; font-size: 13.5px !important; color: var(--geg-texto-2) !important; font-variant-numeric: tabular-nums; }
+.z-bt[aria-expanded='true'] { background: var(--geg-neutro-tonal) !important; color: var(--geg-texto) !important; }
+.z-bt > svg:last-child, .z-mais svg { transition: rotate 0.18s; }
+.z-bt[aria-expanded='true'] > svg:last-child { rotate: 180deg; }
+.z-aberta { margin-bottom: 18px; }
+.k .z-habs .hb-linhas { display: block; }
+.z-habs .hb-ln:last-child { border-bottom: 0; }
+.z-curto { display: flex; align-items: center; }
+.k .z-curto > ul { flex: 1; display: flex; justify-content: space-between; padding: 0 2px; }
+.z-curto .hb-an { padding: 0; }
+.z-mais { width: 40px; height: 40px; display: grid; place-items: center; margin: 0 -8px 0 6px; color: var(--geg-texto-2) !important; }
+.z-aberta .z-mais[aria-expanded='true'] svg, .z-doca .z-mais[aria-expanded='false'] svg { rotate: 180deg; }
+.z-linha { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; color: var(--geg-texto-2) !important; }
+.z-linha b { font-weight: 650; font-size: 13.5px; }
+.z-linha svg { transition: rotate 0.18s; }
+.z-linha[aria-expanded='true'] svg { rotate: 90deg; }
+.k .z > .z-doca { position: sticky; z-index: 5; bottom: 0; margin-inline: -10px; padding: 5px 14px; border-top: 1px solid var(--geg-contorno); background: var(--geg-superficie); }
+.z-doca .z-habs { padding: 4px 0; border-bottom: 1px solid var(--geg-contorno); margin-bottom: 4px; animation: a-op 0.18s both; }
+.pz-momentos > small { align-self: center; min-width: 52px; color: var(--geg-texto-2); font-size: 12.5px; }
+@media (prefers-reduced-motion: reduce) { .z *, .z-li { transition: none !important; animation: none !important; } }
+.rolagem:has(.z-doca) { padding-bottom: 0; }
+.k[data-larg='celular'] .z-tit:has(.z-bt) h2 { font-size: 21px; white-space: nowrap; }
+.k .v-rep > p { padding-left: 80px; }
+.k[data-larg='celular'] .v-rep > :last-child { margin-left: 80px; }

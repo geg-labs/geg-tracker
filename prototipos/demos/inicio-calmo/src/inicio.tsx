@@ -7,13 +7,14 @@ import { dataLonga, itensDoDia, type PropsAba } from '../../src/tela/inicio/peca
 import { Ctx, Desfazer, Txt, useDia, type Dia } from './dia';
 import { Combinado, EmPalavras, Enxuta, LinhaDosDias, Palco } from './propostas';
 
+import { Escolhida } from './rodada6';
 import { BlocosComPrevia, AbasNoTopo, DiasNoTopo, FaixaQueAbre, FraseQueAbre, LinhasQueAbrem } from './rodada5';
 import { ColunaEGaveta, ColunaEHabitosAoLado } from './rodada4';
 import { DiaEmAndamento, DiasLadoALado, Gaveta, MargemViva, UmaColuna } from './rodada3';
 import { AteAqui, DiasEmLinha, DiasECombinado, FraseELista, FraseEmLinhas, SoDecidir, TresMomentos } from './propostas2';
 
 export type { PropsInicio };
-const TELAS = { a: Enxuta, b: Palco, c: EmPalavras, d: LinhaDosDias, e: Combinado, f: FraseELista, g: FraseEmLinhas, h: AteAqui, i: SoDecidir, j: DiasEmLinha, k: DiasECombinado, l: TresMomentos, m: UmaColuna, n: MargemViva, o: Gaveta, p: DiaEmAndamento, q: DiasLadoALado, r: ColunaEGaveta, s: ColunaEHabitosAoLado, t: FaixaQueAbre, u: AbasNoTopo, v: FraseQueAbre, w: BlocosComPrevia, x: DiasNoTopo, y: LinhasQueAbrem };
+const TELAS = { a: Enxuta, b: Palco, c: EmPalavras, d: LinhaDosDias, e: Combinado, f: FraseELista, g: FraseEmLinhas, h: AteAqui, i: SoDecidir, j: DiasEmLinha, k: DiasECombinado, l: TresMomentos, m: UmaColuna, n: MargemViva, o: Gaveta, p: DiaEmAndamento, q: DiasLadoALado, r: ColunaEGaveta, s: ColunaEHabitosAoLado, t: FaixaQueAbre, u: AbasNoTopo, v: FraseQueAbre, w: BlocosComPrevia, x: DiasNoTopo, y: LinhasQueAbrem, z: Escolhida };
 
 /** A Semana de hoje no app, sem mudança: a exploração é da tela do dia. */
 function SemanaInteira({ d, abrir, voltar }: { d: Dia; abrir: (id: string) => void; voltar: () => void }) {
@@ -54,7 +55,7 @@ function Nova({ qual, ...p }: PropsInicio & { qual: keyof typeof TELAS }) {
   const raiz = useRef<HTMLDivElement>(null);
   const [ancora, setAncora] = useState<HTMLElement | null>(null);
   useEffect(() => setAncora(raiz.current?.closest<HTMLElement>('.moldura') ?? null), []);
-  const d = useDia(p, setAberta);
+  const d = { ...useDia(p, setAberta), aberta };
   const achada = aberta ? acharTarefa(p.linhas, aberta) : undefined;
   const fechar = () => setAberta(null);
   const Tela = TELAS[qual];

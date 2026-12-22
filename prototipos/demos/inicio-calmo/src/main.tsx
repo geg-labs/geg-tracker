@@ -7,6 +7,7 @@ import './propostas.css';
 import './rodada3.css';
 import './rodada4.css';
 import './rodada5.css';
+import './rodada6.css';
 import { GegProvider, Segmentado } from '@geg-labs/react';
 import { DEFAULT_PREFERENCES } from '@geg/schemas';
 import { configDe, principaisDe } from '../../src/dados/preferencias';
@@ -16,7 +17,7 @@ import type { Config } from '../../src/tela/configuracoes';
 import { OBJETIVOS_EXEMPLO } from '../../src/tela/mes/exemplo';
 import type { ConfigPrincipais } from '../../src/tela/visoes';
 import { AGENDA, HABITOS, montarCena, type Cena } from './dados';
-import { Ctx, type Densidade, type LugarHab, type Proposta } from './dia';
+import { Ctx, type Densidade, type LugarHab, type HabCel, type AbasCel, type Proposta } from './dia';
 
 const PROPOSTAS: { k: Proposta; nome: string; ideia: string; ganha: string; custa: string; meses?: string; onde: [string, string][] }[] = [
   {
@@ -56,7 +57,7 @@ const PROPOSTAS: { k: Proposta; nome: string; ideia: string; ganha: string; cust
   },
 ];
 
-function Aparelho({ proposta, larg, cfg, cena, mudar, densidade, lugarHab }: { densidade: Densidade; lugarHab: LugarHab; proposta: Proposta; larg: 'celular' | 'desktop'; cfg: Config; cena: Cena; mudar: (m: Partial<Config>) => void }) {
+function Aparelho({ proposta, larg, cfg, cena, mudar, densidade, lugarHab, habCel, abasCel }: { habCel: HabCel; abasCel: AbasCel; densidade: Densidade; lugarHab: LugarHab; proposta: Proposta; larg: 'celular' | 'desktop'; cfg: Config; cena: Cena; mudar: (m: Partial<Config>) => void }) {
   const [inicial] = useState(() => montarCena(cena));
   const [tarefas, setTarefas] = useState(inicial.tarefas);
   const [principais, setPrincipais] = useState<ConfigPrincipais>(principaisDe(DEFAULT_PREFERENCES));
@@ -66,7 +67,7 @@ function Aparelho({ proposta, larg, cfg, cena, mudar, densidade, lugarHab }: { d
     if (!n.delete(id)) n.add(id);
     return n;
   }), []);
-  const ctx = useMemo(() => ({ proposta, habitos: HABITOS, feitos, alternar, planos: inicial.planos, cena, densidade, lugarHab, prefs: cfg.prefs as never }), [proposta, feitos, alternar, inicial, cena, densidade, lugarHab, cfg.prefs]);
+  const ctx = useMemo(() => ({ proposta, habitos: HABITOS, feitos, alternar, planos: inicial.planos, cena, densidade, lugarHab, habCel, abasCel, prefs: cfg.prefs as never }), [proposta, feitos, alternar, inicial, cena, densidade, lugarHab, habCel, abasCel, cfg.prefs]);
   return (
     <Ctx.Provider value={ctx}>
       <App
@@ -192,12 +193,19 @@ const RODADA5: typeof PROPOSTAS = [
   { k: 'y', nome: 'Y · Linhas que abrem', ideia: 'Linhas fechadas acima do plano, com a setinha à esquerda e um resumo. Várias podem ficar abertas.',
     ganha: 'A mais simples, e cada um deixa aberto o que usa.', custa: 'Com várias abertas, a página fica longa.', onde: [['Hábitos', 'uma linha, com os círculos já à vista']] },
 ];
+const RODADA6: typeof PROPOSTAS = [
+  { k: 'z', nome: 'Z · A escolhida', ideia: 'As abas da U, com a barra de hábitos fixa embaixo. Título, abas e nada mais no topo. Abas, linhas, menu e calendário são os da tela Tarefas, sem ajuste.',
+    ganha: 'Início e Tarefas funcionam do mesmo jeito, e os hábitos estão sempre à mão, em qualquer aba.', custa: 'No computador, a barra ocupa um pedaço fixo da tela. No celular, compare os sete lugares nos botões acima.',
+    onde: [['Hábitos', 'no computador, na barra, no mesmo lugar em todas as abas; no celular, você escolhe entre sete'], ['Eventos', 'três por vez; as setas avançam e voltam'], ['Replanejar', 'aba com a contagem'], ['Mais ações da tarefa', 'botão direito, ou segurar no celular, como em Tarefas']] },
+];
 const LUGARES: [LugarHab, string][] = [['layout', 'Como na estrutura'], ['aneis', '1 · Círculos no topo'], ['pilulas', '2 · Pílulas que enchem'], ['lista', '3 · Junto das tarefas'], ['faltam', '4 · Só os que faltam'], ['barra', '5 · Barra embaixo'], ['titulo', '6 · Botão na data'], ['grade', '7 · Grade da semana']];
+const HAB_CEL: [HabCel, string][] = [['encaixada', '1 · Encaixados embaixo'], ['topo', '2 · No topo da lista'], ['linha', '3 · Recolhidos numa linha'], ['junto', '4 · Junto das tarefas'], ['data', '5 · Botão na data'], ['aba', '6 · Aba própria'], ['solta', '7 · Barra solta']];
+const ABAS_CEL: [AbasCel, string][] = [['curtas', 'A · Nomes curtos'], ['icone', 'B · Ícones, nome só na aberta'], ['dois', 'C · Ícone e nome']];
 const MOMENTOS: [Cena, string][] = [['cheio', 'Abrindo o dia'], ['combinado', 'Dia combinado'], ['meio', 'No meio do dia'], ['atrasos', 'Muitos atrasos'], ['feito', 'Tudo feito'], ['leve', 'Dia leve'], ['nada', 'Sem nada']];
-const FAMILIAS: [string, Proposta[]][] = [['Rodada 5, abre por cima', ['t', 'u', 'v', 'w', 'x', 'y']], ['Rodada 4, coluna e lateral', ['r', 's']], ['Rodada 3, a partir da L', ['m', 'n', 'o', 'p', 'q']], ['Juntas', ['k', 'l']], ['Frase', ['f', 'g']], ['Combinado', ['h', 'i']], ['Dias', ['j']], ['Rodada 1', ['a', 'b', 'c', 'd', 'e', 'atual']]];
+const FAMILIAS: [string, Proposta[]][] = [['Rodada 6', ['z']], ['Rodada 5, abre por cima', ['t', 'u', 'v', 'w', 'x', 'y']], ['Rodada 4, coluna e lateral', ['r', 's']], ['Rodada 3, a partir da L', ['m', 'n', 'o', 'p', 'q']], ['Juntas', ['k', 'l']], ['Frase', ['f', 'g']], ['Combinado', ['h', 'i']], ['Dias', ['j']], ['Rodada 1', ['a', 'b', 'c', 'd', 'e', 'atual']]];
 /** Contados por passeio2.cjs, no dia cheio. */
 const TOQUES: Partial<Record<Proposta, number>> = { f: 9, g: 10, h: 7, i: 8, j: 9, k: 8, l: 8 };
-const TODAS = [...RODADA5, ...RODADA4, ...RODADA3, ...RODADA2, ...PROPOSTAS];
+const TODAS = [...RODADA6, ...RODADA5, ...RODADA4, ...RODADA3, ...RODADA2, ...PROPOSTAS];
 
 const CRITICA: [string, string][] = [
   ['Tudo tem o mesmo volume', 'Num dia cheio, a tela no computador mostra perto de 50 controles, 50 ícones e 16 cores de uma vez, antes de rolar. A tarefa de agora e uma sugestão qualquer têm quase o mesmo peso.'],
@@ -212,21 +220,23 @@ const CRITICA: [string, string][] = [
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => configDe(DEFAULT_PREFERENCES));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
-  const [k, setK] = useState<Proposta>('t');
+  const [k, setK] = useState<Proposta>('z');
   const [dens, setDens] = useState<Densidade>('normal');
   const [lugar, setLugar] = useState<LugarHab>('layout');
-  const r5 = RODADA5.some((q) => q.k === k), r4 = r5 || RODADA4.some((q) => q.k === k), r3 = r4 || RODADA3.some((q) => q.k === k);
+  const [habCel, setHabCel] = useState<HabCel>('encaixada');
+  const [abasCel, setAbasCel] = useState<AbasCel>('curtas');
+  const r5 = RODADA5.some((q) => q.k === k), r6 = k === 'z', r4 = r5 || r6 || RODADA4.some((q) => q.k === k), r3 = r4 || RODADA3.some((q) => q.k === k);
   const [vista, setVista] = useState(() => (window.innerWidth < 900 ? 'celular' : 'desktop'));
   const [cena, setCena] = useState<Cena>('cheio');
   const [vez, setVez] = useState(0);
   const perfil = useMemo(() => perfilCom(cfg.cor), [cfg.cor]);
   const x = TODAS.find((q) => q.k === k)!;
-  const lado = r5 ? RODADA5 : r4 ? RODADA4 : r3 ? RODADA3 : RODADA2.some((q) => q.k === k) ? RODADA2 : PROPOSTAS;
+  const lado = r6 ? RODADA6 : r5 ? RODADA5 : r4 ? RODADA4 : r3 ? RODADA3 : RODADA2.some((q) => q.k === k) ? RODADA2 : PROPOSTAS;
   return (
     <GegProvider perfil={perfil} tema={cfg.tema} className="pz">
       <header>
         <h1>Início mais calmo</h1>
-        <p>Vinte e cinco jeitos de mostrar o mesmo dia, com os mesmos dados de exemplo. Escolha a proposta e o momento do dia, e use como usaria o app.</p>
+        <p>Vinte e seis jeitos de mostrar o mesmo dia, com os mesmos dados de exemplo. Escolha a proposta e o momento do dia, e use como usaria o app.</p>
       </header>
       <nav className="pz-props" aria-label="Propostas">
         {FAMILIAS.map(([f, ks]) => (
@@ -241,7 +251,7 @@ function Pagina() {
       <div className="pz-ctl">
         <Segmentado rotulo="Ver em" valor={vista} aoMudar={setVista} opcoes={[{ valor: 'desktop', rotulo: 'Computador' }, { valor: 'celular', rotulo: 'Celular' }, { valor: 'todas', rotulo: 'Lado a lado' }]} />
         <Segmentado rotulo="Tema" valor={cfg.tema} aoMudar={(v) => mudar({ tema: v as Config['tema'] })} opcoes={[{ valor: 'claro', rotulo: 'Claro' }, { valor: 'escuro', rotulo: 'Escuro' }]} />
-        {r3 && <Segmentado rotulo="Densidade" valor={dens} aoMudar={(v) => setDens(v as Densidade)} opcoes={[{ valor: 'compacta', rotulo: 'Compacta' }, { valor: 'normal', rotulo: 'Normal' }, { valor: 'detalhada', rotulo: 'Detalhada' }]} />}
+        {r3 && !r5 && !r6 && <Segmentado rotulo="Densidade" valor={dens} aoMudar={(v) => setDens(v as Densidade)} opcoes={[{ valor: 'compacta', rotulo: 'Compacta' }, { valor: 'normal', rotulo: 'Normal' }, { valor: 'detalhada', rotulo: 'Detalhada' }]} />}
         <button type="button" className="k-txt" onClick={() => setVez((n) => n + 1)}>Recomeçar</button>
       </div>
       {r5 && (
@@ -249,15 +259,27 @@ function Pagina() {
           {LUGARES.map(([v, t]) => <button key={v} type="button" aria-pressed={lugar === v} onClick={() => setLugar(v)}>{v === 'layout' ? `Hábitos: ${t.toLowerCase()}` : t}</button>)}
         </div>
       )}
+      {r6 && vista !== 'desktop' && (
+        <>
+          {vista === 'celular' && <div className="pz-momentos" role="group" aria-label="Hábitos no celular"><small>Hábitos</small>{HAB_CEL.map(([v, t]) => <button key={v} type="button" aria-pressed={habCel === v} onClick={() => setHabCel(v)}>{t}</button>)}</div>}
+          <div className="pz-momentos" role="group" aria-label="Abas no celular"><small>Abas</small>{ABAS_CEL.map(([v, t]) => <button key={v} type="button" aria-pressed={abasCel === v} onClick={() => setAbasCel(v)}>{t}</button>)}</div>
+        </>
+      )}
       <div className="pz-momentos" role="group" aria-label="Momento do dia">
         {MOMENTOS.map(([v, t]) => <button key={v} type="button" aria-pressed={cena === v} onClick={() => setCena(v)}>{t}</button>)}
       </div>
       {vista === 'todas' ? (
         <div className="pz-palco pz-todas">
-          {lado.map((q) => (
+          {r6 && HAB_CEL.map(([v, t]) => (
+            <figure key={v}>
+              <figcaption>{t}</figcaption>
+              <Aparelho key={`${cena}${vez}`} proposta="z" larg="celular" cfg={cfg} cena={cena} mudar={mudar} densidade={dens} lugarHab={lugar} habCel={v} abasCel={abasCel} />
+            </figure>
+          ))}
+          {!r6 && lado.map((q) => (
             <figure key={q.k}>
               <figcaption>{q.nome}</figcaption>
-              <Aparelho key={`${cena}${vez}`} proposta={q.k} larg="celular" cfg={cfg} cena={cena} mudar={mudar} densidade={dens} lugarHab={lugar} />
+              <Aparelho key={`${cena}${vez}`} proposta={q.k} larg="celular" cfg={cfg} cena={cena} mudar={mudar} densidade={dens} lugarHab={lugar} habCel={habCel} abasCel={abasCel} />
             </figure>
           ))}
         </div>
@@ -265,7 +287,7 @@ function Pagina() {
         <>
           <p className="pz-ideia">{x.ideia}</p>
           <div className="pz-palco" data-vista={vista}>
-            <Aparelho key={`${k}${cena}${vista}${vez}`} proposta={k} larg={vista as 'celular' | 'desktop'} cfg={cfg} cena={cena} mudar={mudar} densidade={dens} lugarHab={lugar} />
+            <Aparelho key={`${k}${cena}${vista}${vez}`} proposta={k} larg={vista as 'celular' | 'desktop'} cfg={cfg} cena={cena} mudar={mudar} densidade={dens} lugarHab={lugar} habCel={habCel} abasCel={abasCel} />
           </div>
           <section className="pz-notas">
             <div><h2>Ganha</h2><p>{x.ganha}</p><h2>Custa</h2><p>{x.custa}</p>{x.meses && <><h2>Depois de meses</h2><p>{x.meses}</p>{TOQUES[x.k] && <><h2>Um dia comum</h2><p>{TOQUES[x.k]} toques no celular: planejar, concluir três, adiar uma e marcar dois hábitos.</p></>}</>}</div>

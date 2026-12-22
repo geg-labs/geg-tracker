@@ -14,14 +14,15 @@ import { DIAS } from '../../src/tela/visoes';
 import { carga, duracao, Mai, nomeDia } from './combinado';
 import { coisa, Txt, type Coisa, type Dia, type LugarHab } from './dia';
 import { cumpre, Gat, HabLinhas, Item, Marca, pronto, Registro, resumoHabs, rotuloHab, fracaoHab, type PH } from './habitos3';
-import { Secao, Tarefas, useR3, type R3 } from './nucleo3';
+import { Linhas } from './linhas6';
+import { Secao, useR3, type R3 } from './nucleo3';
 import { Agenda, AnelAcao, HabFaixa, HabLista, origem, Progresso, Recolhe } from './rodada4';
 
 type P = { d: Dia; verSemana: () => void };
-type Aba = 'replanejar' | 'semana' | 'tempo' | 'habitos' | 'feitas';
+export type Aba = 'replanejar' | 'semana' | 'tempo' | 'habitos' | 'feitas';
 const NOME: Record<Aba, string> = { replanejar: 'Replanejar', semana: 'Semana', tempo: 'Tempo livre', habitos: 'Hábitos', feitas: 'Feitas hoje' };
 const TITULO: Record<Aba, string> = { replanejar: 'Escolha um novo dia', semana: 'Próximos sete dias', tempo: 'Tarefas que cabem no seu tempo', habitos: 'Hábitos de hoje', feitas: 'Feitas hoje' };
-const icone = (a: Aba, tamanho = 18): ReactNode =>
+export const icone = (a: Aba, tamanho = 18): ReactNode =>
   a === 'habitos' ? <Ic nome="repetir" tamanho={tamanho} /> : <Icone nome={({ replanejar: 'refresh', semana: 'cal', tempo: 'timer', feitas: 'check' } as const)[a]} tamanho={tamanho} />;
 const plural = (n: number, um: string, varios: string) => (n === 1 ? um : `${n} ${varios}`);
 
@@ -47,13 +48,13 @@ function LinhaReplan({ x, r }: { x: Coisa; r: R3 }) {
   const plano: Tarefa['plano'] = x.obj ? d.planos[x.id] : t?.plano;
   const de: Tarefa['plano'] = x.t?.plano;
   const mudou = JSON.stringify(plano) !== JSON.stringify(de) || (!!x.obj && x.id in d.planos);
-  const dia = !plano ? 'Sem dia' : 'dia' in plano ? Mai(plano.dia < 2 ? nomeDia(plano.dia) : curto(plano.dia)) : 'Na semana';
+  const dia = !plano ? 'Sem dia' : 'dia' in plano ? Mai(plano.dia < 2 ? nomeDia(plano.dia) : curto(plano.dia)) : plano.semana === 0 ? 'Esta semana' : 'Próxima semana';
   const volta = () => (x.obj ? d.esquecer(x.id) : d.planejar(x, de));
   return (
     <div className="v-rep" data-mudou={mudou ? '' : undefined}>
-      <Tarefas novo xs={[t ? { ...x, t } : x]} r={r} rotulo={x.titulo} />
+      <Linhas semData xs={[t ? { ...x, t } : x]} r={r} rotulo={x.titulo} />
       <p aria-live="polite">
-        {mudou ? <span key={dia} className="v-mudou"><Icone nome="check" tamanho={14} />{plano ? `Foi para ${dia.toLowerCase()}` : 'Ficou sem dia'}<Txt aoClicar={volta}>Desfazer</Txt></span> : origem(x)}
+        {mudou ? <span key={dia} className="v-mudou"><Icone nome="check" tamanho={14} />{plano ? `Foi para ${plano && 'semana' in plano && plano.semana > 0 ? 'a ' : ''}${dia.toLowerCase()}` : 'Ficou sem dia'}<Txt aoClicar={volta}>Desfazer</Txt></span> : origem(x)}
       </p>
       <Painel rotulo={`Novo dia para ${x.titulo}`} titulo="Novo dia" largura={264} folha={r.celular}
         gatilho={<Gat className="v-dia" aria-label={`Novo dia para ${x.titulo}: ${mudou ? dia : 'escolher'}`}>{mudou ? dia : 'Escolher dia'}<Icone nome="chevd" tamanho={14} /></Gat>}>
@@ -112,7 +113,7 @@ function Semana({ r }: { r: R3 }) {
           );
         })}
       </div>
-      {de === 0 && soltas.length > 0 && <Secao titulo="Nesta semana, sem dia" n={soltas.length}><Tarefas novo xs={soltas} r={r} rotulo="Nesta semana, sem dia" /></Secao>}
+      {de === 0 && soltas.length > 0 && <Secao titulo="Nesta semana, sem dia" n={soltas.length}><Linhas xs={soltas} r={r} rotulo="Nesta semana, sem dia" /></Secao>}
     </div>
   );
 }
@@ -130,19 +131,19 @@ function Tempo({ r, inicial = null }: { r: R3; inicial?: number | null }) {
         {outro ? <label><input autoFocus inputMode="numeric" aria-label="Minutos" placeholder="45" onChange={(e) => { const n = parseInt(e.target.value, 10); setMin(n > 0 ? n : null); }} /> min</label>
           : <button type="button" aria-label="Outro tempo" title="Outro tempo" onClick={() => { setOutro(true); setMin(null); }}><Icone nome="plus" tamanho={15} /></button>}
       </div>
-      {cabem.length ? <Tarefas novo xs={cabem} r={r} rotulo="Tarefas que cabem" fim={(x) => <MaisHoje x={x} r={r} />} /> : <p className="k-nada">Nenhuma tarefa com estimativa cabe nesse tempo.</p>}
+      {cabem.length ? <Linhas xs={cabem} r={r} rotulo="Tarefas que cabem" fim={(x) => <MaisHoje x={x} r={r} />} /> : <p className="k-nada">Nenhuma tarefa com estimativa cabe nesse tempo.</p>}
     </>
   );
 }
 const MaisHoje = ({ x, r }: { x: Coisa; r: R3 }) => (
   <button type="button" className="u-mais" title="Pôr no plano de hoje" aria-label={`Pôr ${x.titulo} no plano de hoje`} onClick={() => r.m.mover(x, 0)}><Icone nome="plus" tamanho={16} /></button>
 );
-function Conteudo({ a, r, tempo }: { a: Aba; r: R3; tempo?: number | null }) {
+export function Conteudo({ a, r, tempo }: { a: Aba; r: R3; tempo?: number | null }) {
   if (a === 'replanejar') return <Replanejar r={r} />;
   if (a === 'semana') return <Semana r={r} />;
   if (a === 'tempo') return <Tempo r={r} inicial={tempo} />;
   if (a === 'habitos') return <HabLista hs={r.hs} celular={r.celular} />;
-  return r.feitas.length ? <Tarefas novo xs={r.feitas} r={r} rotulo="Feitas hoje" /> : <p className="k-nada">Nada concluído ainda.</p>;
+  return r.feitas.length ? <Linhas xs={r.feitas} r={r} rotulo="Feitas hoje" /> : <p className="k-nada">Nada concluído ainda.</p>;
 }
 /** Seção aberta. `presa`: tem o fundo do botão que a abriu. */
 const Aberta = ({ a, r, fechar, presa, tempo }: { a: Aba; r: R3; fechar?: () => void; presa?: boolean; tempo?: number | null }) => (
@@ -179,7 +180,7 @@ function Faltam({ hs, celular }: PH) {
     </div>
   );
 }
-const Barra = ({ hs, celular }: PH) => (
+export const Barra = ({ hs, celular }: PH) => (
   <ul className="v-barra" aria-label="Hábitos de hoje">
     {hs.lista.map((h) => <Item key={h.id} h={h} className="hb-an"><AnelAcao h={h} hs={hs} celular={celular} tam={34} /><Registro h={h} hs={hs} celular={celular}><b>{h.nome}</b></Registro></Item>)}
   </ul>
@@ -199,7 +200,7 @@ const Grade = ({ hs, celular }: PH) => (
   </div>
 );
 /** Onde os hábitos entram: a escolha da página ou, em "layout", a da própria estrutura. */
-function useHab(r: R3, natural: LugarHab | 'secao') {
+export function useHab(r: R3, natural: LugarHab | 'secao') {
   const escolha = r.c.lugarHab;
   const lugar = escolha === 'layout' ? natural : escolha;
   const p: PH = { hs: r.hs, celular: r.celular };
@@ -238,21 +239,21 @@ function Recado({ r, abrir }: { r: R3; abrir?: () => void }) {
     </p>
   );
 }
-function Hoje({ r, h }: { r: R3; h: Hab }) {
+export function Hoje({ r, h }: { r: R3; h: Hab }) {
   return (
     <>
       {h.topo}
       <Secao titulo="Plano de hoje" lado={<Progresso r={r} />} {...r.m.soltar(0)}>
-        {r.plano.length > 0 ? <Tarefas novo xs={r.plano} r={r} rotulo="Plano de hoje" ordena /> : <p className="k-nada">{r.fim ? 'Tudo feito por hoje.' : 'Nada planejado ainda.'}</p>}
+        {r.plano.length > 0 ? <Linhas xs={r.plano} r={r} rotulo="Plano de hoje" ordena /> : <p className="k-nada">{r.fim ? 'Tudo feito por hoje.' : 'Nada planejado ainda.'}</p>}
         <Nova r={r} />
       </Secao>
       {h.lista && <Secao titulo="Hábitos">{h.lista}</Secao>}
-      {r.vencem.length > 0 && <Secao titulo="Vence hoje, fora do plano" n={r.vencem.length} classe="r-vencem"><Tarefas novo xs={r.vencem} r={r} rotulo="Vence hoje, fora do plano" fim={(x) => <MaisHoje x={x} r={r} />} /></Secao>}
+      {r.vencem.length > 0 && <Secao titulo="Vence hoje, fora do plano" n={r.vencem.length} classe="r-vencem"><Linhas xs={r.vencem} r={r} rotulo="Vence hoje, fora do plano" fim={(x) => <MaisHoje x={x} r={r} />} /></Secao>}
       {h.pe}
     </>
   );
 }
-const conta = (a: Aba, r: R3) => (a === 'replanejar' ? r.replanejar.length || '' : a === 'feitas' ? r.feitas.length || '' : a === 'habitos' ? resumoHabs(r.hs).replace(' de ', '/') : '');
+export const conta = (a: Aba, r: R3) => (a === 'replanejar' ? r.replanejar.length || '' : a === 'feitas' ? r.feitas.length || '' : a === 'habitos' ? resumoHabs(r.hs).replace(' de ', '/') : '');
 const abas = (h: Hab): Aba[] => ['replanejar', 'semana', 'tempo', ...(h.secao ? (['habitos'] as const) : []), 'feitas'];
 /** Uma seção aberta por vez; abrir a mesma fecha. Se os hábitos saírem das seções, a deles fecha. */
 function useAba(h: Hab) {
@@ -339,7 +340,7 @@ export function BlocosComPrevia({ d, verSemana }: P) {
       </div>
       {aba && <Aberta key={`${aba}${tempo}`} a={aba} r={r} fechar={() => ir(null)} presa tempo={tempo} />}
       {aba !== 'semana' && <Hoje r={r} h={h} />}
-      {aba !== 'semana' && h.secao && r.feitas.length > 0 && <Recolhe titulo="Feitas hoje" n={r.feitas.length}><Tarefas novo xs={r.feitas} r={r} rotulo="Feitas hoje" /></Recolhe>}
+      {aba !== 'semana' && h.secao && r.feitas.length > 0 && <Recolhe titulo="Feitas hoje" n={r.feitas.length}><Linhas xs={r.feitas} r={r} rotulo="Feitas hoje" /></Recolhe>}
     </div>
   );
 }
@@ -369,12 +370,12 @@ export function DiasNoTopo({ d, verSemana }: P) {
         <>
           <Recado r={r} abrir={() => setDia('tras')} /><Agenda r={r} so={0} /><Hoje r={r} h={h} />
           <Recolhe titulo="Tempo livre"><Tempo r={r} /></Recolhe>
-          {r.feitas.length > 0 && <Recolhe titulo="Feitas hoje" n={r.feitas.length}><Tarefas novo xs={r.feitas} r={r} rotulo="Feitas hoje" /></Recolhe>}
+          {r.feitas.length > 0 && <Recolhe titulo="Feitas hoje" n={r.feitas.length}><Linhas xs={r.feitas} r={r} rotulo="Feitas hoje" /></Recolhe>}
         </>
       ) : dia === 'tras' ? <Aberta key="r" a="replanejar" r={r} /> : dia === 'semana' ? <Aberta key="s" a="semana" r={r} /> : (
         <Secao key={dia} titulo={dia === 1 ? 'Amanhã' : dataLonga(dia)} lado={xs.length ? <small className="r-cabe">{duracao(carga(xs))}</small> : undefined}>
           {ev.length > 0 && <Agenda r={r} so={dia} />}
-          {xs.length > 0 ? <Tarefas novo xs={xs} r={r} rotulo={nomeDia(dia)} /> : <p className="k-nada">Nada planejado.</p>}
+          {xs.length > 0 ? <Linhas xs={xs} r={r} rotulo={nomeDia(dia)} /> : <p className="k-nada">Nada planejado.</p>}
           <Nova key={dia} r={r} dia={dia} />
         </Secao>
       )}

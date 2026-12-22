@@ -48,7 +48,7 @@ const pasta = process.argv[2] ?? '/tmp';
       await plano.getByRole('button', { name: 'Nova tarefa' }).click();
       await plano.getByRole('group', { name: 'Propriedades da nova tarefa' }).waitFor();
       await plano.getByLabel('Título da nova tarefa').fill('Tarefa nova'); await p.keyboard.press('Enter');
-      await plano.locator('.r-li', { hasText: 'Tarefa nova' }).waitFor();
+      await plano.locator('.z-li', { hasText: 'Tarefa nova' }).waitFor();
     },
     async 'semana: sozinha na tela, troca de semana'() {
       for (const [l, bt] of [['T', '.v-faixa button'], ['V', '.v-trecho'], ['W', '.v-blocos button']]) {
@@ -62,16 +62,16 @@ const pasta = process.argv[2] ?? '/tmp';
     },
     async 'tempo livre: apontar não muda a altura; + põe no plano'() {
       const { p, plano, calma } = await abrir('T');
-      const antes = await plano.locator('.r-li').count();
+      const antes = await plano.locator('.z-li').count();
       await faixa(p, 'Tempo livre').click(); await calma();
-      const ls = p.locator('.v-aberta .r-li');
+      const ls = p.locator('.v-aberta .z-li');
       for (let i = 0; i < await ls.count(); i++) {
         const h = (await ls.nth(i).boundingBox()).height;
         await ls.nth(i).hover(); await p.waitForTimeout(60);
         assert.equal((await ls.nth(i).boundingBox()).height, h);
       }
       await p.locator('.v-aberta .u-mais').first().click(); await calma();
-      assert.equal(await plano.locator('.r-li').count(), antes + 1);
+      assert.equal(await plano.locator('.z-li').count(), antes + 1);
     },
     async 'hábitos: completo ainda mostra a ação ao apontar; toque tem resposta; sono alinhado'() {
       const { p, foto, calma } = await abrir('U', 'Computador', 'Escuro');
@@ -107,10 +107,10 @@ const pasta = process.argv[2] ?? '/tmp';
     async 'dias no topo e linhas que abrem'() {
       const { p, calma } = await abrir('X');
       await p.locator('.v-tempo button', { hasText: '18' }).click();
-      await p.locator('.r-li', { hasText: 'Revisão semanal' }).waitFor();
+      await p.locator('.z-li', { hasText: 'Revisão semanal' }).waitFor();
       await p.getByRole('button', { name: 'Nova tarefa' }).click();
       await p.getByLabel('Título da nova tarefa').fill('Para sexta'); await p.keyboard.press('Enter');
-      await p.locator('.r-li', { hasText: 'Para sexta' }).waitFor();
+      await p.locator('.z-li', { hasText: 'Para sexta' }).waitFor();
       await p.locator('.pz-props').getByRole('button', { name: /^Y ·/ }).click();
       for (const t of ['Tempo livre', 'Feitas hoje']) await p.locator('.v-linhas button', { hasText: t }).first().click();
       await calma();

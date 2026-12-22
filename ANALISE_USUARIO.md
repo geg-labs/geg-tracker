@@ -514,3 +514,19 @@ que abre uma seção bem indicada, e os hábitos como escolha à parte.
   "Foi para amanhã" e Desfazer, e pode mudar de novo; sai quando a seção fecha e abre.
 - **Semana**: sozinha na tela, sete dias em colunas na largura toda, com arrastar entre dias.
 - **Nova tarefa**: o mesmo criador da tela Tarefas, já com o dia preenchido.
+
+### Rodada 6 (2026-12-22): a escolhida
+
+O usuário escolheu as **abas (U)** e a **barra de hábitos embaixo**, fixa e na mesma posição mesmo com a tela vazia. É a
+proposta **Z**.
+
+- **Topo**: título e abas, sem a frase de resumo. As abas são o componente da tela Tarefas.
+- **Linhas**: as da tela Tarefas sem estilo por cima (seta da subtarefa no canto, hover, atalhos, menu de botão direito).
+- **Eventos**: três por vez (dois no celular), com setas para avançar e voltar.
+- **Replanejar**: o calendário e a margem do menu estavam tortos porque o estilo base do laboratório vencia o do app. O
+  campo e o aviso dizem "Esta semana" ou "Próxima semana", não mais "Na semana".
+- **Celular, a escolher**: o usuário não quer os hábitos como algo solto nem abas que passem da tela.
+  - Hábitos: **1 encaixados embaixo (recomendada)**, 2 no topo da lista, 3 recolhidos numa linha, 4 junto das tarefas, 5 botão
+    na data, 6 aba própria, 7 barra solta.
+  - Abas: **A nomes curtos (recomendada)**, B ícones com nome só na aberta, C ícone e nome.
+- **Regra de padronização**: componente que já existe em Tarefas (abas, linha, menu, calendário) é usado como está.

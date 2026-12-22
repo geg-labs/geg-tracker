@@ -115,6 +115,11 @@ export const AGENDA: Evento[] = [
   { id: 'e4', titulo: 'Plantão da equipe', dia: 0 },
   { id: 'e2', titulo: 'Feira de Natal', dia: 2 },
   { id: 'e3', titulo: 'Feira de Natal', dia: 3 },
+  { id: 'e5', titulo: 'Natal', dia: 9 },
+  { id: 'e6', titulo: 'Aniversário do Beto', dia: 12 },
+  { id: 'e7', titulo: 'Ano-novo', dia: 16 },
+  { id: 'e8', titulo: 'Férias da equipe', dia: 19 },
+  { id: 'e9', titulo: 'Férias da equipe', dia: 20 },
 ];
 export interface Habito {
   id: string;
