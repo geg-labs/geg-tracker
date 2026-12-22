@@ -1,7 +1,7 @@
 /* Componente 8e: a tela Tarefas dentro do app. Navegação de cinco destinos (PROPOSTA_PLANEJAMENTO §2):
 Início · Tarefas · Mês · Hábitos · Revisão — lateral no computador, barra inferior no celular (componentes do
 DS, escolhidos pela largura do aparelho). Configurações: as da tabela abrem pela engrenagem de Tarefas; as gerais
-(aparência, áreas, conta) pela engrenagem no pé da lateral, e uma leva à outra.
+(aparência, áreas, conta) pela engrenagem no pé da lateral ou por "Ajustes" na barra do celular, e uma leva à outra.
 O conteúdo fica num contêiner próprio (`.moldura`), onde se prendem folhas, menus, avisos e a barra de lote.
 
 Destaque do destino ativo (análise do usuário, 2026-12-21): a pílula do DS sai. Decidido: só a cor (texto e
@@ -230,7 +230,18 @@ export function Aparelho({
           <div className={`moldura moldura--${larg}`}>
             {larg === 'celular' ? <div className="rolagem">{conteudo}</div> : conteudo}
           </div>
-          <NavegacaoInferior {...nav} />
+          <div className="nav-base">
+            <NavegacaoInferior {...nav} />
+            <button
+              type="button"
+              className="nav-ajustes"
+              aria-pressed={config === 'geral'}
+              onClick={() => setCaminho(config === 'geral' ? [] : ['geral'])}
+            >
+              <IconeEngrenagem tamanho={20} />
+              <span>Ajustes</span>
+            </button>
+          </div>
         </div>
       </div>
       {antes && caixa && cobrinha && medida && (

@@ -1116,6 +1116,20 @@ details.prefs[open] {
   font-weight: 800;
   margin-left: var(--recuo-titulo, 50px);
 }
+/* celular: os botões nunca passam da borda. O nome perde o recuo e, nas telas menores, a contagem (segue no
+   rótulo acessível e na lista de visualizações) */
+.ctl--celular .seletor-visao {
+  margin-left: 0;
+  max-width: 100%;
+}
+.ctl--celular .ctl-acoes {
+  flex: none;
+}
+@container geg-tela (max-width: 359px) {
+  .ctl--celular .seletor-n {
+    display: none;
+  }
+}
 .ctl--celular .ctl-abas {
   margin-inline: -10px;
   padding-left: calc(var(--recuo-titulo, 50px) + 10px);

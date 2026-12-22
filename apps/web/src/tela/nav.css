@@ -57,6 +57,56 @@
   outline-offset: 2px;
 }
 
+/* Barra de baixo (celular): a do DS + "Ajustes", que abre as Configurações gerais */
+.nav-base {
+  display: flex;
+  border-top: 1px solid var(--geg-contorno);
+}
+.nav-base .geg-nav {
+  flex: 5;
+  min-width: 0;
+  border-top: 0;
+  padding-right: 0;
+}
+.nav-base .geg-nav button {
+  min-width: 0;
+}
+.nav-base .geg-nav i {
+  width: 100%;
+}
+.nav-ajustes {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  margin-right: 4px;
+  padding: 6px 0 10px;
+  border: 0;
+  background: none;
+  color: var(--geg-texto-2);
+  font: var(--geg-peso-navegacao) 11px/1.2 var(--geg-fonte);
+  cursor: pointer;
+  transition: color 260ms ease;
+}
+.nav-ajustes svg {
+  height: 30px;
+}
+.nav-ajustes[aria-pressed='true'] {
+  color: var(--geg-primaria-texto);
+}
+.nav-ajustes:focus-visible {
+  outline: 2px solid var(--geg-foco);
+  outline-offset: -2px;
+  border-radius: var(--geg-raio-controle);
+}
+@container geg-tela (min-width: 600px) {
+  .nav-base {
+    display: none;
+  }
+}
+
 /* Sem a pílula do DS: o item ativo fica com texto e ícone na cor principal, trocando com suavidade */
 .aparelho .geg-lateral,
 .aparelho .geg-nav {
@@ -147,6 +197,7 @@
 .app-raiz[data-anim='nenhuma'] .geg-lateral button,
 .app-raiz[data-anim='nenhuma'] .geg-lateral button i,
 .app-raiz[data-anim='nenhuma'] .geg-nav button,
+.app-raiz[data-anim='nenhuma'] .nav-ajustes,
 .app-raiz[data-anim='nenhuma'] .geg-nav button i,
 .app-raiz[data-anim='nenhuma'] .nav-ind {
   transition-duration: 0s !important;
@@ -161,7 +212,8 @@
 @media (prefers-reduced-motion: reduce) {
   .nav-ind,
   .aparelho .geg-lateral button,
-  .aparelho .geg-nav button {
+  .aparelho .geg-nav button,
+  .nav-ajustes {
     transition: none !important;
     animation: none !important;
   }

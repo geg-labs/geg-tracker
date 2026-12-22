@@ -388,8 +388,23 @@ await c.goto(URL);
 await c.locator('.geg-nav').waitFor();
 await c.waitForTimeout(400);
 await c.screenshot({ path: join(CAPTURAS, 'celular-claro.png') });
+passo('celular: controles de Tarefas cabem na largura e Ajustes abre as Configurações gerais');
+for (const width of [320, 360, 390]) {
+  await c.setViewportSize({ width, height: 844 });
+  const visao = c.locator('.seletor-visao');
+  for (const nome of ['Principais', 'Concluídas', 'Principais']) {
+    await visao.click();
+    await c.locator('.painel .op', { hasText: nome }).first().click();
+    const fora = await c
+      .locator('.ctl button')
+      .evaluateAll((bs, w) => bs.filter((x) => x.getBoundingClientRect().right > w).length, width);
+    assert.equal(fora, 0, `${nome} em ${width}px`);
+  }
+}
 await c.getByRole('button', { name: 'Configurações da tabela' }).click();
-await c.locator('.cfg-outra', { hasText: 'Configurações gerais' }).click();
+await c.getByRole('heading', { name: 'Configurações da tabela' }).waitFor();
+await c.getByRole('button', { name: 'Ajustes', exact: true }).click();
+await c.getByRole('heading', { name: 'Configurações gerais' }).waitFor();
 await c.locator('.cfg-linha-cab', { hasText: 'Tema' }).click();
 await c
   .getByRole('radiogroup', { name: 'Tema' })
