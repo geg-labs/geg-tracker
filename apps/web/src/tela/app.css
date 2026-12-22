@@ -376,6 +376,54 @@ body {
 .lista[data-larg='celular'] .ln-prio[data-e='pilula'] {
   width: auto;
 }
+/* atalhos de status da linha: aparecem ao apontar ou focar, no lugar da coluna vizinha */
+.ln-atalhos {
+  flex: none;
+  position: relative;
+  width: 0;
+  height: 28px;
+  margin-left: -8px;
+}
+.ln-atalhos > span {
+  position: absolute;
+  right: 0;
+  display: flex;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.ln-atalho {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--geg-texto-2);
+  cursor: pointer;
+}
+.ln-atalho:hover {
+  color: var(--geg-texto);
+}
+.ln-atalho svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ln:is(:hover, :focus-within):not(:has(.st-menu)) .ln-atalhos > span {
+  opacity: 1;
+  pointer-events: auto;
+}
+.ln:is(:hover, :focus-within):not(:has(.st-menu))
+  :is(.ln-data, .ln-prog, .ln-plano, .ln-tempo, .ln-obj, .ln-area-nome):has(+ .ln-atalhos) {
+  visibility: hidden;
+}
+.ln:is(:hover, :focus-within) .ln-titulo:has(+ .ln-atalhos) {
+  padding-right: 64px;
+}
 .ln-status-c,
 .c-status-c {
   flex: none;

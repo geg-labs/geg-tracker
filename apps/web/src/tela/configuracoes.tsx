@@ -337,6 +337,15 @@ export function Configuracoes({
       { v: 'numero', rotulo: 'Número', padrao: true, previa: am('prio', 'prio', 'numero') },
       { v: 'pilula', rotulo: 'Pílula', previa: am('prio', 'prio', 'pilula') },
     ],
+    status: [
+      {
+        v: 'compacto',
+        rotulo: 'Círculo',
+        padrao: true,
+        previa: am('fazendo', 'status', 'compacto'),
+      },
+      { v: 'pilula', rotulo: 'Pílula', previa: am('fazendo', 'status', 'pilula') },
+    ],
     fazendo: [
       { v: 'marca', rotulo: 'Marca', padrao: true, previa: am('fazendo', 'fazendo', 'marca') },
       { v: 'ambar', rotulo: 'Âmbar', previa: am('fazendo', 'fazendo', 'ambar') },
@@ -455,7 +464,8 @@ export function Configuracoes({
     | 'fundoOk'
     | 'icone'
     | 'numero'
-    | 'prio',
+    | 'prio'
+    | 'status',
     string
   >;
   const nomesCols =
@@ -559,6 +569,18 @@ export function Configuracoes({
             >
               <Escolhas rotulo="Prioridade" valor={P.prio} aoMudar={pref('prio')} opcoes={o.prio} />
             </Linha>
+            <Linha
+              titulo="Status"
+              texto="Só o círculo no começo da linha, ou uma pílula com o nome."
+              resumo={atual(o.status, P.status)}
+            >
+              <Escolhas
+                rotulo="Status"
+                valor={P.status}
+                aoMudar={pref('status')}
+                opcoes={o.status}
+              />
+            </Linha>
             <Linha titulo='Cor de "Fazendo"' resumo={atual(o.fazendo, P.fazendo)}>
               <Escolhas
                 rotulo='Cor de "Fazendo"'
@@ -569,7 +591,7 @@ export function Configuracoes({
             </Linha>
             <Linha
               titulo='Destaque de "Fazendo"'
-              texto="Além da pílula, um fundo suave na linha inteira."
+              texto="Além do status, um fundo suave na linha inteira."
               resumo={atual(o.destaque, P.destaque)}
             >
               <Escolhas

@@ -259,7 +259,7 @@ describe('preferencias', () => {
     expect(base.tema).toBe('escuro');
     expect(base.prefs).toMatchObject({
       prio: 'numero',
-      status: 'pilula',
+      status: 'compacto',
       barra: 'fina',
       anim: 'origem',
     });

@@ -47,7 +47,14 @@ import {
   type Tarefa,
 } from './dados';
 import { tonsDaArea } from './areas';
-import { SeletorStatus, StatusDerivado, pendente, rotuloStatus, type EstiloStatus } from './status';
+import {
+  AtalhosStatus,
+  SeletorStatus,
+  StatusDerivado,
+  pendente,
+  rotuloStatus,
+  type EstiloStatus,
+} from './status';
 import { SeletorPrio, type EstiloPrio } from './prioridade';
 import { IndicadorProg, type CorProg, type EstiloBarra, type NumProg } from './progresso';
 import { Ic, IconeDeArea, IconeEngrenagem, type EstiloIcone } from './icones';
@@ -220,6 +227,7 @@ type Ctx = {
   alternarSel: (id: string, intervalo: boolean) => void;
   abrirMenu: (id: string, linha: HTMLElement, x?: number, y?: number, teclado?: boolean) => void;
   menuEm?: string;
+  /** Atalhos da linha ao apontar; `false` tira (a linha tem outros). */ atalhos?: false;
   subEm: string | null;
   subFim: boolean;
   addSub: (paiId: string, titulo: string) => void;
@@ -502,6 +510,18 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
           </span>
         )}
         {larg === 'desktop' && data}
+        {larg === 'desktop' &&
+          c.atalhos !== false &&
+          !c.selecionando &&
+          !temFilhos &&
+          pendente(s) && (
+            <AtalhosStatus
+              s={s}
+              titulo={t.titulo}
+              vez={!!t.vez}
+              aoMudar={(x) => mudar(t.id, { status: x })}
+            />
+          )}
         <span className="ln-prio" data-e={prefs.prio}>
           <SeletorPrio
             estilo={prefs.prio}

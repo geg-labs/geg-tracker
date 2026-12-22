@@ -159,8 +159,11 @@ A tabela lista **só tarefas**; objetivos mensais não são linhas (ficam na tel
 O usuário escolhe, nas configurações do app, como a lista mostra:
 
 - **Prioridade**: número no quadrado tingido (padrão) ou pílula com número e nome do nível.
-- **Status**: pílula com texto à direita (padrão) ou círculo compacto, sem texto. No compacto,
+- **Status**: círculo compacto, sem texto (padrão desde 2026-12-22, a pedido do usuário) ou pílula com texto à direita. No compacto,
   Parada usa um cinza mais claro no tema claro.
+- **Atalhos da linha** (computador, 2026-12-22): ao apontar ou focar aparecem **Começar** (ou **Parar**, se já está em
+  Fazendo) e **Concluir**, só ícones sobre o fundo do hover, no lugar da coluna vizinha. Não aparecem em tarefa com
+  subtarefas (o estado vem delas) nem durante a seleção; vez de série só tem Concluir. No celular, use o status.
 - **Posição do status compacto**: no início da linha (padrão) ou depois da prioridade.
 - **Destaque de "Fazendo"**: nenhum (padrão) ou fundo na linha.
 - **Cor de "Fazendo"**: marca (padrão), âmbar ou neutro.
@@ -232,7 +235,7 @@ Ordem de trabalho; cada um é aprovado antes do próximo:
 
 | # | Componente | Decisão |
 |---|---|---|
-| 1 | Status | **A · Pílula** (aprovado; o usuário preferiu a pílula ao Compacto, escolhido antes): ponto + texto numa coluna à direita, depois da prioridade; toque abre o menu com os 5 estados. Não iniciada = cinza ("A fazer" no celular); Fazendo = cor da marca; Parada = neutra com anel; Concluída = check neutro, sem fundo; Cancelada = texto riscado, sem fundo. Concluir = escolher "Concluída" no menu |
+| 1 | Status | **Padrão desde 2026-12-22: círculo compacto** (pedido do usuário); a pílula é preferência. Antes: **A · Pílula** (aprovado; o usuário preferiu a pílula ao Compacto, escolhido antes): ponto + texto numa coluna à direita, depois da prioridade; toque abre o menu com os 5 estados. Não iniciada = cinza ("A fazer" no celular); Fazendo = cor da marca; Parada = neutra com anel; Concluída = check neutro, sem fundo; Cancelada = texto riscado, sem fundo. Concluir = escolher "Concluída" no menu |
 | 2 | Prioridade 0–4 | **Número no quadrado tingido** (aprovado, padrão): número na cor do nível sobre fundo suave da mesma cor, 20 px, coluna fixa antes do status; toque abre o menu com os 5 níveis e "Sem prioridade". Alternativa por preferência: **pílula** com número + nome do nível ("1 Muito alta") |
 | 3 | Destaque de "Fazendo" | **Nenhum** (aprovado, padrão): só a pílula. "Fundo na linha" é preferência do usuário e usa o tom suave da cor de Fazendo |
 | 3b | Cor de "Fazendo" | **Marca** (aprovado, padrão). Âmbar (`aviso`) e neutro forte ficam como preferência do usuário. O azul (`info`) foi descartado por ficar fora da paleta quente do app |

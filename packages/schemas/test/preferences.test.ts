@@ -6,7 +6,7 @@ describe('readPreferences', () => {
     const p = readPreferences(null);
     expect(p).toMatchObject({
       priorityDisplay: 'number',
-      statusDisplay: 'pill',
+      statusDisplay: 'compact',
       doingColor: 'brand',
       visibleColumns: ['progress'],
       addDesktop: 'end_row',

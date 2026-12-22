@@ -65,7 +65,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   navTransition: 'smooth',
   navHighlight: 'color',
   priorityDisplay: 'number',
-  statusDisplay: 'pill',
+  statusDisplay: 'compact',
   compactStatusPosition: 'start',
   doingColor: 'brand',
   doingHighlight: 'none',

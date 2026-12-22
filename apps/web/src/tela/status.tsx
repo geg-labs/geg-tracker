@@ -244,6 +244,54 @@ export function SeletorStatus({
   );
 }
 
+const TRACOS = {
+  concluir: 'M3.6 8.4l2.9 2.9 5.900-6.300',
+  comecar: 'M5.600 3.900v8.200l6.600-4.100z',
+  parar: 'M6 4.200v7.600M10 4.200v7.600',
+};
+/** Atalhos da linha no computador, só ao apontar ou focar: concluir e começar (ou parar, se já está fazendo).
+Só ícones, sobre o fundo do próprio hover. No celular, os mesmos estados ficam no seletor. */
+export function AtalhosStatus({
+  s,
+  titulo,
+  aoMudar,
+  vez,
+  children,
+}: {
+  s: Status;
+  titulo: string;
+  aoMudar: (s: Status) => void;
+  /** Vez de tarefa que repete: não tem "Fazendo". */
+  vez?: boolean;
+  children?: ReactNode;
+}) {
+  const b = (t: keyof typeof TRACOS, rotulo: string, v: Status) => (
+    <button
+      type="button"
+      className="ln-atalho"
+      title={rotulo}
+      aria-label={`${rotulo} ${titulo}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        aoMudar(v);
+      }}
+    >
+      <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true">
+        <path d={TRACOS[t]} />
+      </svg>
+    </button>
+  );
+  return (
+    <span className="ln-atalhos">
+      <span>
+        {!vez && (s === 'doing' ? b('parar', 'Parar', 'paused') : b('comecar', 'Começar', 'doing'))}
+        {b('concluir', 'Concluir', 'done')}
+        {children}
+      </span>
+    </span>
+  );
+}
+
 /** Status que vem das subtarefas: mostrado igual, mas não abre menu. */
 export function StatusDerivado({
   s,

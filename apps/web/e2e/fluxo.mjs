@@ -148,7 +148,7 @@ await p.screenshot({ path: join(CAPTURAS, 'computador-detalhe.png') });
 await p.keyboard.press('Escape');
 await p
   .getByRole('button', { name: 'Fechar' })
-  .click()
+  .click({ timeout: 2000 })
   .catch(() => {});
 
 passo('concluir as subtarefas em lote → a mãe fica Concluída');
@@ -204,6 +204,19 @@ await p.getByPlaceholder('Nova tarefa').fill(SERIE);
 await p.keyboard.press('Enter');
 await p.keyboard.press('Escape');
 await assentar(p);
+const linhaSerie = p.locator('.ln', { hasText: SERIE }).first();
+for (const [acao, glifo] of [
+  ['Começar', 'doing'],
+  ['Parar', 'paused'],
+]) {
+  await linhaSerie.hover();
+  await linhaSerie.getByRole('button', { name: `${acao} ${SERIE}` }).click();
+  await linhaSerie.locator(`.st-glifo[data-s=${glifo}]`).waitFor();
+}
+await assentar(p);
+await linhaSerie.getByRole('button', { name: `Status de ${SERIE}` }).click();
+await p.getByRole('menuitemradio', { name: 'Não iniciada' }).click();
+await assentar(p);
 await p.locator('.ln', { hasText: SERIE }).first().click();
 await p
   .getByRole('button', { name: /^Repetir/ })
@@ -219,7 +232,7 @@ await p.screenshot({ path: join(CAPTURAS, 'computador-serie.png') });
 await p.keyboard.press('Escape');
 await p
   .getByRole('button', { name: 'Fechar' })
-  .click()
+  .click({ timeout: 2000 })
   .catch(() => {});
 const vezes = async () =>
   p.evaluate(async () => (await (await fetch('/api/v1/tasks')).json()).occurrences ?? []);
@@ -234,7 +247,7 @@ await p.reload();
 await p.getByRole('tab', { name: 'Concluídas' }).click();
 await p
   .getByRole('button', { name: `Status de ${SERIE}` })
-  .filter({ hasText: 'Concluída' })
+  .filter({ has: p.locator('[data-s=done]') })
   .first()
   .click();
 await p.getByRole('menuitemradio', { name: 'Não iniciada' }).click();
@@ -253,7 +266,7 @@ assert.equal((await doServidor(p, SERIE)).recurrence, null, 'voltou a ser tarefa
 await p.keyboard.press('Escape');
 await p
   .getByRole('button', { name: 'Fechar' })
-  .click()
+  .click({ timeout: 2000 })
   .catch(() => {});
 
 passo('preferência salva na conta: prioridade em pílula');
