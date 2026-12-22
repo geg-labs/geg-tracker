@@ -475,3 +475,20 @@ Regras do protótipo, **a confirmar com o usuário** (somam-se às da rodada 2):
 - A ordem escolhida ao arrastar vale só para o dia; ainda não existe campo para ela.
 - Pular um item de objetivo o leva para amanhã.
 - Hábitos na demonstração: sim ou não, quantidade com meta diária, vezes por semana e escala. Todos podem ser pulados.
+
+### Rodada 4 (2026-12-22): uma coluna e lateral
+
+O usuário ficou com a coluna única (M), também no computador, mais a gaveta (O). Não gostou de: hábitos no fim da página,
+a frase, eventos numa linha sob a data, fundo na tarefa em andamento, estilo dos botões rápidos, barra "3 h 30 de 4 h",
+dia sugerido em etiqueta, "Ver" à direita e seletores da gaveta soltos, que mudavam de lugar ao abrir.
+
+- **Coluna**: data, frase, eventos (folhinha com o dia, hoje e os 7 dias seguintes), "Plano de hoje" e "Vence hoje, fora
+  do plano", sempre visível. A barra do plano mostra só tarefas feitas sobre o total.
+- **Lateral**: botões fixos, com um assunto por vez: Replanejar, Próximos dias, Tempo livre e Feitas hoje. No celular
+  viram uma faixa acima da navegação, e o assunto abre em folha.
+- **Replanejar**: cada tarefa diz de onde veio (venceu, estava planejada para tal dia, sem dia, objetivo abaixo do ritmo)
+  e abre, pela esquerda, sete dias com o número de tarefas de cada um. Escolher um dia abre a próxima.
+- **Tempo livre**: "Qualquer", 15 min, 30 min, 1 h e "+" para outro tempo; tocar de novo desmarca.
+- **Hábitos**: ao apontar, "+" nos de quantidade e "✓" nos de concluir. Dois lugares para comparar:
+  **R, no topo da coluna (recomendada)** × **S, num botão da lateral**.
+- **Tela Tarefas (app)**: círculo de status como padrão e atalhos começar/parar e concluir na linha (TAREFAS §6).

@@ -7,11 +7,12 @@ import { dataLonga, itensDoDia, type PropsAba } from '../../src/tela/inicio/peca
 import { Ctx, Desfazer, Txt, useDia, type Dia } from './dia';
 import { Combinado, EmPalavras, Enxuta, LinhaDosDias, Palco } from './propostas';
 
+import { ColunaEGaveta, ColunaEHabitosAoLado } from './rodada4';
 import { DiaEmAndamento, DiasLadoALado, Gaveta, MargemViva, UmaColuna } from './rodada3';
 import { AteAqui, DiasEmLinha, DiasECombinado, FraseELista, FraseEmLinhas, SoDecidir, TresMomentos } from './propostas2';
 
 export type { PropsInicio };
-const TELAS = { a: Enxuta, b: Palco, c: EmPalavras, d: LinhaDosDias, e: Combinado, f: FraseELista, g: FraseEmLinhas, h: AteAqui, i: SoDecidir, j: DiasEmLinha, k: DiasECombinado, l: TresMomentos, m: UmaColuna, n: MargemViva, o: Gaveta, p: DiaEmAndamento, q: DiasLadoALado };
+const TELAS = { a: Enxuta, b: Palco, c: EmPalavras, d: LinhaDosDias, e: Combinado, f: FraseELista, g: FraseEmLinhas, h: AteAqui, i: SoDecidir, j: DiasEmLinha, k: DiasECombinado, l: TresMomentos, m: UmaColuna, n: MargemViva, o: Gaveta, p: DiaEmAndamento, q: DiasLadoALado, r: ColunaEGaveta, s: ColunaEHabitosAoLado };
 
 /** A Semana de hoje no app, sem mudança: a exploração é da tela do dia. */
 function SemanaInteira({ d, abrir, voltar }: { d: Dia; abrir: (id: string) => void; voltar: () => void }) {

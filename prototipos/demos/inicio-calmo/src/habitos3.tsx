@@ -74,7 +74,7 @@ export const Gat = ({ aoPressionar, ref, children, ...r }: { aoPressionar?: () =
   <button type="button" ref={ref} {...r} onClick={(e) => { e.stopPropagation(); aoPressionar?.(); }}>{children}</button>
 );
 /** Registro completo: valor exato, zero, pular, limpar. Abre tocando no valor. */
-function Registro({ h, hs, children, celular, classe = 'hb-valor' }: { h: HabHoje; hs: Habs; children: ReactNode; celular: boolean; classe?: string }) {
+export function Registro({ h, hs, children, celular, classe = 'hb-valor' }: { h: HabHoje; hs: Habs; children: ReactNode; celular: boolean; classe?: string }) {
   const v = typeof h.hoje === 'number' ? h.hoje : 0;
   return (
     <Painel rotulo={`Registrar ${h.nome}`} titulo={h.nome} largura={236} folha={celular} gatilho={<Gat className={classe} aria-label={`${h.nome}: ${rotuloHab(h)}. Registrar`}>{children}</Gat>}>
@@ -97,13 +97,13 @@ function Registro({ h, hs, children, celular, classe = 'hb-valor' }: { h: HabHoj
   );
 }
 /** Marca principal do hábito: um toque registra; na escala, abre as opções. */
-function Marca({ h, hs, celular, children, classe }: { h: HabHoje; hs: Habs; celular: boolean; children: ReactNode; classe: string }) {
+export function Marca({ h, hs, celular, children, classe }: { h: HabHoje; hs: Habs; celular: boolean; children: ReactNode; classe: string }) {
   if (h.tipo === 'escala') return <Registro h={h} hs={hs} celular={celular} classe={classe}>{children}</Registro>;
   return (
     <button type="button" className={classe} aria-pressed={h.hoje != null && h.hoje !== 'pulado'} aria-label={h.tipo === 'quantidade' ? `Somar ${n(h.passo!)} ${h.un} em ${h.nome}` : `Marcar ${h.nome}`} onClick={() => hs.tocar(h)}>{children}</button>
   );
 }
-function Anel({ h, tam, icone }: { h: HabHoje; tam: number; icone?: boolean }) {
+export function Anel({ h, tam, icone }: { h: HabHoje; tam: number; icone?: boolean }) {
   const r = (tam - 3) / 2, c = 2 * Math.PI * r;
   return (
     <span className="hb-anel" style={{ width: tam, height: tam }} data-pronto={pronto(h) ? '' : undefined} data-pulado={h.hoje === 'pulado' ? '' : undefined}>
@@ -115,13 +115,13 @@ function Anel({ h, tam, icone }: { h: HabHoje; tam: number; icone?: boolean }) {
     </span>
   );
 }
-const Dias = ({ h }: { h: HabHoje }) => (
+export const Dias = ({ h }: { h: HabHoje }) => (
   <span className="hb-pontos" aria-label={`${h.antes.filter((v) => cumpre(h, v)).length} dos últimos 6 dias`}>
     {h.antes.map((v, i) => <i key={i} data-v={v === 'pulado' ? 'pulado' : cumpre(h, v) ? 'ok' : v ? 'parte' : undefined} />)}
   </span>
 );
-type PH = { hs: Habs; celular: boolean };
-const Item = ({ h, className, children }: { h: Hab; className: string; children: ReactNode }) => <li className={className} style={useTom(h)}>{children}</li>;
+export type PH = { hs: Habs; celular: boolean };
+export const Item = ({ h, className, children }: { h: Hab; className: string; children: ReactNode }) => <li className={className} style={useTom(h)}>{children}</li>;
 
 /** M · linhas: a mesma anatomia da tarefa (marca, ícone, nome, valor). */
 export const HabLinhas = ({ hs, celular }: PH) => (

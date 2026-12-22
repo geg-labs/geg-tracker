@@ -12,7 +12,7 @@ import type { Cena, Habito } from './dados';
 
 export type Densidade = 'compacta' | 'normal' | 'detalhada';
 
-export type Proposta = 'atual' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'l' | 'm' | 'n' | 'o' | 'p' | 'q';
+export type Proposta = 'atual' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'l' | 'm' | 'n' | 'o' | 'p' | 'q' | 'r' | 's';
 export const Ctx = createContext<{
   proposta: Proposta;
   habitos: Habito[];

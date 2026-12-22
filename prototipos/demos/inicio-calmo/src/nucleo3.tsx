@@ -8,7 +8,7 @@ import type { Coluna } from '../../src/tela/controles';
 import { ehRapida, type Tarefa } from '../../src/tela/dados';
 import { curto, diaDe, fechar } from '../../src/tela/inicio/pecas';
 import { OpcoesPlano } from '../../src/tela/menu-linha';
-import { GlifoStatus, pendente } from '../../src/tela/status';
+import { AtalhosStatus, GlifoStatus, pendente } from '../../src/tela/status';
 import { DIAS, HOJE } from '../../src/tela/visoes';
 import { carga, COSTUMA, duracao, FOLGA, Mai, nomeDia, Trecho, useCombinado } from './combinado';
 import { coisa, Ctx, Txt, type Coisa, type Densidade, type Dia } from './dia';
@@ -108,7 +108,7 @@ function Menu({ x, r, i, n }: { x: Coisa; r: R3; i?: number; n?: number }) {
 }
 const COLS: Record<Densidade, Coluna[]> = { compacta: [], normal: ['progresso'], detalhada: ['area', 'progresso', 'tempo'] };
 /** Lista com a linha real. `estreita`: colunas auxiliares (sem progresso nem data à direita). */
-export function Tarefas({ xs, r, rotulo, ordena, estreita, fim, densidade }: { xs: Coisa[]; r: R3; rotulo: string; ordena?: boolean; estreita?: boolean; fim?: (x: Coisa) => ReactNode; densidade?: Densidade }) {
+export function Tarefas({ xs, r, rotulo, ordena, estreita, fim, densidade, novo, embaixo }: { /** Rodada 4: atalhos do próprio app e menu no fundo do hover. */ novo?: boolean; embaixo?: (x: Coisa) => ReactNode; xs: Coisa[]; r: R3; rotulo: string; ordena?: boolean; estreita?: boolean; fim?: (x: Coisa) => ReactNode; densidade?: Densidade }) {
   const [alvo, setAlvo] = useState<string | null>(null);
   const dens = densidade ?? (estreita ? 'compacta' : r.c.densidade);
   const detalhada = dens === 'detalhada' && !estreita;
@@ -120,11 +120,11 @@ export function Tarefas({ xs, r, rotulo, ordena, estreita, fim, densidade }: { x
     abrir: (id: string) => { const x = xs.find((y) => y.id === id); if (x?.t || !x) r.d.p.linhas && r.d.abrir(x ?? ({ id, t: {} } as Coisa)); },
     aberta: null, cols: new Set(COLS[dens]), sel: new Set(), selecionando: false, selHover: false, alternarSel: nada,
     abrirMenu: (_: string, el: HTMLElement) => el.closest('.r-li')?.querySelector<HTMLElement>('.r-acoes [aria-haspopup]')?.click(),
-    subEm: null, subFim: false, addSub: r.d.p.acoes.addSub, fecharSub: nada,
+    atalhos: false, subEm: null, subFim: false, addSub: r.d.p.acoes.addSub, fecharSub: nada,
   };
   return (
     <div className="lista r-lista" role="list" aria-label={rotulo} data-larg={larg} data-dens={dens} data-estreita={estreita ? '' : undefined}
-      data-cor={prefs.fazendo} data-num={prefs.numero} data-destaque="nenhum" data-fok="nenhum" data-status={prefs.status}>
+      data-cor={prefs.fazendo} data-num={prefs.numero} data-destaque="nenhum" data-fok="nenhum" data-status={prefs.status} data-novo={novo ? '' : undefined}>
       {xs.map((x, i) => {
         const t = r.tarefa(x);
         const aberta = pendente(t.status);
@@ -141,7 +141,8 @@ export function Tarefas({ xs, r, rotulo, ordena, estreita, fim, densidade }: { x
             <ul role="presentation"><No l={{ t, mae: x.mae }} nivel={0} c={r.celular && semData ? { ...c, data: undefined } : c} /></ul>
             {fato && <span className="r-fato">{fato}</span>}
             <span className="r-acoes">
-              {aberta && !t.filhos?.length && !r.celular && (
+              {novo && aberta && !t.filhos?.length && !r.celular && <AtalhosStatus s={t.status} titulo={x.titulo} vez={!!t.vez && !x.obj} aoMudar={(s) => r.mudar(x.id, { status: s })} />}
+              {!novo && aberta && !t.filhos?.length && !r.celular && (
                 <>
                   <button type="button" className="r-bt" title="Concluir" aria-label={`Concluir ${x.titulo}`} onClick={() => r.mudar(x.id, { status: 'done' })}><Icone nome="check" tamanho={15} /></button>
                   {!estreita && <button type="button" className="r-bt" title={t.status === 'doing' ? 'Parar' : 'Começar'} aria-label={`${t.status === 'doing' ? 'Parar' : 'Começar'} ${x.titulo}`} onClick={() => r.mudar(x.id, { status: t.status === 'doing' ? 'paused' : 'doing' })}>{t.status === 'doing' ? <b aria-hidden="true">❙❙</b> : <Icone nome="play" tamanho={14} />}</button>}
@@ -150,6 +151,7 @@ export function Tarefas({ xs, r, rotulo, ordena, estreita, fim, densidade }: { x
               <Menu x={x} r={r} i={ordena ? i : undefined} n={xs.length} />
             </span>
             {fim && <span className="r-fim">{fim(x)}</span>}
+            {embaixo?.(x)}
           </div>
         );
       })}

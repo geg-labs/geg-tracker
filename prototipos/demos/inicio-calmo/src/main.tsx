@@ -5,6 +5,7 @@ import '../../src/tela/app.css';
 import './pagina.css';
 import './propostas.css';
 import './rodada3.css';
+import './rodada4.css';
 import { GegProvider, Segmentado } from '@geg-labs/react';
 import { DEFAULT_PREFERENCES } from '@geg/schemas';
 import { configDe, principaisDe } from '../../src/dados/preferencias';
@@ -160,11 +161,27 @@ const RODADA3: typeof PROPOSTAS = [
     onde: [['Calendário', 'a própria direção da tela'], ['Hábitos', 'sete dias em colunas, com a de hoje maior'], ['Tempo livre', 'ao lado de "Acrescentar tarefa"'], ['Replanejar', 'coluna da esquerda, só quando existe']],
   },
 ];
+const RODADA4: typeof PROPOSTAS = [
+  {
+    k: 'r', nome: 'R · Hábitos no topo',
+    ideia: 'Uma coluna com o que é de hoje: eventos, hábitos e plano. O resto mora numa lateral que abre um assunto por vez, e os botões dela nunca saem do lugar.',
+    ganha: 'Os hábitos entram logo no começo do dia, sem disputar com a lista.', custa: 'A primeira tarefa desce uma faixa.',
+    meses: 'O topo fica igual todo dia, então o registro vira gesto automático.',
+    onde: [['Replanejar', 'na lateral: de onde a tarefa veio e sete dias para escolher; ao escolher, abre a próxima'], ['Eventos', 'folhinha com o dia, hoje e a semana seguinte'], ['Barra do plano', 'só tarefas feitas sobre o total'], ['Tempo livre', 'na lateral, com "Qualquer" e outro tempo (+)'], ['Feitas hoje', 'na lateral']],
+  },
+  {
+    k: 's', nome: 'S · Hábitos na lateral',
+    ideia: 'A mesma tela, com os hábitos separados num botão próprio da lateral. O número mostra quantos já foram registrados.',
+    ganha: 'A coluna fica só com eventos e tarefas.', custa: 'Registrar um hábito pede um clique a mais, e é mais fácil esquecer.',
+    meses: 'Funciona se você registra tudo de uma vez, no fim do dia.',
+    onde: [['Hábitos', 'na lateral, com os últimos dias ao lado'], ['Todo o resto', 'igual à R']],
+  },
+];
 const MOMENTOS: [Cena, string][] = [['cheio', 'Abrindo o dia'], ['combinado', 'Dia combinado'], ['meio', 'No meio do dia'], ['atrasos', 'Muitos atrasos'], ['feito', 'Tudo feito'], ['leve', 'Dia leve'], ['nada', 'Sem nada']];
-const FAMILIAS: [string, Proposta[]][] = [['Rodada 3, a partir da L', ['m', 'n', 'o', 'p', 'q']], ['Juntas', ['k', 'l']], ['Frase', ['f', 'g']], ['Combinado', ['h', 'i']], ['Dias', ['j']], ['Rodada 1', ['a', 'b', 'c', 'd', 'e', 'atual']]];
+const FAMILIAS: [string, Proposta[]][] = [['Rodada 4, coluna e lateral', ['r', 's']], ['Rodada 3, a partir da L', ['m', 'n', 'o', 'p', 'q']], ['Juntas', ['k', 'l']], ['Frase', ['f', 'g']], ['Combinado', ['h', 'i']], ['Dias', ['j']], ['Rodada 1', ['a', 'b', 'c', 'd', 'e', 'atual']]];
 /** Contados por passeio2.cjs, no dia cheio. */
 const TOQUES: Partial<Record<Proposta, number>> = { f: 9, g: 10, h: 7, i: 8, j: 9, k: 8, l: 8 };
-const TODAS = [...RODADA3, ...RODADA2, ...PROPOSTAS];
+const TODAS = [...RODADA4, ...RODADA3, ...RODADA2, ...PROPOSTAS];
 
 const CRITICA: [string, string][] = [
   ['Tudo tem o mesmo volume', 'Num dia cheio, a tela no computador mostra perto de 50 controles, 50 ícones e 16 cores de uma vez, antes de rolar. A tarefa de agora e uma sugestão qualquer têm quase o mesmo peso.'],
@@ -179,20 +196,20 @@ const CRITICA: [string, string][] = [
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => configDe(DEFAULT_PREFERENCES));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
-  const [k, setK] = useState<Proposta>('n');
+  const [k, setK] = useState<Proposta>('r');
   const [dens, setDens] = useState<Densidade>('normal');
-  const r3 = RODADA3.some((q) => q.k === k);
+  const r4 = RODADA4.some((q) => q.k === k), r3 = r4 || RODADA3.some((q) => q.k === k);
   const [vista, setVista] = useState(() => (window.innerWidth < 900 ? 'celular' : 'desktop'));
   const [cena, setCena] = useState<Cena>('cheio');
   const [vez, setVez] = useState(0);
   const perfil = useMemo(() => perfilCom(cfg.cor), [cfg.cor]);
   const x = TODAS.find((q) => q.k === k)!;
-  const lado = r3 ? RODADA3 : RODADA2.some((q) => q.k === k) ? RODADA2 : PROPOSTAS;
+  const lado = r4 ? RODADA4 : r3 ? RODADA3 : RODADA2.some((q) => q.k === k) ? RODADA2 : PROPOSTAS;
   return (
     <GegProvider perfil={perfil} tema={cfg.tema} className="pz">
       <header>
         <h1>Início mais calmo</h1>
-        <p>Dezessete jeitos de mostrar o mesmo dia, com os mesmos dados de exemplo. Escolha a proposta e o momento do dia, e use como usaria o app.</p>
+        <p>Dezenove jeitos de mostrar o mesmo dia, com os mesmos dados de exemplo. Escolha a proposta e o momento do dia, e use como usaria o app.</p>
       </header>
       <nav className="pz-props" aria-label="Propostas">
         {FAMILIAS.map(([f, ks]) => (
