@@ -1,0 +1,31 @@
+/* A página que segura as propostas. */
+body { margin: 0; }
+.pz { min-height: 100vh; box-sizing: border-box; padding: 32px max(16px, calc((100vw - 1240px) / 2)) 64px; background: var(--geg-fundo); color: var(--geg-texto); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; line-height: 1.5; overflow-x: clip; }
+.pz > header h1 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+.pz > header p { margin: 8px 0 0; max-width: 64ch; color: var(--geg-texto-2); }
+.pz-props { display: flex; gap: 4px 22px; margin: 24px 0 14px; overflow-x: auto; border-bottom: 1px solid var(--geg-contorno); scrollbar-width: none; }
+.pz-props button { flex: none; min-height: 44px; padding: 0 0 2px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-weight: 600; color: var(--geg-texto-2); cursor: pointer; }
+.pz-props button[aria-pressed='true'] { color: var(--geg-texto); border-color: var(--geg-primaria); }
+.pz-ctl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; }
+.pz-ideia { max-width: 74ch; margin: 22px 0 16px; font-size: 17px; }
+.pz-palco { overflow-x: auto; padding-bottom: 8px; }
+.pz-palco .aparelho--desktop { width: 1238px; height: 760px; }
+.pz-palco[data-vista='celular'] { display: flex; justify-content: center; }
+.pz-palco[data-vista='celular'] > * { flex: none; }
+.pz-todas { display: flex; gap: 24px; margin-top: 22px; margin-inline: calc(-1 * max(16px, calc((100vw - 1240px) / 2))); padding-inline: max(16px, calc((100vw - 1240px) / 2)); }
+.pz-todas figure { flex: none; margin: 0; }
+.pz-todas figcaption { margin-bottom: 8px; font-weight: 600; }
+.pz-notas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 12px 56px; margin-top: 28px; }
+.pz-notas h2 { margin: 0 0 4px; font-size: 15px; }
+.pz-notas p { margin: 0 0 16px; color: var(--geg-texto-2); }
+.pz-notas dl { margin: 0; }
+.pz-notas dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; padding: 5px 0; }
+.pz-notas dd { margin: 0; color: var(--geg-texto-2); }
+.pz-critica { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--geg-contorno); }
+.pz-critica h2 { margin: 0 0 18px; font-size: 24px; letter-spacing: -0.01em; }
+.pz-critica ol { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 56px; }
+.pz-critica li { break-inside: avoid; padding-bottom: 20px; }
+.pz-critica h3 { margin: 0 0 3px; font-size: 16px; }
+.pz-critica p { margin: 0; color: var(--geg-texto-2); }
+@media (max-width: 800px) { .pz-notas { grid-template-columns: minmax(0, 1fr); } .pz-critica ol { columns: 1; } }
+@media (max-width: 420px) { .pz-palco[data-vista='celular'] { margin-inline: -16px; } .pz-palco[data-vista='celular'] .aparelho--celular { width: 100vw; border-inline: 0; border-radius: 0; } }

@@ -383,3 +383,33 @@ Lista do usuário completa ("cabou", 2026-12-21).
   seções ruins; quer algo além de listas; objetivos misturados com critério; frase no dia vazio; mostrar o feito hoje.
 - Configurações: a grade de ícones da área não rolava (corrigido: vale para todo painel comprido); prévias também nas
   gerais (feito); a volta entre gerais e tabela parecia uma nova camada (feito: o voltar diz para onde leva).
+
+## Exploração do Início (2026-12-22)
+
+Pedido: tela inicial mais limpa e tranquila, ambiente de execução e não dashboard, com 4 a 6 propostas estruturalmente
+diferentes, mesmos dados, dia cheio incluído. **O app não muda até a direção ser escolhida.**
+Demonstração: `prototipos/demos/inicio-calmo/`, <https://claude.ai/artifact/Aob3vBFrgo8E8saqFUKAGx>.
+
+Leitura da tela atual: tudo tem o mesmo volume; a linha mostra até oito informações; o mesmo dado aparece duas ou três
+vezes; duas colunas de peso igual; o calendário precisa de legenda; replanejar vem antes da primeira tarefa; tempo livre
+fica aberto sem ter sido pedido.
+
+Visível sem rolar no computador, dia cheio (a demonstração nova inclui hábitos e um compromisso a mais):
+
+| | Controles | Ícones | Palavras | Cores |
+|---|---|---|---|---|
+| App hoje (D1 com abas) | 49 | 51 | 189 | 16 |
+| A · Enxuta | 47 | 32 | 158 | 8 |
+| B · Palco | 16 | 1 | 65 | 3 |
+| C · Em palavras | 19 | 4 | 113 | 1 |
+| D · Linha dos dias | 25 | 13 | 132 | 2 |
+| E · Combinado do dia (escolhendo) | 13 | 0 | 124 | 3 |
+
+Comum a todas: a linha tem marcar, título e um fato; a prioridade é a ordem; vermelho só para o que venceu; feito e
+replanejar vêm depois; concluir e adiar têm Desfazer.
+
+Regras que a escolha pode exigir (hoje só na demonstração, a decidir com o usuário antes de ir para o domínio):
+
+- Tarefa vencida ou que vence hoje e foi levada para outro dia sai de hoje. No app ela continuaria aparecendo.
+- Mudar o dia de uma vez só de uma tarefa que repete.
+- E: guardar o combinado do dia (o que foi escolhido, e se vira parte da Revisão).
