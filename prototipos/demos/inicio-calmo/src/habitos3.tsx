@@ -72,6 +72,19 @@ function useTom(h: Hab) {
   const t = tonsDaArea((areaPorId(h.area) ?? SEM_AREA).cor, modo, tema.cores.superficie);
   return { '--h': t.forte, '--h-suave': t.suave } as CSSProperties;
 }
+/** Valor digitado. Guarda o texto enquanto se escreve ("0," ainda não é número) e já começa selecionado, para digitar por cima. */
+function CampoValor({ h, v, por }: { h: Hab; v: number; por: (x: number) => void }) {
+  const [texto, setTexto] = useState<string | null>(null);
+  return (
+    <input inputMode="decimal" aria-label={`Valor em ${h.un}`} value={texto ?? n(v)} onFocus={(e) => e.target.select()} onBlur={() => setTexto(null)}
+      onChange={(e) => {
+        const t = e.target.value;
+        if (!/^\d*[.,]?\d*$/.test(t)) return;
+        setTexto(t);
+        por(Number(t.replace(',', '.')) || 0);
+      }} />
+  );
+}
 /** Botão que abre um Painel (o do app). */
 export const Gat = ({ aoPressionar, ref, children, ...r }: { aoPressionar?: () => void; ref?: Ref<HTMLButtonElement>; children: ReactNode; className?: string; title?: string; 'aria-label'?: string }) => (
   <button type="button" ref={ref} {...r} onClick={(e) => { e.stopPropagation(); aoPressionar?.(); }}>{children}</button>
@@ -80,13 +93,13 @@ export const Gat = ({ aoPressionar, ref, children, ...r }: { aoPressionar?: () =
 export function Registro({ h, hs, children, celular, classe = 'hb-valor' }: { h: HabHoje; hs: Habs; children: ReactNode; celular: boolean; classe?: string }) {
   const v = typeof h.hoje === 'number' ? h.hoje : 0;
   return (
-    <Painel rotulo={`Registrar ${h.nome}`} titulo={h.nome} largura={236} folha={celular} gatilho={<Gat className={classe} aria-label={`${h.nome}: ${rotuloHab(h)}. Registrar`}>{children}</Gat>}>
+    <Painel rotulo={`Registrar ${h.nome}`} titulo={h.nome} largura={268} folha={celular} gatilho={<Gat className={classe} aria-label={`${h.nome}: ${rotuloHab(h)}. Registrar`}>{children}</Gat>}>
       {(fechar) => (
         <div className="hb-painel">
           {h.tipo === 'quantidade' && (
             <div className="hb-passo">
               <button type="button" aria-label="Menos" onClick={() => hs.por(h.id, Math.max(0, v - h.passo!))}>−</button>
-              <label><input inputMode="decimal" aria-label={`Valor em ${h.un}`} value={n(v)} onChange={(e) => { const x = Number(e.target.value.replace(',', '.')); if (!Number.isNaN(x)) hs.por(h.id, x); }} /> {h.un}</label>
+              <label><CampoValor h={h} v={v} por={(x) => hs.por(h.id, x)} /> {h.un}</label>
               <button type="button" aria-label="Mais" onClick={() => hs.tocar(h)}>+</button>
             </div>
           )}

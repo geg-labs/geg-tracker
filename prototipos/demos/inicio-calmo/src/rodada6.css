@@ -54,9 +54,10 @@
 .z-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .k[data-larg='celular'] .z-topo .geg-abas { gap: 0; justify-content: space-between; }
 .k[data-larg='celular'] .z-topo .geg-abas button { position: relative; min-height: 40px; }
-.z-ab { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 34px; }
+.z-ab { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; }
+.z-ab[data-e] { min-width: 34px; }
 .z-ab-ic { position: relative; display: grid; }
-.z-ab-ic small { position: absolute; top: -6px; left: 12px; min-width: 15px; padding: 0 4px; border-radius: 9px; box-shadow: 0 0 0 2px var(--geg-superficie); background: var(--geg-primaria); color: var(--geg-sobre-primaria); font-size: 10px; line-height: 15px; font-weight: 700; text-align: center; }
+.z-ab-ic small { position: absolute; top: -6px; left: 12px; min-width: 15px; padding: 0 4px; border-radius: 9px; box-shadow: 0 0 0 2px var(--geg-superficie); background: color-mix(in srgb, var(--geg-texto) 14%, var(--geg-superficie)); color: var(--geg-texto); font-size: 10px; line-height: 15px; font-weight: 700; text-align: center; }
 .z-ab[data-e='dois'] { flex-direction: column; gap: 3px; font-size: 11.5px; }
 .z-bt { display: flex; align-items: center; gap: 6px; flex: none; min-height: 36px; padding: 0 10px !important; border-radius: 10px; font-weight: 650; font-size: 13.5px !important; color: var(--geg-texto-2) !important; font-variant-numeric: tabular-nums; }
 .z-bt[aria-expanded='true'] { background: var(--geg-neutro-tonal) !important; color: var(--geg-texto) !important; }
@@ -82,3 +83,9 @@
 .k[data-larg='celular'] .z-tit:has(.z-bt) h2 { font-size: 21px; white-space: nowrap; }
 .k .v-rep > p { padding-left: 80px; }
 .k[data-larg='celular'] .v-rep > :last-child { margin-left: 80px; }
+.z-topo .seletor-n { margin-block: -3px; }
+.z-ab[data-e='so'] { min-width: 44px; }
+.k .z-nome { margin-bottom: 10px; font-size: 16px; color: var(--geg-texto); }
+/* junto das tarefas: o círculo na coluna do status, o nome na coluna do título */
+.k[data-larg='celular'] .z-habs .hb-ln { padding-left: 24px; }
+@container k (max-width: 359px) { .z-habs .hb-dias { display: none; } }

@@ -53,6 +53,7 @@ function HabCurto({ r, aberta, abrir }: { r: R3; aberta: boolean; abrir: () => v
   );
 }
 type Parte = Aba | 'hoje';
+const LONGO: Record<Parte, string> = { hoje: 'Hoje', semana: 'Semana', replanejar: 'Replanejar', tempo: 'Tempo livre', habitos: 'Hábitos', feitas: 'Feitas' };
 const CURTO: Record<Parte, string> = { hoje: 'Hoje', semana: 'Semana', replanejar: 'Rever', tempo: 'Livre', habitos: 'Hábitos', feitas: 'Feitas' };
 
 export function Escolhida({ d, verSemana }: { d: Dia; verSemana: () => void }) {
@@ -69,12 +70,13 @@ export function Escolhida({ d, verSemana }: { d: Dia; verSemana: () => void }) {
   const partes: Parte[] = ['hoje', 'semana', 'replanejar', 'tempo', ...(lugar === 'aba' ? (['habitos'] as const) : []), 'feitas'];
   const estilo = celular ? r.c.abasCel : null;
   const rotulo = (p: Parte): ReactNode => {
-    const longo = { hoje: 'Hoje', semana: 'Semana', replanejar: 'Replanejar', tempo: 'Tempo livre', habitos: 'Hábitos', feitas: 'Feitas' }[p];
+    const longo = LONGO[p];
     const conta = p === 'replanejar' && n > 0 ? n : null;
-    if (!estilo) return conta ? `${longo} ${conta}` : longo;
-    if (estilo === 'curtas') return conta ? `${CURTO[p]} ${conta}` : CURTO[p];
+    const num = conta && <span className="seletor-n">{conta}</span>;
+    if (!estilo) return <span className="z-ab">{longo}{num}</span>;
+    if (estilo === 'curtas') return <span className="z-ab">{CURTO[p]}{num}</span>;
     const ic = p === 'hoje' ? <Icone nome="sun" tamanho={18} /> : icone(p);
-    return <span className="z-ab" data-e={estilo}><span className="z-ab-ic">{ic}{conta && <small>{conta}</small>}</span><span className={estilo === 'icone' && p !== aba ? 'z-oculto' : undefined}>{estilo === 'dois' ? CURTO[p] : longo}</span></span>;
+    return <span className="z-ab" data-e={estilo}><span className="z-ab-ic">{ic}{conta && <small>{conta}</small>}</span><span className={estilo === 'so' || (estilo === 'icone' && p !== aba) ? 'z-oculto' : undefined}>{estilo === 'dois' ? CURTO[p] : longo}</span></span>;
   };
   return (
     <div className="r v z" data-abas={estilo ?? undefined}>
@@ -87,6 +89,7 @@ export function Escolhida({ d, verSemana }: { d: Dia; verSemana: () => void }) {
       </header>
       <main key={aba}>
         {lugar === 'data' && ver && <section className="z-aberta" aria-label="Hábitos">{linhas}</section>}
+        {estilo === 'so' && aba !== 'hoje' && <h3 className="z-nome">{LONGO[aba]}</h3>}
         {aba === 'habitos' ? linhas : aba !== 'hoje' ? <Conteudo a={aba} r={r} /> : (
           <>
             {lugar === 'topo' && <section className="z-aberta" aria-label="Hábitos"><HabCurto r={r} aberta={ver} abrir={virar} />{ver && linhas}</section>}

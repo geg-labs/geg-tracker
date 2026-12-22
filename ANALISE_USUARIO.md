@@ -525,8 +525,9 @@ proposta **Z**.
 - **Eventos**: três por vez (dois no celular), com setas para avançar e voltar.
 - **Replanejar**: o calendário e a margem do menu estavam tortos porque o estilo base do laboratório vencia o do app. O
   campo e o aviso dizem "Esta semana" ou "Próxima semana", não mais "Na semana".
-- **Celular, a escolher**: o usuário não quer os hábitos como algo solto nem abas que passem da tela.
-  - Hábitos: **1 encaixados embaixo (recomendada)**, 2 no topo da lista, 3 recolhidos numa linha, 4 junto das tarefas, 5 botão
-    na data, 6 aba própria, 7 barra solta.
-  - Abas: **A nomes curtos (recomendada)**, B ícones com nome só na aberta, C ícone e nome.
+- **Celular, escolhido**: abas **só com ícone** (o nome da aba abre a página) e hábitos **junto das tarefas**, logo depois do
+  plano. As outras versões seguem na página para comparar.
+- **Contador de Replanejar**: o mesmo selo do número ao lado de "Principais" em Tarefas; no celular, menor, sobre o ícone.
+- **No app** (não só na demonstração): "Ajustes" entra na barra de baixo do celular e abre as Configurações gerais; os
+  controles de Tarefas cabem a partir de 320 px (antes, a engrenagem sumia em telas de até uns 380 px).
 - **Regra de padronização**: componente que já existe em Tarefas (abas, linha, menu, calendário) é usado como está.

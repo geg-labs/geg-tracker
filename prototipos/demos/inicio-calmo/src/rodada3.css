@@ -243,7 +243,8 @@
 .hb-painel .hb-op { padding: 0 8px; text-align: left; }
 .hb-passo { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; text-align: center; }
 .hb-passo > button { font-size: 20px; }
-.hb-passo input { width: 58px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 20px; font-weight: 700; color: inherit; text-align: right; }
+.hb-passo label { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.hb-passo input { box-sizing: border-box; width: 76px; height: 40px; padding: 0 12px; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 20px; font-weight: 700; color: inherit; text-align: right; }
 .hb-escala { display: grid; grid-template-columns: repeat(5, 1fr); font-weight: 650; }
 
 /* ------------------------------------------------------------------ celular */

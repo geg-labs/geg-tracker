@@ -63,12 +63,27 @@ const pasta = process.argv[2] ?? '/tmp';
       await p.locator('.painel').getByText('Esta semana', { exact: true }).click();
       await l.getByText('Foi para esta semana').waitFor();
     },
+    async 'hábito de quantidade: digitar com folga'() {
+      const { p, foto, calma } = await abrir('Computador', 'Escuro');
+      const b2 = p.locator('.v-barra');
+      await b2.getByText('Água').click(); await calma();
+      const c = p.getByLabel('Valor em L');
+      await c.focus(); await foto('valor');
+      await p.keyboard.type('1,5');
+      assert.equal(await c.inputValue(), '1,5');
+      await p.locator('.hb-passo').getByLabel('Mais').click();
+      assert.equal(await c.inputValue(), '1,75');
+      const m = await p.locator('.hb-passo').evaluate((e) => e.scrollWidth <= e.clientWidth);
+      assert.ok(m, 'cabe no painel');
+      await p.keyboard.press('Escape');
+      await b2.getByText('Ler').click(); await calma(); await p.getByLabel('Valor em páginas').focus(); await foto('valor2');
+    },
     async 'celular: abas cabem'() {
       const { p, foto, calma } = await abrir('Celular');
       for (const [lugar, l] of [['1 ·', ''], ['6 ·', '6']]) {
         await p.getByRole('group', { name: 'Hábitos no celular' }).getByRole('button', { name: lugar }).click();
-        for (const e of ['A', 'B', 'C']) {
-          await p.getByRole('group', { name: 'Abas no celular' }).getByRole('button', { name: `${e} ·` }).click();
+        for (const e of ['Só', 'A', 'B', 'C']) {
+          await p.getByRole('group', { name: 'Abas no celular' }).getByRole('button', { name: new RegExp(`^${e} `) }).click();
           for (const t of await p.getByRole('tab').all()) {
             await t.click();
             const [w, s] = await p.locator('.z-topo .geg-abas').evaluate((x) => [x.clientWidth, x.scrollWidth]);
@@ -77,6 +92,20 @@ const pasta = process.argv[2] ?? '/tmp';
           await p.getByRole('tab').first().click(); await calma();
           await foto(`abas_${e}${l}`);
         }
+      }
+    },
+    async 'celular estreito: tudo cabe, Ajustes abre'() {
+      for (const w of [320, 360]) {
+        const p = await b.newPage({ viewport: { width: w, height: 800 }, isMobile: true, hasTouch: true });
+        p.setDefaultTimeout(5000);
+        await p.goto('http://localhost:4610/');
+        const cabe = async (onde) => assert.equal(await p.locator('.aparelho *:visible').evaluateAll((es) => es.filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && getComputedStyle(e).position !== 'absolute').length), 0, `${onde} em ${w}`);
+        for (const t of await p.getByRole('tab').all()) { await t.click(); await p.waitForTimeout(150); await cabe(await t.textContent()); await p.locator('.aparelho').screenshot({ path: `${pasta}/n_${w}_${await t.textContent()}.png` }); }
+        await p.locator('.geg-nav').getByText('Tarefas').click(); await p.waitForTimeout(200); await cabe('Tarefas');
+        await p.locator('.aparelho').screenshot({ path: `${pasta}/n_${w}_tarefas.png` });
+        await p.getByRole('button', { name: 'Ajustes' }).click();
+        await p.getByRole('heading', { name: 'Configurações gerais' }).waitFor(); await cabe('Ajustes');
+        await p.locator('.aparelho').screenshot({ path: `${pasta}/n_${w}_ajustes.png` });
       }
     },
     async 'celular: hábitos nos sete lugares'() {

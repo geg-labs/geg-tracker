@@ -195,12 +195,12 @@ const RODADA5: typeof PROPOSTAS = [
 ];
 const RODADA6: typeof PROPOSTAS = [
   { k: 'z', nome: 'Z · A escolhida', ideia: 'As abas da U, com a barra de hábitos fixa embaixo. Título, abas e nada mais no topo. Abas, linhas, menu e calendário são os da tela Tarefas, sem ajuste.',
-    ganha: 'Início e Tarefas funcionam do mesmo jeito, e os hábitos estão sempre à mão, em qualquer aba.', custa: 'No computador, a barra ocupa um pedaço fixo da tela. No celular, compare os sete lugares nos botões acima.',
-    onde: [['Hábitos', 'no computador, na barra, no mesmo lugar em todas as abas; no celular, você escolhe entre sete'], ['Eventos', 'três por vez; as setas avançam e voltam'], ['Replanejar', 'aba com a contagem'], ['Mais ações da tarefa', 'botão direito, ou segurar no celular, como em Tarefas']] },
+    ganha: 'Início e Tarefas funcionam do mesmo jeito, e os hábitos estão sempre à mão, em qualquer aba.', custa: 'No computador, a barra ocupa um pedaço fixo da tela. No celular, os ícones das abas pedem um pouco de costume.',
+    onde: [['Hábitos', 'no computador, na barra, no mesmo lugar em todas as abas; no celular, junto das tarefas'], ['Eventos', 'três por vez; as setas avançam e voltam'], ['Replanejar', 'aba com a contagem'], ['Mais ações da tarefa', 'botão direito, ou segurar no celular, como em Tarefas']] },
 ];
 const LUGARES: [LugarHab, string][] = [['layout', 'Como na estrutura'], ['aneis', '1 · Círculos no topo'], ['pilulas', '2 · Pílulas que enchem'], ['lista', '3 · Junto das tarefas'], ['faltam', '4 · Só os que faltam'], ['barra', '5 · Barra embaixo'], ['titulo', '6 · Botão na data'], ['grade', '7 · Grade da semana']];
-const HAB_CEL: [HabCel, string][] = [['encaixada', '1 · Encaixados embaixo'], ['topo', '2 · No topo da lista'], ['linha', '3 · Recolhidos numa linha'], ['junto', '4 · Junto das tarefas'], ['data', '5 · Botão na data'], ['aba', '6 · Aba própria'], ['solta', '7 · Barra solta']];
-const ABAS_CEL: [AbasCel, string][] = [['curtas', 'A · Nomes curtos'], ['icone', 'B · Ícones, nome só na aberta'], ['dois', 'C · Ícone e nome']];
+const HAB_CEL: [HabCel, string][] = [['encaixada', '1 · Encaixados embaixo'], ['topo', '2 · No topo da lista'], ['linha', '3 · Recolhidos numa linha'], ['junto', '4 · Junto das tarefas (escolhido)'], ['data', '5 · Botão na data'], ['aba', '6 · Aba própria'], ['solta', '7 · Barra solta']];
+const ABAS_CEL: [AbasCel, string][] = [['so', 'Só ícones (escolhido)'], ['curtas', 'A · Nomes curtos'], ['icone', 'B · Ícones, nome só na aberta'], ['dois', 'C · Ícone e nome']];
 const MOMENTOS: [Cena, string][] = [['cheio', 'Abrindo o dia'], ['combinado', 'Dia combinado'], ['meio', 'No meio do dia'], ['atrasos', 'Muitos atrasos'], ['feito', 'Tudo feito'], ['leve', 'Dia leve'], ['nada', 'Sem nada']];
 const FAMILIAS: [string, Proposta[]][] = [['Rodada 6', ['z']], ['Rodada 5, abre por cima', ['t', 'u', 'v', 'w', 'x', 'y']], ['Rodada 4, coluna e lateral', ['r', 's']], ['Rodada 3, a partir da L', ['m', 'n', 'o', 'p', 'q']], ['Juntas', ['k', 'l']], ['Frase', ['f', 'g']], ['Combinado', ['h', 'i']], ['Dias', ['j']], ['Rodada 1', ['a', 'b', 'c', 'd', 'e', 'atual']]];
 /** Contados por passeio2.cjs, no dia cheio. */
@@ -223,8 +223,8 @@ function Pagina() {
   const [k, setK] = useState<Proposta>('z');
   const [dens, setDens] = useState<Densidade>('normal');
   const [lugar, setLugar] = useState<LugarHab>('layout');
-  const [habCel, setHabCel] = useState<HabCel>('encaixada');
-  const [abasCel, setAbasCel] = useState<AbasCel>('curtas');
+  const [habCel, setHabCel] = useState<HabCel>('junto');
+  const [abasCel, setAbasCel] = useState<AbasCel>('so');
   const r5 = RODADA5.some((q) => q.k === k), r6 = k === 'z', r4 = r5 || r6 || RODADA4.some((q) => q.k === k), r3 = r4 || RODADA3.some((q) => q.k === k);
   const [vista, setVista] = useState(() => (window.innerWidth < 900 ? 'celular' : 'desktop'));
   const [cena, setCena] = useState<Cena>('cheio');

@@ -16,7 +16,7 @@ export type Proposta = 'atual' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' |
 export type LugarHab = 'layout' | 'aneis' | 'pilulas' | 'lista' | 'faltam' | 'barra' | 'titulo' | 'grade';
 /** Rodada 6, só no celular: onde ficam os hábitos e como são as abas. */
 export type HabCel = 'encaixada' | 'topo' | 'linha' | 'junto' | 'data' | 'aba' | 'solta';
-export type AbasCel = 'curtas' | 'icone' | 'dois';
+export type AbasCel = 'so' | 'curtas' | 'icone' | 'dois';
 export const Ctx = createContext<{
   proposta: Proposta;
   habitos: Habito[];
