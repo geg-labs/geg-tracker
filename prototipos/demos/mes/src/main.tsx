@@ -7,8 +7,7 @@ import { GegProvider, Segmentado } from '@geg-labs/react';
 import { DEFAULT_PREFERENCES } from '@geg/schemas';
 import { configDe, principaisDe } from '../../src/dados/preferencias';
 import { App } from '../../src/tela/App';
-import { Mes, definirVarianteMes, type VarianteMes } from '../../src/tela/mes/mes';
-import { OBJETIVOS_EXEMPLO as OBJETIVOS, PROXIMO_EXEMPLO as PROXIMO } from '../../src/tela/mes/exemplo';
+import { MesNovo, type Barra, type HabNoMes } from './mes-novo';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area } from '../../src/tela/dados';
 import perfil from '../../src/tela/perfil.json';
@@ -28,7 +27,7 @@ definirAreas(AREAS);
 
 const PERFIL = { ...perfil, cabecalho: { estilo: 'neutro' }, cobrinha: { ...perfil.cobrinha, posicao: 'nenhuma' } };
 
-function Aparelho({ larg, cfg, mudar, v }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void; v: VarianteMes }) {
+function Aparelho({ larg, cfg, mudar, barra, hab }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void; barra: Barra; hab: HabNoMes }) {
   const [principais, setPrincipais] = useState<ConfigPrincipais>(principaisDe(DEFAULT_PREFERENCES));
   return (
     <App
@@ -41,14 +40,9 @@ function Aparelho({ larg, cfg, mudar, v }: { larg: 'celular' | 'desktop'; cfg: C
       mudarPrincipais={setPrincipais}
       sair={() => {}}
       areas={null}
+      comInicio
       mes={
-        <Mes
-          key={v}
-          larg={larg}
-          objetivos={OBJETIVOS}
-          proximo={PROXIMO}
-          fechamento={{ mes: 'novembro', objetivos: 4, diasRestantes: 5 }}
-        />
+        <MesNovo larg={larg} barra={barra} hab={hab} />
       }
       destinoInicial="mes"
     />
@@ -56,29 +50,38 @@ function Aparelho({ larg, cfg, mudar, v }: { larg: 'celular' | 'desktop'; cfg: C
 }
 
 function Pagina() {
-  const [cfg, setCfg] = useState<Config>(() => configDe(DEFAULT_PREFERENCES));
+  const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'claro' }));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
-  const [v, setV] = useState<VarianteMes>('lista');
-  definirVarianteMes(v);
+  const [barra, setBarra] = useState<Barra>('listrado');
+  const [hab, setHab] = useState<HabNoMes>('dias');
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela Mês · rodada 1</p>
-        <h1>Mês: objetivos, ritmo e o próximo mês</h1>
+        <p className="sobre">GEG Tracker · tela Mês · rodada 2</p>
+        <h1>Mês: acompanhar de um lado, registrar do outro</h1>
         <p>
-          Primeira rodada da tela do mês. Hoje é qua, 16/12/2026 nesta amostra (dia 16 de 31). Abra os objetivos,
-          marque tarefas e registre com o “+” (o progresso e o ritmo mudam na hora). Os objetivos ainda não
-          existem no app: estes são dados de exemplo.
+          Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Toque nas abas,
+          marque dias, some aulas e veja os números mudarem.
         </p>
       </header>
       <div className="controles">
         <Segmentado
-          rotulo="Versão"
-          valor={v}
-          aoMudar={(x) => setV(x as VarianteMes)}
+          rotulo="Barra de progresso"
+          valor={barra}
+          aoMudar={(x) => setBarra(x as Barra)}
           opcoes={[
-            { valor: 'lista', rotulo: 'A · Lista' },
-            { valor: 'cartoes', rotulo: 'B · Cartões por área' },
+            { valor: 'listrado', rotulo: 'Listrado (recomendo)' },
+            { valor: 'cobrinha', rotulo: 'Cobrinha' },
+            { valor: 'situacao', rotulo: 'Cor da situação' },
+          ]}
+        />
+        <Segmentado
+          rotulo="Hábitos em Registrar"
+          valor={hab}
+          aoMudar={(x) => setHab(x as HabNoMes)}
+          opcoes={[
+            { valor: 'dias', rotulo: 'Dias do mês (recomendo)' },
+            { valor: 'hoje', rotulo: 'Só hoje' },
           ]}
         />
         <Segmentado
@@ -93,23 +96,20 @@ function Pagina() {
       </div>
       <section className="variante">
         <div className="variante-texto">
-          <h2>O que dá para comparar</h2>
+          <h2>O que comparar</h2>
           <ul>
-            <li><b>A · Lista</b> · um objetivo por linha: área, título, porcentagem e uma barra com a marca de quanto do mês já passou. Toque para abrir a motivação e os itens. Densa, boa para muitos objetivos.</li>
-            <li><b>B · Cartões por área</b> · os objetivos agrupados por área, cada um num cartão com anel de progresso, situação, motivação curta, itens e uma frase de ritmo (a do item mais atrasado).</li>
-            <li><b>Ritmo</b> · só quantidades e hábitos têm previsão (linear, sempre “estimativa”): no ritmo quando a previsão termina até o fim do mês; senão “abaixo”, com quanto precisa por semana. Tarefas mostram só feito ou pendente (subtarefas contam).</li>
-            <li><b>Situação do objetivo</b> · a pior entre os itens com previsão; “cumprido” quando todos os itens estão cumpridos. Progresso = média dos itens.</li>
-            <li><b>Também na tela</b> · aviso do fechamento de novembro pendente (abre os 4 passos) e o rascunho de janeiro (continuações, derivados de anuais e novos), ao lado no computador.</li>
+            <li><b>Barra</b> · a marca preta saiu. Listrado mostra o pedaço que já devia estar feito; Cobrinha marca onde você devia estar; Cor da situação troca a cor da área por verde ou amarelo.</li>
+            <li><b>Hábitos em Registrar</b> · com os dias do mês dá para corrigir um dia esquecido. No celular, toque no nome do hábito para abrir o calendário.</li>
           </ul>
         </div>
         <div className="molduras">
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
-            <Aparelho larg="celular" cfg={cfg} mudar={mudar} v={v} />
+            <Aparelho larg="celular" cfg={cfg} mudar={mudar} barra={barra} hab={hab} />
           </figure>
           <figure>
             <figcaption>Computador</figcaption>
-            <Aparelho larg="desktop" cfg={cfg} mudar={mudar} v={v} />
+            <Aparelho larg="desktop" cfg={cfg} mudar={mudar} barra={barra} hab={hab} />
           </figure>
         </div>
       </section>

@@ -535,3 +535,25 @@ proposta **Z**.
   têm dados na API: faixa de eventos e hábitos. Também ficou fora arrastar para ordenar o plano, já que tarefas não têm
   ordem manual (DOMAIN §3). A vez de uma tarefa que repete não muda de dia: em Replanejar, o botão é "Pular esta vez".
 - **Navegação**: Início, Tarefas, Hábitos, Mês, Revisão (pedido do usuário).
+
+## Mês, rodada 2 no protótipo (2026-12-22)
+
+O usuário pediu Mês ou Hábitos, o que fosse melhor agora, e deixou as decisões comigo. Escolhi o Mês, porque os objetivos
+são a base e a régua de dias dele serve depois à tela Hábitos. **Tudo aqui espera a aprovação dele**; o app não mudou.
+
+- **Abas**: Progresso, Registrar e Janeiro, o mesmo componente de Tarefas e do Início. O rascunho do próximo mês é uma aba
+  com contador, em vez de J1, J2 ou J3.
+- **Topo de Progresso**: "52% do mês passou" sobre "56% dos objetivos feitos", com barras da mesma largura, para comparar
+  de relance. O segundo número é a média do progresso dos objetivos, não a contagem dos cumpridos.
+- **Situação**: pontos coloridos com número (Abaixo, No ritmo, Cumpridos, Sem ritmo), que filtram a lista. "Sem ritmo" é o
+  objetivo só de tarefas, que não tem previsão.
+- **Objetivo**: uma linha, com o ícone da área. Aberto, mostra a motivação e os itens; frase de ritmo só em quem está abaixo.
+- **Barra**, para escolher: listrado (o que já devia estar feito; recomendado) × cobrinha × cor da situação. O esperado do
+  objetivo é a média do esperado dos itens; tarefa conta só o que está feito.
+- **Registrar**: todos os itens numa lista, pela prioridade do objetivo. Quantidade contada em unidades soma 1 no "+"; as
+  outras (reais, km) perguntam o valor. Os cumpridos ficam recolhidos no fim, e a linha não pula na hora de marcar.
+- **Hábitos em Registrar**, para escolher: dias do mês (recomendado) × só hoje. No celular, tocar no nome abre o calendário.
+- **Janeiro**: rascunho e "Continuar de dezembro", que leva só o que falta (32 de 60 km feitos viram 28 km em janeiro).
+- **Editar**: título, motivação, área, prioridade, itens e metas, com o aviso de que vale a meta nova. A antiga aparece como
+  "era 10" na edição e "ajustado de 10 para 6" no progresso.
+- **Ainda fora**: detalhe completo do ritmo (`detalheRitmo`), objetivos anuais e excluir um objetivo pela edição.

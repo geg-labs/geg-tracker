@@ -61,7 +61,7 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 |---|---|---|---|
 | Tarefas (recorrência) | `apps/web/src/tela` | — (aprovada) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
 | Início (no ar, decidido) | `tela/inicio/` (regras: `packages/domain/src/dayplan.ts` e `grupos.ts`) | — (decidido: proposta Z; eventos e hábitos entram quando houver dados) | <https://claude.ai/artifact/Aob3vBFrgo8E8saqFUKAGx> |
-| Mês (objetivos e ritmo) | `tela/mes/` (modelo e ritmo em `ritmo.ts`, sobre `pace`) | A lista × B cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
+| Mês (objetivos e ritmo) | No app, provisório: `tela/mes/` (`ritmo.ts`, sobre `pace`). Rodada 2, só protótipo: `prototipos/demos/mes/src/mes-novo.tsx` | barra: listrado (recomendado) × cobrinha × cor da situação; hábitos em Registrar: dias do mês (recomendado) × só hoje | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | Navegação e cor (rodada 1 da análise) | `tela/app-shell.tsx` + `nav.css`, `marca/cores.ts`, `marca/logo.tsx` | decidido: destaque só pela cor, troca suave (cobrinha como preferência), logo segue a cor; cor e fundo como preferência de acessibilidade | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
 | Login (no ar, decidido) | `src/Login.tsx` + `login.css` + `marca/cobras.tsx` | — (decidido: G2, O1, F2, B1, V2, N2, L1) | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
 | Tarefas (rodada 3 da análise, no ar) | `tela/detalhe.tsx`, `tela/lote.tsx`, `Areas.tsx`, `tela/icones.tsx` | — (decidido: cartões K1, cinza neutro) | <https://claude.ai/artifact/R2Rky2ju4bDBG8CfRQjcXe> |
@@ -89,5 +89,5 @@ A lista abaixo é anterior a ela e foi absorvida pelas rodadas.
 2. Início: ligar hábitos (etapa 4) e eventos (Google Agenda, rodada 7) nos lugares já aprovados na demonstração.
 3. Mês: depende da etapa 5 (objetivos na API: schema, rotas, domínio já existe); o modelo de `ritmo.ts` vira o
    DTO real, e a regra "situação = pior item com previsão" vai para o domínio com exemplo.
-4. Mês, rodada 2 (A lista × B cartões, refinadas), depois Hábitos.
+4. Mês, rodada 2: em validação (ANALISE_USUARIO, "Mês, rodada 2 no protótipo"). Depois Hábitos, com a mesma régua de dias.
 5. Subáreas na interface (ROADMAP etapa 3).
