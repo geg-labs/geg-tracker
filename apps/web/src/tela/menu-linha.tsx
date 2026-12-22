@@ -9,7 +9,7 @@ import { createPortal } from 'react-dom';
 import { Icone } from '@geg-labs/react';
 import type { NomeIcone } from '@geg-labs/core';
 import { uuidv7 } from '@geg/schemas';
-import type { Plano, Tarefa } from './dados';
+import { percorrer, type Plano, type Tarefa } from './dados';
 import { Op } from './controles';
 import { dataCurta, deIso, iso } from './detalhe';
 import { rotuloPrazo } from './visoes';
@@ -119,17 +119,7 @@ export function OpcoesPlano({
   );
 }
 
-function Acoes({
-  t,
-  mae,
-  a,
-  feito,
-}: {
-  t: Tarefa;
-  mae?: Tarefa;
-  a: AcoesMenu;
-  feito: (f: () => void) => () => void;
-}) {
+function Acoes({ t, a, feito }: { t: Tarefa; a: AcoesMenu; feito: (f: () => void) => () => void }) {
   return (
     <>
       <div className="grp">
@@ -147,7 +137,7 @@ function Acoes({
             aoPressionar={feito(() => a.encerrar(t.id))}
           />
         )}
-        {!mae && !t.repete && (
+        {!t.repete && (
           <Op
             inicio={<Icone nome="branch" tamanho={16} />}
             rotulo="Adicionar subtarefa"
@@ -189,7 +179,6 @@ function Acoes({
 export function MenuLinha({
   alvo,
   t,
-  mae,
   modo,
   ancora,
   acoes,
@@ -197,7 +186,6 @@ export function MenuLinha({
 }: {
   alvo: AlvoMenu;
   t: Tarefa;
-  mae?: Tarefa;
   modo: ModoMenu;
   ancora: HTMLElement;
   acoes: AcoesMenu;
@@ -276,7 +264,7 @@ export function MenuLinha({
           onKeyDown={tecla}
         >
           {modo === 'cursor' && <div className="painel-cab cm-cab">{t.titulo}</div>}
-          <Acoes t={t} mae={mae} a={acoes} feito={feito} />
+          <Acoes t={t} a={acoes} feito={feito} />
         </div>
       </div>
     </>,
@@ -348,19 +336,22 @@ export interface Local {
   i: number;
 }
 export function localizar(ts: Tarefa[], id: string): Local | undefined {
-  for (const [i, t] of ts.entries()) {
-    if (t.id === id) return { t, i };
-    const j = t.filhos?.findIndex((x) => x.id === id) ?? -1;
-    if (j >= 0) return { t: t.filhos![j]!, maeId: t.id, i: j };
-  }
-  return undefined;
+  const x = percorrer(ts).find((x) => x.t.id === id);
+  if (!x) return undefined;
+  const mae = x.maes.at(-1);
+  return { t: x.t, maeId: mae?.id, i: (mae?.filhos ?? ts).indexOf(x.t) };
 }
 /** Devolve a tarefa excluída ao mesmo lugar. */
 export function reinserir(ts: Tarefa[], l: Local): Tarefa[] {
   const em = (xs: Tarefa[]) => [...xs.slice(0, l.i), l.t, ...xs.slice(l.i)];
-  return l.maeId
-    ? ts.map((t) => (t.id === l.maeId ? { ...t, filhos: em(t.filhos ?? []) } : t))
-    : em(ts);
+  if (!l.maeId) return em(ts);
+  return ts.map((t) =>
+    t.id === l.maeId
+      ? { ...t, filhos: em(t.filhos ?? []) }
+      : t.filhos
+        ? { ...t, filhos: reinserir(t.filhos, l) }
+        : t,
+  );
 }
 
 /** Linha "+ Adicionar subtarefa" no fim das subtarefas (como no Notion). Enter adiciona e o campo continua aberto;

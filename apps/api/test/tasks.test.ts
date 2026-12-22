@@ -156,14 +156,74 @@ describe('tarefa-mãe com subtarefas', () => {
     expect((await byId(a, m1))?.status).toBe('done');
     expect(await byId(a, s2)).toMatchObject({ parentTaskId: m2, categoryId: cat });
     expect((await byId(a, m2))?.status).toBe('todo');
-    // Só dois níveis: mãe com subtarefas não entra em outra; nova mãe não pode ser subtarefa.
-    expect((await a.json('PATCH', `/tasks/${m2}`, { parentTaskId: m1 })).body).toEqual({
-      error: 'invalid_parent',
-    });
-    const solta = await create(a, {});
-    expect((await a.json('PATCH', `/tasks/${solta}`, { parentTaskId: s1 })).body).toEqual({
-      error: 'invalid_parent',
-    });
+    // Mãe com subtarefas entra em outra e leva a área para todas.
+    expect((await a.json('PATCH', `/tasks/${m1}`, { parentTaskId: s2 })).status).toBe(200);
+    expect(await byId(a, s1)).toMatchObject({ parentTaskId: m1, categoryId: cat });
+    // Sem ciclo: nem para dentro dela mesma, nem de uma descendente.
+    for (const alvo of [m2, s2, s1])
+      expect((await a.json('PATCH', `/tasks/${m2}`, { parentTaskId: alvo })).body).toEqual({
+        error: 'invalid_parent',
+      });
+  });
+});
+
+describe('subtarefas em vários níveis (E26)', () => {
+  /** Viagem › (Destino, Reservas › (Voo, Hotel)). */
+  async function viagem() {
+    const raiz = await create(a, { title: 'Viagem' });
+    const destino = await create(a, { parentTaskId: raiz, title: 'Destino' });
+    const reservas = await create(a, { parentTaskId: raiz, title: 'Reservas' });
+    const voo = await create(a, { parentTaskId: reservas, title: 'Voo' });
+    const hotel = await create(a, { parentTaskId: reservas, title: 'Hotel' });
+    return { raiz, destino, reservas, voo, hotel };
+  }
+  const status = async (id: string) => (await byId(a, id))?.status;
+
+  it('o status sobe até o primeiro nível, e volta', async () => {
+    const v = await viagem();
+    await a.json('PATCH', `/tasks/${v.voo}`, { status: 'done' });
+    expect([await status(v.reservas), await status(v.raiz)]).toEqual(['doing', 'doing']);
+    await a.json('POST', '/tasks/batch', { ids: [v.destino, v.hotel], patch: { status: 'done' } });
+    expect([await status(v.reservas), await status(v.raiz)]).toEqual(['done', 'done']);
+    await a.json('PATCH', `/tasks/${v.hotel}`, { status: 'todo' });
+    expect([await status(v.reservas), await status(v.raiz)]).toEqual(['doing', 'doing']);
+  });
+
+  it('a área da raiz desce a todos os níveis', async () => {
+    const v = await viagem();
+    const cat = uuidv7();
+    await a.json('POST', '/categories', { id: cat, name: 'Lazer' });
+    await a.json('PATCH', `/tasks/${v.raiz}`, { categoryId: cat });
+    expect((await byId(a, v.hotel))?.categoryId).toBe(cat);
+  });
+
+  it('excluir leva todos os níveis; restaurar traz de volta', async () => {
+    const v = await viagem();
+    const antes = (await list(a)).tasks.length;
+    await a.json('DELETE', `/tasks/${v.raiz}`);
+    expect((await list(a)).tasks).toHaveLength(antes - 5);
+    await a.json('POST', `/tasks/${v.raiz}/restore`);
+    expect((await list(a)).tasks).toHaveLength(antes);
+    expect((await byId(a, v.voo))?.parentTaskId).toBe(v.reservas);
+  });
+
+  it('excluir a neta pendente conclui as de cima; restaurar reabre', async () => {
+    const v = await viagem();
+    for (const id of [v.destino, v.voo]) await a.json('PATCH', `/tasks/${id}`, { status: 'done' });
+    await a.json('DELETE', `/tasks/${v.hotel}`);
+    expect([await status(v.reservas), await status(v.raiz)]).toEqual(['done', 'done']);
+    await a.json('POST', `/tasks/${v.hotel}/restore`);
+    expect([await status(v.reservas), await status(v.raiz)]).toEqual(['doing', 'doing']);
+  });
+
+  it('duplicar copia a árvore com as mães certas', async () => {
+    const v = await viagem();
+    const r = await a.json('POST', `/tasks/${v.raiz}/duplicate`);
+    const copia = r.body.tasks as TaskDto[];
+    expect(copia).toHaveLength(5);
+    const de = (t: string) => copia.find((x) => x.title === t)!;
+    expect(de('Voo').parentTaskId).toBe(de('Reservas').id);
+    expect(de('Reservas').parentTaskId).toBe(de('Viagem').id);
   });
 });
 

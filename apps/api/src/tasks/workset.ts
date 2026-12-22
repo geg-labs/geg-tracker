@@ -1,5 +1,5 @@
 /**
- * Conjunto de tarefas carregadas para uma escrita: a tarefa, a mãe e as subtarefas (as "famílias").
+ * Conjunto de tarefas carregadas para uma escrita: a árvore inteira de cada tarefa (as "famílias").
  * As mudanças são feitas em memória; `statements()` gera os INSERT/UPDATE das linhas alteradas e o
  * ActivityLog, para um único `batch()`. O status da mãe é recalculado pelo domínio
  * (`deriveParentStatus`, DOMAIN.md §4) depois de todas as mudanças.
@@ -7,7 +7,7 @@
 import { deriveParentStatus } from '@geg/domain';
 import type { NoteDto, Priority, Recurrence, TaskDto } from '@geg/schemas';
 import { uuidv7 } from '@geg/schemas';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import type { taskNotes } from '../db/schema';
 import { activityLog, tasks } from '../db/schema';
@@ -114,20 +114,72 @@ async function byIds(
   return out;
 }
 
-/** Subtarefas (não excluídas) das mães dadas. */
-export async function childrenOf(db: Db, userId: string, parentIds: string[]): Promise<TaskRow[]> {
-  const out: TaskRow[] = [];
-  for (const part of chunks([...new Set(parentIds)])) {
-    out.push(
-      ...(await db
-        .select()
-        .from(tasks)
-        .where(
-          and(eq(tasks.userId, userId), inArray(tasks.parentTaskId, part), isNull(tasks.deletedAt)),
-        )),
+/** Tarefas cujo id sai de uma consulta recursiva (`WITH RECURSIVE`), em blocos de ids. */
+async function byTree(
+  db: Db,
+  userId: string,
+  ids: string[],
+  tree: (ids: SQL) => SQL,
+  deletedAt?: number,
+): Promise<TaskRow[]> {
+  const out = new Map<string, TaskRow>();
+  for (const part of chunks([...new Set(ids)])) {
+    const list = sql.join(
+      part.map((id) => sql`${id}`),
+      sql`, `,
     );
+    const rows = await db
+      .select()
+      .from(tasks)
+      .where(
+        and(
+          eq(tasks.userId, userId),
+          inArray(tasks.id, tree(list)),
+          deletedAt == null ? isNull(tasks.deletedAt) : eq(tasks.deletedAt, deletedAt),
+        ),
+      );
+    rows.forEach((r) => out.set(r.id, r));
   }
-  return out;
+  return [...out.values()];
+}
+
+/**
+ * Subtarefas de todos os níveis das tarefas dadas (sem elas), não excluídas ou, com `deletedAt`, as excluídas
+ * naquele instante. `UNION` (sem `ALL`) termina mesmo se houvesse um ciclo.
+ */
+export function descendantsOf(
+  db: Db,
+  userId: string,
+  ids: string[],
+  deletedAt?: number,
+): Promise<TaskRow[]> {
+  const alive = deletedAt == null ? sql`t.deleted_at IS NULL` : sql`t.deleted_at = ${deletedAt}`;
+  return byTree(
+    db,
+    userId,
+    ids,
+    (list) => sql`(WITH RECURSIVE down(id) AS (
+      SELECT t.id FROM tasks t WHERE t.parent_task_id IN (${list}) AND ${alive}
+      UNION
+      SELECT t.id FROM tasks t JOIN down ON t.parent_task_id = down.id WHERE ${alive}
+    ) SELECT id FROM down)`,
+    deletedAt,
+  );
+}
+
+/** As tarefas dadas e as mães delas até o primeiro nível (não excluídas). */
+export function withAncestors(db: Db, userId: string, ids: string[]): Promise<TaskRow[]> {
+  return byTree(
+    db,
+    userId,
+    ids,
+    (list) => sql`(WITH RECURSIVE up(id) AS (
+      SELECT t.id FROM tasks t WHERE t.id IN (${list})
+      UNION
+      SELECT t.parent_task_id FROM tasks t JOIN up ON t.id = up.id
+      WHERE t.parent_task_id IS NOT NULL
+    ) SELECT id FROM up)`,
+  );
 }
 
 export class Workset {
@@ -140,8 +192,8 @@ export class Workset {
   private constructor(readonly ctx: Ctx) {}
 
   /**
-   * Carrega as tarefas dadas (e, com `withDeleted`, as excluídas), as mães delas, `extraIds`
-   * (ex.: a nova mãe de um movimento) e as subtarefas não excluídas de todas as de primeiro nível.
+   * Carrega as tarefas dadas (e, com `withDeleted`, as excluídas) e `extraIds` (ex.: a nova mãe de um
+   * movimento), com a árvore não excluída inteira de cada uma: as mães até o primeiro nível e tudo abaixo delas.
    */
   static async load(
     db: Db,
@@ -152,12 +204,13 @@ export class Workset {
     const ws = new Workset(ctx);
     const first = await byIds(db, ctx.userId, ids, opts.withDeleted);
     first.forEach((r) => ws.keep(r));
-    const more = [...first.map((r) => r.parentTaskId), ...(opts.extraIds ?? [])].filter(
-      (id): id is string => id != null && !ws.rows.has(id),
-    );
-    (await byIds(db, ctx.userId, more)).forEach((r) => ws.keep(r));
+    const more = [
+      ...first.flatMap((r) => (r.parentTaskId ? [r.parentTaskId] : [])),
+      ...(opts.extraIds ?? []),
+    ];
+    (await withAncestors(db, ctx.userId, more)).forEach((r) => ws.keep(r));
     const tops = [...ws.rows.values()].filter((r) => r.parentTaskId == null).map((r) => r.id);
-    (await childrenOf(db, ctx.userId, tops)).forEach((r) => ws.keep(r));
+    (await descendantsOf(db, ctx.userId, tops)).forEach((r) => ws.keep(r));
     return ws;
   }
 
@@ -182,6 +235,22 @@ export class Workset {
     return [...this.rows.values()].filter(
       (r) => r.parentTaskId === parentId && r.deletedAt == null,
     );
+  }
+
+  /** Subtarefas de todos os níveis, cada mãe antes das suas. */
+  descendants(id: string): TaskRow[] {
+    return this.children(id).flatMap((k) => [k, ...this.descendants(k.id)]);
+  }
+
+  /** Mães da tarefa, da mais próxima até a do primeiro nível. */
+  ancestorIds(id: string): string[] {
+    const out: string[] = [];
+    let p = this.rows.get(id)?.parentTaskId;
+    while (p && !out.includes(p)) {
+      out.push(p);
+      p = this.rows.get(p)?.parentTaskId;
+    }
+    return out;
   }
 
   hasChildren(id: string): boolean {
@@ -245,9 +314,16 @@ export class Workset {
     this.affectParentOf(r);
   }
 
-  /** Recalcula o status das mães marcadas a partir das subtarefas vivas. */
+  /**
+   * Recalcula o status das mães marcadas a partir das subtarefas vivas, da mais funda para a mais alta: a mãe
+   * que muda marca a dela (`setStatus`), então a mudança sobe até o primeiro nível.
+   */
   private recomputeParents() {
-    for (const id of this.parentsToRecompute) {
+    while (this.parentsToRecompute.size) {
+      const id = [...this.parentsToRecompute].reduce((a, b) =>
+        this.ancestorIds(b).length > this.ancestorIds(a).length ? b : a,
+      );
+      this.parentsToRecompute.delete(id);
       const p = this.rows.get(id);
       if (!p || p.deletedAt != null) continue;
       const kids = this.children(id);
@@ -266,10 +342,8 @@ export class Workset {
             ? p.cancelledDay === day
             : true;
       if (p.status === d.status && sameDay) continue;
-      // A mãe nunca é subtarefa, então isto não volta a marcar outra mãe.
       this.setStatus(p, d.status, day ?? undefined, true);
     }
-    this.parentsToRecompute.clear();
   }
 
   /** Linhas alteradas ou criadas, depois do recálculo das mães. */

@@ -17,6 +17,7 @@ import {
   isFulfilled,
   isQuick,
   itemProgress,
+  leavesOf,
   logicalDay,
   monthlyGoalConflict,
   moveUnder,
@@ -38,6 +39,7 @@ import {
   type OccurrenceRecord,
   type Priority,
   type Recurrence,
+  type SubtaskStatusFacts,
   type TaskFacts,
   type TrackerTargetFacts,
 } from '../src';
@@ -389,35 +391,18 @@ describe('E14 — um objetivo mensal por tarefa em cada período', () => {
 });
 
 describe('E15 — mover para dentro de outra tarefa', () => {
-  const t = (
-    id: string,
-    parentTaskId: string | null,
-    categoryId: string | null,
-    hasSubtasks = false,
-  ) => ({
-    id,
-    parentTaskId,
-    categoryId,
-    hasSubtasks,
-  });
+  const estudos = { id: 'm2', categoryId: 'estudos' };
   it('subtarefa de Saúde movida para mãe em Estudos → Estudos', () => {
-    expect(moveUnder(t('s', 'm1', 'saude'), t('m2', null, 'estudos'))).toEqual({
-      ok: true,
-      categoryId: 'estudos',
-    });
+    expect(moveUnder('s', estudos, [])).toEqual({ ok: true, categoryId: 'estudos' });
   });
-  it('só dois níveis', () => {
-    expect(moveUnder(t('m', null, null, true), t('m2', null, null))).toEqual({
+  it('a nova mãe pode ser subtarefa, em qualquer nível', () => {
+    expect(moveUnder('x', estudos, ['m1', 'raiz'])).toEqual({ ok: true, categoryId: 'estudos' });
+  });
+  it('não fecha ciclo: ela mesma ou uma descendente → recusado', () => {
+    expect(moveUnder('m2', estudos, [])).toEqual({ ok: false, reason: 'self' });
+    expect(moveUnder('raiz', estudos, ['m1', 'raiz'])).toEqual({
       ok: false,
-      reason: 'has_subtasks',
-    });
-    expect(moveUnder(t('x', null, null), t('s', 'm', null))).toEqual({
-      ok: false,
-      reason: 'parent_is_subtask',
-    });
-    expect(moveUnder(t('x', null, null), t('x', null, null))).toEqual({
-      ok: false,
-      reason: 'self',
+      reason: 'parent_is_descendant',
     });
   });
 });
@@ -620,5 +605,45 @@ describe('E25 — título de cada vez', () => {
   it('semana ISO: 01/01/2027 (sexta) ainda é a semana 53 de 2026', () => {
     expect(isoWeek('2027-01-01')).toBe(53);
     expect(isoWeek('2027-01-04')).toBe(1);
+  });
+});
+
+describe('E26 — subtarefas em vários níveis', () => {
+  interface No {
+    id: string;
+    status: 'todo' | 'done' | 'cancelled';
+    completedDay?: string;
+    kids?: No[];
+  }
+  const viagem = (hotel: No['status']): No => ({
+    id: 'viagem',
+    status: 'todo',
+    kids: [
+      { id: 'destino', status: 'done', completedDay: '2026-01-04' },
+      {
+        id: 'reservas',
+        status: 'todo',
+        kids: [
+          { id: 'voo', status: 'done', completedDay: '2026-01-09' },
+          { id: 'hotel', status: hotel, completedDay: '2026-01-12' },
+          { id: 'carro', status: 'cancelled' },
+        ],
+      },
+    ],
+  });
+  const folhas = (n: No) => leavesOf(n, (x) => x.kids);
+  const status = (n: No): SubtaskStatusFacts => {
+    const d = deriveParentStatus((n.kids ?? []).map(status));
+    return d ?? { status: n.status, completedDay: n.completedDay };
+  };
+  it('contam as folhas: destino, voo, hotel (carro cancelado) → 2 de 3', () => {
+    expect(folhas(viagem('todo')).map((x) => x.id)).toEqual(['destino', 'voo', 'hotel', 'carro']);
+    const validas = folhas(viagem('todo')).filter((x) => x.status !== 'cancelled');
+    expect([validas.filter((x) => x.status === 'done').length, validas.length]).toEqual([2, 3]);
+  });
+  it('o status sobe nível a nível: reservas e viagem ficam fazendo; com o hotel, concluídas em 12/jan', () => {
+    expect(status(viagem('todo').kids![1]!).status).toBe('doing');
+    expect(status(viagem('todo')).status).toBe('doing');
+    expect(status(viagem('done'))).toMatchObject({ status: 'done', completedDay: '2026-01-12' });
   });
 });

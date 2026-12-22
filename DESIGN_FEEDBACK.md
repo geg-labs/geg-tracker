@@ -678,6 +678,12 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 - **Observação sobre a cor principal**: trocar `marca.primaria` também tinge os neutros (superfície, contornos) com
   o matiz da cor. Fica bonito, mas vale documentar no DS que a cor da marca muda o fundo.
 
+## 47. Cartão de propriedade neutro e mais ícones de uso geral
+O fundo suave na cor da marca, repetido em vários cartões lado a lado, pesa: o detalhe da tarefa passou a usar um
+cinza neutro, e a marca ficou para o que está selecionado. **Proposta**: um tom de superfície neutro para cartões
+agrupados, separado do `primaria-suave`. Para as áreas faltavam ícones do dia a dia (viagem, esporte, música, pets,
+comida, planta…): 28 foram desenhados no traço do DS em `apps/web/src/tela/icones.tsx` e podem subir para ele.
+
 ## Histórico
 
 | Data | Mudança |
@@ -706,3 +712,4 @@ Mesmo artifact, nova versão: <https://claude.ai/artifact/9nW5o63XCwciNy4dq5Cjrd
 | 2026-12-17 | Login (rodadas 2–3): proposta 45 (cobrinha em movimento, desenho na entrada, cobrinha no botão). |
 | 2026-12-17 | Login decidido: entrada A2 (cobrinhas engrossam até cobrir a tela) registrada na proposta 45. |
 | 2026-12-21 | Navegação: proposta 46 (destaque e transição do destino ativo; rodapé na Lateral; cor da marca tinge os neutros). |
+| 2026-12-22 | Tarefas (rodada 3 da análise): proposta 47 (cartão neutro e ícones de uso geral). |

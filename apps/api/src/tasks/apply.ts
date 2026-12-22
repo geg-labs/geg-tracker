@@ -25,10 +25,10 @@ export function setCategory(ws: Workset, r: TaskRow, categoryId: string | null) 
     return;
   }
   r.categoryId = categoryId;
-  for (const k of ws.children(r.id)) k.categoryId = categoryId;
+  for (const k of ws.descendants(r.id)) k.categoryId = categoryId;
 }
 
-/** Mover para outra mãe (ou para o primeiro nível, com `null`). */
+/** Mover, com as subtarefas, para outra mãe em qualquer nível (ou para o primeiro nível, com `null`). */
 export function move(ws: Workset, r: TaskRow, parentId: string | null) {
   if (parentId === r.parentTaskId) return;
   const oldParent = r.parentTaskId;
@@ -37,22 +37,10 @@ export function move(ws: Workset, r: TaskRow, parentId: string | null) {
     if (!parent || parent.deletedAt != null) throw new ApiError('invalid_parent', 409);
     if (parent.recurrence != null || r.recurrence != null)
       throw new ApiError('recurring_task', 409);
-    const res = moveUnder(
-      {
-        id: r.id,
-        parentTaskId: r.parentTaskId,
-        categoryId: r.categoryId,
-        hasSubtasks: ws.hasChildren(r.id),
-      },
-      {
-        id: parent.id,
-        parentTaskId: parent.parentTaskId,
-        categoryId: parent.categoryId,
-        hasSubtasks: true,
-      },
-    );
+    const res = moveUnder(r.id, parent, ws.ancestorIds(parent.id));
     if (!res.ok) throw new ApiError('invalid_parent', 409);
     r.categoryId = res.categoryId;
+    for (const k of ws.descendants(r.id)) k.categoryId = res.categoryId;
   }
   r.parentTaskId = parentId;
   ws.affectParent(oldParent);
@@ -132,7 +120,7 @@ export function newRow(ws: Workset, input: CreateTask): TaskRow {
   let categoryId = input.categoryId ?? null;
   if (input.parentTaskId) {
     const parent = ws.get(input.parentTaskId);
-    if (!parent || parent.deletedAt != null || parent.parentTaskId != null) {
+    if (!parent || parent.deletedAt != null) {
       throw new ApiError('invalid_parent', 409);
     }
     if (parent.recurrence != null || input.recurrence != null)

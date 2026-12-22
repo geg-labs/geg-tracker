@@ -2,7 +2,7 @@
 (datas relativas a hoje), até o usuário aprovar a rodada; depois viram domínio em packages/domain, com exemplos
 no DOMAIN.md. Recebem as linhas já expandidas (cada vez de uma série é uma linha, ver repeticao.ts). */
 import { pendente } from '../status';
-import { statusDe, type Tarefa } from '../dados';
+import { percorrer, statusDe, type Tarefa } from '../dados';
 
 export interface Item {
   t: Tarefa;
@@ -12,10 +12,10 @@ export interface Item {
 
 /** Tarefas e subtarefas numa lista só (a mãe com subtarefas também entra, com o status derivado). */
 export function achatar(ts: Tarefa[]): Item[] {
-  return ts.flatMap((t) => [
-    { t: t.filhos?.length ? { ...t, status: statusDe(t) } : t },
-    ...(t.filhos ?? []).map((f) => ({ t: f, mae: t })),
-  ]);
+  return percorrer(ts).map(({ t, maes }) => ({
+    t: t.filhos?.length ? { ...t, status: statusDe(t) } : t,
+    mae: maes.at(-1),
+  }));
 }
 
 const aberta = (t: Tarefa) => pendente(statusDe(t));

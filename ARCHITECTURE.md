@@ -99,8 +99,10 @@ Fronteiras:
 | `DELETE /tasks/:id/occurrences/:day` | desfaz o registro: a vez volta a ficar pendente (ou atrasada) |
 | `POST /tasks/occurrences/batch` | `{ items: [{ taskId, day, status \| null }] }`, até 200, tudo ou nada |
 
-**Escrita de tarefas** (`src/tasks/workset.ts`): carrega as famílias envolvidas (tarefa, mãe, subtarefas), aplica
-as mudanças em memória, recalcula as mães com `deriveParentStatus` e grava as linhas alteradas e o `activity_log`
+**Escrita de tarefas** (`src/tasks/workset.ts`): carrega a árvore inteira das tarefas envolvidas
+(`WITH RECURSIVE`: mães até o primeiro nível e tudo abaixo), aplica
+as mudanças em memória, recalcula as mães com `deriveParentStatus`, da mais funda para a
+mais alta, e grava as linhas alteradas e o `activity_log`
 num único `batch()`. Consultas `IN (...)` vão em blocos de 90 ids e cada INSERT leva uma linha (limite de 100
 parâmetros por consulta da D1).
 
@@ -211,3 +213,4 @@ parâmetros por consulta da D1).
 | 22 | Pacotes do DS (`@geg-labs/react`, `core`, `fonts`) por URL do tarball da release `v1.0.0` no GitHub, versão fixada no lockfile | O DS não está num registro npm; a release é imutável e o lockfile garante o mesmo código no CI e no deploy |
 | 23 | Sincronização otimista **por diferença**: a tela só muda o estado local e o `Sincronizador` traduz "antes × depois" em chamadas, uma rodada por vez, recarregando a lista no fim | Todas as ações do protótipo (inclusive Desfazer) viram chamadas sem código por ação; a tela continua idêntica à aprovada; o servidor segue como fonte da mãe derivada |
 | 24 | **Recorrência com vezes virtuais**: a regra fica em `tasks.recurrence` (JSON validado pelo zod `Recurrence`) e só os registros (feita/pulada) são gravados em `task_occurrences`, um por tarefa + dia (upsert). A série não tem datas próprias e não tem mãe nem subtarefas (`409 recurring_task`). `GET /tasks` devolve todos os registros das séries; as vezes pendentes e atrasadas são calculadas no cliente pelo domínio (`pendingOccurrences`) | Gravar cada vez futura exigiria um job e edição em massa a cada mudança de regra; o cálculo é puro e testado (E18–E25), e os registros de uma série diária somam ~365 por ano, leves para a lista |
+| 25 | **Subtarefas em níveis ilimitados** sobre o mesmo `parent_task_id` (lista de adjacência), lidas com `WITH RECURSIVE` | Sem migração nem coluna de caminho para manter; toda escrita já carrega a árvore para recalcular o status, então a checagem de ciclo (`moveUnder`) sai da memória. As consultas recursivas usam `UNION`, que termina mesmo com dado inválido |

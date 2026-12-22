@@ -115,24 +115,20 @@ export function monthlyGoalConflict(
   );
 }
 
-export interface HierarchyFacts {
-  id: string;
-  parentTaskId: string | null;
-  categoryId: string | null;
-  hasSubtasks: boolean;
-}
-
 export type MoveResult =
-  | { ok: true; categoryId: string | null }
-  | { ok: false; reason: 'self' | 'parent_is_subtask' | 'has_subtasks' };
+  { ok: true; categoryId: string | null } | { ok: false; reason: 'self' | 'parent_is_descendant' };
 
 /**
- * Mover uma tarefa para dentro de outra (E15). Só há dois níveis: a nova mãe não pode ser subtarefa,
- * e tarefa com subtarefas não entra em outra. A subtarefa assume a área da nova mãe.
+ * Mover uma tarefa para dentro de outra (E15), em qualquer nível. Só não pode fechar um ciclo: a nova mãe não é
+ * a própria tarefa nem está dentro dela. `parentAncestorIds`: as mães da nova mãe, até o primeiro nível. A tarefa
+ * leva as subtarefas, e todas assumem a área da nova mãe.
  */
-export function moveUnder(task: HierarchyFacts, parent: HierarchyFacts): MoveResult {
-  if (task.id === parent.id) return { ok: false, reason: 'self' };
-  if (parent.parentTaskId != null) return { ok: false, reason: 'parent_is_subtask' };
-  if (task.hasSubtasks) return { ok: false, reason: 'has_subtasks' };
+export function moveUnder(
+  taskId: string,
+  parent: { id: string; categoryId: string | null },
+  parentAncestorIds: readonly string[],
+): MoveResult {
+  if (taskId === parent.id) return { ok: false, reason: 'self' };
+  if (parentAncestorIds.includes(taskId)) return { ok: false, reason: 'parent_is_descendant' };
   return { ok: true, categoryId: parent.categoryId };
 }

@@ -1,5 +1,6 @@
 /* Componente 1 — Status (aprovado: A · Pílula; o círculo compacto fica só como ícone no menu). E o seletor genérico em menu, usado também pela prioridade. */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Dica } from '@geg-labs/react';
 import { observarEncaixe } from './encaixe';
 import type { Status } from './dados';
 
@@ -240,5 +241,27 @@ export function SeletorStatus({
       alinhar="direita"
       gatilho={<Pilula s={valor} curta={curta} vez={vez} />}
     />
+  );
+}
+
+/** Status que vem das subtarefas: mostrado igual, mas não abre menu. */
+export function StatusDerivado({
+  s,
+  titulo,
+  curta,
+  estilo,
+}: {
+  s: Status;
+  titulo: string;
+  curta?: boolean;
+  estilo: EstiloStatus;
+}) {
+  const r = `Status de ${titulo}: ${rotuloStatus(s)}, vem das subtarefas`;
+  return (
+    <Dica texto="Vem das subtarefas">
+      <span className="st-derivado" data-e={estilo} role="img" aria-label={r} tabIndex={0}>
+        {estilo === 'compacto' ? <GlifoStatus s={s} /> : <Pilula s={s} curta={curta} />}
+      </span>
+    </Dica>
   );
 }

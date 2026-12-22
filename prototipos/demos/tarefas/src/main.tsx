@@ -53,7 +53,18 @@ const TAREFAS: Tarefa[] = [
     filhos: [
       sub('Escolher o destino', 'pessoas', 'done'),
       sub('Comprar passagens', 'pessoas', 'todo'),
-      sub('Reservar hospedagem', 'pessoas', 'todo'),
+      sub('Reservar hospedagem', 'pessoas', 'todo', {
+        filhos: [
+          sub('Comparar hotéis', 'pessoas', 'done'),
+          sub('Falar com o grupo', 'pessoas', 'todo', {
+            filhos: [
+              sub('Fechar as datas', 'pessoas', 'doing', {
+                filhos: [sub('Pedir folga', 'pessoas', 'todo'), sub('Confirmar o voo de volta', 'pessoas', 'todo')],
+              }),
+            ],
+          }),
+        ],
+      }),
     ],
   }),
   // Séries (o estado guarda a série; a tela mostra uma linha por vez pendente).

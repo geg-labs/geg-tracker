@@ -46,7 +46,7 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 
 ---
 
-## Onde paramos (2026-12-17, fim da sessão)
+## Onde paramos (2026-12-22)
 
 **Feito** (branch `claude/sharp-lovelace-8e0ih2`; a `main` recebe o branch a cada etapa aprovada e faz o deploy em
 <https://geg-tracker.gabrielescorelguerra.workers.dev>, usuário do site: Tourinho):
@@ -64,6 +64,7 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 | Mês (objetivos e ritmo) | `tela/mes/` (modelo e ritmo em `ritmo.ts`, sobre `pace`) | A lista × B cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | Navegação e cor (rodada 1 da análise) | `tela/app-shell.tsx` + `nav.css`, `marca/cores.ts`, `marca/logo.tsx` | decidido: destaque só pela cor, troca suave (cobrinha como preferência), logo segue a cor; cor e fundo como preferência de acessibilidade | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
 | Login (no ar, decidido) | `src/Login.tsx` + `login.css` + `marca/cobras.tsx` | — (decidido: G2, O1, F2, B1, V2, N2, L1) | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
+| Tarefas (rodada 3 da análise, no ar) | `tela/detalhe.tsx`, `tela/lote.tsx`, `Areas.tsx`, `tela/icones.tsx` | fundo dos cartões do detalhe: K1 cinza (padrão) × K2 contorno × K3 cor leve | <https://claude.ai/artifact/R2Rky2ju4bDBG8CfRQjcXe> |
 
 Início e Mês estão no app real como **provisórios** (pedido do usuário, 2026-12-17): o Início com as tarefas
 reais (versões padrão de Q1–Q5); o Mês com dados de exemplo (`tela/mes/exemplo.ts`) e um aviso, até os objetivos
@@ -74,7 +75,7 @@ etapa 3) e no ar; o e2e usa os mesmos rótulos em todas as versões dos erros.
 
 1. As escolhas da tabela acima (ordem combinada: login → Mês → Hábitos).
 
-**Próximos passos**: seguir as rodadas de [ANALISE_USUARIO.md](ANALISE_USUARIO.md) (análise do usuário de
+**Próximos passos**: rodada 4 (Início). Seguir as rodadas de [ANALISE_USUARIO.md](ANALISE_USUARIO.md) (análise do usuário de
 2026-12-21, com decisões: subtarefas em níveis ilimitados, Google Agenda, compromisso editado guarda o original).
 A lista abaixo é anterior a ela e foi absorvida pelas rodadas.
 

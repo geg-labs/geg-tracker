@@ -12,12 +12,14 @@ import {
   AREAS,
   SEM_AREA,
   areaPorId,
+  percorrer,
   type Area,
   type Plano,
   type Prioridade,
   type Status,
   type Tarefa,
 } from './dados';
+import { comArea } from './detalhe';
 import { Op } from './controles';
 import { OpcoesPlano } from './menu-linha';
 import { GlifoStatus, STATUS } from './status';
@@ -39,59 +41,50 @@ export interface AplicarLote {
 }
 
 /* ------------------------------------------------------------------ regras do lote (puras) */
-/** Mover para debaixo de `maeId` (ou para o primeiro nível, com null). A hierarquia tem dois níveis: tarefa com
-subtarefas não vira subtarefa. A subtarefa movida passa a ter a área da nova tarefa-mãe (subtarefas seguem a mãe). */
+/** Mover, com as subtarefas, para debaixo de `maeId` em qualquer nível (ou para o primeiro nível, com null). Não
+pode ir para dentro dela mesma; as que repetem não têm mãe nem subtarefas. A selecionada que está dentro de outra que
+também vai segue junto, sem sair do lugar. Tudo o que se move passa a ter a área da nova tarefa-mãe. */
 export function mover(
   ts: Tarefa[],
   ids: string[],
   maeId: string | null,
 ): { ts: Tarefa[]; movidas: number; puladas: number } {
-  const mae = maeId ? ts.find((t) => t.id === maeId) : undefined;
-  const pega: Tarefa[] = [];
+  const alvo = maeId ? percorrer(ts).find((x) => x.t.id === maeId) : undefined;
+  if (maeId && !alvo) return { ts, movidas: 0, puladas: ids.length };
+  const pedidas = new Set(ids);
+  const dentroDe = new Set([maeId, ...(alvo?.maes ?? []).map((m) => m.id)]);
+  const vao = new Map<string, Tarefa>();
   let puladas = 0;
-  for (const id of ids) {
-    if (id === maeId) {
-      puladas++;
-      continue;
-    }
-    const topo = ts.find((t) => t.id === id);
-    const sub = ts
-      .flatMap((t) => (t.filhos ?? []).map((f) => ({ f, m: t })))
-      .find((x) => x.f.id === id);
-    const t = topo ?? sub?.f;
-    if (!t) continue;
-    if (maeId && (t.filhos?.length || t.vez || mae?.vez)) {
-      puladas++;
-      continue;
-    }
-    if ((sub?.m.id ?? null) === maeId) {
-      puladas++;
-      continue;
-    }
-    pega.push(t);
+  for (const { t, maes } of percorrer(ts)) {
+    if (!pedidas.has(t.id) || maes.some((m) => vao.has(m.id))) continue;
+    const repete = !!maeId && !!(t.vez || t.repete || alvo!.t.vez || alvo!.t.repete);
+    if (repete || (maeId && dentroDe.has(t.id)) || (maes.at(-1)?.id ?? null) === maeId) puladas++;
+    else vao.set(t.id, t);
   }
-  const fora = new Set(pega.map((t) => t.id));
-  let r = ts
-    .filter((t) => !fora.has(t.id))
-    .map((t) => (t.filhos ? { ...t, filhos: t.filhos.filter((f) => !fora.has(f.id)) } : t));
-  if (mae)
-    r = r.map((t) =>
-      t.id === mae.id
-        ? { ...t, filhos: [...(t.filhos ?? []), ...pega.map((x) => ({ ...x, area: mae.area }))] }
-        : t,
-    );
-  else r = [...pega, ...r];
-  return { ts: r, movidas: pega.length, puladas };
+  const pega = [...vao.values()];
+  const levar = (xs: Tarefa[]): Tarefa[] =>
+    xs
+      .filter((t) => !vao.has(t.id))
+      .map((t) => {
+        if (!t.filhos && t.id !== maeId) return t;
+        const filhos = levar(t.filhos ?? []);
+        return {
+          ...t,
+          filhos: t.id === maeId ? [...filhos, ...pega.map((x) => comArea(x, t.area))] : filhos,
+        };
+      });
+  const r = levar(ts);
+  return { ts: maeId ? r : [...pega, ...r], movidas: pega.length, puladas };
 }
 
-/** Tarefas selecionadas, com a mãe de cada uma (se for subtarefa). */
-export function escolhidas(ts: Tarefa[], sel: Set<string>): { t: Tarefa; mae?: Tarefa }[] {
-  const r: { t: Tarefa; mae?: Tarefa }[] = [];
-  for (const t of ts) {
-    if (sel.has(t.id)) r.push({ t });
-    for (const f of t.filhos ?? []) if (sel.has(f.id)) r.push({ t: f, mae: t });
-  }
-  return r;
+/** Tarefas selecionadas, com as mães de cada uma (do primeiro nível até a direta). */
+export function escolhidas(
+  ts: Tarefa[],
+  sel: Set<string>,
+): { t: Tarefa; mae?: Tarefa; maes: Tarefa[] }[] {
+  return percorrer(ts)
+    .filter(({ t }) => sel.has(t.id))
+    .map(({ t, maes }) => ({ t, mae: maes.at(-1), maes }));
 }
 const comum = <T,>(xs: T[]): T | undefined =>
   xs.length && xs.every((x) => JSON.stringify(x) === JSON.stringify(xs[0])) ? xs[0] : undefined;
@@ -223,8 +216,10 @@ function Conteudo({
   }
   // mover
   const ids = new Set(sel.map((x) => x.t.id));
-  const destinos = tarefas.filter((t) => !ids.has(t.id));
-  const comFilhas = sel.filter((x) => x.t.filhos?.length).length;
+  // Fora as próprias selecionadas, o que está dentro delas e as que repetem (não têm subtarefas).
+  const destinos = percorrer(tarefas).filter(
+    ({ t, maes }) => !ids.has(t.id) && !maes.some((m) => ids.has(m.id)) && !t.vez && !t.repete,
+  );
   return (
     <>
       <div className="grp">
@@ -236,7 +231,7 @@ function Conteudo({
       </div>
       <div className="grp lt-destinos">
         <span className="grp-tit">Subtarefa de</span>
-        {destinos.map((t) => {
+        {destinos.map(({ t, maes }) => {
           const a = areaPorId(t.area);
           const cor = a ? tonsDaArea(a.cor, modo, tema.cores.superficie) : undefined;
           return (
@@ -252,19 +247,16 @@ function Conteudo({
                 )
               }
               rotulo={t.titulo}
+              extra={
+                maes.length ? (
+                  <span className="op-n lt-em">em {maes.at(-1)!.titulo}</span>
+                ) : undefined
+              }
               aoPressionar={feito(() => ap.mover(t.id))}
             />
           );
         })}
       </div>
-      {comFilhas > 0 && (
-        <Nota>
-          {comFilhas === 1
-            ? '1 tarefa tem subtarefas e só vai'
-            : `${comFilhas} tarefas têm subtarefas e só vão`}{' '}
-          para o primeiro nível (são só dois níveis).
-        </Nota>
-      )}
     </>
   );
 }

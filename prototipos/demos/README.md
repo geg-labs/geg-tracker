@@ -15,6 +15,7 @@ marcada como "em aberto".
 | `mes/` | Mês (objetivos, ritmo, fechamento pendente, rascunho do próximo mês), rodada 1 com A · lista × B · cartões por área | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | `navegacao/` | Navegação (rodada 2): destaque só pela cor × fundo neutro leve, troca suave × cobrinha (preferência), cor principal e logo tingida; Configurações gerais | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
 | `login/` | Login decidido (rodada 5): logo em bloco, olho, frase, cobrinha do botão, entrada de 0,8 s | <https://claude.ai/artifact/XfmKxVyKDLxE7MmcNcbfjp> |
+| `tarefas/` | Tarefas (rodada 3 da análise): fundo dos cartões do detalhe K1 × K2 × K3, subtarefas em vários níveis, áreas editadas no lugar | <https://claude.ai/artifact/R2Rky2ju4bDBG8CfRQjcXe> |
 
 ## Como construir
 

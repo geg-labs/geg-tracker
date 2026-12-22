@@ -4,7 +4,9 @@ import { criacaoDe, patchDe, tarefasDe, type Hoje } from '../src/dados/adaptar';
 import { diferencas } from '../src/dados/diferencas';
 import { configDe, patchPreferencias, principaisDe } from '../src/dados/preferencias';
 import { Sincronizador } from '../src/dados/sincronizar';
-import type { Tarefa } from '../src/tela/dados';
+import { progDe, type Tarefa } from '../src/tela/dados';
+import { mover } from '../src/tela/lote';
+import { CONFIG_INICIAL, SEM_FILTRO, montar } from '../src/tela/visoes';
 
 // 2026-12-16 é uma quarta-feira; semana começando no domingo → 2026-12-13.
 const H: Hoje = { dia: '2026-12-16', weekStart: 0 };
@@ -132,6 +134,45 @@ describe('diferencas', () => {
     expect(diferencas(H, depois, antes, new Set([id(1)]))).toEqual([
       { tipo: 'restaurar', id: id(1) },
     ]);
+  });
+
+  it('vários níveis: a neta tem a sua mãe, volta com a raiz e se move com a árvore', () => {
+    const funda = [t(1, { filhos: [t(2, { filhos: [t(3)] })] }), t(4)];
+    expect(diferencas(H, funda, [t(4)], new Set())).toEqual([{ tipo: 'excluir', ids: [id(1)] }]);
+    expect(diferencas(H, [t(4)], funda, new Set([id(1)]))).toEqual([
+      { tipo: 'restaurar', id: id(1) },
+    ]);
+    const { ts, movidas } = mover(funda, [id(2)], id(4));
+    expect(movidas).toBe(1);
+    expect(ts[1]!.filhos![0]!.filhos![0]!.id).toBe(id(3));
+    expect(diferencas(H, funda, ts, new Set())).toEqual([
+      { tipo: 'mudar', ids: [id(2)], patch: { parentTaskId: id(4) } },
+    ]);
+  });
+
+  it('mover: não entra em si mesma nem numa descendente; a de dentro segue a de fora', () => {
+    const funda = [t(1, { filhos: [t(2, { filhos: [t(3)] })] }), t(4)];
+    expect(mover(funda, [id(1)], id(3))).toMatchObject({ movidas: 0, puladas: 1 });
+    expect(mover(funda, [id(2), id(3)], null)).toMatchObject({ movidas: 1, puladas: 0 });
+  });
+
+  it('progresso conta as folhas; o filtro traz as mães de cima como contexto', () => {
+    const ts = [
+      t(1, {
+        filhos: [t(2, { status: 'done' }), t(3, { filhos: [t(5, { status: 'done' }), t(6)] })],
+      }),
+    ];
+    expect(progDe(ts[0]!)).toEqual({ feitas: 2, total: 3 });
+    const { blocos, total } = montar(ts, {
+      visao: 'todas',
+      filtros: { ...SEM_FILTRO, busca: 'T6' },
+      ordem: 'prioridade',
+      modo: 'arvore',
+      cfg: CONFIG_INICIAL,
+      recentes: new Set(),
+    });
+    expect(total).toBe(1);
+    expect(blocos[0]!.linhas[0]!.filhos![0]!.filhos![0]!.t.id).toBe(id(6));
   });
 
   it('nova subtarefa é criada com a mãe; título não vai em lote', () => {

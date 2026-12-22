@@ -1,5 +1,13 @@
 /* Regras das visualizações, filtros, ordenação e modos (TAREFAS §4 e §5). Puro: sem React. */
-import { ehRapida, statusDe, type Status, type Tarefa } from './dados';
+import {
+  ehRapida,
+  maeDe,
+  maeHerdada,
+  percorrer,
+  statusDe,
+  type Status,
+  type Tarefa,
+} from './dados';
 import { pendente } from './status';
 
 export type Visao = 'principais' | 'todas' | 'rapidas' | 'prazos' | 'concluidas';
@@ -86,7 +94,7 @@ export interface Entrada {
 export function montar(tarefas: Tarefa[], e: Entrada): { blocos: Bloco[]; total: number } {
   const { visao, filtros: f, cfg, recentes } = e;
   const pend = (t: Tarefa) =>
-    pendente(statusDe(t)) || recentes.has(t.id) || !!t.filhos?.some((x) => recentes.has(x.id));
+    pendente(statusDe(t)) || percorrer([t]).some((x) => recentes.has(x.t.id));
 
   const naVisao = (t: Tarefa, mae?: Tarefa): boolean => {
     const x = ef(t, mae);
@@ -129,24 +137,18 @@ export function montar(tarefas: Tarefa[], e: Entrada): { blocos: Bloco[]; total:
   let linhas: Linha[] = [];
   if (e.modo === 'plana') {
     // Lista plana: só as folhas (tarefas sem subtarefas e subtarefas), a mãe vira referência. Sem duplicação.
-    for (const t of tarefas) {
-      if (!t.filhos?.length) {
-        if (ok(t)) linhas.push({ t });
-        continue;
-      }
-      for (const s of t.filhos) if (ok(s, t)) linhas.push({ t: s, mae: t });
+    for (const { t, maes } of percorrer(tarefas)) {
+      const mae = maeHerdada(maes);
+      if (!t.filhos?.length && ok(t, mae)) linhas.push({ t, mae });
     }
   } else {
-    for (const t of tarefas) {
-      if (ok(t)) {
-        linhas.push({ t });
-        continue;
-      }
-      // Filtro que acha subtarefa: a mãe aparece como contexto, aberta, só com as subtarefas encontradas.
-      const achadas = (t.filhos ?? []).filter((s) => ok(s, t));
-      if (achadas.length)
-        linhas.push({ t, contexto: true, filhos: achadas.map((s) => ({ t: s, mae: t })) });
-    }
+    // Filtro que acha subtarefa: as mães acima dela aparecem como contexto, abertas, só com o que foi encontrado.
+    const buscar = (t: Tarefa, mae?: Tarefa): Linha[] => {
+      if (ok(t, mae)) return [{ t, mae }];
+      const filhos = (t.filhos ?? []).flatMap((s) => buscar(s, maeDe(t, mae)));
+      return filhos.length ? [{ t, mae, contexto: true, filhos }] : [];
+    };
+    linhas = tarefas.flatMap((t) => buscar(t));
   }
 
   const chave = (l: Linha) => ef(l.t, l.mae);
@@ -166,7 +168,9 @@ export function montar(tarefas: Tarefa[], e: Entrada): { blocos: Bloco[]; total:
     return 0;
   };
 
-  const total = linhas.reduce((n, l) => n + (l.contexto ? l.filhos!.length : 1), 0);
+  const contar = (ls: Linha[]): number =>
+    ls.reduce((n, l) => n + (l.contexto ? contar(l.filhos!) : 1), 0);
+  const total = contar(linhas);
 
   if (visao === 'prazos') {
     linhas.sort(cmp([porPrazo, porPrio]));
@@ -188,8 +192,8 @@ export function montar(tarefas: Tarefa[], e: Entrada): { blocos: Bloco[]; total:
     };
   }
   if (visao === 'concluidas') {
-    const quando = (l: Linha) =>
-      l.t.fechada ?? Math.min(...(l.filhos ?? []).map((x) => x.t.fechada ?? 99), 99);
+    const quando = (l: Linha): number =>
+      l.t.fechada ?? Math.min(...(l.filhos ?? []).map(quando), 99);
     linhas.sort((a, b) => quando(a) - quando(b));
     const faixas: [string, (d: number) => boolean][] = [
       ['Hoje', (d) => d === 0],

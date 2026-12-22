@@ -7,9 +7,19 @@ export interface SubtaskCounts {
 }
 
 /**
+ * Folhas de uma árvore de subtarefas (DOMAIN.md §5.2, E26): as subtarefas, em qualquer nível, que não têm
+ * subtarefas. São elas que contam no progresso da mãe; uma subtarefa com subtarefas conta pelas dela.
+ */
+export function leavesOf<T>(root: T, childrenOf: (t: T) => readonly T[] | undefined): T[] {
+  return (childrenOf(root) ?? []).flatMap((k) =>
+    childrenOf(k)?.length ? leavesOf(k, childrenOf) : [k],
+  );
+}
+
+/**
  * Progresso de subtarefas numa janela (DOMAIN.md §5.2).
  *
- * Entram no denominador as subtarefas que, durante a janela, estavam pendentes ou foram concluídas:
+ * Recebe as folhas (`leavesOf`). Entram no denominador as subtarefas que, durante a janela, estavam pendentes ou foram concluídas:
  * - criadas até o fim da janela;
  * - não concluídas antes do início da janela;
  * - não canceladas até o fim da janela.

@@ -36,6 +36,8 @@ import {
 import { BotaoNova, Criar, type FormaAdd, type ModoCriar } from './criar';
 import {
   areaPorId,
+  maeDe,
+  percorrer,
   progDe,
   rotuloTempo,
   statusDe,
@@ -45,14 +47,7 @@ import {
   type Tarefa,
 } from './dados';
 import { tonsDaArea } from './areas';
-import {
-  GlifoStatus,
-  Pilula,
-  SeletorStatus,
-  pendente,
-  rotuloStatus,
-  type EstiloStatus,
-} from './status';
+import { SeletorStatus, StatusDerivado, pendente, rotuloStatus, type EstiloStatus } from './status';
 import { SeletorPrio, type EstiloPrio } from './prioridade';
 import { IndicadorProg, type CorProg, type EstiloBarra, type NumProg } from './progresso';
 import { Ic, IconeDeArea, IconeEngrenagem, type EstiloIcone } from './icones';
@@ -206,28 +201,6 @@ function NomeArea({ a }: { a?: Area }) {
   );
 }
 
-/** Status que vem das subtarefas: mostrado igual, mas não abre menu. */
-function StatusDerivado({
-  s,
-  titulo,
-  curta,
-  estilo,
-}: {
-  s: Status;
-  titulo: string;
-  curta?: boolean;
-  estilo: EstiloStatus;
-}) {
-  const r = `Status de ${titulo}: ${rotuloStatus(s)}, vem das subtarefas`;
-  return (
-    <Dica texto="Vem das subtarefas">
-      <span className="st-derivado" data-e={estilo} role="img" aria-label={r} tabIndex={0}>
-        {estilo === 'compacto' ? <GlifoStatus s={s} /> : <Pilula s={s} curta={curta} />}
-      </span>
-    </Dica>
-  );
-}
-
 type Mudar = (id: string, campo: Partial<Tarefa>) => void;
 type Ctx = {
   larg: Largura;
@@ -295,6 +268,10 @@ function MarcaVez({ t }: { t: Tarefa }) {
   );
 }
 
+/** O recuo para de crescer no 4º nível; daí em diante a linha diz em que nível está. */
+const RECUO_MAX = 3;
+const recuo = (nivel: number) => Math.min(nivel, RECUO_MAX);
+
 function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
   const { t, mae, contexto } = l;
   const { larg, prefs, mudar, abertos, alternar } = c;
@@ -304,7 +281,7 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
   const prog = progDe(t);
   const temFilhos = !!t.filhos?.length;
   const aberto = temFilhos && abertos.has(t.id) !== !!contexto;
-  const filhos: Linha[] = l.filhos ?? (t.filhos ?? []).map((f) => ({ t: f, mae: t }));
+  const filhos: Linha[] = l.filhos ?? (t.filhos ?? []).map((f) => ({ t: f, mae: maeDe(t, mae) }));
   const data = c.data && <DataLinha t={t} mae={mae} tipo={c.data} />;
   const ctx = contexto ? (
     <span className="ln-ctx">
@@ -319,6 +296,11 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
     ) : null;
   const s = statusDe(t);
   const vez = t.repete && <MarcaVez t={t} />;
+  const fundo = nivel > RECUO_MAX && (
+    <span className="ln-nivel" title={`${nivel + 1}º nível`} aria-label={`${nivel + 1}º nível`}>
+      ↳{nivel + 1}
+    </span>
+  );
   const status = temFilhos ? (
     <StatusDerivado s={s} titulo={t.titulo} curta={larg === 'celular'} estilo={prefs.status} />
   ) : (
@@ -334,8 +316,9 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
   const seg = useSegurar((el) => c.abrirMenu(t.id, el));
   const celular = larg === 'celular';
   /** Mostra a lista de subtarefas: aberta, ou com o campo de nova subtarefa pedido pelo menu. */
-  const lista = aberto || (c.subEm === t.id && nivel === 0 && !mae);
-  const podeSub = nivel === 0 && !mae && !contexto;
+  // Na lista plana (subtarefa no nível 0) e nas que repetem não se criam subtarefas.
+  const podeSub = !(mae && nivel === 0) && !contexto && !t.repete;
+  const lista = aberto || (c.subEm === t.id && podeSub);
   const indicador = (
     <IndicadorProg
       p={prog}
@@ -360,7 +343,7 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
         data-sel={c.sel.has(t.id) ? '' : undefined}
         style={
           {
-            '--nivel': nivel,
+            '--nivel': recuo(nivel),
             '--ln-hover': tons?.suave,
             '--ln-forte': tons?.forte,
           } as CSSProperties
@@ -445,6 +428,7 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
         {larg === 'celular' ? (
           <span className="ln-corpo">
             <span className="ln-titulo">
+              {fundo}
               <button
                 type="button"
                 className="ln-abrir"
@@ -470,6 +454,7 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
           </span>
         ) : (
           <span className="ln-titulo">
+            {fundo}
             <button
               type="button"
               className="ln-titulo-txt ln-abrir"
@@ -536,7 +521,7 @@ function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
           {podeSub && (
             <NovaSub
               mae={t}
-              nivel={nivel + 1}
+              nivel={recuo(nivel + 1)}
               abrirJa={c.subEm === t.id}
               fixa={c.subFim && aberto}
               adicionar={(x) => c.addSub(t.id, x)}
@@ -669,7 +654,7 @@ function Tela({
   /** Abrir uma subtarefa mostra a linha dela na lista. */
   const abrir = (id: string) => {
     const a = acharTarefa(tarefas, id);
-    if (a?.mae) setAbertos((x) => new Set(x).add(a.mae!.id));
+    if (a?.maes.length) setAbertos((x) => new Set([...x, ...a.maes.map((m) => m.id)]));
     setAberta(id);
   };
   const [e0, setE] = useState<Omit<EstadoControles, 'cfg'>>({
@@ -796,11 +781,12 @@ function Tela({
     excluir: (id) => {
       const l = localizar(tarefas, id);
       if (!l) return;
-      if (aberta === id || achada?.mae?.id === id) setAberta(null);
+      if (aberta === id || achada?.maes.some((m) => m.id === id)) setAberta(null);
       acoes.excluir(id);
+      const dentro = percorrer(l.t.filhos ?? []).length;
       avisar(
-        l.t.filhos?.length
-          ? `Tarefa e ${l.t.filhos.length} subtarefas excluídas`
+        dentro
+          ? `Tarefa e ${dentro} subtarefa${dentro === 1 ? '' : 's'} excluídas`
           : 'Tarefa excluída',
         () => extras.restaurar(l),
       );
@@ -900,8 +886,10 @@ function Tela({
       );
     },
     excluir: () => {
-      const ids = new Set(lote.filter((x) => !(x.mae && sel.has(x.mae.id))).map((x) => x.t.id));
-      if (aberta && (ids.has(aberta) || (achada?.mae && ids.has(achada.mae.id)))) setAberta(null);
+      const ids = new Set(
+        lote.filter((x) => !x.maes.some((m) => sel.has(m.id))).map((x) => x.t.id),
+      );
+      if (aberta && (ids.has(aberta) || achada?.maes.some((m) => ids.has(m.id)))) setAberta(null);
       emLote(`${nSel(ids.size)} excluída${ids.size === 1 ? '' : 's'}`, (ts) =>
         [...ids].reduce((r, id) => remover(r, id), ts),
       );
@@ -1109,7 +1097,6 @@ function Tela({
         <MenuLinha
           alvo={menu}
           t={alvoMenu.t}
-          mae={alvoMenu.mae}
           modo={modoMenu}
           ancora={ancora}
           acoes={acoesMenu}

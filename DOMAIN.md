@@ -52,7 +52,7 @@ continua `category`).
 | `is_quick` | rápida marcada à mão (ver "Rápida" abaixo) |
 | `kind` | `binary` (conclusão) ou `quantity` |
 | `unit?`, `target?` | apenas `quantity`; meta pode ser nula (só acompanhar) |
-| `parent_task_id?` | subtarefa; **um nível só**; subtarefas são `binary` |
+| `parent_task_id?` | subtarefa, em **qualquer número de níveis**, sem ciclo; subtarefas são `binary` |
 | `status` | `todo` / `doing` / `paused` / `done` / `cancelled` (pendente = os três primeiros). Com subtarefas, derivado delas (§4) |
 | `completed_at?`, `completed_day?` | preenchidos ao concluir; `completed_day` editável (retroativo) |
 | `cancelled_at?`, `cancelled_day?` | |
@@ -70,8 +70,8 @@ continua `category`).
 - **Rápida** = `is_quick` **ou** estimativa em minutos/horas até o limite do usuário (padrão 15 min); dia, semana e
   mês nunca contam (E12).
 - **Planejar**: definir `planned_date` limpa `planned_week`; "só na semana" limpa `planned_date` (E16).
-- **Hierarquia**: dois níveis. Mover uma tarefa para dentro de outra faz ela assumir a área da nova mãe; tarefa
-  com subtarefas não entra em outra (E15).
+- **Hierarquia**: níveis ilimitados (decisão do usuário, 2026-12-21; antes eram dois). Mover uma tarefa leva as
+  subtarefas dela, e todas assumem a área da nova mãe; ela só não entra em si mesma nem numa descendente (E15).
 - **Sem ordem manual**: tarefas e subtarefas não guardam posição; a ordem vem do critério da lista.
 - Alterar o `target` não reescreve o passado; os compromissos já assumidos em `GoalItem` não mudam.
 
@@ -201,7 +201,8 @@ pendente ──cancelar──▶ cancelled ──reabrir──▶ todo
 ```
 - Concluir grava `completed_at`/`completed_day`; cancelar grava `cancelled_at`/`cancelled_day`; reabrir limpa os
   dois.
-- **Tarefa com subtarefas**: o status é **derivado** delas e não se edita direto (E11). Ignorando as canceladas:
+- **Tarefa com subtarefas**: o status é **derivado** das subtarefas **diretas** e não se edita direto (E11). Com
+  vários níveis, a mudança sobe nível a nível até o primeiro (E26). Ignorando as canceladas:
   todas canceladas → `cancelled`; todas as demais `done` → `done`; alguma `doing` → `doing`; alguma `paused` →
   `paused`; alguma `done` e o resto `todo` → `doing`; senão → `todo`.
   - O status derivado é **gravado** na mãe no mesmo `batch()` de toda mudança de subtarefa (criar, mudar status,
@@ -250,7 +251,8 @@ Seja `W` a janela do período do objetivo.
   da média do período.
 
 ### 5.2 Denominador de subtarefas no período
-Entram no denominador as subtarefas que, durante a janela `W`, estavam pendentes ou foram concluídas:
+Contam as **folhas**: as subtarefas, em qualquer nível, que não têm subtarefas. A que tem conta pelas dela, para
+nada entrar duas vezes (E26). Entram no denominador as que, durante a janela `W`, estavam pendentes ou foram concluídas:
 - criadas até o fim de `W`;
 - **não** concluídas antes do início de `W`;
 - **não** canceladas até o fim de `W`.
@@ -267,7 +269,7 @@ Objetivo sem itens: progresso indefinido (exibido como "—").
 Calculado sobre a **cadeia** (`continued_from_id`), considerando a união dos itens de todos os elos e o
 histórico completo de cada atividade, sem janela:
 - tarefa binária: 0 ou 1;
-- tarefa com subtarefas: concluídas ÷ não canceladas;
+- tarefa com subtarefas: folhas concluídas ÷ folhas não canceladas;
 - tarefa quantitativa: `min(soma total / target, 1)`;
 - trackers não entram no acumulado: são contínuos e não têm "conclusão".
 
@@ -395,7 +397,8 @@ Marcada à mão → rápida, qualquer que seja a estimativa. Com limite 60 min, 
 
 **E15 — Mover para dentro de outra tarefa.**
 - Subtarefa de Saúde movida para uma mãe em Estudos → fica em Estudos.
-- Tarefa com subtarefas → recusado; nova mãe que é subtarefa → recusado; ela mesma → recusado.
+- Tarefa com subtarefas → permitido, leva as dela; nova mãe que é subtarefa → permitido.
+- Para dentro dela mesma ou de uma descendente (Viagem → Voo, que está em Viagem) → recusado.
 
 **E16 — Semana planejada.** `week_start = 0` (domingo).
 - Qua 16/dez/2026, Dom 13/dez e Sáb 19/dez → semana `2026-12-13`.
@@ -431,6 +434,12 @@ Com `until` 30/nov, só 05/out e 05/nov. Depois de feita com `count` 2: uma feit
 **E25 — Título de cada vez.** "Pagar aluguel {Mês}" na vez de 05/01/2027 → "Pagar aluguel janeiro"; "Revisão
 {Semana}" em 18/12/2026 → "Revisão semana 51"; "Fatura {Data}/{Ano}" em 07/03/2026 → "Fatura 07/03/2026";
 01/01/2027 (sexta) é a semana 53 de 2026.
+
+**E26 — Subtarefas em vários níveis.** Viagem › Destino (`done` em 04/jan) e Reservas › Voo (`done` em 09/jan),
+Hotel (`todo`), Carro (`cancelled`).
+- Folhas de Viagem: Destino, Voo, Hotel e Carro. Sem o cancelado, **2 de 3 = 67%** (Reservas não conta por si).
+- Status: Reservas `doing`, então Viagem `doing`. Hotel concluído em 12/jan → Reservas e Viagem `done`, com
+  `completed_day = 2026-01-12`. Reabrir o Hotel volta as duas a `doing`.
 
 ## 7. Fluxo de fechamento (dados)
 

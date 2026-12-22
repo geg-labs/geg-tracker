@@ -4,7 +4,7 @@
  * ações, inclusive "Desfazer", viram chamadas sem código específico para cada uma. Puro.
  */
 import type { CreateTask, UpdateTask } from '@geg/schemas';
-import type { Tarefa } from '../tela/dados';
+import { percorrer, type Tarefa } from '../tela/dados';
 import {
   criacaoDe,
   notasMudaram,
@@ -30,12 +30,7 @@ interface Item {
 
 /** Achata a árvore, com as mães antes das subtarefas. */
 function achatar(ts: Tarefa[]): Map<string, Item> {
-  const m = new Map<string, Item>();
-  for (const t of ts) {
-    m.set(t.id, { t, mae: null });
-    for (const f of t.filhos ?? []) m.set(f.id, { t: f, mae: t.id });
-  }
-  return m;
+  return new Map(percorrer(ts).map(({ t, maes }) => [t.id, { t, mae: maes.at(-1)?.id ?? null }]));
 }
 
 /** Campos que a API aceita em lote (`POST /tasks/batch`). */
@@ -57,12 +52,15 @@ export function diferencas(
   const mudancas = new Map<string, { ids: string[]; patch: UpdateTask }>();
   const vezes: MarcaVez[] = [];
 
+  /** Sumiu junto com uma tarefa que agora volta (a mãe, ou uma mãe acima dela): volta com ela. */
+  const voltaCom = (mae: string | null): boolean =>
+    mae != null && !a.has(mae) && (excluidas.has(mae) || voltaCom(d.get(mae)?.mae ?? null));
+
   for (const [id, x] of d) {
     const velho = a.get(id);
     if (!velho) {
       if (excluidas.has(id)) ops.push({ tipo: 'restaurar', id });
-      else if (!(x.mae && !a.has(x.mae) && excluidas.has(x.mae))) {
-        // Subtarefa de uma mãe que está sendo restaurada volta com ela.
+      else if (!voltaCom(x.mae)) {
         ops.push({ tipo: 'criar', corpo: criacaoDe(h, x.t, x.mae) });
         vezes.push(...vezesMudaram({ ...x.t, registros: [] }, x.t));
       }

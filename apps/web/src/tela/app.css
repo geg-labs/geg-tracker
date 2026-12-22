@@ -693,9 +693,26 @@ button.ln-exp[aria-expanded='true'] svg {
   margin: 0;
   padding: 0;
 }
-.ln[data-nivel='1'],
-.ln[data-nivel='2'] {
+.ln:not([data-nivel='0']) {
   border-bottom-color: color-mix(in srgb, var(--geg-contorno) 45%, transparent);
+}
+/* do 5º nível em diante o recuo não cresce: a marca diz o nível */
+.ln-nivel {
+  flex: none;
+  margin-right: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--geg-texto-2);
+}
+.lista[data-larg='celular'] .ln-titulo:has(> .ln-nivel) {
+  display: flex;
+  align-items: baseline;
+}
+.lt-em {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* tarefa de objetivo: ícone em círculo no tom suave da área */
 .ln-area[data-circulo] {
@@ -2234,6 +2251,11 @@ details.prefs[open] {
 }
 .dt-sub[data-s='cancelled'] .dt-sub-tit {
   text-decoration: line-through;
+}
+.dt-sub-n {
+  flex: none;
+  font-size: 12px;
+  color: var(--geg-texto-2);
 }
 .dt-sub-ir {
   color: var(--geg-texto-2);

@@ -1,4 +1,5 @@
 /* Conjunto único de dados: o mesmo em todas as variantes, para a diferença ser só de design. */
+import { leavesOf } from '@geg/domain';
 import type { NomeIconeArea } from './icones';
 import type { Regra, Registro } from './repeticao';
 
@@ -14,7 +15,7 @@ export interface Area {
 export type Status = 'todo' | 'doing' | 'paused' | 'done' | 'cancelled';
 export type Prioridade = 0 | 1 | 2 | 3 | 4 | null;
 /** Tarefa. `objetivo`: título do objetivo mensal a que pertence (os objetivos não entram na tabela).
-`filhos`: subtarefas (um nível); o status da tarefa-mãe vem delas. */
+`filhos`: subtarefas, em qualquer número de níveis; o status da tarefa-mãe vem delas. */
 export type Plano = { dia: number } | { semana: number };
 export interface Tarefa {
   id: string;
@@ -70,10 +71,28 @@ export interface Nota {
   texto: string;
 }
 
-/** Progresso derivado (regra do DOMAIN): concluídas / total sem canceladas. */
+/** Todas as tarefas da árvore, cada uma depois das suas mães (`maes`: do primeiro nível até a mãe direta). */
+export function percorrer(ts: Tarefa[], maes: Tarefa[] = []): { t: Tarefa; maes: Tarefa[] }[] {
+  return ts.flatMap((t) => [{ t, maes }, ...percorrer(t.filhos ?? [], [...maes, t])]);
+}
+/** A mãe como a subtarefa a vê: o que ela não tem (prioridade, prazo, objetivo) vem da mãe dela. */
+export const maeDe = (t: Tarefa, acima?: Tarefa): Tarefa =>
+  acima
+    ? {
+        ...t,
+        prio: t.prio ?? acima.prio,
+        prazo: t.prazo ?? acima.prazo,
+        objetivo: t.objetivo ?? acima.objetivo,
+      }
+    : t;
+/** A mãe direta de uma lista de mães, com o que herda das de cima. */
+export const maeHerdada = (maes: Tarefa[]): Tarefa | undefined =>
+  maes.reduce<Tarefa | undefined>((acima, t) => maeDe(t, acima), undefined);
+
+/** Progresso derivado (regra do DOMAIN §5.2): folhas concluídas / folhas sem as canceladas. */
 export function progDe(t: Tarefa): { feitas: number; total: number } | undefined {
   if (!t.filhos?.length) return undefined;
-  const validos = t.filhos.filter((f) => f.status !== 'cancelled');
+  const validos = leavesOf(t, (x) => x.filhos).filter((f) => f.status !== 'cancelled');
   return { feitas: validos.filter((f) => f.status === 'done').length, total: validos.length };
 }
 

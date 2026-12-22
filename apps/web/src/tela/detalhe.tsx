@@ -21,6 +21,8 @@ import {
   UNIDADES,
   areaPorId,
   ehRapida,
+  maeHerdada,
+  percorrer,
   progDe,
   COM_OBJETIVOS,
   rotuloTempo,
@@ -35,7 +37,15 @@ import {
   type TipoNota,
 } from './dados';
 import { tonsDaArea } from './areas';
-import { Pilula, STATUS, STATUS_VEZ, SeletorStatus, pendente, rotuloVez } from './status';
+import {
+  Pilula,
+  STATUS,
+  STATUS_VEZ,
+  SeletorStatus,
+  StatusDerivado,
+  pendente,
+  rotuloVez,
+} from './status';
 import { CampoData } from './calendario';
 import { EditorRepetir } from './repetir';
 import { diaAbs, hojeIso, resumoRegra, rotuloRegra } from './repeticao';
@@ -64,17 +74,23 @@ export type Acoes = {
 };
 
 /* ------------------------------------------------------------------ dados */
-export function acharTarefa(ts: Tarefa[], id: string): { t: Tarefa; mae?: Tarefa } | undefined {
-  for (const t of ts) {
-    if (t.id === id) return { t };
-    const f = t.filhos?.find((x) => x.id === id);
-    if (f) return { t: f, mae: t };
-  }
+/** A tarefa pelo id, a mãe direta (com o que herda) e todas as mães, do primeiro nível para baixo. */
+export function acharTarefa(
+  ts: Tarefa[],
+  id: string,
+): { t: Tarefa; mae?: Tarefa; maes: Tarefa[] } | undefined {
+  const x = percorrer(ts).find((x) => x.t.id === id);
+  if (x) return { t: x.t, mae: maeHerdada(x.maes), maes: x.maes };
   // A série virou linhas (passou a repetir) ou a vez voltou a ser tarefa comum (deixou de repetir).
   const v = ts.find((t) => t.vez?.serie === id) ?? ts.find((t) => t.id === id.split('@')[0]);
-  return v && { t: v };
+  return v && { t: v, maes: [] };
 }
 /** Muda uma tarefa. Trocar a área da tarefa-mãe leva as subtarefas junto (decisão do usuário; DOMAIN §8). */
+export const comArea = (t: Tarefa, area: string): Tarefa => ({
+  ...t,
+  area,
+  ...(t.filhos ? { filhos: t.filhos.map((f) => comArea(f, area)) } : {}),
+});
 export const aplicar = (ts: Tarefa[], id: string, campo: Partial<Tarefa>): Tarefa[] =>
   ts.map((t) =>
     t.id === id
@@ -82,7 +98,7 @@ export const aplicar = (ts: Tarefa[], id: string, campo: Partial<Tarefa>): Taref
           ...t,
           ...campo,
           ...(campo.area !== undefined && t.filhos
-            ? { filhos: t.filhos.map((f) => ({ ...f, area: campo.area as string })) }
+            ? { filhos: t.filhos.map((f) => comArea(f, campo.area as string)) }
             : {}),
         }
       : t.filhos
@@ -103,7 +119,9 @@ export const adicionarSub = (ts: Tarefa[], paiId: string, titulo: string): Taref
             { id: uuidv7(), titulo, area: t.area, prio: null, status: 'todo' as Status, criada: 0 },
           ],
         }
-      : t,
+      : t.filhos
+        ? { ...t, filhos: adicionarSub(t.filhos, paiId, titulo) }
+        : t,
   );
 
 /* ------------------------------------------------------------------ datas (relativas a hoje: HOJE em visoes.ts) */
@@ -346,6 +364,16 @@ function Titulo({
       }}
     />
   );
+}
+
+/** "1 de 3" ao lado da subtarefa que tem as suas próprias. */
+function ContagemSub({ t }: { t: Tarefa }) {
+  const p = progDe(t);
+  return p ? (
+    <span className="dt-sub-n">
+      {p.feitas} de {p.total}
+    </span>
+  ) : null;
 }
 
 function NovaSub({ aoCriar }: { aoCriar: (t: string) => void }) {
@@ -1159,7 +1187,7 @@ export function Detalhe({
         <EstiloBlocos por={por} alvo={alvo} c={c} />
       </div>
 
-      {!mae && !t.repete && (
+      {!t.repete && (
         <section className="dt-sec dt-sec--subs" aria-label="Subtarefas">
           <h3 className="dt-sec-tit">
             Subtarefas
@@ -1182,21 +1210,26 @@ export function Detalhe({
           {temFilhos && (
             <ul className="dt-subs">
               {t.filhos!.map((f) => (
-                <li key={f.id} className="dt-sub" data-s={f.status}>
-                  <SeletorStatus
-                    estilo="compacto"
-                    valor={f.status}
-                    titulo={f.titulo}
-                    aoMudar={(x: Status) =>
-                      acoes.mudar(f.id, {
-                        status: x,
-                        ...(pendente(x) ? { fechada: undefined } : { fechada: 0 }),
-                      })
-                    }
-                  />
+                <li key={f.id} className="dt-sub" data-s={statusDe(f)}>
+                  {f.filhos?.length ? (
+                    <StatusDerivado s={statusDe(f)} titulo={f.titulo} estilo="compacto" />
+                  ) : (
+                    <SeletorStatus
+                      estilo="compacto"
+                      valor={f.status}
+                      titulo={f.titulo}
+                      aoMudar={(x: Status) =>
+                        acoes.mudar(f.id, {
+                          status: x,
+                          ...(pendente(x) ? { fechada: undefined } : { fechada: 0 }),
+                        })
+                      }
+                    />
+                  )}
                   <button type="button" className="dt-sub-tit" onClick={() => abrir(f.id)}>
                     {f.titulo}
                   </button>
+                  <ContagemSub t={f} />
                   {f.prio != null && <IndicadorPrio p={f.prio} />}
                   <Icone nome="chev" tamanho={14} className="dt-sub-ir" />
                 </li>

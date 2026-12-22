@@ -28,10 +28,11 @@ import {
   setPlan,
 } from '../tasks/apply';
 import {
-  childrenOf,
+  descendantsOf,
   noteDto,
   PENDING,
   toDto,
+  withAncestors,
   Workset,
   type Ctx,
   type NoteRow,
@@ -99,7 +100,7 @@ async function occurrencesOf(db: Db, userId: string, taskIds: string[]): Promise
 async function listOf(db: Db, userId: string, rows: TaskRow[]): Promise<TaskList> {
   const byId = new Map(rows.map((r) => [r.id, r]));
   const tops = rows.filter((r) => r.parentTaskId == null).map((r) => r.id);
-  for (const k of await childrenOf(db, userId, tops)) if (!byId.has(k.id)) byId.set(k.id, k);
+  for (const k of await descendantsOf(db, userId, tops)) if (!byId.has(k.id)) byId.set(k.id, k);
   const all = [...byId.values()].sort(
     (a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1),
   );
@@ -271,8 +272,8 @@ taskRoutes.post('/batch', body(BatchUpdate), async (c) => {
     if (patch.status !== undefined) requestStatus(ws, r, patch.status);
     if (patch.priority !== undefined) r.priority = patch.priority;
     if (patch.categoryId !== undefined) {
-      // A subtarefa cuja mãe também está na seleção segue a mãe.
-      if (!(r.parentTaskId != null && selected.has(r.parentTaskId)))
+      // A subtarefa de uma tarefa também selecionada (em qualquer nível acima) segue a dela.
+      if (!ws.ancestorIds(r.id).some((id) => selected.has(id)))
         setCategory(ws, r, patch.categoryId);
     }
     if (patch.plan !== undefined) setPlan(ws, r, patch.plan);
@@ -286,7 +287,7 @@ taskRoutes.post('/batch', body(BatchUpdate), async (c) => {
 function softDelete(ws: Workset, rows: TaskRow[]): string[] {
   const gone = new Set<string>();
   for (const r of rows) {
-    for (const x of [r, ...ws.children(r.id)]) {
+    for (const x of [r, ...ws.descendants(r.id)]) {
       if (x.deletedAt != null) continue;
       x.deletedAt = ws.ctx.now;
       gone.add(x.id);
@@ -336,10 +337,7 @@ taskRoutes.post('/:id/restore', async (c) => {
     if (!parent || parent.deletedAt != null) throw new ApiError('invalid_parent', 409);
   }
   const at = r.deletedAt;
-  const kids = await db
-    .select()
-    .from(tasks)
-    .where(and(eq(tasks.userId, ctx.userId), eq(tasks.parentTaskId, id), eq(tasks.deletedAt, at)));
+  const kids = await descendantsOf(db, ctx.userId, [id], at);
   const back = [r.id, ...kids.map((k) => k.id)];
   const stmts: Statement[] = chunks(back).flatMap((part) => [
     db
@@ -362,15 +360,7 @@ taskRoutes.post('/:id/restore', async (c) => {
   ws.log(id, 'restore', {});
   stmts.push(...ws.statements(db));
   await runBatch(db, stmts);
-  const restored = await db
-    .select()
-    .from(tasks)
-    .where(
-      and(
-        eq(tasks.userId, ctx.userId),
-        or(eq(tasks.id, id), r.parentTaskId ? eq(tasks.id, r.parentTaskId) : undefined),
-      ),
-    );
+  const restored = await withAncestors(db, ctx.userId, [id]);
   return c.json(await listOf(db, ctx.userId, restored));
 });
 
@@ -381,7 +371,7 @@ taskRoutes.post('/:id/duplicate', async (c) => {
   const id = c.req.param('id');
   const ws = await Workset.load(db, ctx, [id]);
   const src = ws.require(id);
-  const family = [src, ...ws.children(id)];
+  const family = [src, ...ws.descendants(id)];
   const notes = await notesOf(
     db,
     ctx.userId,
@@ -391,7 +381,7 @@ taskRoutes.post('/:id/duplicate', async (c) => {
   const copies: TaskRow[] = family.map((r) => ({
     ...r,
     id: ids.get(r.id)!,
-    parentTaskId: r.id === id ? r.parentTaskId : ids.get(id)!,
+    parentTaskId: r.id === id ? r.parentTaskId : ids.get(r.parentTaskId!)!,
     status: 'todo',
     createdDay: ctx.today,
     completedAt: null,

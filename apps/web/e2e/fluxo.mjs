@@ -118,6 +118,15 @@ const mae0 = await doServidor(p, MAE);
 assert.ok(mae0, 'a mãe foi gravada');
 const subs0 = (await tarefasDaApi(p)).filter((t) => t.parentTaskId === mae0.id);
 assert.equal(subs0.length, 2, 'as duas subtarefas foram gravadas');
+await p.locator('.dt-sub-tit', { hasText: 'Sub A' }).click();
+await p.getByLabel('Adicionar subtarefa').fill('Neta');
+await p.keyboard.press('Enter');
+await assentar(p);
+assert.equal(
+  (await doServidor(p, 'Neta')).parentTaskId,
+  subs0.find((t) => t.title === 'Sub A').id,
+  'a subtarefa da subtarefa foi gravada',
+);
 await p.waitForTimeout(400);
 await p.screenshot({ path: join(CAPTURAS, 'computador-detalhe.png') });
 await p.keyboard.press('Escape');
@@ -131,11 +140,13 @@ const expandir = p.getByRole('button', { name: `Expandir subtarefas de ${MAE}` }
 if (await expandir.count()) await expandir.click();
 await p.getByRole('button', { name: 'Selecionar' }).click();
 const lista = p.locator(`ul[aria-label="Subtarefas de ${MAE}"]`);
-for (const s of ['Sub A', 'Sub B'])
+await lista.getByRole('button', { name: 'Expandir subtarefas de Sub A' }).click();
+for (const s of ['Neta', 'Sub B'])
   await lista.locator('.ln', { hasText: s }).locator('.ln-caixa').click();
 await p.locator('.lt-acao', { hasText: 'Status' }).click();
 await p.locator('.lt-painel .op', { hasText: 'Concluída' }).click();
 await assentar(p);
+assert.equal((await doServidor(p, 'Sub A')).status, 'done', 'a do meio segue a neta');
 assert.equal((await doServidor(p, MAE)).status, 'done', 'mãe concluída no servidor');
 await p.keyboard.press('Escape');
 
@@ -161,6 +172,7 @@ assert.equal(
   2,
   'desfazer restaurou as subtarefas',
 );
+assert.ok(await doServidor(p, 'Neta'), 'desfazer restaurou a neta');
 await p.locator('.ln', { hasText: MAE }).first().click({ button: 'right' });
 await p.locator('.cm .op', { hasText: 'Excluir' }).click();
 await assentar(p);

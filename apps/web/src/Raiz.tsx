@@ -40,8 +40,7 @@ function naOrdemDe(local: Tarefa[], doServidor: Tarefa[]): Tarefa[] {
     [...ts].sort((a, b) => (ref.get(a.id) ?? -1) - (ref.get(b.id) ?? -1));
   return ordenar(doServidor, pos).map((t) => {
     const velha = local.find((x) => x.id === t.id);
-    if (!t.filhos || !velha?.filhos) return t;
-    return { ...t, filhos: ordenar(t.filhos, new Map(velha.filhos.map((f, i) => [f.id, i]))) };
+    return t.filhos && velha?.filhos ? { ...t, filhos: naOrdemDe(velha.filhos, t.filhos) } : t;
   });
 }
 
