@@ -1,20 +1,22 @@
-/* Mês, rodada 4: Progresso, Registrar, Análise e Mês seguinte. */
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+/* Mês, rodada 5: Progresso, Registrar, Análise e Mês seguinte. */
+import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { Abas, Botao, Icone } from '@geg-labs/react';
+import { Abas, Botao } from '@geg-labs/react';
 import { IcArea, Painel } from '../../src/tela/controles';
 import { Ic, type NomeIconeApp } from '../../src/tela/icones';
 import { janelaMes, progressoItem, progressoObjetivo, type Situacao } from '../../src/tela/mes/ritmo';
 import type { Status } from '../../src/tela/dados';
 import { AtalhosStatus, SeletorStatus, StatusDerivado } from '../../src/tela/status';
-import { comLog, continuar, DEZEMBRO, JANEIRO, noDiaD, porPrio, statusDoItem, type Item, type Obj, type Registro } from './dados';
+import { comLog, DEZEMBRO, JANEIRO, noDiaD, porPrio, statusDoItem, type Item, type Obj, type Registro } from './dados';
 import { fmt, media, pct } from './contas';
 import { AnelItem, areaDe, Calendario, Chev, conta, Extras, Gat, NOME, Par, Quanto, Regua, Trilho, useTom } from './pecas';
 import { Restam } from './criador';
 import { Lista, situacao } from './lista';
 import type { FormaMedida } from './medida';
-import { NovoObjetivo, Pagina, vazio, type FormaObj } from './objetivo';
-import { Analise, type FormaAnalise } from './analise';
+import { NovoObjetivo } from './objetivo';
+import { Agenda, nomeDia, type FormaAgenda, type Plano } from './agenda';
+import { Analise } from './analise';
+import { Seguinte, type FormaSeguinte } from './seguinte';
 import './mes.css';
 
 /** Topo de Progresso: uma linha, com o risco de hoje. */
@@ -34,10 +36,11 @@ function LinhaRegistro({ i, o, celular, tom, item }: { i: Item; o: Obj; celular:
   const alvo = i.porDia?.meta ?? 1, hoje = noDiaD(i, dia) >= alvo;
   const somar = (n: number) => mudar((x) => comLog(x, [...x.log, [dia, n]]), i.porDia ? `${i.titulo}: ${fmt(noDiaD(i, dia) + n)} de ${fmt(alvo)} ${i.porDia.un} hoje` : `${i.titulo}: ${fmt(i.feito + n)} de ${fmt(i.compromisso)} ${i.unidade}`);
   const marcar = (d: number) => mudar((x) => comLog(x, [...x.log.filter(([y]) => y !== d), ...(noDiaD(x, d) >= alvo ? [] : [[d, alvo] as Registro])]));
+  const prox = useContext(Agenda)[i.id]?.find((x) => x > dia);
   const st = statusDoItem(i);
   const por = (s: Status) => mudar((x) => ({ ...comLog(x, s === 'done' ? [[dia, 1]] : []), status: s }));
   const atalhos = i.tipo === 'tarefa' && !i.subs && !celular && <AtalhosStatus s={st} titulo={i.titulo} aoMudar={por} />;
-  const nome = <><span className="mn-tit">{i.titulo}<Extras i={i} /></span><small><IcArea a={areaDe(o)} tam={12} />{o.titulo}</small></>;
+  const nome = <><span className="mn-tit">{i.titulo}<Extras i={i} /></span><small><IcArea a={areaDe(o)} tam={12} /><span data-o="">{o.titulo}</span>{prox && i.tipo !== 'habito' && <span>· {nomeDia(prox)}</span>}</small></>;
   const anel = <AnelItem i={i} acao />;
   return (
     <li style={tom}>
@@ -90,23 +93,23 @@ function Registrar({ objs, celular, item }: { objs: Obj[]; celular: boolean; ite
 /* ------------------------------------------------------------------ a tela */
 type Parte = 'progresso' | 'registrar' | 'analise' | 'seguinte';
 const PARTES: [Parte, string, NomeIconeApp][] = [['progresso', 'Progresso', 'alvo'], ['registrar', 'Registrar', 'check'], ['analise', 'Análise', 'chart'], ['seguinte', 'Mês seguinte', 'seta']];
-export function MesNovo({ larg, novo, medida, analise }: { larg: 'celular' | 'desktop'; novo: FormaObj; medida: FormaMedida; analise: FormaAnalise }) {
+export function MesNovo({ larg, medida, agenda, seguinte }: { larg: 'celular' | 'desktop'; medida: FormaMedida; agenda: FormaAgenda; seguinte: FormaSeguinte }) {
   const celular = larg === 'celular';
-  const tom = useTom();
   const [parte, setParte] = useState<Parte>('progresso');
   const [editando, setEditando] = useState(false);
   const [objs, setObjs] = useState(DEZEMBRO);
   const [jan, setJan] = useState(JANEIRO);
   const [so, setSo] = useState<Situacao | null>(null);
-  const [pagina, setPagina] = useState<Obj | null>(null);
+  const [plano, setPlano] = useState<Plano | null>(null);
+  const [planoJan, setPlanoJan] = useState<Plano | null>(null);
   const [novos, setNovos] = useState<Set<string>>(() => new Set());
-  const [aviso, setAviso] = useState<{ txt: string; antes: Obj[]; n: number } | null>(null);
+  const [aviso, setAviso] = useState<{ txt: string; desfazer: () => void; n: number } | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
   const [ancora, setAncora] = useState<HTMLElement | null>(null);
   useEffect(() => setAncora(raiz.current?.closest<HTMLElement>('.moldura') ?? null), []);
   useEffect(() => { if (!aviso) return; const t = setTimeout(() => setAviso(null), 5000); return () => clearTimeout(t); }, [aviso]);
   const item: MudarItem = (oid, iid, f, txt) => {
-    if (txt) setAviso((a) => ({ txt, antes: objs, n: (a?.n ?? 0) + 1 }));
+    if (txt) setAviso((a) => ({ txt, desfazer: () => setObjs(objs), n: (a?.n ?? 0) + 1 }));
     setObjs((xs) => xs.map((o) => (o.id === oid ? { ...o, itens: o.itens.map((i) => (i.id === iid ? f(i) : i)) } : o)));
   };
   /** Trocar de parte arruma a lista: ordem por prioridade e sem nada em branco. */
@@ -115,11 +118,8 @@ export function MesNovo({ larg, novo, medida, analise }: { larg: 'celular' | 'de
   const com = objs.map((o) => ({ o, sit: situacao(o) }));
   const sits = (['abaixo', 'no-ritmo', 'cumprido', 'sem-previsao'] as const).map((s) => ({ s, n: com.filter((x) => x.sit === s).length })).filter((x) => x.n);
   const filtro = so && sits.some((x) => x.s === so) ? so : null;
-  const restam = objs.filter((o) => progressoObjetivo(o) < 1 && !jan.some((x) => x.continua === o.titulo));
-  const sairPagina = () => {
-    if (pagina?.titulo.trim()) { const jm = parte === 'seguinte'; criar(jm ? setJan : setObjs)({ ...pagina, itens: pagina.itens.map((i) => ({ ...i, desde: jm ? undefined : janelaMes().dia })) }); }
-    setPagina(null);
-  };
+  /** No app: cria uma tarefa planejada por dia, que aparece no Início e em Tarefas. */
+  const agendar = (por: typeof setPlano, antes: Plano | null, onde: string) => (p: Plano) => { const n = Object.values(p).filter((x) => x.length).length; por(p); setAviso((a) => ({ txt: `${n} ${n === 1 ? 'item agendado' : 'itens agendados'} ${onde}`, desfazer: () => por(antes), n: (a?.n ?? 0) + 1 })); };
   const rotulo = ([v, nome, ic]: (typeof PARTES)[number]) => {
     const n = v === 'seguinte' && jan.length;
     return (celular
@@ -127,17 +127,8 @@ export function MesNovo({ larg, novo, medida, analise }: { larg: 'celular' | 'de
       : <span className="in-aba">{nome}{n ? <span className="seletor-n">{n}</span> : null}</span>) as unknown as string;
   };
   const diasNovos = parte === 'seguinte' ? 31 : janelaMes().dias - janelaMes().dia + 1;
-  if (pagina)
-    return (
-      <Restam value={diasNovos}><div ref={raiz} className="tela in mn" data-larg={larg}>
-        <div className="tela-princ"><div className="tela-lista in-corpo">
-          <button type="button" className="nb ob-volta" onClick={sairPagina}><Icone nome="chev" tamanho={15} />{parte === 'seguinte' ? 'Janeiro' : 'Dezembro'}</button>
-          <Pagina r={pagina} por={(c) => setPagina((x) => ({ ...x!, ...c }))} celular={celular} forma={medida} />
-        </div></div>
-      </div></Restam>
-    );
   return (
-    <Restam value={diasNovos}><div ref={raiz} className="tela in mn" data-larg={larg}>
+    <Restam value={diasNovos}><Agenda value={plano ?? {}}><div ref={raiz} className="tela in mn" data-larg={larg}>
       <div className="tela-princ">
         <header className="in-topo">
           <div className="mn-titulo">
@@ -161,31 +152,16 @@ export function MesNovo({ larg, novo, medida, analise }: { larg: 'celular' | 'de
                 </div>
               )}
               <Lista key={editando ? 'e' : 'v'} rotulo="Objetivos de dezembro" modo={editando ? 'editar' : 'ver'} objs={com.filter((x) => !filtro || x.sit === filtro).map((x) => x.o)} por={setObjs} forma={medida} celular={celular} novos={novos} />
-              <NovoObjetivo como={novo} forma={medida} criar={criar(setObjs)} celular={celular} abrirPagina={() => setPagina(vazio())} />
+              {editando && <NovoObjetivo forma={medida} criar={criar(setObjs)} celular={celular} />}
             </>
           )}
           {parte === 'registrar' && <Registrar objs={objs} celular={celular} item={item} />}
-          {parte === 'analise' && <Analise objs={objs} celular={celular} forma={analise} />}
-          {parte === 'seguinte' && (
-            <>
-              <Lista rotulo="Objetivos de janeiro" modo="plano" forma={medida} objs={jan} por={setJan} celular={celular} novos={novos} />
-              <NovoObjetivo como={novo} forma={medida} criar={(o) => criar(setJan)({ ...o, itens: o.itens.map((i) => ({ ...i, desde: undefined })) })} celular={celular} abrirPagina={() => setPagina(vazio())} />
-              {restam.length > 0 && (
-                <section className="in-sec mn-cont" aria-label="Continuar de dezembro">
-                  <header><h3>Continuar de dezembro <small>{restam.length}</small></h3></header>
-                  <ul className="mn-lista">
-                    {restam.map((o) => (
-                      <li key={o.id} style={tom(o)}><div className="mn-ln"><span /><IcArea a={areaDe(o)} tam={17} /><span className="mn-tit">{o.titulo}</span><span className="mn-qtd">{pct(progressoObjetivo(o))} feito</span><span className="mn-pct"><button type="button" className="in-txt" aria-label={`Continuar ${o.titulo} em janeiro`} onClick={() => setJan((x) => [...x, continuar(o)])}>Continuar</button></span></div></li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </>
-          )}
+          {parte === 'analise' && <Analise objs={objs} celular={celular} forma={agenda} plano={plano} agendar={agendar(setPlano, plano, 'até o dia 31')} />}
+          {parte === 'seguinte' && <Seguinte objs={objs} jan={jan} setJan={setJan} forma={seguinte} medida={medida} agenda={agenda} celular={celular} novos={novos} criar={criar(setJan)} plano={planoJan} agendar={agendar(setPlanoJan, planoJan, 'em janeiro')} />}
         </div>
       </div>
       {aviso && ancora && createPortal(
-        <div key={aviso.n} className="aviso-acao" role="status"><span>{aviso.txt}</span><Botao variante="fantasma" tamanho="pequeno" aoPressionar={() => { setObjs(aviso.antes); setAviso(null); }}>Desfazer</Botao></div>, ancora)}
-    </div></Restam>
+        <div key={aviso.n} className="aviso-acao" role="status"><span>{aviso.txt}</span><Botao variante="fantasma" tamanho="pequeno" aoPressionar={() => { aviso.desfazer(); setAviso(null); }}>Desfazer</Botao></div>, ancora)}
+    </div></Agenda></Restam>
   );
 }

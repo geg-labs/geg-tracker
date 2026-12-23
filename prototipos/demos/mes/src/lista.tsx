@@ -1,8 +1,9 @@
 /* A lista de objetivos. É a mesma em Progresso (ver), em Editar e em Mês seguinte: só muda o que se pode tocar. */
-import { useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { Icone } from '@geg-labs/react';
 import { IcArea } from '../../src/tela/controles';
-import { progressoItem, progressoObjetivo, ritmoItem, type Situacao } from '../../src/tela/mes/ritmo';
+import { janelaMes, progressoItem, progressoObjetivo, ritmoItem, type Situacao } from '../../src/tela/mes/ritmo';
+import { Agenda, nomeDia } from './agenda';
 import { Adicionar } from './criador';
 import { janelaDe, type Item, type Obj } from './dados';
 import { detalhe, esperado, fmt, media, pct, um } from './contas';
@@ -29,11 +30,18 @@ function LinhaItem({ i, edita, plano, mudar, tirar }: { i: Item; edita: boolean;
   const r = ritmoItem(i, janelaDe(i)), d = detalhe(i);
   const v = progressoItem(i), contavel = i.tipo !== 'tarefa';
   const meta = (x: string) => mudar((y) => { const n = Number(x); const orig = y.antes ?? y.compromisso; return { ...y, compromisso: n, antes: plano || n === orig ? undefined : orig }; });
+  const agenda = useContext(Agenda);
   const partes: ReactNode[] = [];
   if (edita && contavel) partes.push(<span key="m">{!plano && `${fmt(i.feito)} de `}<Campo numero valor={i.compromisso ? String(i.compromisso) : ''} rotulo={`Meta de ${i.titulo}`} mudar={meta} /> {i.tipo === 'habito' ? 'dias' : <Campo valor={i.unidade ?? ''} rotulo={`Unidade de ${i.titulo}`} mudar={(unidade) => mudar((x) => ({ ...x, unidade }))} />}</span>);
   else if (conta(i)) partes.push(plano ? `${i.compromisso} subtarefas` : conta(i));
   if (i.antes != null) partes.push(edita ? <span key="a">era {fmt(i.antes)} <button type="button" className="nb mn-volta" onClick={() => meta(String(i.antes))}>Voltar</button></span> : `ajustado de ${fmt(i.antes)}`);
   else if (!edita && r.situacao === 'abaixo') partes.push(d.cabe ? `pede ${um(d.semana)} por semana` : 'não cabe mais no mês');
+  if (plano && i.base && contavel) {
+    const b = i.base, sug = Math.max(1, Math.round(detalhe(b).previsto));
+    partes.push(<span key="b">em dezembro, {fmt(b.feito)} de {fmt(b.compromisso)}{i.tipo === 'habito' && b.feito > 0 && sug < i.compromisso * 0.85 && <> <button type="button" className="nb mn-volta" onClick={() => meta(String(sug))}>Usar {fmt(sug)}</button></>}</span>);
+  }
+  const prox = agenda[i.id]?.find((x) => x > janelaMes().dia);
+  if (!edita && prox) partes.push(`próximo ${nomeDia(prox)}`);
   return (
     <li className="mn-item">
       <Marca i={i} />
@@ -58,7 +66,7 @@ export function Lista({ objs, por, modo, forma, celular, novos, rotulo }: { objs
       {objs.map((o) => {
         const novo = novos.has(o.id);
         const ab = novo ? !fechados.has(o.id) : abertos.has(o.id);
-        const edita = modo !== 'ver' || novo;
+        const edita = modo !== 'ver';
         const sit = situacao(o);
         const v = progressoObjetivo(o);
         const abrir = () => (novo ? setFechados : setAbertos)((s) => { const n = new Set(s); if (!n.delete(o.id)) n.add(o.id); return n; });
@@ -76,10 +84,10 @@ export function Lista({ objs, por, modo, forma, celular, novos, rotulo }: { objs
               <div className="mn-dentro">
                 {edita ? <p><Campo valor={o.motivacao ?? ''} dica="Por que isso importa?" rotulo={`Motivo de ${o.titulo}`} mudar={(motivacao) => mudarO(o.id, (x) => ({ ...x, motivacao }))} /></p> : o.motivacao && <p>{o.motivacao}</p>}
                 <ul>{o.itens.map((i) => <LinhaItem key={i.id} i={i} edita={edita} plano={plano} mudar={(f) => mudarI(i.id, f)} tirar={() => mudarO(o.id, (x) => ({ ...x, itens: x.itens.filter((y) => y.id !== i.id) }))} />)}</ul>
-                <div className="mn-pe">
-                  <Adicionar area={o.area} celular={celular} forma={forma} inicio={novo && !o.itens.length ? 'tarefa' : undefined} criar={(i) => mudarO(o.id, (x) => ({ ...x, itens: [...x.itens, plano ? { ...i, desde: undefined } : i] }))} />
-                  {edita && <button type="button" className="in-txt" onClick={() => por((xs) => xs.filter((x) => x.id !== o.id))}>Excluir objetivo</button>}
-                </div>
+                {edita && <div className="mn-pe">
+                  <Adicionar area={o.area} celular={celular} forma={forma} criar={(i) => mudarO(o.id, (x) => ({ ...x, itens: [...x.itens, plano ? { ...i, desde: undefined } : i] }))} />
+                  <button type="button" className="in-txt" onClick={() => por((xs) => xs.filter((x) => x.id !== o.id))}>Excluir objetivo</button>
+                </div>}
               </div>
             )}
           </li>

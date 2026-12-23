@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import { useState, type ComponentProps, type CSSProperties, type ReactNode, useContext } from 'react';
 import { Botao, Icone, useGeg } from '@geg-labs/react';
 import { tonsDaArea } from '../../src/tela/areas';
 import { IcArea, Op, Painel } from '../../src/tela/controles';
@@ -9,6 +9,7 @@ import { IndicadorPrio, SeletorPrio } from '../../src/tela/prioridade';
 import { GlifoStatus } from '../../src/tela/status';
 import { DIAS, HOJE, INICIO_SEMANA } from '../../src/tela/visoes';
 import { noDiaD, statusDoItem, type Item } from './dados';
+import { Agenda } from './agenda';
 import { fmt, pct } from './contas';
 
 export const areaDe = (o: { area: string }) => areaPorId(o.area) ?? SEM_AREA;
@@ -45,12 +46,13 @@ export const Par = ({ a, b, tom }: { a: ReactNode; b: ReactNode; tom?: 'forte' |
 /** Os dias do mês. Ao apontar, cada quadrado diz o dia. Com `marcar`, cada dia até hoje é um botão. */
 export function Regua({ i, marcar }: { i: Item; marcar?: (d: number) => void }) {
   const { dia, dias } = janelaMes();
+  const marcado = useContext(Agenda)[i.id];
   const dow = (d: number) => new Date(HOJE.getFullYear(), HOJE.getMonth(), d).getDay();
   return (
     <span className="mn-regua" role={marcar ? 'group' : 'img'} aria-label={marcar ? `Dias de ${i.titulo}` : conta(i)}>
       {Array.from({ length: dias }, (_, k) => k + 1).map((d) => {
         const q = noDiaD(i, d), m = i.porDia?.meta ?? 1, ok = q >= m;
-        const p = { 'data-ok': ok ? '' : undefined, 'data-parte': !ok && q > 0 ? '' : undefined, 'data-hoje': d === dia ? '' : undefined, 'data-vem': d > dia ? '' : undefined, 'data-semana': d > 1 && dow(d) === INICIO_SEMANA ? '' : undefined, 'data-dica': `${DIAS[dow(d)]}, ${d}${i.porDia && d <= dia ? `: ${fmt(q)} de ${fmt(m)} ${i.porDia.un}` : ''}` };
+        const p = { 'data-ok': ok ? '' : undefined, 'data-parte': !ok && q > 0 ? '' : undefined, 'data-hoje': d === dia ? '' : undefined, 'data-vem': d > dia ? '' : undefined, 'data-ag': d > dia && marcado?.includes(d) ? '' : undefined, 'data-semana': d > 1 && dow(d) === INICIO_SEMANA ? '' : undefined, 'data-dica': `${DIAS[dow(d)]}, ${d}${i.porDia && d <= dia ? `: ${fmt(q)} de ${fmt(m)} ${i.porDia.un}` : ''}${d > dia && marcado?.includes(d) ? ', agendado' : ''}` };
         return marcar && d <= dia
           ? <button key={d} type="button" {...p} aria-pressed={ok} aria-label={`${i.titulo}, ${DIAS[dow(d)]} ${d}`} onClick={() => marcar(d)}><i /></button>
           : <span key={d} {...p}><i /></span>;

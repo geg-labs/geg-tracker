@@ -5,9 +5,10 @@ import { IcArea } from '../../src/tela/controles';
 import { Ic } from '../../src/tela/icones';
 import { SeletorMenu, type Opcao } from '../../src/tela/status';
 import { janelaMes, progressoItem, progressoObjetivo } from '../../src/tela/mes/ritmo';
-import { DIAS, HOJE, INICIO_SEMANA } from '../../src/tela/visoes';
+import { DIAS, HOJE } from '../../src/tela/visoes';
 import type { Item, Obj } from './dados';
-import { cronograma, curva, curvaEm, detalhe, fimEm, objEm, objNoDia, pct, um, unidade, type Escolha } from './contas';
+import { curva, curvaEm, detalhe, fimEm, objEm, objNoDia, pct, um, type Escolha } from './contas';
+import { Agendar, colunasDoMes, vezes, type FormaAgenda, type Plano } from './agenda';
 import { situacao } from './lista';
 import { areaDe, Chev, conta, Marca, Par, Trilho, useTom } from './pecas';
 
@@ -84,44 +85,27 @@ const PRONTOS: [string, (o: Obj) => Escolha][] = [
   ['Cumprir tudo', () => 'cumprir'],
   ['Focar nos 3 primeiros', () => 'manter'],
 ];
-const dow = (d: number) => new Date(HOJE.getFullYear(), HOJE.getMonth(), d).getDay();
-function Cronograma({ objs, qual }: { objs: Obj[]; qual: (o: Obj) => Escolha }) {
-  const tom = useTom();
-  return (
-    <section className="mn-cron" aria-label="Cronograma do cenário">
-      <h3>O que isso pede por semana</h3>
-      <div>
-        {cronograma(objs, qual, INICIO_SEMANA, dow).map((s) => (
-          <section key={s.de}>
-            <h4>{s.de === s.ate ? `Dia ${s.de}` : `${s.de} a ${s.ate}`}</h4>
-            <ul>{s.linhas.map(({ o, i, quanto }) => <li key={i.id} style={tom(o)}><Marca i={i} /><span>{i.titulo}</span>{!(i.tipo === 'tarefa' && !i.subs) && <b>{i.subs ? `${quanto} sub.` : `${um(quanto)} ${unidade(quanto, i.unidade)}`}</b>}</li>)}</ul>
-            {!s.linhas.length && <p>Nada previsto</p>}
-          </section>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export type FormaAnalise = 'previsao' | 'cenarios';
-export function Analise({ objs, celular, forma }: { objs: Obj[]; celular: boolean; forma: FormaAnalise }) {
-  const cenarios = forma === 'cenarios';
-  const [mapa, setMapa] = useState<Record<string, Escolha>>(() => Object.fromEntries(objs.map((x) => [x.id, PRONTOS[0]![1](x)])));
+export function Analise({ objs, celular, forma, plano, agendar }: { objs: Obj[]; celular: boolean; forma: FormaAgenda; plano: Plano | null; agendar: (p: Plano) => void }) {
+  const [mexeu, setMexeu] = useState(false);
+  const [mapa, setMapa0] = useState<Record<string, Escolha>>(() => Object.fromEntries(objs.map((x) => [x.id, PRONTOS[0]![1](x)])));
+  const setMapa: typeof setMapa0 = (x) => { setMexeu(true); setMapa0(x); };
   const qualE = (x: Obj): Escolha => mapa[x.id] ?? 'manter';
   const prontos = PRONTOS.map(([nome, f], k) => ({ nome, m: Object.fromEntries(objs.map((x, n) => [x.id, k === 2 ? (n < 3 ? 'cumprir' : 'pausar') : f(x)])) as Record<string, Escolha> }));
   const tom = useTom();
   const [qual, setQual] = useState<string | null>(null);
   const o = objs.find((x) => x.id === qual);
   const { dias } = janelaMes();
+  const colunas = colunasDoMes();
+  const linhas = objs.flatMap((x) => (qualE(x) === 'pausar' ? [] : x.itens.map((i) => ({ o: x, i, total: Math.floor((fimEm(i, qualE(x)) - i.feito) * 100 + 1e-6) / 100 })).filter((l) => l.total > 0 && (l.i.tipo !== 'habito' || l.total >= 1))));
   return (
     <>
       <div className="mn-gcab">
         <h3>{o ? <><IcArea a={areaDe(o)} tam={16} />{o.titulo}</> : 'Todos os objetivos'}</h3>
         {o && <button type="button" className="in-txt" onClick={() => setQual(null)}>Ver todos</button>}
-        <span className="mn-leg" style={o && tom(o)}><i data-l="real" />feito<i data-l="prev" />se continuar assim{cenarios && <><i data-l="cen" />cenário</>}<i data-l="ideal" />ideal</span>
+        <span className="mn-leg" style={o && tom(o)}><i data-l="real" />feito<i data-l="prev" />se continuar assim<i data-l="cen" />cenário<i data-l="ideal" />ideal</span>
       </div>
-      <div style={o && tom(o)}><Grafico objs={o ? [o] : objs} celular={celular} nome={o?.titulo ?? 'Todos os objetivos'} cen={cenarios ? curvaEm(o ? [o] : objs, qualE) : undefined} /></div>
-      {cenarios && <div className="mn-prontos" role="group" aria-label="Cenários prontos">{prontos.map(({ nome, m }) => <button key={nome} type="button" className="cr-chip" aria-pressed={objs.every((x) => m[x.id] === qualE(x))} onClick={() => setMapa(m)}>{nome}</button>)}</div>}
+      <div style={o && tom(o)}><Grafico objs={o ? [o] : objs} celular={celular} nome={o?.titulo ?? 'Todos os objetivos'} cen={curvaEm(o ? [o] : objs, qualE)} /></div>
+      <div className="mn-prontos" role="group" aria-label="Cenários prontos">{prontos.map(({ nome, m }) => <button key={nome} type="button" className="cr-chip" aria-pressed={objs.every((x) => m[x.id] === qualE(x))} onClick={() => setMapa(m)}>{nome}</button>)}</div>
       <ul className="mn-lista" aria-label="Previsão por objetivo">
         {objs.map((x) => {
           const v = progressoObjetivo(x), f = objNoDia(x, dias), ab = x.id === qual, c = objEm(x, qualE(x));
@@ -132,15 +116,15 @@ export function Analise({ objs, celular, forma }: { objs: Obj[]; celular: boolea
                 <button type="button" className="mn-seta" aria-expanded={ab} aria-label={`Previsão de ${x.titulo}`} onClick={abrir}><Chev /></button>
                 <IcArea a={areaDe(x)} tam={17} />
                 <span className="mn-tit">{x.titulo}</span>
-                <Trilho v={v} ate={f} cen={cenarios && c !== f ? c : undefined} rotulo={`${pct(v)} hoje, ${pct(f)} no fim do mês`} dica={dicaFim(v, f, cenarios ? c : undefined)} />
-                <span className="mn-pct mn-de">{cenarios ? v < 1 && <SeletorMenu valor={qualE(x)} opcoes={ESCOLHAS} rotulo={`Cenário de ${x.titulo}`} classe="mn-esc" alinhar="direita" gatilho={<><span data-e={qualE(x)}>{CURTO[qualE(x)]}</span><Icone nome="chevd" tamanho={12} /></>} aoMudar={(e) => setMapa((m) => ({ ...m, [x.id]: e }))} /> : pct(v) !== pct(f) && <small>{pct(v)}</small>}<span>{pct(cenarios ? c : f)}</span></span>
+                <Trilho v={v} ate={f} cen={c !== f ? c : undefined} rotulo={`${pct(v)} hoje, ${pct(f)} no fim do mês`} dica={dicaFim(v, f, c)} />
+                <span className="mn-pct mn-de">{v < 1 && <SeletorMenu valor={qualE(x)} opcoes={ESCOLHAS} rotulo={`Cenário de ${x.titulo}`} classe="mn-esc" alinhar="direita" gatilho={<><span data-e={qualE(x)}>{CURTO[qualE(x)]}</span><Icone nome="chevd" tamanho={12} /></>} aoMudar={(e) => setMapa((m) => ({ ...m, [x.id]: e }))} />}<span>{pct(c)}</span></span>
               </div>
-              {ab && <div className="mn-dentro"><ul>{x.itens.map((i) => <ItemAnalise key={i.id} i={i} e={cenarios ? qualE(x) : undefined} />)}</ul></div>}
+              {ab && <div className="mn-dentro"><ul>{x.itens.map((i) => <ItemAnalise key={i.id} i={i} e={qualE(x)} />)}</ul></div>}
             </li>
           );
         })}
       </ul>
-      {cenarios && <Cronograma objs={o ? [o] : objs} qual={qualE} />}
+      {linhas.length > 0 && <Agendar key={JSON.stringify(mapa)} linhas={linhas} colunas={colunas} quantas={({ i, total }) => vezes(i, total, colunas.length)} inicial={mexeu || !plano ? undefined : plano} salva={plano} forma={forma} celular={celular} titulo="Agendar o que falta" acao="Agendar" agendar={agendar} />}
     </>
   );
 }

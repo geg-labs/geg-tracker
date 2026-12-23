@@ -18,10 +18,11 @@ export interface Item extends ItemObjetivo {
   plano?: Plano;
   tempo?: Duracao;
   /** Hábito com quantidade: quanto vale um dia cumprido. Sem ele, o dia é sim ou não. */ porDia?: { meta: number; un: string; passo?: number };
+  /** Mês seguinte: o mesmo item no mês atual, para sugerir a meta. */ base?: Item;
   /** Dia do mês em que entrou: o ritmo conta daí. */ desde?: number;
   /** Meta trocada no meio do mês: vale a nova, guarda a antiga. */ antes?: number;
 }
-export interface Obj extends Omit<Objetivo, 'itens'> { itens: Item[] }
+export interface Obj extends Omit<Objetivo, 'itens'> { itens: Item[]; /** Como veio do mês anterior. */ leva?: Leva }
 
 const um = (...ds: number[]): Registro[] => ds.map((d) => [d, 1]);
 const MAIS: Record<string, Partial<Item>> = {
@@ -51,16 +52,24 @@ export const statusDoItem = (i: Item): Status => (i.subs ? (i.subs.every((s) => 
 const AGUA: Item = { id: 'agua', titulo: 'Beber água', tipo: 'habito', icone: 'cafe', compromisso: 25, unidade: 'dias', feito: 0, log: [], porDia: { meta: 2, un: 'litros', passo: 0.25 } };
 const agua = () => comLog(AGUA, ([[1, 2], [2, 2], [3, 1.5], [4, 2], [5, 2], [6, 1], [7, 2], [8, 2.25], [9, 2], [10, 2], [11, 0.75], [12, 2], [13, 2], [14, 2], [15, 1.25], [16, 0.5]] as Registro[]));
 export const DEZEMBRO = porPrio(OBJETIVOS_EXEMPLO.map(obj)).map((o) => (o.id === 'o3' ? { ...o, itens: [...o.itens, agua()] } : o));
-export const JANEIRO = PROXIMO_EXEMPLO.map(obj);
+const baseDe = (t: string) => DEZEMBRO.flatMap((o) => o.itens).find((i) => i.titulo === t);
+export const JANEIRO: Obj[] = PROXIMO_EXEMPLO.map(obj).map((o) => ({ ...o, leva: o.continua ? ('resto' as const) : undefined, itens: o.itens.map((i) => ({ ...i, base: baseDe(i.titulo) })) }));
 
 let n = 0;
 export const id = () => `novo${++n}`;
-/** Leva o que falta de um objetivo para o mês seguinte. */
-export const continuar = (o: Obj): Obj => ({
+export type Leva = 'resto' | 'igual' | 'nao';
+/** Leva um objetivo para o mês seguinte: só o que falta (32 de 60 km → 28 km) ou tudo de novo. Hábito volta inteiro. */
+export const levar = (o: Obj, leva: 'resto' | 'igual'): Obj => ({
   ...o,
   id: id(),
   continua: o.titulo,
+  leva,
   itens: o.itens
-    .filter((i) => i.tipo === 'habito' || i.feito < i.compromisso)
-    .map((i) => ({ ...i, id: id(), feito: 0, log: [], antes: undefined, desde: undefined, subs: i.subs?.filter((s) => s.status !== 'done'), compromisso: i.tipo === 'habito' ? i.compromisso : i.compromisso - i.feito })),
+    .filter((i) => leva === 'igual' || i.tipo === 'habito' || i.feito < i.compromisso)
+    .map((i) => {
+      const subs = i.subs?.filter((s) => leva === 'igual' || s.status !== 'done').map((s) => ({ ...s, status: 'todo' as const, dia: null }));
+      const compromisso = leva === 'igual' || i.tipo === 'habito' ? i.compromisso : i.compromisso - i.feito;
+      // O nome acompanha a meta: "Correr 60 km" com 32 feitos vira "Correr 28 km".
+      return { ...i, id: id(), titulo: i.titulo.replace(new RegExp(`\\b${i.compromisso}\\b`), String(compromisso)), base: i, feito: 0, log: [], antes: undefined, desde: undefined, status: undefined, subs, compromisso };
+    }),
 });

@@ -620,3 +620,30 @@ Tarefas, hábito de sim ou não, criação melhor (6 opções), tarefa com progr
 do mês que passou (16 de 31 → 52%); tarefa sem data espera só o que já foi feito. Por isso o risco muda de objetivo para
 objetivo: 1 tarefa feita + 2 itens com ritmo → (100 + 52 + 52) / 3 = 68%. Alternativa recomendada: tarefa sem data também
 espera 52%, e a com prazo espera 100% só depois do prazo.
+
+## Mês, rodada 5 no protótipo (2026-12-23)
+
+Resposta do usuário à rodada 4: em Progresso não se cria nada, a linha de indentação sai, o progresso ainda parecia uma
+propriedade da tarefa (muitas pílulas, "cada toque no + soma", "perguntar o valor" e "tirar progresso" confusos), e o
+cenário e o mês seguinte precisam servir para algo.
+
+**Decidido por ele**
+
+- **Progresso é só leitura.** Criar, mudar e excluir ficam em Editar (e em Mês seguinte).
+- **Criar objetivo**: a janela. As outras cinco formas saíram.
+- Sem linha de indentação nos itens abertos.
+
+**Proposto, espera a aprovação dele**
+
+- **Tarefa com progresso**: A escolha "Concluir × Com progresso" logo abaixo do nome, com o número e a unidade ao lado
+  (recomendado) × B um começo próprio, "+ Com progresso" × C só escrever "Correr 12 km". Nas três, o número escrito no nome
+  é reconhecido. A unidade é uma lista, com campo para outra. Quanto o "+" soma vem da unidade; em km e reais ele pergunta.
+- **Agendar o que falta** (Análise): o cenário vira dias. Sugere a divisão (hábitos e contados, um por unidade; dinheiro,
+  1 por semana; km e afins, 3 por semana) nos dias mais vazios, mostra quantos itens cada dia tem e deixa tirar, trocar ou
+  sugerir de novo. "Agendar" marca os dias em Registrar e em Progresso, com Desfazer. Por item (recomendado) × por dia.
+- **Mês seguinte**, em etapas (recomendado) × numa página: 1 o que vai para janeiro, por objetivo (continuar o que falta,
+  repetir igual, encerrar); 2 metas, com o que dezembro teve ao lado e uma meta sugerida quando o ritmo ficou longe (4 de
+  12 no dia 16 → "Usar 7"), e a carga por semana dos dois meses; 3 os dias da semana de cada item.
+
+**No app, quando aprovado**: cada dia agendado vira uma tarefa planejada (Início e Tarefas); falta decidir o que acontece
+quando o dia passa sem registro. Segue em aberto a regra do esperado para tarefa sem data (rodada 4).

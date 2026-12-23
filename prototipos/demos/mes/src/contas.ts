@@ -59,25 +59,3 @@ export function curvaEm(objs: Obj[], qual: (o: Obj) => Escolha): number[] {
     return d <= dia ? v : media(objs.map((o) => media(o.itens.map((i) => fracao(i.feito + ((fimEm(i, qual(o)) - i.feito) * (d - dia)) / (dias - dia), i)))));
   });
 }
-export interface Semana { de: number; ate: number; linhas: { o: Obj; i: Item; quanto: number }[] }
-/** Divide o que falta pelas semanas que restam; o arredondamento é acumulado, então a soma sempre fecha.
-Ex.: 8 treinos em 3 + 7 + 5 dias → 2, 3 e 3. */
-export function cronograma(objs: Obj[], qual: (o: Obj) => Escolha, inicioSemana: number, dow: (d: number) => number): Semana[] {
-  const { dia, dias } = janelaMes();
-  const semanas: Semana[] = [];
-  for (let d = dia + 1; d <= dias; d++) {
-    if (!semanas.length || dow(d) === inicioSemana) semanas.push({ de: d, ate: d, linhas: [] });
-    semanas[semanas.length - 1]!.ate = d;
-  }
-  for (const o of objs) for (const i of o.itens) {
-    const total = fimEm(i, qual(o)) - i.feito;
-    const grao = i.compromisso >= 500 ? 10 : 1;
-    let antes = 0;
-    for (const s of semanas) {
-      const acumulado = s.ate === dias ? Math.floor(total + 1e-9) : Math.round((total * (s.ate - dia)) / (dias - dia) / grao) * grao;
-      if (acumulado > antes) s.linhas.push({ o, i, quanto: acumulado - antes });
-      antes = Math.max(antes, acumulado);
-    }
-  }
-  return semanas;
-}
