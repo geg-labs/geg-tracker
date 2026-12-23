@@ -3,12 +3,12 @@ import { useContext, useState, type ReactNode } from 'react';
 import { Icone } from '@geg-labs/react';
 import { IcArea } from '../../src/tela/controles';
 import { janelaMes, progressoItem, progressoObjetivo, ritmoItem, type Situacao } from '../../src/tela/mes/ritmo';
-import { Agenda, nomeDia } from './agenda';
+import { Agenda, atraso, nomeDia, textoAtraso } from './agenda';
 import { Adicionar } from './criador';
 import { janelaDe, type Item, type Obj } from './dados';
 import { detalhe, esperado, fmt, media, pct, um } from './contas';
 import type { FormaMedida } from './medida';
-import { areaDe, Campo, Chev, conta, Extras, Marca, NOME, Par, Prio, SeletorArea, Trilho, useTom } from './pecas';
+import { areaDe, Campo, Chev, conta, Extras, MaisAcoes, Marca, NOME, Par, Prio, SeletorArea, Trilho, useTom } from './pecas';
 
 export type Por = (f: (x: Obj[]) => Obj[]) => void;
 /** Situação do objetivo: a do pior item, com o ritmo contado desde que cada um entrou. */
@@ -40,17 +40,20 @@ function LinhaItem({ i, edita, plano, mudar, tirar }: { i: Item; edita: boolean;
     const b = i.base, sug = Math.max(1, Math.round(detalhe(b).previsto));
     partes.push(<span key="b">em dezembro, {fmt(b.feito)} de {fmt(b.compromisso)}{i.tipo === 'habito' && b.feito > 0 && sug < i.compromisso * 0.85 && <> <button type="button" className="nb mn-volta" onClick={() => meta(String(sug))}>Usar {fmt(sug)}</button></>}</span>);
   }
+  const devendo = plano || edita ? 0 : atraso(i, agenda[i.id]);
+  if (devendo) partes.push(<span key="d" className="mn-atras">{textoAtraso(devendo)}</span>);
   const prox = agenda[i.id]?.find((x) => x > janelaMes().dia);
-  if (!edita && prox) partes.push(`próximo ${nomeDia(prox)}`);
+  if (!edita && prox && !devendo) partes.push(`próximo ${nomeDia(prox)}`);
   return (
     <li className="mn-item">
       <Marca i={i} />
       <span className="mn-it-nome">
-        <span>{edita ? <Campo valor={i.titulo} rotulo={`Nome de ${i.titulo}`} mudar={(titulo) => mudar((x) => ({ ...x, titulo }))} /> : i.titulo}<Extras i={i} />{edita && <button type="button" className="mn-x" aria-label={`Tirar ${i.titulo}`} title="Tirar do objetivo" onClick={tirar}><Icone nome="x" tamanho={14} /></button>}</span>
+        <span>{edita ? <Campo valor={i.titulo} rotulo={`Nome de ${i.titulo}`} mudar={(titulo) => mudar((x) => ({ ...x, titulo }))} /> : i.titulo}<Extras i={i} /></span>
         {partes.length > 0 && <small>{partes.map((x, k) => <span key={k}>{x}</span>)}</small>}
       </span>
       {!plano && (contavel || i.subs) ? <Trilho v={v} esp={contavel ? esperado(i) : undefined} rotulo={conta(i)} dica={contavel && <><Par a="Feito" b={`${fmt(i.feito)} ${i.unidade}`} tom="feito" /><Par a="Devia estar em" b={`${fmt(Math.round(esperado(i) * i.compromisso * 10) / 10)} ${i.unidade}`} tom="risco" /></>} /> : <span />}
       <span className="mn-ip" data-txt={contavel || i.subs ? undefined : ''}>{plano ? '' : contavel || i.subs ? pct(v) : v ? 'feita' : 'a fazer'}</span>
+      {edita && <MaisAcoes nome={i.titulo} acoes={[{ rotulo: 'Remover do objetivo', icone: 'x', aoPressionar: tirar }]} />}
     </li>
   );
 }
@@ -60,6 +63,8 @@ export function Lista({ objs, por, modo, forma, celular, novos, rotulo }: { objs
   const [abertos, setAbertos] = useState<Set<string>>(() => new Set(modo === 'editar' && objs[0] ? [objs[0].id] : []));
   const [fechados, setFechados] = useState<Set<string>>(() => new Set());
   const plano = modo === 'plano';
+  const agenda = useContext(Agenda);
+  const devem = (o: Obj) => o.itens.reduce((n, i) => n + atraso(i, agenda[i.id]), 0);
   const mudarO = (oid: string, f: (o: Obj) => Obj) => por((xs) => xs.map((o) => (o.id === oid ? f(o) : o)));
   return (
     <ul className="mn-lista" aria-label={rotulo} data-modo={modo}>
@@ -76,9 +81,9 @@ export function Lista({ objs, por, modo, forma, celular, novos, rotulo }: { objs
             <div className="mn-ln" onClick={(e) => !(e.target as HTMLElement).closest('button, input, .painel, .geg-menu, .mn-dica, [role=listbox], [role=menu]') && abrir()}>
               <button type="button" className="mn-seta" aria-expanded={ab} aria-label={`${ab ? 'Fechar' : 'Abrir'} ${o.titulo}`} onClick={abrir}><Chev /></button>
               {edita ? <SeletorArea area={o.area} celular={celular} titulo={o.titulo} mudar={(area) => mudarO(o.id, (x) => ({ ...x, area }))} /> : <IcArea a={areaDe(o)} tam={17} />}
-              <span className="mn-tit">{edita ? <Campo valor={o.titulo} rotulo={`Nome de ${o.titulo}`} mudar={(titulo) => mudarO(o.id, (x) => ({ ...x, titulo }))} /> : o.titulo}{plano && o.continua && <small>continua</small>}</span>
+              <span className="mn-tit">{edita ? <Campo valor={o.titulo} rotulo={`Nome de ${o.titulo}`} mudar={(titulo) => mudarO(o.id, (x) => ({ ...x, titulo }))} /> : o.titulo}{plano && !celular && o.continua && <small>continua</small>}{!edita && devem(o) > 0 && <small className="mn-atras">{celular ? <i role="img" aria-label={textoAtraso(devem(o))} /> : textoAtraso(devem(o))}</small>}</span>
               {plano ? <span className="mn-qtd">{o.itens.length === 1 ? '1 item' : o.itens.length ? `${o.itens.length} itens` : 'sem itens'}</span> : <Trilho v={v} esp={sit === 'sem-previsao' ? undefined : media(o.itens.map(esperado))} rotulo={`${pct(v)}, ${NOME[sit].toLowerCase()}`} dica={o.itens.length > 0 && <Conta o={o} />} />}
-              <span className="mn-pct">{!plano && (sit === 'cumprido' ? <Icone nome="check" tamanho={16} /> : pct(v))}{edita && <Prio p={o.prio} titulo={o.titulo} mudar={(prio) => mudarO(o.id, (x) => ({ ...x, prio }))} />}</span>
+              <span className="mn-pct">{!plano && (sit === 'cumprido' ? <Icone nome="check" tamanho={16} /> : pct(v))}{edita && <Prio p={o.prio} titulo={o.titulo} mudar={(prio) => mudarO(o.id, (x) => ({ ...x, prio }))} />}{edita && <MaisAcoes nome={o.titulo} acoes={[{ rotulo: 'Excluir', icone: 'trash', perigo: true, aoPressionar: () => por((xs) => xs.filter((x) => x.id !== o.id)) }]} />}</span>
             </div>
             {ab && (
               <div className="mn-dentro">
@@ -86,7 +91,6 @@ export function Lista({ objs, por, modo, forma, celular, novos, rotulo }: { objs
                 <ul>{o.itens.map((i) => <LinhaItem key={i.id} i={i} edita={edita} plano={plano} mudar={(f) => mudarI(i.id, f)} tirar={() => mudarO(o.id, (x) => ({ ...x, itens: x.itens.filter((y) => y.id !== i.id) }))} />)}</ul>
                 {edita && <div className="mn-pe">
                   <Adicionar area={o.area} celular={celular} forma={forma} criar={(i) => mudarO(o.id, (x) => ({ ...x, itens: [...x.itens, plano ? { ...i, desde: undefined } : i] }))} />
-                  <button type="button" className="in-txt" onClick={() => por((xs) => xs.filter((x) => x.id !== o.id))}>Excluir objetivo</button>
                 </div>}
               </div>
             )}

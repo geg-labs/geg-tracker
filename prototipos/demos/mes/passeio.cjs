@@ -1,4 +1,4 @@
-// Passeio pelo Mês (rodada 5), celular e computador em paralelo. Antes: LOCAL=1 ../build.sh mes e um servidor em :4610.
+// Passeio pelo Mês (rodada 6), celular e computador em paralelo. Antes: LOCAL=1 ../build.sh mes e um servidor em :4610.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const out = process.argv[2] || '.';
@@ -27,7 +27,7 @@ async function passear(b, k) {
   assert.equal(await f.getByRole('button', { name: /^(Tarefa|Hábito|Novo objetivo)$/ }).count(), 0, 'Progresso é só leitura');
   await B('Editar', { exact: true }).click();
   await B('Abrir Correr 10 km').click();
-  // tarefa com progresso, três formas
+  // tarefa com progresso, três aparências
   await B('Tarefa', { exact: true }).last().click();
   await f.getByLabel('Título da tarefa').fill('Correr na praia'); await f.getByRole('radio', { name: 'Com progresso' }).click();
   assert.ok(await B('Criar', { exact: true }).isDisabled(), 'sem número não cria');
@@ -35,9 +35,9 @@ async function passear(b, k) {
   await B('Unidade: km').click(); await foto('unidade'); await p.keyboard.press('Escape');
   await B('Criar', { exact: true }).click(); await f.getByLabel('Nome de Correr na praia').waitFor();
   await f.getByLabel('Título da tarefa').fill('Ler 300 páginas'); await B('Unidade: páginas').waitFor(); await B('Fechar', { exact: true }).click();
-  await opcao(/^B Com/); await B('Com progresso', { exact: true }).last().click(); await f.getByLabel('Título da tarefa').fill('Correr na praia'); await f.getByLabel('Meta', { exact: true }).fill('12'); await cabe('medida b'); await foto('med_b'); await B('Fechar', { exact: true }).click();
-  await opcao(/^C Só/); await B('Tarefa', { exact: true }).last().click(); await f.getByLabel('Título da tarefa').fill('Correr 12 km'); await cabe('medida c'); await foto('med_c'); await B('Fechar', { exact: true }).click();
-  await opcao(/^A Ab/);
+  await opcao(/^Fundo/); await B('Tarefa', { exact: true }).last().click(); await f.getByRole('radio', { name: 'Com progresso' }).hover(); await p.waitForTimeout(800); await cabe('fundo'); await foto('med_b'); await B('Fechar', { exact: true }).click();
+  await opcao(/^Menu/); await B('Tarefa', { exact: true }).last().click(); await B('Como a tarefa termina: Concluir').click(); await foto('med_c'); await f.getByRole('menuitemradio', { name: /Com progresso/ }).click(); await cabe('menu'); await B('Fechar', { exact: true }).click();
+  await opcao(/^Com íc/);
   await B('Hábito', { exact: true }).last().click(); await f.getByLabel('Nome do hábito').fill('Alongar'); await f.getByRole('radio', { name: 'Com quantidade' }).click(); await f.getByLabel('Meta do dia').fill('15');
   await cabe('hábito'); await foto('habito'); await B('Criar', { exact: true }).click(); await B('Fechar', { exact: true }).click();
   // objetivo, na janela
@@ -60,6 +60,11 @@ async function passear(b, k) {
 
   // análise: cenário que vira agenda
   await f.getByRole('tab', { name: 'Análise' }).click(); await cabe('análise'); await foto('cenarios');
+  await f.getByText('3 dias agendados passaram sem registro').waitFor(); await f.getByText('2 dias de atraso').first().waitFor();
+  await f.locator('.ag').evaluate((e) => e.scrollIntoView({ block: 'start' })); await foto('atraso');
+  const doTreino = f.getByRole('group', { name: 'Dias de Treinos' }).locator('[aria-pressed=true]'); assert.equal(await doTreino.count(), 6); await B('Redistribuir').click(); assert.equal(await doTreino.count(), 8);
+  await B('Agendar', { exact: true }).click(); await f.getByText('Agendado', { exact: true }).waitFor(); assert.equal(await f.getByText(/passaram sem registro/).count(), 0, 'redistribuir zera o atraso');
+  await B('Desfazer').click(); await f.locator('.mn-prontos').scrollIntoViewIfNeeded();
   await B('Cenário de Correr 10 km: Cumprir até o fim').click(); await f.getByRole('menuitemradio', { name: 'Deixar parado' }).click();
   assert.equal(await f.getByRole('group', { name: 'Dias de Treinos' }).count(), 0, 'parado sai da agenda');
   await B('Só os atrasados').click(); const ag = f.getByRole('region', { name: 'Agendar o que falta' });
@@ -67,17 +72,17 @@ async function passear(b, k) {
   await B('Tirar Beber água da agenda').click(); await treinos.locator('[aria-pressed=true]').first().click();
   await ag.evaluate((e) => e.scrollIntoView({ block: 'start' })); await cabe('agenda'); await foto('agenda');
   await B('Agendar', { exact: true }).click(); await f.getByText('Agendado', { exact: true }).waitFor(); await f.getByText(/itens agendados até o dia 31/).waitFor();
-  await opcao(/^Por dia/); await B('Adicionar em qui, 17').click(); await foto('agenda_dia'); await p.keyboard.press('Escape'); await cabe('agenda por dia'); await ag.evaluate((e) => e.scrollIntoView({ block: 'start' })); await foto('agenda_dia2'); await opcao(/^Por item/);
   await f.getByRole('tab', { name: 'Registrar' }).click(); await cabe('registrar com agenda'); await foto('registrar_ag');
   await f.getByRole('tab', { name: 'Progresso' }).click(); await B('Abrir Correr 10 km').click(); await f.getByText(/próximo/).first().waitFor(); await foto('progresso_ag');
 
-  // mês seguinte
-  await f.getByRole('tab', { name: /Mês seguinte/ }).click(); await f.getByRole('heading', { name: 'Janeiro de 2027' }).waitFor(); await cabe('fechar'); await foto('seg_1');
-  await B('Levar Correr 10 km: Decidir').click(); await f.getByRole('menuitemradio', { name: 'Continuar o que falta' }).click();
+  // mês seguinte: rascunho e decisão
+  await f.getByRole('tab', { name: /Mês seguinte/ }).click(); await f.getByRole('heading', { name: 'Janeiro de 2027' }).waitFor();
+  await f.getByLabel('Anotar objetivo para janeiro').fill('Montar um álbum de fotos'); await p.keyboard.press('Enter'); await f.getByLabel('Nome de Montar um álbum de fotos').waitFor(); await cabe('rascunho'); await foto('rascunho');
+  await B('Decidir janeiro').click(); await cabe('fechar'); await foto('seg_1');
+  await B(/^Levar Correr 10 km/).click(); await f.getByRole('menuitemradio', { name: 'Continuar o que falta' }).click();
   await B('Acertar as metas').click(); await B('Abrir Correr 10 km').click(); await f.getByLabel('Nome de Correr 28 km').waitFor(); await cabe('metas'); await foto('seg_2');
   await B(/^Usar/).first().click(); await B('Agendar a semana').click(); await cabe('semana'); await foto('seg_3');
-  await B('Agendar janeiro').click(); await f.getByText('Agendado', { exact: true }).waitFor();
-  await opcao(/^Numa/); await cabe('seguinte numa página'); await foto('seg_pag'); await opcao(/^Em et/);
+  await B('Agendar e concluir').click(); await B('Rever').waitFor(); await foto('decidido');
   await opcao(/^Escuro/);
   await f.getByRole('tab', { name: 'Análise' }).click(); await foto('esc_cenarios');
   await f.getByRole('tab', { name: 'Progresso' }).click(); await B('Abrir Correr 10 km').click(); await foto('esc_progresso');

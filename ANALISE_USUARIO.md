@@ -647,3 +647,24 @@ cenário e o mês seguinte precisam servir para algo.
 
 **No app, quando aprovado**: cada dia agendado vira uma tarefa planejada (Início e Tarefas); falta decidir o que acontece
 quando o dia passa sem registro. Segue em aberto a regra do esperado para tarefa sem data (rodada 4).
+
+## Mês, rodada 6 no protótipo (2026-12-23)
+
+**Decidido por ele**
+
+- **Janeiro** é um rascunho durante o mês ("Anotar um objetivo", Enter). "Decidir janeiro" abre as três etapas da rodada 5;
+  no fim, "Agendar e concluir" ou "Concluir sem agendar", e depois "Rever".
+- **Agendar** é por item; sai a versão por dia.
+- **Escolher Concluir ou Com progresso** abaixo do nome (a A da rodada 5; as letras confundiram). Pediu dica ao parar o
+  ponteiro e outra aparência no lugar da linha: com ícone (recomendado) × fundo suave × menu com a explicação dentro.
+- **Edição no padrão do site** (Áreas e detalhe da tarefa): nome em texto puro, fundo ao apontar e contorno ao editar;
+  números em caixa suave; ações no "…" em vez de "×" e "Excluir objetivo".
+
+**Proposto**
+
+- **Atraso na agenda**: dia agendado que passou sem registro conta como atraso; registrar em outro dia repõe. Agendado 11,
+  13 e 15, registro só no 13 → 2 dias de atraso; mais um registro no 14 → 1. Aparece no objetivo, no item, em Registrar (o
+  dia fica com contorno amarelo) e em Agendar, com "Redistribuir", que leva os dias perdidos aos mais vazios e zera o
+  atraso. É outra medida que o ritmo: dá para estar no ritmo do mês e atrasado na agenda, e o contrário.
+- **Análise, a parte clara tem um só significado**: onde o objetivo termina o mês com a escolha ao lado. Sai a bolinha do
+  cenário. No gráfico, as linhas têm o nome nelas: "se nada mudar", "com as escolhas" e "ideal".

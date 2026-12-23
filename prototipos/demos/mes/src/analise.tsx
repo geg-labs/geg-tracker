@@ -7,8 +7,8 @@ import { SeletorMenu, type Opcao } from '../../src/tela/status';
 import { janelaMes, progressoItem, progressoObjetivo } from '../../src/tela/mes/ritmo';
 import { DIAS, HOJE } from '../../src/tela/visoes';
 import type { Item, Obj } from './dados';
-import { curva, curvaEm, detalhe, fimEm, objEm, objNoDia, pct, um, type Escolha } from './contas';
-import { Agendar, colunasDoMes, vezes, type FormaAgenda, type Plano } from './agenda';
+import { curva, curvaEm, detalhe, fimEm, objEm, pct, um, type Escolha } from './contas';
+import { Agendar, colunasDoMes, vezes, type Plano } from './agenda';
 import { situacao } from './lista';
 import { areaDe, Chev, conta, Marca, Par, Trilho, useTom } from './pecas';
 
@@ -29,7 +29,7 @@ export function Grafico({ objs, celular, nome, cen }: { objs: Obj[]; celular: bo
   const linha = (de: number, ate: number) => ys.slice(de - 1, ate).map((v, k) => `${k ? 'L' : 'M'}${x(de + k).toFixed(1)} ${y(v).toFixed(1)}`).join('');
   const outra = cen?.slice(dia - 1).map((v, k) => `${k ? 'L' : 'M'}${x(dia + k).toFixed(1)} ${y(v).toFixed(1)}`).join('');
   const alto = cen?.[dias - 1] ?? 0;
-  const fim = ys[dias - 1]!, hoje = ys[dia - 1]!;
+  const fim = ys[dias - 1]!, difere = !!cen && Math.abs(alto - fim) > 0.005, hoje = ys[dia - 1]!;
   const mover = (n: number) => setEm(Math.min(dias, Math.max(1, n)));
   const semana = (n: number) => DIAS[new Date(HOJE.getFullYear(), HOJE.getMonth(), n).getDay()];
   return (
@@ -43,33 +43,35 @@ export function Grafico({ objs, celular, nome, cen }: { objs: Obj[]; celular: bo
         <line x1={x(1)} y1={y(1 / dias)} x2={x(dias)} y2={y(1)} className="mn-ideal" />
         <path d={`${linha(1, dia)}L${x(dia)} ${y(0)}L${x(1)} ${y(0)}Z`} className="mn-sob" />
         <path d={linha(dia, dias)} className="mn-prev" />
-        {outra && <path d={outra} className="mn-cen" />}
+        {difere && <path d={outra} className="mn-cen" />}
+        <text x={x(12)} y={y(12 / dias) - 9} textAnchor="end">ideal</text>
         <path d={linha(1, dia)} className="mn-real" />
-        {em == null && <><circle cx={x(dia)} cy={y(hoje)} r="4.500" className="mn-pto" /><text x={x(dia) + 9} y={y(hoje) + 17} data-forte="">{pct(hoje)}</text><text x={x(dias)} y={y(fim) + (cen ? 19 : fim > 0.86 ? (celular ? 38 : 26) : -9)} textAnchor="end" data-forte="">{pct(fim)} {cen ? 'assim' : 'no fim'}</text>{cen && alto - fim > 0.005 && <text x={x(dias)} y={y(alto) - 9} textAnchor="end" data-forte="">{pct(alto)} no cenário</text>}</>}
+        {em == null && <><circle cx={x(dia)} cy={y(hoje)} r="4.500" className="mn-pto" /><text x={x(dia) + 9} y={y(hoje) + 17} data-forte="">{pct(hoje)}</text><text x={x(dias)} y={y(fim) + (difere ? (alto > fim ? 19 : -9) : fim > 0.86 ? (celular ? 38 : 26) : -9)} textAnchor="end" data-forte={difere ? undefined : ''}>{pct(fim)} {difere ? 'se nada mudar' : 'no fim'}</text>{difere && <text x={x(dias)} y={y(alto) + (alto > fim ? (alto > 0.86 ? 28 : -9) : 19)} textAnchor="end" data-forte="">{pct(alto)} com as escolhas</text>}</>}
         {em != null && <><line x1={x(em)} x2={x(em)} y1={t} y2={h - b} className="mn-mira" /><circle cx={x(em)} cy={y(ys[em - 1]!)} r="4.500" className="mn-pto" /></>}
       </svg>
       {em != null && (
         <div className="mn-balao" style={{ left: x(em), translate: em > dias / 2 ? 'calc(-100% - 12px)' : '12px' }}>
           <b>{semana(em)}, {em}</b>
-          <span>{em > dia ? 'previsto' : 'feito'} <b>{pct(ys[em - 1]!)}</b></span>
-          {cen && em > dia && <span>no cenário <b>{pct(cen[em - 1]!)}</b></span>}
+          <span>{em > dia ? 'se nada mudar' : 'feito'} <b>{pct(ys[em - 1]!)}</b></span>
+          {cen && em > dia && <span>com as escolhas <b>{pct(cen[em - 1]!)}</b></span>}
           <span>ideal <b>{pct(em / dias)}</b></span>
         </div>
       )}
     </div>
   );
 }
-const dicaFim = (v: number, f: number, c?: number) => <><Par a="Feito até hoje" b={pct(v)} tom="feito" /><Par a="Se continuar assim" b={pct(f)} tom="ate" />{c != null && <Par a="No cenário" b={pct(c)} tom="risco" />}</>;
-function ItemAnalise({ i, e }: { i: Item; e?: Escolha }) {
+const SE: Record<Escolha, string> = { cumprir: 'cumprindo', manter: 'seguindo como está', pausar: 'parando' };
+const dicaFim = (v: number, c: number, e: Escolha) => <><Par a="Hoje" b={pct(v)} tom="feito" /><Par a={`No fim do mês, ${SE[e]}`} b={pct(c)} tom="ate" /></>;
+function ItemAnalise({ i, e }: { i: Item; e: Escolha }) {
   const v = progressoItem(i), a = detalhe(i), conclui = i.tipo === 'tarefa';
-  const f = conclui ? v : Math.min(a.previsto / i.compromisso, 1);
-  const linha = conclui ? conta(i) : v >= 1 ? 'cumprido' : [a.cumpre ? `cumpre no dia ${a.cumpre}` : `chega a ${um(a.previsto)} de ${um(i.compromisso)} ${i.unidade}`, a.cabe ? `${um(a.semana)} por semana para cumprir` : 'não cabe mais no mês'].join(' · ');
+  const f = fimEm(i, e) / i.compromisso;
+  const linha = conclui ? conta(i) : v >= 1 ? 'cumprido' : [`${um(i.feito)} de ${um(i.compromisso)} ${i.unidade}`, a.cabe ? `${um(a.semana)} por semana para cumprir` : 'não cabe mais no mês'].join(' · ');
   return (
     <li className="mn-item">
       <Marca i={i} />
       <span className="mn-it-nome"><span>{i.titulo}</span>{linha && <small><span>{linha}</span></small>}</span>
-      {!conclui || i.subs ? <Trilho v={v} ate={f} cen={e && e !== 'manter' ? fimEm(i, e) / i.compromisso : undefined} rotulo={conta(i)} dica={dicaFim(v, f, e ? fimEm(i, e) / i.compromisso : undefined)} /> : <span />}
-      <span className="mn-ip" data-txt={conclui && !i.subs ? '' : undefined}>{conclui && !i.subs ? (v ? 'feita' : 'a fazer') : pct(e ? fimEm(i, e) / i.compromisso : f)}</span>
+      {!conclui || i.subs ? <Trilho v={v} ate={f} rotulo={conta(i)} dica={dicaFim(v, f, e)} /> : <span />}
+      <span className="mn-ip" data-txt={conclui && !i.subs ? '' : undefined}>{conclui && !i.subs ? (v ? 'feita' : 'a fazer') : pct(f)}</span>
     </li>
   );
 }
@@ -85,7 +87,7 @@ const PRONTOS: [string, (o: Obj) => Escolha][] = [
   ['Cumprir tudo', () => 'cumprir'],
   ['Focar nos 3 primeiros', () => 'manter'],
 ];
-export function Analise({ objs, celular, forma, plano, agendar }: { objs: Obj[]; celular: boolean; forma: FormaAgenda; plano: Plano | null; agendar: (p: Plano) => void }) {
+export function Analise({ objs, celular, plano, agendar }: { objs: Obj[]; celular: boolean; plano: Plano | null; agendar: (p: Plano) => void }) {
   const [mexeu, setMexeu] = useState(false);
   const [mapa, setMapa0] = useState<Record<string, Escolha>>(() => Object.fromEntries(objs.map((x) => [x.id, PRONTOS[0]![1](x)])));
   const setMapa: typeof setMapa0 = (x) => { setMexeu(true); setMapa0(x); };
@@ -94,7 +96,6 @@ export function Analise({ objs, celular, forma, plano, agendar }: { objs: Obj[];
   const tom = useTom();
   const [qual, setQual] = useState<string | null>(null);
   const o = objs.find((x) => x.id === qual);
-  const { dias } = janelaMes();
   const colunas = colunasDoMes();
   const linhas = objs.flatMap((x) => (qualE(x) === 'pausar' ? [] : x.itens.map((i) => ({ o: x, i, total: Math.floor((fimEm(i, qualE(x)) - i.feito) * 100 + 1e-6) / 100 })).filter((l) => l.total > 0 && (l.i.tipo !== 'habito' || l.total >= 1))));
   return (
@@ -102,13 +103,12 @@ export function Analise({ objs, celular, forma, plano, agendar }: { objs: Obj[];
       <div className="mn-gcab">
         <h3>{o ? <><IcArea a={areaDe(o)} tam={16} />{o.titulo}</> : 'Todos os objetivos'}</h3>
         {o && <button type="button" className="in-txt" onClick={() => setQual(null)}>Ver todos</button>}
-        <span className="mn-leg" style={o && tom(o)}><i data-l="real" />feito<i data-l="prev" />se continuar assim<i data-l="cen" />cenário<i data-l="ideal" />ideal</span>
       </div>
       <div style={o && tom(o)}><Grafico objs={o ? [o] : objs} celular={celular} nome={o?.titulo ?? 'Todos os objetivos'} cen={curvaEm(o ? [o] : objs, qualE)} /></div>
-      <div className="mn-prontos" role="group" aria-label="Cenários prontos">{prontos.map(({ nome, m }) => <button key={nome} type="button" className="cr-chip" aria-pressed={objs.every((x) => m[x.id] === qualE(x))} onClick={() => setMapa(m)}>{nome}</button>)}</div>
+      <div className="mn-prontos" role="group" aria-label="Cenários prontos">{prontos.map(({ nome, m }) => <button key={nome} type="button" className="cr-chip" aria-pressed={objs.every((x) => m[x.id] === qualE(x))} onClick={() => setMapa(m)}>{nome}</button>)}<span className="mn-chave"><i />hoje<i data-ate="" />fim do mês, com a escolha</span></div>
       <ul className="mn-lista" aria-label="Previsão por objetivo">
         {objs.map((x) => {
-          const v = progressoObjetivo(x), f = objNoDia(x, dias), ab = x.id === qual, c = objEm(x, qualE(x));
+          const v = progressoObjetivo(x), ab = x.id === qual, c = objEm(x, qualE(x));
           const abrir = () => setQual(ab ? null : x.id);
           return (
             <li key={x.id} style={tom(x)} data-aberto={ab ? '' : undefined}>
@@ -116,7 +116,7 @@ export function Analise({ objs, celular, forma, plano, agendar }: { objs: Obj[];
                 <button type="button" className="mn-seta" aria-expanded={ab} aria-label={`Previsão de ${x.titulo}`} onClick={abrir}><Chev /></button>
                 <IcArea a={areaDe(x)} tam={17} />
                 <span className="mn-tit">{x.titulo}</span>
-                <Trilho v={v} ate={f} cen={c !== f ? c : undefined} rotulo={`${pct(v)} hoje, ${pct(f)} no fim do mês`} dica={dicaFim(v, f, c)} />
+                <Trilho v={v} ate={c} rotulo={`${pct(v)} hoje, ${pct(c)} no fim do mês`} dica={dicaFim(v, c, qualE(x))} />
                 <span className="mn-pct mn-de">{v < 1 && <SeletorMenu valor={qualE(x)} opcoes={ESCOLHAS} rotulo={`Cenário de ${x.titulo}`} classe="mn-esc" alinhar="direita" gatilho={<><span data-e={qualE(x)}>{CURTO[qualE(x)]}</span><Icone nome="chevd" tamanho={12} /></>} aoMudar={(e) => setMapa((m) => ({ ...m, [x.id]: e }))} />}<span>{pct(c)}</span></span>
               </div>
               {ab && <div className="mn-dentro"><ul>{x.itens.map((i) => <ItemAnalise key={i.id} i={i} e={qualE(x)} />)}</ul></div>}
@@ -124,7 +124,7 @@ export function Analise({ objs, celular, forma, plano, agendar }: { objs: Obj[];
           );
         })}
       </ul>
-      {linhas.length > 0 && <Agendar key={JSON.stringify(mapa)} linhas={linhas} colunas={colunas} quantas={({ i, total }) => vezes(i, total, colunas.length)} inicial={mexeu || !plano ? undefined : plano} salva={plano} forma={forma} celular={celular} titulo="Agendar o que falta" acao="Agendar" agendar={agendar} />}
+      {linhas.length > 0 && <Agendar key={JSON.stringify(mapa)} linhas={linhas} colunas={colunas} quantas={({ i, total }) => vezes(i, total, colunas.length)} inicial={mexeu || !plano ? undefined : plano} salva={plano} titulo="Agendar o que falta" acao="Agendar" agendar={agendar} />}
     </>
   );
 }

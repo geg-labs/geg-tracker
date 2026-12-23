@@ -8,9 +8,7 @@ import { DEFAULT_PREFERENCES } from '@geg/schemas';
 import { configDe, principaisDe } from '../../src/dados/preferencias';
 import { App } from '../../src/tela/App';
 import { MesNovo } from './mes';
-import type { FormaAgenda } from './agenda';
 import type { FormaMedida } from './medida';
-import type { FormaSeguinte } from './seguinte';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area } from '../../src/tela/dados';
 import perfil from '../../src/tela/perfil.json';
@@ -30,7 +28,7 @@ definirAreas(AREAS);
 
 const PERFIL = { ...perfil, cabecalho: { estilo: 'neutro' }, cobrinha: { ...perfil.cobrinha, posicao: 'nenhuma' } };
 
-function Aparelho({ larg, cfg, mudar, medida, agenda, seguinte }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void; medida: FormaMedida; agenda: FormaAgenda; seguinte: FormaSeguinte }) {
+function Aparelho({ larg, cfg, mudar, medida }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void; medida: FormaMedida }) {
   const [principais, setPrincipais] = useState<ConfigPrincipais>(principaisDe(DEFAULT_PREFERENCES));
   return (
     <App
@@ -45,7 +43,7 @@ function Aparelho({ larg, cfg, mudar, medida, agenda, seguinte }: { larg: 'celul
       areas={null}
       comInicio
       mes={
-        <MesNovo larg={larg} medida={medida} agenda={agenda} seguinte={seguinte} />
+        <MesNovo larg={larg} medida={medida} />
       }
       destinoInicial="mes"
     />
@@ -55,14 +53,12 @@ function Aparelho({ larg, cfg, mudar, medida, agenda, seguinte }: { larg: 'celul
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'claro' }));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
-  const [medida, setMedida] = useState<FormaMedida>('escolha');
-  const [agenda, setAgenda] = useState<FormaAgenda>('item');
-  const [seguinte, setSeguinte] = useState<FormaSeguinte>('etapas');
+  const [medida, setMedida] = useState<FormaMedida>('icone');
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela Mês · rodada 5</p>
-        <h1>Mês: progresso na tarefa, agendar o cenário e planejar janeiro</h1>
+        <p className="sobre">GEG Tracker · tela Mês · rodada 6</p>
+        <h1>Mês: rascunho de janeiro, atraso na agenda e edição no padrão do site</h1>
         <p>
           Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Toque nas abas,
           marque dias, crie um objetivo e edite as metas.
@@ -70,31 +66,13 @@ function Pagina() {
       </header>
       <div className="controles">
         <Segmentado
-          rotulo="Tarefa com progresso"
+          rotulo="Aparência de Concluir ou Com progresso"
           valor={medida}
           aoMudar={(x) => setMedida(x as FormaMedida)}
           opcoes={[
-            { valor: 'escolha', rotulo: 'A Abaixo do nome (recomendo)' },
-            { valor: 'comeco', rotulo: 'B Começo próprio' },
-            { valor: 'escrito', rotulo: 'C Só escrever' },
-          ]}
-        />
-        <Segmentado
-          rotulo="Agendar"
-          valor={agenda}
-          aoMudar={(x) => setAgenda(x as FormaAgenda)}
-          opcoes={[
-            { valor: 'item', rotulo: 'Por item (recomendo)' },
-            { valor: 'dia', rotulo: 'Por dia' },
-          ]}
-        />
-        <Segmentado
-          rotulo="Mês seguinte"
-          valor={seguinte}
-          aoMudar={(x) => setSeguinte(x as FormaSeguinte)}
-          opcoes={[
-            { valor: 'etapas', rotulo: 'Em etapas (recomendo)' },
-            { valor: 'pagina', rotulo: 'Numa página' },
+            { valor: 'icone', rotulo: 'Com ícone (recomendo)' },
+            { valor: 'fundo', rotulo: 'Fundo suave' },
+            { valor: 'menu', rotulo: 'Menu' },
           ]}
         />
         <Segmentado
@@ -110,20 +88,16 @@ function Pagina() {
       <section className="variante">
         <div className="variante-texto">
           <h2>O que comparar</h2>
-          <ul>
-            <li><b>Tarefa com progresso, A a C</b> · em Progresso, toque em Editar, abra um objetivo e toque em Tarefa.</li>
-            <li><b>Agendar, por item ou por dia</b> · em Análise, escolha o cenário e desça até Agendar o que falta. Vale também para janeiro.</li>
-            <li><b>Mês seguinte, em etapas ou numa página</b> · o que levar de dezembro, as metas e a semana de janeiro.</li>
-          </ul>
+          <p>Uma escolha só: a aparência de Concluir e Com progresso ao criar uma tarefa. Para ver, toque em Editar, abra um objetivo e toque em Tarefa.</p>
         </div>
         <div className="molduras">
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
-            <Aparelho larg="celular" cfg={cfg} mudar={mudar} medida={medida} agenda={agenda} seguinte={seguinte} />
+            <Aparelho larg="celular" cfg={cfg} mudar={mudar} medida={medida} />
           </figure>
           <figure>
             <figcaption>Computador</figcaption>
-            <Aparelho larg="desktop" cfg={cfg} mudar={mudar} medida={medida} agenda={agenda} seguinte={seguinte} />
+            <Aparelho larg="desktop" cfg={cfg} mudar={mudar} medida={medida} />
           </figure>
         </div>
       </section>

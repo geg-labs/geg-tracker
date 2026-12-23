@@ -10,7 +10,7 @@ import { IconeDeArea, ICONES_DE_AREA, type NomeIconeArea } from '../../src/tela/
 import { janelaMes } from '../../src/tela/mes/ritmo';
 import { GlifoStatus } from '../../src/tela/status';
 import { id, type Item } from './dados';
-import { Anelzinho, Como, lerMedida, medida, Num, Numero, type FormaMedida, type Medida } from './medida';
+import { Anelzinho, Como, lerMedida, Num, type FormaMedida, type Medida } from './medida';
 import { Gat } from './pecas';
 
 /** Os botões de propriedade de Tarefas, com os mesmos menus. */
@@ -35,11 +35,10 @@ export const Restam = createContext(31);
 /** Vezes por semana nos dias que restam. Ex.: 3 por semana em 16 dias → 7. */
 export const porSemana = (n: number, dias: number) => Math.max(1, Math.min(dias, Math.round((n * dias) / 7)));
 const FREQ: [number, string][] = [[7, 'Todo dia'], [5, '5 por semana'], [3, '3 por semana'], [2, '2 por semana'], [1, '1 por semana']];
-export type TipoNovo = 'tarefa' | 'progresso' | 'habito';
-const NOMES: Record<TipoNovo, [curto: string, novo: string, campo: string]> = { tarefa: ['Tarefa', 'Nova tarefa', 'Título da tarefa'], progresso: ['Com progresso', 'Nova tarefa com progresso', 'Título da tarefa'], habito: ['Hábito', 'Novo hábito', 'Nome do hábito'] };
+export type TipoNovo = 'tarefa' | 'habito';
+const NOMES: Record<TipoNovo, [curto: string, novo: string, campo: string]> = { tarefa: ['Tarefa', 'Nova tarefa', 'Título da tarefa'], habito: ['Hábito', 'Novo hábito', 'Nome do hábito'] };
 export function Criador({ tipo, area, criar, fechar, celular, forma }: { tipo: TipoNovo; area: string; criar: (i: Item) => void; fechar: () => void; celular: boolean; forma: FormaMedida }) {
   const hab = tipo === 'habito', restam = useContext(Restam);
-  const inicial = () => (tipo === 'progresso' ? medida(0, 'km') : null);
   const campo = useRef<HTMLInputElement>(null);
   const [t, setT] = useState(() => tarefaVazia(area));
   /** `undefined`: ainda não escolheu, vale o que estiver escrito no nome. */
@@ -47,7 +46,7 @@ export function Criador({ tipo, area, criar, fechar, celular, forma }: { tipo: T
   const [freq, setFreq] = useState(() => porSemana(5, restam));
   const [icone, setIcone] = useState<NomeIconeArea>('flame');
   const { dia } = janelaMes();
-  const med = m !== undefined ? m : ((!hab && lerMedida(t.titulo)) || inicial());
+  const med = m !== undefined ? m : ((!hab && lerMedida(t.titulo)) || null);
   const mudar = (c: Partial<Tarefa>) => setT((x) => ({ ...x, ...c }));
   const pronto = !!t.titulo.trim() && (!med || med.meta > 0);
   const enviar = () => {
@@ -60,18 +59,15 @@ export function Criador({ tipo, area, criar, fechar, celular, forma }: { tipo: T
     setT(tarefaVazia(area)); setM(undefined);
     campo.current?.focus();
   };
-  const naLinha = !hab && med && forma !== 'escolha';
   return (
     <div className="cr cr--linha mn-criador" role="group" aria-label={NOMES[tipo][1]} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } if (e.key === 'Enter' && (e.target as HTMLElement).className === 'md-num') enviar(); }}>
       <div className="cr-campo">
         <span className="cr-mais">{hab ? <IconeDeArea nome={icone} tamanho={16} estilo="contorno" /> : med ? <Anelzinho /> : <GlifoStatus s="todo" />}</span>
-        <input ref={campo} autoFocus value={t.titulo} aria-label={NOMES[tipo][2]} placeholder={forma === 'escrito' && !hab ? 'Nova tarefa, ou "Correr 12 km"' : hab ? 'Novo hábito' : 'Nova tarefa'} onChange={(e) => mudar({ titulo: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enviar(); } }} />
-        {naLinha && !celular && <Numero m={med} por={setM} celular={celular} />}
+        <input ref={campo} autoFocus value={t.titulo} aria-label={NOMES[tipo][2]} placeholder={hab ? 'Novo hábito' : 'Nova tarefa'} onChange={(e) => mudar({ titulo: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enviar(); } }} />
         <Botao tamanho="pequeno" className="cr-criar" desativado={!pronto} aoPressionar={enviar}>Criar</Botao>
         <button type="button" className="nb md-fecha" aria-label="Fechar" onClick={fechar}><Icone nome="x" tamanho={15} /></button>
       </div>
-      {naLinha && celular && <div className="md-como"><Numero m={med} por={setM} celular={celular} /></div>}
-      {(hab || forma === 'escolha') && <Como m={med} por={setM} celular={celular} dia={hab} />}
+      <Como m={med} por={setM} celular={celular} dia={hab} forma={forma} />
       <Props t={t} mudar={mudar} celular={celular} ids={hab ? ['area', 'prio'] : ['area', 'prio', 'prazo', 'plano', 'repete', 'tempo']}>
         {hab && (
           <>
@@ -92,5 +88,5 @@ export function Criador({ tipo, area, criar, fechar, celular, forma }: { tipo: T
 export function Adicionar({ area, criar, celular, forma }: { area: string; criar: (i: Item) => void; celular: boolean; forma: FormaMedida }) {
   const [tipo, setTipo] = useState<TipoNovo | null>(null);
   if (tipo) return <Criador key={tipo} tipo={tipo} area={area} criar={criar} fechar={() => setTipo(null)} celular={celular} forma={forma} />;
-  return <div className="mn-add">{(['tarefa', ...(forma === 'comeco' ? ['progresso' as const] : []), 'habito'] as const).map((x) => <button key={x} type="button" className="nb" onClick={() => setTipo(x)}><Icone nome="plus" tamanho={14} />{NOMES[x][0]}</button>)}</div>;
+  return <div className="mn-add">{(['tarefa', 'habito'] as const).map((x) => <button key={x} type="button" className="nb" onClick={() => setTipo(x)}><Icone nome="plus" tamanho={14} />{NOMES[x][0]}</button>)}</div>;
 }

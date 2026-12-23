@@ -1,5 +1,5 @@
 import { useState, type ComponentProps, type CSSProperties, type ReactNode, useContext } from 'react';
-import { Botao, Icone, useGeg } from '@geg-labs/react';
+import { Botao, BotaoIcone, Icone, Menu, useGeg } from '@geg-labs/react';
 import { tonsDaArea } from '../../src/tela/areas';
 import { IcArea, Op, Painel } from '../../src/tela/controles';
 import { AREAS, areaPorId, SEM_AREA, type Prioridade } from '../../src/tela/dados';
@@ -27,14 +27,13 @@ export function useTom() {
 export const Gat = ({ aoPressionar, ...r }: ComponentProps<'button'> & { aoPressionar?: () => void }) => <button type="button" {...r} onClick={aoPressionar} />;
 
 /** `esp`: onde devia estar hoje (risco). `ate`: aonde chega se continuar assim (parte clara). `dica` aparece ao apontar. */
-export function Trilho({ v, esp, ate, cen, rotulo, dica }: { v: number; esp?: number; ate?: number; cen?: number; rotulo: string; dica?: ReactNode }) {
+export function Trilho({ v, esp, ate, rotulo, dica }: { v: number; esp?: number; ate?: number; rotulo: string; dica?: ReactNode }) {
   return (
     <span className="mn-tr">
       <span className="mn-trilho" role="img" aria-label={rotulo}>
         {ate != null && <s style={{ width: pct(ate) }} />}
         <i style={{ width: pct(v) }} />
         {esp != null && v < 1 && <em style={{ left: pct(esp) }} />}
-        {cen != null && <em data-cen="" style={{ left: pct(cen) }} />}
       </span>
       {dica && <span className="mn-dica" role="tooltip">{dica}</span>}
     </span>
@@ -52,7 +51,7 @@ export function Regua({ i, marcar }: { i: Item; marcar?: (d: number) => void }) 
     <span className="mn-regua" role={marcar ? 'group' : 'img'} aria-label={marcar ? `Dias de ${i.titulo}` : conta(i)}>
       {Array.from({ length: dias }, (_, k) => k + 1).map((d) => {
         const q = noDiaD(i, d), m = i.porDia?.meta ?? 1, ok = q >= m;
-        const p = { 'data-ok': ok ? '' : undefined, 'data-parte': !ok && q > 0 ? '' : undefined, 'data-hoje': d === dia ? '' : undefined, 'data-vem': d > dia ? '' : undefined, 'data-ag': d > dia && marcado?.includes(d) ? '' : undefined, 'data-semana': d > 1 && dow(d) === INICIO_SEMANA ? '' : undefined, 'data-dica': `${DIAS[dow(d)]}, ${d}${i.porDia && d <= dia ? `: ${fmt(q)} de ${fmt(m)} ${i.porDia.un}` : ''}${d > dia && marcado?.includes(d) ? ', agendado' : ''}` };
+        const p = { 'data-ok': ok ? '' : undefined, 'data-parte': !ok && q > 0 ? '' : undefined, 'data-hoje': d === dia ? '' : undefined, 'data-vem': d > dia ? '' : undefined, 'data-perdeu': d < dia && !q && marcado?.includes(d) ? '' : undefined, 'data-ag': d > dia && marcado?.includes(d) ? '' : undefined, 'data-semana': d > 1 && dow(d) === INICIO_SEMANA ? '' : undefined, 'data-dica': `${DIAS[dow(d)]}, ${d}${i.porDia && d <= dia ? `: ${fmt(q)} de ${fmt(m)} ${i.porDia.un}` : ''}${d > dia && marcado?.includes(d) ? ', agendado' : ''}${d < dia && !q && marcado?.includes(d) ? ', agendado e sem registro' : ''}` };
         return marcar && d <= dia
           ? <button key={d} type="button" {...p} aria-pressed={ok} aria-label={`${i.titulo}, ${DIAS[dow(d)]} ${d}`} onClick={() => marcar(d)}><i /></button>
           : <span key={d} {...p}><i /></span>;
@@ -135,3 +134,6 @@ export function SeletorArea({ area, mudar, celular, titulo, children }: { area: 
 export const Prio = ({ p, titulo, mudar }: { p: Prioridade; titulo: string; mudar: (p: Prioridade) => void }) => <SeletorPrio valor={p} titulo={titulo} estilo="numero" aoMudar={mudar} />;
 export const Chev = () => <Icone nome="chev" tamanho={14} />;
 export const NOME: Record<Situacao, string> = { abaixo: 'Abaixo', 'no-ritmo': 'No ritmo', cumprido: 'Cumpridos', 'sem-previsao': 'Sem ritmo' };
+
+/** O "…" de Áreas e de Tarefas, no fim da linha. */
+export const MaisAcoes = ({ nome, acoes }: { nome: string; acoes: ComponentProps<typeof Menu>['itens'] }) => <Menu gatilho={<BotaoIcone className="mn-mais" icone="more" rotulo={`Mais ações de ${nome}`} tamanhoIcone={17} />} itens={acoes} />;

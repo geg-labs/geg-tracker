@@ -1,4 +1,4 @@
-/* Mês, rodada 5: Progresso, Registrar, Análise e Mês seguinte. */
+/* Mês, rodada 6: Progresso, Registrar, Análise e Mês seguinte. */
 import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Abas, Botao } from '@geg-labs/react';
@@ -14,9 +14,9 @@ import { Restam } from './criador';
 import { Lista, situacao } from './lista';
 import type { FormaMedida } from './medida';
 import { NovoObjetivo } from './objetivo';
-import { Agenda, nomeDia, type FormaAgenda, type Plano } from './agenda';
+import { Agenda, atraso, nomeDia, textoAtraso, type Plano } from './agenda';
 import { Analise } from './analise';
-import { Seguinte, type FormaSeguinte } from './seguinte';
+import { Seguinte } from './seguinte';
 import './mes.css';
 
 /** Topo de Progresso: uma linha, com o risco de hoje. */
@@ -36,11 +36,12 @@ function LinhaRegistro({ i, o, celular, tom, item }: { i: Item; o: Obj; celular:
   const alvo = i.porDia?.meta ?? 1, hoje = noDiaD(i, dia) >= alvo;
   const somar = (n: number) => mudar((x) => comLog(x, [...x.log, [dia, n]]), i.porDia ? `${i.titulo}: ${fmt(noDiaD(i, dia) + n)} de ${fmt(alvo)} ${i.porDia.un} hoje` : `${i.titulo}: ${fmt(i.feito + n)} de ${fmt(i.compromisso)} ${i.unidade}`);
   const marcar = (d: number) => mudar((x) => comLog(x, [...x.log.filter(([y]) => y !== d), ...(noDiaD(x, d) >= alvo ? [] : [[d, alvo] as Registro])]));
-  const prox = useContext(Agenda)[i.id]?.find((x) => x > dia);
+  const agendados = useContext(Agenda)[i.id], devendo = atraso(i, agendados);
+  const prox = agendados?.find((x) => x > dia);
   const st = statusDoItem(i);
   const por = (s: Status) => mudar((x) => ({ ...comLog(x, s === 'done' ? [[dia, 1]] : []), status: s }));
   const atalhos = i.tipo === 'tarefa' && !i.subs && !celular && <AtalhosStatus s={st} titulo={i.titulo} aoMudar={por} />;
-  const nome = <><span className="mn-tit">{i.titulo}<Extras i={i} /></span><small><IcArea a={areaDe(o)} tam={12} /><span data-o="">{o.titulo}</span>{prox && i.tipo !== 'habito' && <span>· {nomeDia(prox)}</span>}</small></>;
+  const nome = <><span className="mn-tit">{i.titulo}<Extras i={i} /></span><small><IcArea a={areaDe(o)} tam={12} /><span data-o="">{o.titulo}</span>{devendo ? <span className="mn-atras">· {textoAtraso(devendo)}</span> : prox && i.tipo !== 'habito' && <span>· {nomeDia(prox)}</span>}</small></>;
   const anel = <AnelItem i={i} acao />;
   return (
     <li style={tom}>
@@ -91,16 +92,20 @@ function Registrar({ objs, celular, item }: { objs: Obj[]; celular: boolean; ite
 }
 
 /* ------------------------------------------------------------------ a tela */
+/** Agenda de exemplo, feita no dia 10: dois treinos e uma corrida ficaram para trás. */
+const PLANO: Plano = Object.fromEntries(DEZEMBRO.flatMap((o) => o.itens).flatMap((i) => (i.titulo === 'Treinos' ? [[i.id, [11, 13, 15, 18, 20, 22, 24, 27, 29]]] : i.titulo === 'Correr 60 km' ? [[i.id, [13, 15, 18, 21, 24, 27, 30]]] : [])));
 type Parte = 'progresso' | 'registrar' | 'analise' | 'seguinte';
 const PARTES: [Parte, string, NomeIconeApp][] = [['progresso', 'Progresso', 'alvo'], ['registrar', 'Registrar', 'check'], ['analise', 'Análise', 'chart'], ['seguinte', 'Mês seguinte', 'seta']];
-export function MesNovo({ larg, medida, agenda, seguinte }: { larg: 'celular' | 'desktop'; medida: FormaMedida; agenda: FormaAgenda; seguinte: FormaSeguinte }) {
+export function MesNovo({ larg, medida }: { larg: 'celular' | 'desktop'; medida: FormaMedida }) {
   const celular = larg === 'celular';
   const [parte, setParte] = useState<Parte>('progresso');
   const [editando, setEditando] = useState(false);
   const [objs, setObjs] = useState(DEZEMBRO);
   const [jan, setJan] = useState(JANEIRO);
   const [so, setSo] = useState<Situacao | null>(null);
-  const [plano, setPlano] = useState<Plano | null>(null);
+  const [plano, setPlano] = useState<Plano | null>(PLANO);
+  const [decidindo, setDecidindo] = useState(false);
+  const [decidido, setDecidido] = useState(false);
   const [planoJan, setPlanoJan] = useState<Plano | null>(null);
   const [novos, setNovos] = useState<Set<string>>(() => new Set());
   const [aviso, setAviso] = useState<{ txt: string; desfazer: () => void; n: number } | null>(null);
@@ -119,7 +124,7 @@ export function MesNovo({ larg, medida, agenda, seguinte }: { larg: 'celular' | 
   const sits = (['abaixo', 'no-ritmo', 'cumprido', 'sem-previsao'] as const).map((s) => ({ s, n: com.filter((x) => x.sit === s).length })).filter((x) => x.n);
   const filtro = so && sits.some((x) => x.s === so) ? so : null;
   /** No app: cria uma tarefa planejada por dia, que aparece no Início e em Tarefas. */
-  const agendar = (por: typeof setPlano, antes: Plano | null, onde: string) => (p: Plano) => { const n = Object.values(p).filter((x) => x.length).length; por(p); setAviso((a) => ({ txt: `${n} ${n === 1 ? 'item agendado' : 'itens agendados'} ${onde}`, desfazer: () => por(antes), n: (a?.n ?? 0) + 1 })); };
+  const agendar = (p: Plano) => { const n = Object.values(p).filter((x) => x.length).length; setPlano(p); setAviso((a) => ({ txt: `${n} ${n === 1 ? 'item agendado' : 'itens agendados'} até o dia 31`, desfazer: () => setPlano(plano), n: (a?.n ?? 0) + 1 })); };
   const rotulo = ([v, nome, ic]: (typeof PARTES)[number]) => {
     const n = v === 'seguinte' && jan.length;
     return (celular
@@ -132,14 +137,15 @@ export function MesNovo({ larg, medida, agenda, seguinte }: { larg: 'celular' | 
       <div className="tela-princ">
         <header className="in-topo">
           <div className="mn-titulo">
-            <h2>{editando ? 'Editar dezembro' : parte === 'seguinte' ? 'Janeiro de 2027' : 'Dezembro de 2026'}</h2>
+            <h2>{editando ? 'Editar dezembro' : decidindo ? 'Decidir janeiro' : parte === 'seguinte' ? 'Janeiro de 2027' : 'Dezembro de 2026'}</h2>
             {editando ? <Botao tamanho="pequeno" aoPressionar={() => { arrumar(); setEditando(false); }}>Pronto</Botao>
               : parte === 'progresso' && <button type="button" className="in-txt" onClick={() => { arrumar(); setEditando(true); }}>Editar</button>}
+            {parte === 'seguinte' && (decidindo ? <button type="button" className="in-txt" onClick={() => { arrumar(); setDecidindo(false); }}>Voltar ao rascunho</button> : <Botao tamanho="pequeno" variante={decidido ? 'fantasma' : undefined} aoPressionar={() => { arrumar(); setDecidindo(true); }}>{decidido ? 'Rever' : 'Decidir janeiro'}</Botao>)}
           </div>
           {editando ? <p className="mn-aviso">O mês já começou: se você mudar uma meta, vale a nova, e a antiga fica guardada.</p>
-            : <Abas rotulo="Partes do mês" valor={parte} aoMudar={(v) => { arrumar(); setParte(v as Parte); }} abas={PARTES.map((x) => ({ valor: x[0], rotulo: rotulo(x) }))} />}
+            : decidindo ? null : <Abas rotulo="Partes do mês" valor={parte} aoMudar={(v) => { arrumar(); setParte(v as Parte); }} abas={PARTES.map((x) => ({ valor: x[0], rotulo: rotulo(x) }))} />}
         </header>
-        <div className="tela-lista in-corpo" key={editando ? 'ed' : parte}>
+        <div className="tela-lista in-corpo" key={editando ? 'ed' : decidindo ? 'dec' : parte}>
           {celular && !editando && (parte === 'registrar' || parte === 'analise') && <h3 className="in-nome">{PARTES.find((x) => x[0] === parte)![1]}</h3>}
           {parte === 'progresso' && (
             <>
@@ -156,8 +162,8 @@ export function MesNovo({ larg, medida, agenda, seguinte }: { larg: 'celular' | 
             </>
           )}
           {parte === 'registrar' && <Registrar objs={objs} celular={celular} item={item} />}
-          {parte === 'analise' && <Analise objs={objs} celular={celular} forma={agenda} plano={plano} agendar={agendar(setPlano, plano, 'até o dia 31')} />}
-          {parte === 'seguinte' && <Seguinte objs={objs} jan={jan} setJan={setJan} forma={seguinte} medida={medida} agenda={agenda} celular={celular} novos={novos} criar={criar(setJan)} plano={planoJan} agendar={agendar(setPlanoJan, planoJan, 'em janeiro')} />}
+          {parte === 'analise' && <Analise objs={objs} celular={celular} plano={plano} agendar={agendar} />}
+          {parte === 'seguinte' && <Seguinte objs={objs} jan={jan} setJan={setJan} medida={medida} decidindo={decidindo} celular={celular} novos={novos} criar={criar(setJan)} plano={planoJan} agendar={setPlanoJan} pronto={() => { setDecidindo(false); setDecidido(true); setAviso((a) => ({ txt: 'Janeiro decidido. Começa no dia 1º', desfazer: () => setDecidido(false), n: (a?.n ?? 0) + 1 })); }} />}
         </div>
       </div>
       {aviso && ancora && createPortal(
