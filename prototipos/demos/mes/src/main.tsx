@@ -8,7 +8,9 @@ import { DEFAULT_PREFERENCES } from '@geg/schemas';
 import { configDe, principaisDe } from '../../src/dados/preferencias';
 import { App } from '../../src/tela/App';
 import { MesNovo } from './mes';
-import type { Barra, Forma } from './pecas';
+import type { FormaAnalise } from './analise';
+import type { FormaMedida } from './medida';
+import type { FormaObj } from './objetivo';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area } from '../../src/tela/dados';
 import perfil from '../../src/tela/perfil.json';
@@ -28,7 +30,7 @@ definirAreas(AREAS);
 
 const PERFIL = { ...perfil, cabecalho: { estilo: 'neutro' }, cobrinha: { ...perfil.cobrinha, posicao: 'nenhuma' } };
 
-function Aparelho({ larg, cfg, mudar, barra, forma }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void; barra: Barra; forma: Forma }) {
+function Aparelho({ larg, cfg, mudar, novo, medida, analise }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void; novo: FormaObj; medida: FormaMedida; analise: FormaAnalise }) {
   const [principais, setPrincipais] = useState<ConfigPrincipais>(principaisDe(DEFAULT_PREFERENCES));
   return (
     <App
@@ -43,7 +45,7 @@ function Aparelho({ larg, cfg, mudar, barra, forma }: { larg: 'celular' | 'deskt
       areas={null}
       comInicio
       mes={
-        <MesNovo larg={larg} barra={barra} forma={forma} />
+        <MesNovo larg={larg} novo={novo} medida={medida} analise={analise} />
       }
       destinoInicial="mes"
     />
@@ -53,13 +55,14 @@ function Aparelho({ larg, cfg, mudar, barra, forma }: { larg: 'celular' | 'deskt
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'claro' }));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
-  const [barra, setBarra] = useState<Barra>('linha');
-  const [forma, setForma] = useState<Forma>('linha');
+  const [novo, setNovo] = useState<FormaObj>('janela');
+  const [medida, setMedida] = useState<FormaMedida>('digitado');
+  const [analise, setAnalise] = useState<FormaAnalise>('cenarios');
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · tela Mês · rodada 3</p>
-        <h1>Mês: progresso, registro, análise e mês seguinte</h1>
+        <p className="sobre">GEG Tracker · tela Mês · rodada 4</p>
+        <h1>Mês: criar objetivos, tarefas com progresso e cenários</h1>
         <p>
           Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Toque nas abas,
           marque dias, crie um objetivo e edite as metas.
@@ -67,23 +70,36 @@ function Pagina() {
       </header>
       <div className="controles">
         <Segmentado
-          rotulo="Topo de Progresso"
-          valor={forma}
-          aoMudar={(x) => setForma(x as Forma)}
+          rotulo="Criar objetivo"
+          valor={novo}
+          aoMudar={(x) => setNovo(x as FormaObj)}
           opcoes={[
-            { valor: 'linha', rotulo: 'Uma linha (recomendo)' },
-            { valor: 'anel', rotulo: 'Anel' },
-            { valor: 'curva', rotulo: 'Curva' },
-            { valor: 'texto', rotulo: 'Só texto' },
+            { valor: 'linha', rotulo: '1 Na linha' },
+            { valor: 'janela', rotulo: '2 Janela (recomendo)' },
+            { valor: 'passos', rotulo: '3 Passos' },
+            { valor: 'pagina', rotulo: '4 Página' },
+            { valor: 'modelos', rotulo: '5 Modelos' },
+            { valor: 'texto', rotulo: '6 Escrever' },
           ]}
         />
         <Segmentado
-          rotulo="Marca na barra"
-          valor={barra}
-          aoMudar={(x) => setBarra(x as Barra)}
+          rotulo="Tarefa com progresso"
+          valor={medida}
+          aoMudar={(x) => setMedida(x as FormaMedida)}
           opcoes={[
-            { valor: 'linha', rotulo: 'Linha reta' },
-            { valor: 'listrado', rotulo: 'Listrado' },
+            { valor: 'botao', rotulo: 'A Botão' },
+            { valor: 'frase', rotulo: 'B Frase' },
+            { valor: 'previa', rotulo: 'C Prévia' },
+            { valor: 'digitado', rotulo: 'D Digitado (recomendo)' },
+          ]}
+        />
+        <Segmentado
+          rotulo="Análise"
+          valor={analise}
+          aoMudar={(x) => setAnalise(x as FormaAnalise)}
+          opcoes={[
+            { valor: 'previsao', rotulo: 'Só previsão' },
+            { valor: 'cenarios', rotulo: 'Com cenários' },
           ]}
         />
         <Segmentado
@@ -100,18 +116,19 @@ function Pagina() {
         <div className="variante-texto">
           <h2>O que comparar</h2>
           <ul>
-            <li><b>Topo de Progresso</b> · quatro jeitos menores de mostrar o mês e os objetivos juntos. No Anel e em Uma linha, o risco é o dia de hoje.</li>
-            <li><b>Marca na barra</b> · a linha reta mostra onde você devia estar hoje; o listrado pinta o pedaço que falta para chegar lá.</li>
+            <li><b>Criar objetivo, 1 a 6</b> · toque em Novo objetivo, no fim da lista de Progresso ou de Mês seguinte.</li>
+            <li><b>Tarefa com progresso, A a D</b> · abra um objetivo e toque em Tarefa. Em D, escreva "Ler 300 páginas"; nas outras, toque em Progresso.</li>
+            <li><b>Análise</b> · em Com cenários, escolha por objetivo se ele deve cumprir, seguir ou parar e compare as curvas.</li>
           </ul>
         </div>
         <div className="molduras">
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
-            <Aparelho larg="celular" cfg={cfg} mudar={mudar} barra={barra} forma={forma} />
+            <Aparelho larg="celular" cfg={cfg} mudar={mudar} novo={novo} medida={medida} analise={analise} />
           </figure>
           <figure>
             <figcaption>Computador</figcaption>
-            <Aparelho larg="desktop" cfg={cfg} mudar={mudar} barra={barra} forma={forma} />
+            <Aparelho larg="desktop" cfg={cfg} mudar={mudar} novo={novo} medida={medida} analise={analise} />
           </figure>
         </div>
       </section>

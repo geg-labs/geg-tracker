@@ -588,3 +588,35 @@ e uma aba de análise. O popup de Guardar rolava para o lado porque o campo era 
 
 **Em aberto**: objetivo criado no meio do mês nasce "Abaixo", porque o ritmo conta desde o dia 1º. Contar desde a criação
 é regra de domínio e precisa da decisão dele. Também faltam ligar uma tarefa ou hábito que já existe e os objetivos anuais.
+
+## Mês, rodada 4 no protótipo (2026-12-23)
+
+Resposta do usuário à rodada 3: gostou do gráfico da Análise. Pediu comparação de cenários, subtarefas marcadas como em
+Tarefas, hábito de sim ou não, criação melhor (6 opções), tarefa com progresso em todo lugar por um componente só
+(4 opções), criação de hábito parecida com a de tarefa, e itens em porcentagem no Progresso.
+
+**Decidido por ele**
+
+- **Topo**: uma linha. **Marca na barra**: linha reta. Saem os seletores e a legenda "onde você devia estar hoje".
+- **Itens em Progresso**: a porcentagem é o número principal; "4 de 12 dias" fica embaixo do nome. No uso dele, o comum é a
+  tarefa com progresso ("Correr 60 km").
+- **Tarefa entra como tarefa**: mesmas propriedades da tela Tarefas, e pode ter progresso em qualquer lugar do app.
+- **Subtarefa** se marca pela bolinha de status, com os atalhos de Tarefas. A mãe deriva das filhas.
+
+**Proposto, espera a aprovação dele**
+
+- **Criador único** (`criador.tsx`): o campo e os botões de "Nova tarefa", para tarefa e hábito. O hábito troca as datas por
+  frequência, ícone e "Sim ou não" × "Com quantidade" (um dia conta quando bate a meta do dia, ex.: 2 litros).
+- **Tarefa com progresso** (`medida.tsx`: meta, unidade com sugestões e quanto cada toque soma): A botão com painel × B
+  frase × C prévia da linha × D digitado, "Ler 300 páginas" (recomendado; o botão de A continua lá).
+- **Criar objetivo**: 1 na linha × 2 janela completa (recomendado) × 3 passos × 4 página × 5 modelos × 6 escrever tudo.
+- **Dica na barra** ao apontar: feito, onde devia estar e a conta por item.
+- **Cenários** na Análise: por objetivo, cumprir, seguir ou parar; três prontos (só os atrasados, cumprir tudo, focar nos 3
+  primeiros); curva do cenário ao lado da previsão e o que ele pede em cada semana que resta.
+- **Item criado no meio do mês**: o ritmo conta do dia em que entrou, e a frequência do hábito se ajusta aos dias que
+  restam (3 por semana em 16 dias → 7 dias).
+
+**Em aberto (regra de domínio)**: o esperado do objetivo é a média do esperado dos itens. Hábito e progresso esperam a parte
+do mês que passou (16 de 31 → 52%); tarefa sem data espera só o que já foi feito. Por isso o risco muda de objetivo para
+objetivo: 1 tarefa feita + 2 itens com ritmo → (100 + 52 + 52) / 3 = 68%. Alternativa recomendada: tarefa sem data também
+espera 52%, e a com prazo espera 100% só depois do prazo.

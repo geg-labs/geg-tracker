@@ -29,7 +29,7 @@ const CHIPS: IdProp[] = (
 
 /** Botão compacto de uma propriedade. `herdado`: o valor veio do filtro ou da visualização. */
 /** `compacto` (painel e folha): propriedade vazia vira só o ícone, para caber numa linha. */
-const Chip = forwardRef<
+export const Chip = forwardRef<
   HTMLButtonElement,
   { d: D; herdado: boolean; pede?: boolean; compacto?: boolean; aoPressionar?: () => void }
 >(function Chip({ d, herdado, pede, compacto, aoPressionar, ...r }, ref) {

@@ -5,16 +5,14 @@ import { IcArea, Op, Painel } from '../../src/tela/controles';
 import { AREAS, areaPorId, SEM_AREA, type Prioridade } from '../../src/tela/dados';
 import { IconeDeArea } from '../../src/tela/icones';
 import { janelaMes, progressoItem, type Situacao } from '../../src/tela/mes/ritmo';
-import { SeletorPrio } from '../../src/tela/prioridade';
+import { IndicadorPrio, SeletorPrio } from '../../src/tela/prioridade';
 import { GlifoStatus } from '../../src/tela/status';
 import { DIAS, HOJE, INICIO_SEMANA } from '../../src/tela/visoes';
-import type { Item, Obj } from './dados';
+import { noDiaD, statusDoItem, type Item } from './dados';
 import { fmt, pct } from './contas';
 
-export type Barra = 'linha' | 'listrado';
-export type Forma = 'linha' | 'anel' | 'curva' | 'texto';
 export const areaDe = (o: { area: string }) => areaPorId(o.area) ?? SEM_AREA;
-export const conta = (i: Item) => (i.compromisso === 1 && i.tipo === 'tarefa' ? '' : `${fmt(i.feito)} de ${fmt(i.compromisso)} ${i.unidade ?? ''}`.trim());
+export const conta = (i: Item) => (i.subs ? `${i.feito} de ${i.compromisso} subtarefas` : i.tipo === 'tarefa' ? '' : `${fmt(i.feito)} de ${fmt(i.compromisso)} ${i.unidade ?? ''}`.trim());
 
 /** Cor da área: a do hover da linha (`--ln-hover`, como em Tarefas) e a das barras (`--cor`). */
 export function useTom() {
@@ -27,17 +25,22 @@ export function useTom() {
 /** Botão que abre um Painel do app. */
 export const Gat = ({ aoPressionar, ...r }: ComponentProps<'button'> & { aoPressionar?: () => void }) => <button type="button" {...r} onClick={aoPressionar} />;
 
-/** `esp`: onde devia estar hoje. `ate`: aonde chega no ritmo atual. */
-export function Trilho({ v, esp, ate, barra = 'linha', rotulo }: { v: number; esp?: number; ate?: number; barra?: Barra; rotulo: string }) {
-  const falta = esp == null ? 0 : esp - v;
+/** `esp`: onde devia estar hoje (risco). `ate`: aonde chega se continuar assim (parte clara). `dica` aparece ao apontar. */
+export function Trilho({ v, esp, ate, cen, rotulo, dica }: { v: number; esp?: number; ate?: number; cen?: number; rotulo: string; dica?: ReactNode }) {
   return (
-    <span className="mn-trilho" role="img" aria-label={rotulo}>
-      {ate != null && <s style={{ width: pct(ate) }} />}
-      <i style={{ width: pct(v) }} />
-      {esp != null && v < 1 && (barra === 'linha' ? <em style={{ left: pct(esp) }} /> : falta > 0.01 && <u style={{ left: pct(v), width: pct(falta) }} />)}
+    <span className="mn-tr">
+      <span className="mn-trilho" role="img" aria-label={rotulo}>
+        {ate != null && <s style={{ width: pct(ate) }} />}
+        <i style={{ width: pct(v) }} />
+        {esp != null && v < 1 && <em style={{ left: pct(esp) }} />}
+        {cen != null && <em data-cen="" style={{ left: pct(cen) }} />}
+      </span>
+      {dica && <span className="mn-dica" role="tooltip">{dica}</span>}
     </span>
   );
 }
+/** Dica de uma linha: nome à esquerda, número à direita. */
+export const Par = ({ a, b, tom }: { a: ReactNode; b: ReactNode; tom?: 'forte' | 'risco' | 'feito' | 'ate' }) => <span className="mn-par" data-t={tom}><span>{a}</span><b>{b}</b></span>;
 
 /** Os dias do mês. Ao apontar, cada quadrado diz o dia. Com `marcar`, cada dia até hoje é um botão. */
 export function Regua({ i, marcar }: { i: Item; marcar?: (d: number) => void }) {
@@ -46,8 +49,8 @@ export function Regua({ i, marcar }: { i: Item; marcar?: (d: number) => void }) 
   return (
     <span className="mn-regua" role={marcar ? 'group' : 'img'} aria-label={marcar ? `Dias de ${i.titulo}` : conta(i)}>
       {Array.from({ length: dias }, (_, k) => k + 1).map((d) => {
-        const ok = i.log.some(([x]) => x === d);
-        const p = { 'data-ok': ok ? '' : undefined, 'data-hoje': d === dia ? '' : undefined, 'data-vem': d > dia ? '' : undefined, 'data-semana': d > 1 && dow(d) === INICIO_SEMANA ? '' : undefined, 'data-dica': `${DIAS[dow(d)]}, ${d}` };
+        const q = noDiaD(i, d), m = i.porDia?.meta ?? 1, ok = q >= m;
+        const p = { 'data-ok': ok ? '' : undefined, 'data-parte': !ok && q > 0 ? '' : undefined, 'data-hoje': d === dia ? '' : undefined, 'data-vem': d > dia ? '' : undefined, 'data-semana': d > 1 && dow(d) === INICIO_SEMANA ? '' : undefined, 'data-dica': `${DIAS[dow(d)]}, ${d}${i.porDia && d <= dia ? `: ${fmt(q)} de ${fmt(m)} ${i.porDia.un}` : ''}` };
         return marcar && d <= dia
           ? <button key={d} type="button" {...p} aria-pressed={ok} aria-label={`${i.titulo}, ${DIAS[dow(d)]} ${d}`} onClick={() => marcar(d)}><i /></button>
           : <span key={d} {...p}><i /></span>;
@@ -64,7 +67,7 @@ export function Calendario({ i, tom, marcar }: { i: Item; tom: CSSProperties; ma
       {[0, 1, 2, 3, 4, 5, 6].map((n) => <small key={n}>{DIAS[(n + INICIO_SEMANA) % 7]!.slice(0, 1).toUpperCase()}</small>)}
       {Array.from({ length: vazio }, (_, n) => <span key={`v${n}`} />)}
       {Array.from({ length: dias }, (_, n) => n + 1).map((d) => (
-        <button key={d} type="button" disabled={d > dia} aria-pressed={i.log.some(([x]) => x === d)} data-hoje={d === dia ? '' : undefined} onClick={() => marcar(d)}>{d}</button>
+        <button key={d} type="button" disabled={d > dia} aria-pressed={noDiaD(i, d) >= (i.porDia?.meta ?? 1)} data-hoje={d === dia ? '' : undefined} onClick={() => marcar(d)}>{d}</button>
       ))}
     </div>
   );
@@ -73,7 +76,7 @@ export function Calendario({ i, tom, marcar }: { i: Item; tom: CSSProperties; ma
 /** O anel dos hábitos do Início: ícone dentro; ao apontar, vira o que o toque faz (✓ ou +). */
 export function AnelItem({ i, tam = 30, acao }: { i: Item; tam?: number; acao?: boolean }) {
   const hab = i.tipo === 'habito';
-  const v = hab ? (i.log.some(([d]) => d === janelaMes().dia) ? 1 : 0) : progressoItem(i);
+  const v = hab ? Math.min(noDiaD(i, janelaMes().dia) / (i.porDia?.meta ?? 1), 1) : progressoItem(i);
   const r = (tam - 3) / 2, c = 2 * Math.PI * r, m = tam / 2;
   return (
     <span className="mn-anel" style={{ width: tam, height: tam }} data-pronto={v >= 1 ? '' : undefined}>
@@ -81,14 +84,20 @@ export function AnelItem({ i, tam = 30, acao }: { i: Item; tam?: number; acao?: 
         <circle cx={m} cy={m} r={r} className="mn-aro" />
         {v > 0 && <circle cx={m} cy={m} r={r} className="mn-arco" strokeDasharray={`${c * v} ${c}`} transform={`rotate(-90 ${m} ${m})`} />}
       </svg>
-      <IconeDeArea nome={i.icone ?? (hab ? 'flame' : 'chart')} tamanho={Math.round(tam * 0.5)} estilo="contorno" />
-      {acao && <svg className="mn-acao" viewBox="0 0 16 16" aria-hidden="true"><path d={hab ? (v ? 'M4.500 4.500l7 7M11.500 4.500l-7 7' : 'M3.600 8.400l2.900 2.900 5.900-6.300') : 'M8 3.500v9M3.500 8h9'} /></svg>}
+      <IconeDeArea nome={iconeDe(i)} tamanho={Math.round(tam * 0.5)} estilo="contorno" />
+      {acao && <svg className="mn-acao" viewBox="0 0 16 16" aria-hidden="true"><path d={hab && !i.porDia ? (v ? 'M4.500 4.500l7 7M11.500 4.500l-7 7' : 'M3.600 8.400l2.900 2.900 5.900-6.300') : 'M8 3.500v9M3.500 8h9'} /></svg>}
     </span>
   );
 }
-/** O que o item é: bolinha de Tarefas, ou o anel de hábito e progresso. */
-export const statusItem = (i: Item) => (progressoItem(i) >= 1 ? 'done' : i.feito > 0 ? 'doing' : 'todo');
-export const Marca = ({ i }: { i: Item }) => (i.tipo === 'tarefa' ? <GlifoStatus s={statusItem(i)} tam={16} /> : <AnelItem i={i} tam={22} />);
+/** O que o item é: a bolinha de Tarefas, ou o ícone do hábito ou do progresso. */
+export const iconeDe = (i: Item) => i.icone ?? (i.tipo === 'habito' ? 'flame' : 'chart');
+export const Marca = ({ i }: { i: Item }) => (i.tipo === 'tarefa' ? <GlifoStatus s={statusDoItem(i)} tam={16} /> : <span className="mn-ic"><IconeDeArea nome={iconeDe(i)} tamanho={16} estilo="contorno" /></span>);
+/** O que a tarefa traz de Tarefas: prioridade e prazo. */
+export function Extras({ i }: { i: Item }) {
+  if (i.prio == null && i.prazo == null) return null;
+  const d = i.prazo == null ? null : new Date(HOJE.getFullYear(), HOJE.getMonth(), HOJE.getDate() + i.prazo);
+  return <span className="mn-extras">{i.prio != null && <IndicadorPrio p={i.prio} />}{d && <small>até {d.getDate()} {d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</small>}</span>;
+}
 
 /** Quanto registrar agora: aceita vírgula. */
 export function Quanto({ i, registrar, fechar }: { i: Item; registrar: (n: number) => void; fechar: () => void }) {
@@ -98,7 +107,7 @@ export function Quanto({ i, registrar, fechar }: { i: Item; registrar: (n: numbe
   return (
     <form className="mn-quanto" onSubmit={(e) => { e.preventDefault(); enviar(); }}>
       <label><input inputMode="decimal" size={1} aria-label={`Quanto registrar em ${i.unidade}`} placeholder="0" value={t} onChange={(e) => /^\d*[.,]?\d*$/.test(e.target.value) && setT(e.target.value)} /><span>{i.unidade}</span></label>
-      <p>{n > 0 ? `Vai para ${fmt(i.feito + n)} de ${fmt(i.compromisso)}` : `Hoje está em ${fmt(i.feito)} de ${fmt(i.compromisso)}`}</p>
+      <p>{n > 0 ? `Vai para ${fmt(i.feito + n)} de ${fmt(i.compromisso)}` : `Está em ${fmt(i.feito)} de ${fmt(i.compromisso)}`}</p>
       <Botao desativado={n <= 0} aoPressionar={enviar}>Registrar</Botao>
     </form>
   );
