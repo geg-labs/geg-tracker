@@ -557,3 +557,34 @@ são a base e a régua de dias dele serve depois à tela Hábitos. **Tudo aqui e
 - **Editar**: título, motivação, área, prioridade, itens e metas, com o aviso de que vale a meta nova. A antiga aparece como
   "era 10" na edição e "ajustado de 10 para 6" no progresso.
 - **Ainda fora**: detalhe completo do ritmo (`detalheRitmo`), objetivos anuais e excluir um objetivo pela edição.
+
+## Mês, rodada 3 no protótipo (2026-12-23)
+
+Resposta do usuário à rodada 2: gostou do geral. Pediu outro topo, hover de Tarefas por área, linha reta na barra, ícones
+de Tarefas e de hábitos em Registrar, dias só ao apontar, "Mês seguinte" com o título do mês, edição igual ao Progresso
+e uma aba de análise. O popup de Guardar rolava para o lado porque o campo era mais largo que ele; corrigido.
+
+**Decidido por ele**
+
+- Hover igual ao de Tarefas, no tom da área. Barras na cor da área; saem a cor por situação e a cobrinha.
+- Registrar: bolinha de Tarefas para tarefa, anel com ícone (o dos hábitos do Início) para hábito e progresso. Sai a caixa
+  de marcar. Os dias do mês ficam, sem os números em cima; o dia aparece ao apontar o quadrado.
+- A aba se chama **Mês seguinte** e o título muda para "Janeiro de 2027".
+- **Tipos de item**: hábito ou tarefa; a tarefa é de concluir ou com progresso (meta e unidade).
+- **Editar** é a mesma lista de Progresso, com nomes, metas, área e prioridade editáveis no lugar.
+
+**Proposto, espera a aprovação dele**
+
+- **Topo**: uma linha (recomendado) × anel × curva × só texto, sempre ao lado dos filtros de situação.
+- **Marca na barra**: linha reta (pedido dele, para ver) × listrado.
+- **Criar objetivo**: nome, área e prioridade. Depois de criado, ele abre na própria lista para o motivo (opcional) e os
+  itens. "Adicionar item" também fica no objetivo aberto, sem entrar em Editar.
+- **Mês seguinte** usa a mesma lista, já editável, sem barras. "Continuar" traz de dezembro só o que falta.
+- **Análise**: curva do mês com o feito, a previsão e o ideal; lista com "48% → 90%"; ao abrir um objetivo, a curva passa a
+  ser a dele e cada item diz quanto falta por semana e aonde chega. Sem conflito com a Revisão: **Análise é o mês em
+  andamento, Revisão são os meses fechados e a comparação entre eles**.
+- **Previsão**: linear, a do domínio (`pace`). Tarefa de concluir não tem ritmo e fica como está, então a previsão geral é
+  conservadora.
+
+**Em aberto**: objetivo criado no meio do mês nasce "Abaixo", porque o ritmo conta desde o dia 1º. Contar desde a criação
+é regra de domínio e precisa da decisão dele. Também faltam ligar uma tarefa ou hábito que já existe e os objetivos anuais.
