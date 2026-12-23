@@ -668,3 +668,22 @@ quando o dia passa sem registro. Segue em aberto a regra do esperado para tarefa
   atraso. É outra medida que o ritmo: dá para estar no ritmo do mês e atrasado na agenda, e o contrário.
 - **Análise, a parte clara tem um só significado**: onde o objetivo termina o mês com a escolha ao lado. Sai a bolinha do
   cenário. No gráfico, as linhas têm o nome nelas: "se nada mudar", "com as escolhas" e "ideal".
+
+## Hábitos, rodada 1 no protótipo (2026-12-23)
+
+Pedido por ele "com base no que já definimos". Fica na mesma demonstração do Mês (`prototipos/demos/mes`): é uma lista só de
+hábitos, e o que se marca em Hábitos aparece no Mês.
+
+- **Linha**: a de Registrar (anel, nome, régua do mês), com % e "9 de 20". O anel marca hoje ou soma um passo.
+- **Dia passado**: tocar no dia gira vazio → feito → pulado, como no Início; com quantidade, abre o valor do dia.
+- **Abrir o hábito**: calendário do mês, sequência, melhor sequência, meta, quanto falta por semana e "Ver evolução" (Revisão).
+- **Meses anteriores**: pelas setas ao lado do mês, só leitura (mês fechado).
+- **Editar**: nome, ícone, metas e objetivo no lugar; "Hábito" cria com o mesmo criador do Mês. Hábito pode ser solto.
+- **Versões**: em linha (recomendado: cabem todos na tela e dá para comparar os dias) × um calendário por hábito.
+
+**Regras propostas, a confirmar**
+
+- **Sequência**: hábito de 6 ou 7 dias por semana conta dias; os outros contam semanas que chegaram à meta, porque um treino
+  de 3 vezes por semana nunca teria dias seguidos. Pulado não conta nem quebra; hoje ainda vazio não quebra; a semana em
+  andamento só entra se já chegou à meta. Ex.: diário feito de 6 a 11, pulado no 12, feito de 13 a 15 e hoje vazio → 9 dias.
+- **Pulado e meta do mês**: pular não diminui a meta (9 de 20 continua de 20).

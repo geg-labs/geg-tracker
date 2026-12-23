@@ -1,5 +1,5 @@
 /* Mês, rodada 6: Progresso, Registrar, Análise e Mês seguinte. */
-import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useContext, useEffect, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import { Abas, Botao } from '@geg-labs/react';
 import { IcArea, Painel } from '../../src/tela/controles';
@@ -7,7 +7,7 @@ import { Ic, type NomeIconeApp } from '../../src/tela/icones';
 import { janelaMes, progressoItem, progressoObjetivo, type Situacao } from '../../src/tela/mes/ritmo';
 import type { Status } from '../../src/tela/dados';
 import { AtalhosStatus, SeletorStatus, StatusDerivado } from '../../src/tela/status';
-import { comLog, DEZEMBRO, JANEIRO, noDiaD, porPrio, statusDoItem, type Item, type Obj, type Registro } from './dados';
+import { comLog, DEZEMBRO, girarDia, JANEIRO, marcarDia, noDiaD, porPrio, statusDoItem, type Item, type Obj, type Registro } from './dados';
 import { fmt, media, pct } from './contas';
 import { AnelItem, areaDe, Calendario, Chev, conta, Extras, Gat, NOME, Par, Quanto, Regua, Trilho, useTom } from './pecas';
 import { Restam } from './criador';
@@ -35,7 +35,7 @@ function LinhaRegistro({ i, o, celular, tom, item }: { i: Item; o: Obj; celular:
   const v = progressoItem(i);
   const alvo = i.porDia?.meta ?? 1, hoje = noDiaD(i, dia) >= alvo;
   const somar = (n: number) => mudar((x) => comLog(x, [...x.log, [dia, n]]), i.porDia ? `${i.titulo}: ${fmt(noDiaD(i, dia) + n)} de ${fmt(alvo)} ${i.porDia.un} hoje` : `${i.titulo}: ${fmt(i.feito + n)} de ${fmt(i.compromisso)} ${i.unidade}`);
-  const marcar = (d: number) => mudar((x) => comLog(x, [...x.log.filter(([y]) => y !== d), ...(noDiaD(x, d) >= alvo ? [] : [[d, alvo] as Registro])]));
+  const marcar = (d: number) => mudar((x) => (i.porDia ? marcarDia(x, d) : girarDia(x, d)));
   const agendados = useContext(Agenda)[i.id], devendo = atraso(i, agendados);
   const prox = agendados?.find((x) => x > dia);
   const st = statusDoItem(i);
@@ -49,7 +49,7 @@ function LinhaRegistro({ i, o, celular, tom, item }: { i: Item; o: Obj; celular:
         {i.subs ? <button type="button" className="mn-seta" aria-expanded={aberta} aria-label={`Subtarefas de ${i.titulo}`} onClick={() => setAberta(!aberta)}><Chev /></button> : <span />}
         {i.tipo === 'tarefa' ? (
           <span className="mn-ctl">{i.subs ? <StatusDerivado s={st} titulo={i.titulo} estilo="compacto" /> : <SeletorStatus estilo="compacto" valor={st} titulo={i.titulo} aoMudar={por} />}</span>
-        ) : i.tipo === 'habito' && !i.porDia ? <button type="button" className="mn-ctl" aria-pressed={hoje} aria-label={`${i.titulo} hoje`} title={hoje ? 'Desmarcar hoje' : 'Marcar hoje'} onClick={() => marcar(dia)}>{anel}</button>
+        ) : i.tipo === 'habito' && !i.porDia ? <button type="button" className="mn-ctl" aria-pressed={hoje} aria-label={`${i.titulo} hoje`} title={hoje ? 'Desmarcar hoje' : 'Marcar hoje'} onClick={() => mudar((x) => marcarDia(x, dia))}>{anel}</button>
           : i.porDia?.passo ? <button type="button" className="mn-ctl" aria-label={`Mais ${fmt(i.porDia.passo)} em ${i.titulo}`} title={`Mais ${fmt(i.porDia.passo)} ${i.porDia.un}`} onClick={() => somar(i.porDia!.passo!)}>{anel}</button>
           : i.passo ? <button type="button" className="mn-ctl" aria-label={`Mais ${i.passo} em ${i.titulo}`} title={`Mais ${i.passo}`} onClick={() => somar(i.passo!)}>{anel}</button>
           : (
@@ -96,11 +96,10 @@ function Registrar({ objs, celular, item }: { objs: Obj[]; celular: boolean; ite
 const PLANO: Plano = Object.fromEntries(DEZEMBRO.flatMap((o) => o.itens).flatMap((i) => (i.titulo === 'Treinos' ? [[i.id, [11, 13, 15, 18, 20, 22, 24, 27, 29]]] : i.titulo === 'Correr 60 km' ? [[i.id, [13, 15, 18, 21, 24, 27, 30]]] : [])));
 type Parte = 'progresso' | 'registrar' | 'analise' | 'seguinte';
 const PARTES: [Parte, string, NomeIconeApp][] = [['progresso', 'Progresso', 'alvo'], ['registrar', 'Registrar', 'check'], ['analise', 'Análise', 'chart'], ['seguinte', 'Mês seguinte', 'seta']];
-export function MesNovo({ larg, medida }: { larg: 'celular' | 'desktop'; medida: FormaMedida }) {
+export function MesNovo({ larg, medida, objs, setObjs }: { larg: 'celular' | 'desktop'; medida: FormaMedida; objs: Obj[]; setObjs: Dispatch<SetStateAction<Obj[]>> }) {
   const celular = larg === 'celular';
   const [parte, setParte] = useState<Parte>('progresso');
   const [editando, setEditando] = useState(false);
-  const [objs, setObjs] = useState(DEZEMBRO);
   const [jan, setJan] = useState(JANEIRO);
   const [so, setSo] = useState<Situacao | null>(null);
   const [plano, setPlano] = useState<Plano | null>(PLANO);

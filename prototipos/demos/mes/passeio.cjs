@@ -15,10 +15,11 @@ async function passear(b, k) {
   const B = (name, o = {}) => f.getByRole('button', { name, ...o });
   const foto = async (nome) => { await p.waitForTimeout(400); await f.screenshot({ path: `${out}/${nome}_${s}.png` }); };
   const cabe = async (onde) => {
-    const n = await f.locator('.moldura').evaluate((m) => { const l = m.getBoundingClientRect(); return [...m.querySelectorAll('.mn *, .janela *')].filter((x) => !x.closest('.mn-dica') && x.getBoundingClientRect().right > l.right + 1).map((x) => x.className || x.tagName); });
+    const n = await f.locator('.moldura').evaluate((m) => { const l = m.getBoundingClientRect(); return [...m.querySelectorAll('.mn *, .janela *')].filter((x) => !x.closest('.mn-dica') && x.getBoundingClientRect().right > l.right + 1).map((x) => String(x.className.baseVal ?? x.className) || x.tagName); });
     assert.deepEqual(n, [], `${s}: nada passa da largura em ${onde}`);
   };
   const opcao = (name) => p.getByRole('radio', { name }).click();
+  await f.locator('.geg-nav, .geg-lateral').getByRole('button', { name: 'Mês' }).locator('visible=true').click();
   await B('Abrir Correr 10 km').click();
   await cabe('progresso');
   if (k) await f.locator('.mn-ln .mn-tr').nth(1).hover();

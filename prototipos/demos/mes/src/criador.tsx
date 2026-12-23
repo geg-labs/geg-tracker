@@ -37,7 +37,7 @@ export const porSemana = (n: number, dias: number) => Math.max(1, Math.min(dias,
 const FREQ: [number, string][] = [[7, 'Todo dia'], [5, '5 por semana'], [3, '3 por semana'], [2, '2 por semana'], [1, '1 por semana']];
 export type TipoNovo = 'tarefa' | 'habito';
 const NOMES: Record<TipoNovo, [curto: string, novo: string, campo: string]> = { tarefa: ['Tarefa', 'Nova tarefa', 'Título da tarefa'], habito: ['Hábito', 'Novo hábito', 'Nome do hábito'] };
-export function Criador({ tipo, area, criar, fechar, celular, forma }: { tipo: TipoNovo; area: string; criar: (i: Item) => void; fechar: () => void; celular: boolean; forma: FormaMedida }) {
+export function Criador({ tipo, area, criar, fechar, celular, forma }: { tipo: TipoNovo; area: string; criar: (i: Item, area: string) => void; fechar: () => void; celular: boolean; forma: FormaMedida }) {
   const hab = tipo === 'habito', restam = useContext(Restam);
   const campo = useRef<HTMLInputElement>(null);
   const [t, setT] = useState(() => tarefaVazia(area));
@@ -55,7 +55,7 @@ export function Criador({ tipo, area, criar, fechar, celular, forma }: { tipo: T
     if (!pronto) return;
     const base = { id: id(), titulo, feito: 0, log: [], prio: t.prio, prazo: t.prazo, plano: t.plano, tempo: t.tempo, desde: dia };
     criar(hab ? { ...base, tipo: 'habito', compromisso: Math.min(freq || 1, restam), unidade: 'dias', icone, porDia: med ?? undefined }
-      : med ? { ...base, tipo: 'quantidade', compromisso: med.meta, unidade: med.un || 'vezes', passo: med.passo } : { ...base, tipo: 'tarefa', compromisso: 1 });
+      : med ? { ...base, tipo: 'quantidade', compromisso: med.meta, unidade: med.un || 'vezes', passo: med.passo } : { ...base, tipo: 'tarefa', compromisso: 1 }, t.area);
     setT(tarefaVazia(area)); setM(undefined);
     campo.current?.focus();
   };

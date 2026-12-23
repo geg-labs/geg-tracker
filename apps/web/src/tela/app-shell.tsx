@@ -84,6 +84,7 @@ export function Aparelho({
   configuracoes,
   inicio,
   mes,
+  telas,
   destinoInicial = 'tarefas',
   transicao = 'suave',
   destaque = 'cor',
@@ -101,6 +102,8 @@ export function Aparelho({
   inicio?: () => ReactNode;
   /** Mês (protótipo); sem ele, "em breve". */
   mes?: ReactNode;
+  /** Hábitos e Revisão (protótipos); recebem como ir a outro destino. Sem elas, "em breve". */
+  telas?: Partial<Record<Destino, (ir: (d: Destino) => void) => ReactNode>>;
   destinoInicial?: Destino;
   transicao?: TransicaoNav;
   destaque?: DestaqueNav;
@@ -189,6 +192,8 @@ export function Aparelho({
     inicio()
   ) : destino === 'mes' && mes ? (
     mes
+  ) : telas?.[destino] ? (
+    telas[destino](ir)
   ) : (
     <div className="em-breve">
       <Vazio

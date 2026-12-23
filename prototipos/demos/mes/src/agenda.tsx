@@ -15,7 +15,7 @@ export const nomeDia = (d: number) => `${DIAS[new Date(HOJE.getFullYear(), HOJE.
 /** Dias agendados que já passaram e não foram repostos. Registrar em outro dia repõe.
 Ex.: agendado 11, 13 e 15; registros em 13 → atraso de 2. Com mais um registro no dia 14 → atraso de 1. */
 export function atraso(i: Item, dias: number[] | undefined): number {
-  const passados = (dias ?? []).filter((d) => d < janelaMes().dia);
+  const passados = (dias ?? []).filter((d) => d < janelaMes().dia && !i.pulos?.includes(d));
   if (!passados.length || i.feito >= i.compromisso) return 0;
   const feitos = new Set(i.log.map((x) => x[0]).filter((d) => d >= Math.min(...passados))).size;
   return Math.max(0, passados.length - feitos);

@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 import { Botao, Dica } from '@geg-labs/react';
 import {
   COLUNAS_PADRAO,
@@ -560,6 +568,7 @@ export function App({
   areas,
   comInicio,
   mes,
+  telas,
   destinoInicial,
 }: {
   larg: Largura;
@@ -576,6 +585,8 @@ export function App({
   comInicio?: boolean;
   /** Mês, provisório (no app, com dados de exemplo até os objetivos chegarem à API). */
   mes?: ReactNode;
+  /** Hábitos e Revisão, ainda só nos protótipos. */
+  telas?: ComponentProps<typeof Aparelho>['telas'];
   destinoInicial?: Destino;
 }) {
   const prefs = cfg.prefs as Prefs;
@@ -626,6 +637,7 @@ export function App({
         transicao={prefs.nav === 'cobrinha' ? 'cobrinha' : 'suave'}
         destaque={prefs.navFundo === 'fundo' ? 'neutro' : 'cor'}
         mes={mes}
+        telas={telas}
         inicio={
           comInicio
             ? () => (

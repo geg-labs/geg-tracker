@@ -165,10 +165,16 @@
 .mn-quanto :is(p, label span) { margin: 0; font-size: 13px; color: var(--geg-texto-2); }
 .mn-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; padding: 4px 10px 14px; text-align: center; }
 .mn-cal small { font-size: 11.5px; color: var(--geg-texto-2); }
-.mn-cal button { height: 42px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--geg-texto) 7%, transparent); color: var(--geg-texto); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
-.mn-cal button:disabled { background: none; color: var(--geg-texto-2); font-weight: 400; cursor: default; }
-.mn-cal [aria-pressed='true'] { background: var(--cor); color: var(--geg-superficie); }
+.mn-cal [data-d] { box-sizing: border-box; display: grid; place-items: center; height: 42px; border: 0; padding: 0; border-radius: 10px; background: color-mix(in srgb, var(--geg-texto) 7%, transparent); color: var(--geg-texto); font: inherit; font-size: 14px; font-weight: 600; transition: background 0.15s; }
+.mn-cal button { cursor: pointer; }
+.mn .mn-cal button[data-d] { display: grid; background: color-mix(in srgb, var(--geg-texto) 7%, transparent); }
+.mn-cal [data-d][data-vem] { background: none; color: var(--geg-texto-2); font-weight: 400; }
+.mn .mn-cal [data-d][data-ok] { background: var(--cor); color: var(--geg-superficie); }
+.mn .mn-cal [data-d][data-parte] { background: color-mix(in srgb, var(--cor) 32%, transparent); }
+.mn .mn-cal [data-d][data-pulado] { background: linear-gradient(var(--geg-texto-2), var(--geg-texto-2)) center / 14px 2px no-repeat, color-mix(in srgb, var(--geg-texto) 7%, transparent); color: transparent; }
 .mn-cal [data-hoje] { box-shadow: 0 0 0 1.5px var(--geg-superficie), 0 0 0 3px var(--geg-texto); }
+.mn-cal [data-sel] { box-shadow: 0 0 0 2px var(--geg-foco); }
+@media (hover: hover) { .mn-cal button:hover { filter: brightness(0.94); } }
 
 /* análise */
 .mn-gcab { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 32px; margin-bottom: 6px; }
@@ -246,7 +252,6 @@
 .ob-itens small { font-size: 12.5px; color: var(--geg-texto-2); }
 .ob-itens li > button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: var(--geg-texto-2); }
 .ob-itens .cr--linha { margin: 6px 0 0; }
-.mn 
 /* agendar: dias por item, ou itens por dia */
 .mn-regua [data-ag] i { background: color-mix(in srgb, var(--cor) 22%, transparent); box-shadow: inset 0 0 0 1.5px var(--cor); }
 .ag { margin-top: 28px; }
@@ -310,8 +315,6 @@
 .mn[data-larg='celular'] .mn-ln > .mn-qtd { grid-area: 2 / 3; justify-self: start; margin-top: -5px; }
 .mn[data-larg='celular'] .mn-seta { height: 28px; }
 .mn[data-larg='celular'] .mn-dentro { padding-left: 45px; }
-.mn[data-larg='celular'] .mn .mn-it-nome small .mn-campo { min-width: 30px; margin: 0; padding: 2px 6px; border-radius: 6px; background: color-mix(in srgb, var(--geg-texto) 6%, transparent); font-weight: 650; color: var(--geg-texto); text-align: center; }
-.mn .mn-it-nome small .mn-campo:focus { background: color-mix(in srgb, var(--geg-texto) 4%, transparent); }
 .mn[data-larg='celular'] .mn-reg { grid-template-columns: 16px 34px minmax(0, 1fr) auto; gap: 6px 7px; padding-block: 9px; }
 .mn[data-larg='celular'] .mn-reg > :is(.mn-regua, .mn-tr) { grid-area: 2 / 3 / auto / span 2; }
 .mn[data-larg='celular'] .mn-reg > :is(.mn-nome, .geg-menu-ancora:has(.mn-abre)) { grid-area: 1 / 3 / auto / span 2; }
