@@ -9,7 +9,7 @@ import { IndicadorPrio, SeletorPrio } from '../../src/tela/prioridade';
 import { GlifoStatus } from '../../src/tela/status';
 import { DIAS, HOJE, INICIO_SEMANA } from '../../src/tela/visoes';
 import { noDiaD, statusDoItem, type Item } from './dados';
-import { diasDoMes } from './historico';
+import { diasDoMes, MESES, nomeMes } from './historico';
 import { Agenda } from './agenda';
 import { fmt, pct } from './contas';
 
@@ -141,3 +141,12 @@ export const NOME: Record<Situacao, string> = { abaixo: 'Abaixo', 'no-ritmo': 'N
 
 /** O "…" de Áreas e de Tarefas, no fim da linha. */
 export const MaisAcoes = ({ nome, acoes }: { nome: string; acoes: ComponentProps<typeof Menu>['itens'] }) => <Menu gatilho={<BotaoIcone className="mn-mais" icone="more" rotulo={`Mais ações de ${nome}`} tamanhoIcone={17} />} itens={acoes} />;
+
+/** ‹ Dezembro › */
+export const NavMes = ({ mes, mudar }: { mes: number; mudar: (m: number) => void }) => (
+  <>
+    <button type="button" aria-label="Mês anterior" disabled={mes <= -MESES} onClick={() => mudar(mes - 1)}><Icone nome="chev" tamanho={16} /></button>
+    <b aria-live="polite">{nomeMes(mes)}</b>
+    <button type="button" aria-label="Próximo mês" disabled={!mes} onClick={() => mudar(mes + 1)}><Icone nome="chev" tamanho={16} /></button>
+  </>
+);

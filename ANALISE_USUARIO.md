@@ -687,3 +687,17 @@ hábitos, e o que se marca em Hábitos aparece no Mês.
   de 3 vezes por semana nunca teria dias seguidos. Pulado não conta nem quebra; hoje ainda vazio não quebra; a semana em
   andamento só entra se já chegou à meta. Ex.: diário feito de 6 a 11, pulado no 12, feito de 13 a 15 e hoje vazio → 9 dias.
 - **Pulado e meta do mês**: pular não diminui a meta (9 de 20 continua de 20).
+
+## Revisão, rodada 1 no protótipo (2026-12-23)
+
+Na mesma demonstração de Hábitos e Mês. Os meses de julho a novembro são amostra; dezembro usa os dados das outras telas.
+
+- **Quatro assuntos**: objetivos (progresso médio e cumpridos), tarefas concluídas (prazo e data alvo separados), hábitos (média
+  das metas e a evolução de cada um) e tempo por área (duração das tarefas concluídas).
+- **Um mês em foco**: setas ou toque na coluna. Mês fechado se compara com o anterior; o atual vai "até hoje", e a parte clara
+  é onde ele termina se continuar assim, o mesmo sentido da Análise do Mês.
+- **"Ver evolução"** em Hábitos chega com o hábito aberto.
+- **Versões**: painel (recomendado: os quatro à vista) × relatório (um embaixo do outro, com a lista dos objetivos).
+
+**Em aberto, para ele decidir**: o que acontece ao fechar o mês. O DOMAIN já guarda o resultado (snapshot imutável, refeito só se
+o período for reaberto); falta decidir se fechar é um gesto na Revisão, faz parte de "Decidir janeiro" no Mês ou é automático no dia 1º.

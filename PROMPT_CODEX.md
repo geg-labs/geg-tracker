@@ -61,6 +61,7 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 |---|---|---|---|
 | Tarefas (recorrência) | `apps/web/src/tela` | — (aprovada) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
 | Hábitos (rodada 1, só protótipo) | `prototipos/demos/mes/src/habitos.tsx` | dias do mês: em linha (recomendado) × um calendário por hábito | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
+| Revisão (rodada 1, só protótipo) | `prototipos/demos/mes/src/revisao.tsx` | painel (recomendado) × relatório; em aberto: como o mês fecha | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | Início (no ar, decidido) | `tela/inicio/` (regras: `packages/domain/src/dayplan.ts` e `grupos.ts`) | — (decidido: proposta Z; eventos e hábitos entram quando houver dados) | <https://claude.ai/artifact/Aob3vBFrgo8E8saqFUKAGx> |
 | Mês (objetivos e ritmo) | No app, provisório: `tela/mes/` (`ritmo.ts`, sobre `pace`). Rodada 6, só protótipo: `prototipos/demos/mes/src/` (`mes.tsx`, `lista.tsx`, `analise.tsx`, `criador.tsx`, `medida.tsx`, `objetivo.tsx`, `agenda.tsx`, `seguinte.tsx`) | aparência de Concluir ou Com progresso: com ícone (recomendado) × fundo suave × menu | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | Navegação e cor (rodada 1 da análise) | `tela/app-shell.tsx` + `nav.css`, `marca/cores.ts`, `marca/logo.tsx` | decidido: destaque só pela cor, troca suave (cobrinha como preferência), logo segue a cor; cor e fundo como preferência de acessibilidade | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |
@@ -90,5 +91,5 @@ A lista abaixo é anterior a ela e foi absorvida pelas rodadas.
 2. Início: ligar hábitos (etapa 4) e eventos (Google Agenda, rodada 7) nos lugares já aprovados na demonstração.
 3. Mês: depende da etapa 5 (objetivos na API: schema, rotas, domínio já existe); o modelo de `ritmo.ts` vira o
    DTO real, e a regra "situação = pior item com previsão" vai para o domínio com exemplo.
-4. Mês, rodada 6: em validação (ANALISE_USUARIO, "Mês, rodada 6 no protótipo"); escolhido o jeito de dar progresso a uma tarefa, levar o componente a Tarefas e Início. Hábitos, rodada 1, está na mesma demonstração (em linha × calendário; regra da sequência a confirmar).
+4. Mês, rodada 6: em validação (ANALISE_USUARIO, "Mês, rodada 6 no protótipo"); escolhido o jeito de dar progresso a uma tarefa, levar o componente a Tarefas e Início. Hábitos, rodada 1, está na mesma demonstração (em linha × calendário; regra da sequência a confirmar), e a Revisão, rodada 1 (painel × relatório).
 5. Subáreas na interface (ROADMAP etapa 3).

@@ -10,9 +10,9 @@ import { HOJE } from '../../src/tela/visoes';
 import { Criador, Restam } from './criador';
 import { comLog, girarDia, marcarDia, noDiaD, pularDia, type Item, type Obj, type Registro } from './dados';
 import { detalhe, fmt, pct, um } from './contas';
-import { diasDoMes, MESES, nomeMes, noMes, sequencia, textoSeq } from './historico';
+import { diasDoMes, noMes, sequencia, textoSeq } from './historico';
 import { Num, type FormaMedida } from './medida';
-import { AnelItem, areaDe, Calendario, Campo, Chev, Gat, iconeDe, Regua, SeletorArea, useTom } from './pecas';
+import { AnelItem, areaDe, Calendario, Campo, Chev, Gat, iconeDe, NavMes, Regua, SeletorArea, useTom } from './pecas';
 import './habitos.css';
 
 export type FormaHabitos = 'linha' | 'calendario';
@@ -173,9 +173,7 @@ export function Habitos({ larg, forma, medida, dados, evoluir }: { larg: 'celula
             <h2>{editando ? 'Editar hábitos' : 'Hábitos'}</h2>
             {editando ? <Botao tamanho="pequeno" aoPressionar={() => { setEditando(false); setCriando(false); setAviso(null); }}>Pronto</Botao> : (
               <span className="hb-nav">
-                <button type="button" aria-label="Mês anterior" disabled={mes <= -MESES} onClick={() => { setMes(mes - 1); setAviso(null); }}><Icone nome="chev" tamanho={16} /></button>
-                <b aria-live="polite">{nomeMes(mes)}</b>
-                <button type="button" aria-label="Próximo mês" disabled={!mes} onClick={() => setMes(mes + 1)}><Icone nome="chev" tamanho={16} /></button>
+                <NavMes mes={mes} mudar={(m) => { setMes(m); setAviso(null); }} />
                 <button type="button" className="in-txt" disabled={!!mes} onClick={() => setEditando(true)}>Editar</button>
               </span>
             )}
