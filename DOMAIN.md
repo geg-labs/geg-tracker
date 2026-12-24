@@ -276,7 +276,7 @@ histórico completo de cada atividade, sem janela:
 ### 5.5 Objetivos anuais
 Se o anual tem itens próprios, o progresso dele é calculado pelos itens, com a janela do ano. Os mensais
 derivados (`parent_goal_id`) são exibidos como resumo: N alcançados de M, por outcome. *Questão em aberto:
-avaliar se o anual deve agregar o progresso dos mensais.*
+avaliar se o anual deve agregar o progresso dos mensais.* O protótipo da aba Ano (2026-12-24) segue a regra atual, sem agregar.
 
 ### 5.6 Aderência de trackers
 - **Dias elegíveis**:

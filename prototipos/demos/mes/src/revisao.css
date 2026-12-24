@@ -86,6 +86,10 @@
 .ex-lin .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ex-lin b { flex: none; min-width: 42px; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
 
+.ex-anos { margin-top: 34px; } .ex-anos .ln-graf { margin-top: 8px; }
+.mn .rv-topo .ex-per button { min-height: 36px; margin-top: 6px; font-size: 13.5px; font-weight: 600; color: var(--geg-texto-2); } .mn .rv-topo .ex-per button:is(:hover, [aria-pressed='true']) { color: var(--geg-texto); } .mn .rv-topo .ex-per [aria-pressed='true'] { font-weight: 800; }
+[data-larg='celular'] .mn-titulo:has(.rv-topo) { flex-wrap: wrap; } [data-larg='celular'] .rv-topo:has(.ex-per) { justify-content: space-between; width: 100%; }
+
 /* insights */
 .is ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 40px; margin-top: 4px; }
 .mn .is li > :is(button, p) { display: grid; grid-template-columns: 24px minmax(0, 1fr) 14px; align-items: center; gap: 8px; box-sizing: border-box; width: calc(100% + 12px); min-height: 56px; margin: 0 -6px; padding: 6px; border-radius: 10px; }
@@ -94,6 +98,8 @@
 .is li b { display: block; font-weight: 600; }
 .is li small { display: block; font-size: 13px; line-height: 1.35; }
 .is li > button > svg { color: var(--geg-texto-2); }
+
+.mn .is-mais { min-height: 40px; font-size: 13.5px; font-weight: 600; color: var(--geg-texto-2); } .mn .is-mais:hover { color: var(--geg-texto); }
 
 /* objetivos */
 .tj { display: block; width: 100%; height: auto; overflow: visible; }
@@ -107,35 +113,11 @@
 .tj-eixo { display: flex; justify-content: space-between; position: relative; font-size: 11.5px; color: var(--geg-texto-2); }
 .tj-eixo > span[style] { position: absolute; translate: -50%; color: var(--geg-texto); font-weight: 700; }
 .tj-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 44px; margin-top: 8px !important; }
-.tj-lista p, .an-obj li { display: flex; align-items: center; gap: 8px; min-width: 0; }
-:is(.tj-lista, .an-obj) .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-:is(.tj-lista p, .an-obj li) > :not(.nome, b) { flex: none; color: var(--cor); }
+.tj-lista p { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tj-lista .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.tj-lista p > :not(.nome, b) { flex: none; color: var(--cor); }
 .tj-lista p { margin-bottom: 8px !important; }
 .tj-lista small { display: block; margin-top: 4px; }
-.pl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; max-width: 760px; margin-top: 10px; }
-.pl > div { display: grid; justify-items: center; gap: 8px; opacity: 0.6; transition: opacity 0.15s; }
-.pl > :is([data-foco], :hover) { opacity: 1; }
-.pl ul { display: grid; gap: 7px; }
-.pl li { position: relative; }
-.pl-selo { position: relative; display: grid; place-items: center; color: var(--cor); }
-.pl-selo > svg:first-child { position: absolute; inset: 0; fill: none; stroke: color-mix(in srgb, var(--cor) 20%, transparent); stroke-width: 2.5; }
-.pl-selo [data-v] { stroke: var(--cor); stroke-linecap: round; }
-.pl-selo[data-ok] { border-radius: 50%; background: var(--cor); color: var(--geg-superficie); }
-.pl-selo[data-ok] > svg:first-child { display: none; }
-.pl-dica { z-index: 8; top: 50%; left: calc(100% + 8px); translate: 0 -50%; }
-.pl-dica[data-lado] { left: auto; right: calc(100% + 8px); }
-.mn .pl button { display: grid; justify-items: center; min-height: 40px; font-variant-numeric: tabular-nums; }
-.pl button b { font-weight: 650; }
-.pl [data-foco] button small { font-weight: 700; color: var(--geg-texto); }
-.an-obj { display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: center; gap: 28px; max-width: 620px; margin-top: 10px; }
-.an-roda { position: relative; display: block; }
-.an-roda svg { display: block; width: 100%; fill: none; stroke-width: 11; }
-.an-roda circle { stroke: color-mix(in srgb, var(--cor) 18%, transparent); stroke-linecap: round; }
-.an-roda circle[data-v] { stroke: var(--cor); }
-.an-roda > span { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-.an-roda b { font-size: 24px; letter-spacing: -0.02em; }
-.an-obj li { min-height: 32px; }
-.an-obj li b { font-variant-numeric: tabular-nums; }
 
 .rv[data-larg='celular'] .ex-filtros { flex-direction: column; align-items: stretch; gap: 0; margin-bottom: 10px; }
 .rv[data-larg='celular'] .ex-mets { margin-inline: -14px; padding-inline: 14px; }
@@ -144,5 +126,4 @@
 .mn[data-larg='celular'] .ex-lin button { min-height: 46px; }
 .rv[data-larg='celular'] .is ul { grid-template-columns: minmax(0, 1fr); }
 .rv[data-larg='celular'] .an-obj { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 16px; }
-.rv[data-larg='celular'] .an-obj > ul { width: 100%; }
 .rv[data-larg='celular'] .an-roda { width: 168px; }

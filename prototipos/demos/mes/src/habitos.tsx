@@ -1,6 +1,6 @@
 /* Hábitos, rodada 2: um toque marca hoje, a régua mostra o mês e abrir o hábito traz o calendário e a sequência.
 Hábitos dos objetivos e hábitos soltos na mesma lista; o que se marca aqui aparece no Mês. */
-import { useContext, useEffect, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import { Abas, Botao, BotaoIcone, Icone, Menu } from '@geg-labs/react';
 import { IcArea, Op, Painel } from '../../src/tela/controles';
@@ -14,10 +14,9 @@ import { detalhe, esperado, fmt, pct, um, unidade } from './contas';
 import { ANO, diasDoMes, MESES, noMes, sequencia, textoSeq } from './historico';
 import { Ano } from './ano';
 import type { FormaMedida } from './medida';
-import { AnelItem, areaDe, Calendario, Campo, Chev, Gat, iconeDe, LinhaAbas, NavMes, SeletorArea, Titulo, useTom } from './pecas';
+import { Andamento, AnelItem, areaDe, Calendario, Campo, Chev, Gat, iconeDe, LinhaAbas, NavMes, SeletorArea, useTom } from './pecas';
 import { Dia, ReguaDias } from './registrar';
-import { Parte, type Ligar } from './revisao';
-import { Versao } from './versoes';
+import type { Ligar } from './revisao';
 import './habitos.css';
 
 export interface Dados { objs: Obj[]; setObjs: Dispatch<SetStateAction<Obj[]>>; soltos: Item[]; setSoltos: Dispatch<SetStateAction<Item[]>> }
@@ -88,19 +87,10 @@ function andar(i: Item) {
   return n > 0 ? `${fmt(n)} abaixo do ideal` : 'em dia';
 }
 const parteDe = (i: Item) => (i.compromisso ? Math.min(1, i.feito / i.compromisso) : 0);
-/** Os dias, com o andamento num fio embaixo: na mesma régua, chegar até hoje é estar em dia. */
-function Dias({ i, mes, mudar }: { i: Item; mes: number; mudar?: Linha['mudar'] }) {
-  return <span className="hb-dias"><ReguaDias i={i} mes={mes} mudar={mudar} />{useContext(Versao).andamento === 'risco' && !!i.compromisso && <span className="hb-fio" title={`${pct(parteDe(i))} da meta${mes ? '' : `, ${andar(i)}`}`}><i style={{ width: pct(parteDe(i)) }} /></span>}</span>;
-}
-/** O que foi contado vem primeiro; a meta é o detalhe. */
+/** Só o que foi feito; a meta aparece ao apontar o sinal e ao abrir o hábito. */
 function Conta({ i, mes }: { i: Item; mes: number }) {
-  const { andamento } = useContext(Versao), v = parteDe(i), un = i.livre ? i.unidade : 'dias', dica = `${pct(v)} da meta${mes ? '' : `, ${andar(i)}`}`;
-  return (
-    <span className="hb-conta">
-      <span>{andamento === 'ponto' && !!i.compromisso && <i className="mn-ponto" role="img" aria-label={dica} title={dica} data-sit={v >= 1 ? 'cumprido' : mes || andar(i) !== 'em dia' ? 'abaixo' : 'no-ritmo'} />}<b key={i.feito}>{fmt(i.feito)}</b> {i.compromisso ? `de ${fmt(i.compromisso)} ${un}` : unidade(i.feito, un)}</span>
-      {andamento === 'curta' && !!i.compromisso && <span className="hb-curta" role="img" aria-label={dica} title={dica}><i style={{ width: pct(v) }} /></span>}
-    </span>
-  );
+  const v = parteDe(i), un = i.livre ? i.unidade : 'dias';
+  return <span className="hb-conta"><span>{!!i.compromisso && <Andamento v={v} dica={`${pct(v)} da meta de ${fmt(i.compromisso)} ${un}${mes ? '' : `, ${andar(i)}`}`} />}<b key={i.feito}>{fmt(i.feito)}</b> {unidade(i.feito, un)}</span></span>;
 }
 
 function EmLinha({ h, mes, celular, mudar, verAno, aberto, abrir }: Linha & { aberto: boolean; abrir: () => void }) {
@@ -113,7 +103,7 @@ function EmLinha({ h, mes, celular, mudar, verAno, aberto, abrir }: Linha & { ab
       <div className="mn-reg hb-lin" data-fechado={mes ? '' : undefined} onClick={(e) => !(e.target as HTMLElement).closest('button:not(.hb-nome), .rg-caixa, .geg-menu, .painel, .folha, .folha-veu') && abrir()}>
         {mes ? <span className="mn-ctl"><span className="mn-ic"><IconeDeArea nome={iconeDe(i)} tamanho={18} estilo="contorno" /></span></span> : <Hoje h={h} celular={celular} mudar={mudar} />}
         <button type="button" className="mn-nome hb-nome" aria-expanded={aberto} aria-label={`${aberto ? 'Fechar' : 'Abrir'} ${i.titulo}`}><span className="mn-tit">{i.titulo}<Chev /></span><Resto h={h} mes={mes} /></button>
-        <Dias i={i} mes={mes} mudar={celular || mes ? undefined : mudar} />
+        <span className="hb-dias"><ReguaDias i={i} mes={mes} mudar={celular || mes ? undefined : mudar} /></span>
         <Conta i={i} mes={mes} />
         {!mes && <Menu gatilho={<BotaoIcone className="mn-mais" icone="more" rotulo={`Mais ações de ${i.titulo}`} tamanhoIcone={17} />} itens={[...(i.livre ? [] : [{ rotulo: i.pulos?.includes(dia) ? 'Não pular hoje' : 'Pular hoje', icone: 'chev' as const, aoPressionar: () => mudar((x) => pularDia(x, dia)) }]), { rotulo: 'Ver o ano', icone: 'chart', aoPressionar: verAno }]} />}
       </div>
@@ -152,11 +142,11 @@ function LinhaEdita({ h, objs, celular, mudar, mover, areaPor, excluir }: { h: H
   );
 }
 
-export function Habitos({ larg, medida, ligar, rel, relatorio }: { larg: 'celular' | 'desktop'; medida: FormaMedida; ligar: Ligar; /** O relatório aberto dentro da página. */ rel: boolean; relatorio: (sim: boolean) => void }) {
-  const celular = larg === 'celular', { dados } = ligar, comAba = useContext(Versao).caminho === 'aba';
+export function Habitos({ larg, medida, ligar }: { larg: 'celular' | 'desktop'; medida: FormaMedida; ligar: Ligar }) {
+  const celular = larg === 'celular', { dados } = ligar;
   const { objs, setObjs, soltos, setSoltos } = dados;
   const [mes, setMes] = useState(0);
-  const [guardada, setParte] = useState<'mes' | 'ano'>('mes'), parte = rel && comAba ? 'rel' : guardada;
+  const [parte, setParte] = useState<'mes' | 'ano'>('mes');
   /** Hábito que abriu o ano. */
   const [foco, setFoco] = useState<string | null>(null);
   const verAno = (id: string) => () => { setFoco(id); setParte('ano'); };
@@ -191,15 +181,15 @@ export function Habitos({ larg, medida, ligar, rel, relatorio }: { larg: 'celula
       <div className="tela-princ">
         <header className="in-topo">
           <div className="mn-titulo">
-            <Titulo de="dos hábitos" ir={editando ? undefined : revisar}>{editando ? 'Editar hábitos' : 'Hábitos'}</Titulo>
+            <h2>{editando ? 'Editar hábitos' : 'Hábitos'}</h2>
             {editando ? <Botao tamanho="pequeno" aoPressionar={() => { setEditando(false); setCriando(false); setAviso(null); }}>Pronto</Botao> : (
               <>
-                {parte === 'ano' ? <b className="nm-ano">{HOJE.getFullYear()}</b> : parte === 'rel' ? <NavMes mes={ligar.rev.mes} celular={celular} mudar={(m) => ligar.mudar({ mes: m })} /> : <NavMes mes={mes} min={-ANO} celular={celular} mudar={(m) => { setMes(m); setAviso(null); }} />}
-                {parte !== 'rel' && <button type="button" className="in-txt" onClick={() => setEditando(true)}>Editar</button>}
+                {parte === 'ano' ? <b className="nm-ano">{HOJE.getFullYear()}</b> : <NavMes mes={mes} min={-ANO} mudar={(m) => { setMes(m); setAviso(null); }} />}
+                <button type="button" className="in-txt" onClick={() => setEditando(true)}>Editar</button>
               </>
             )}
           </div>
-          {!editando && <LinhaAbas de="dos hábitos" ir={revisar}><Abas rotulo="Partes dos hábitos" valor={parte} aoMudar={(v) => { relatorio(v === 'rel'); if (v !== 'rel') setParte(v as 'mes' | 'ano'); setFoco(null); setAviso(null); }} abas={[{ valor: 'mes', rotulo: 'Mês' }, { valor: 'ano', rotulo: 'Ano' }, ...(comAba ? [{ valor: 'rel', rotulo: 'Relatório' }] : [])]} /></LinhaAbas>}
+          {!editando && <LinhaAbas de="dos hábitos" ir={revisar}><Abas rotulo="Partes dos hábitos" valor={parte} aoMudar={(v) => { setParte(v as 'mes' | 'ano'); setFoco(null); setAviso(null); }} abas={[{ valor: 'mes', rotulo: 'Mês' }, { valor: 'ano', rotulo: 'Ano' }]} /></LinhaAbas>}
         </header>
         <div className="tela-lista in-corpo" key={editando ? 'e' : `${parte}`}>
           {editando ? (
@@ -207,7 +197,7 @@ export function Habitos({ larg, medida, ligar, rel, relatorio }: { larg: 'celula
               <ul className="mn-lista" aria-label="Hábitos">{todos.map((h) => <LinhaEdita key={h.i.id} h={h} objs={objs} celular={celular} mudar={mudar(h.i.id)} mover={(oid) => mover(h, oid)} areaPor={(area) => trocar(h.i.id, (x) => ({ ...x, area }))} excluir={() => { avisar(`${h.i.titulo} saiu da lista`); trocar(h.i.id, () => null); }} />)}</ul>
               {criando ? <Criador tipo="habito" area="" celular={celular} forma={medida} criar={(i, area) => setSoltos((xs) => [...xs, { ...i, area }])} fechar={() => setCriando(false)} /> : <div className="mn-add"><button type="button" className="nb" onClick={() => setCriando(true)}><Icone nome="plus" tamanho={14} />Hábito</button></div>}
             </>
-          ) : parte === 'rel' ? <Parte {...ligar} aba="habitos" larg={larg} /> : parte === 'ano' ? <Ano habitos={todos} foco={foco} irMes={(m) => { setMes(m); setParte('mes'); }} /> : (
+          ) : parte === 'ano' ? <Ano habitos={todos} foco={foco} irMes={(m) => { setMes(m); setParte('mes'); }} /> : (
             <>
               {!celular && <div className="mn-reg hb-cab" aria-hidden="true"><span /><span /><span className="mn-regua">{Array.from({ length: dias }, (_, k) => k + 1).map((d) => <small key={d} data-semana={d > 1 && (primeiro + d - 1) % 7 === 0 ? '' : undefined}>{d === 1 || (primeiro + d - 1) % 7 === 0 || (!mes && d === dia) ? (!mes && d === dia ? <b>{d}</b> : d) : ''}</small>)}</span></div>}
               <ul className="mn-lista" aria-label="Hábitos">{lista.map((h) => <EmLinha key={h.i.id} h={h} mes={mes} celular={celular} mudar={mudar(h.i.id)} verAno={verAno(h.i.id)} aberto={aberto === h.i.id} abrir={() => setAberto(aberto === h.i.id ? null : h.i.id)} />)}</ul>

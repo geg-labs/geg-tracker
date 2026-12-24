@@ -8,18 +8,22 @@ import { HOJE, INICIO_SEMANA } from '../../src/tela/visoes';
 import { fmt, media, pct, um } from './contas';
 import { metaDia, noDiaD, type Item, type Obj } from './dados';
 import type { Hab } from './habitos';
-import { diasDoMes, MESES, noMes, nomeMes } from './historico';
+import { ANO, diasDoMes, MESES, noMes, nomeMes } from './historico';
 import { Fio, Linhas, type Serie } from './linhas';
 import { objetivosDe } from './objetivos-resumo';
 import { iconeDe, useTom } from './pecas';
-import { feitas, type Feita } from './revisao-dados';
+import { feitasAno, type Feita } from './revisao-dados';
+import { ANTES, anual, fimDoMes, janelasDeAno, mesesDe } from './anos';
+import { ANO_ATUAL } from './anual';
 
 /** Um mês ou uma semana. `dias` só vai até hoje; `total` conta o período inteiro. */
-export interface Janela { rot: string; nome: string; mes: number; dias: [mes: number, dia: number][]; total: number; corre: boolean }
-export type Per = 'mes' | 'semana';
+export interface Janela { rot: string; nome: string; mes: number; dias: [mes: number, dia: number][]; total: number; corre: boolean; /** Quando é um ano inteiro: 0 é o atual. */ ano?: number }
+export type Per = 'mes' | 'semana' | 'ano';
 /** Os seis meses da amostra, ou as 12 semanas que terminam no fim do mês em foco. */
+const mesInteiro = (m: number): Janela => { const { dia, dias } = diasDoMes(m); return { rot: nomeMes(m, true), nome: nomeMes(m), mes: m, dias: Array.from({ length: dia }, (_, d): [number, number] => [m, d + 1]), total: dias, corre: !m }; };
+export const mesesDoAno = () => Array.from({ length: ANO + 1 }, (_, k) => mesInteiro(k - ANO));
 export function janelas(per: Per, mes: number): Janela[] {
-  if (per === 'mes') return Array.from({ length: MESES + 1 }, (_, k) => k - MESES).map((m) => { const { dia, dias } = diasDoMes(m); return { rot: nomeMes(m, true), nome: nomeMes(m), mes: m, dias: Array.from({ length: dia }, (_, d): [number, number] => [m, d + 1]), total: dias, corre: !m }; });
+  if (per === 'mes') return Array.from({ length: MESES + 1 }, (_, k) => k - MESES).map(mesInteiro);
   const fim = new Date(HOJE.getFullYear(), HOJE.getMonth() + mes, diasDoMes(mes).dia), comeco = new Date(HOJE.getFullYear(), HOJE.getMonth() - MESES, 1);
   const seg = fim.getDate() - ((fim.getDay() - INICIO_SEMANA + 7) % 7);
   return Array.from({ length: 12 }, (_, k) => new Date(fim.getFullYear(), fim.getMonth(), seg - 7 * (11 - k))).filter((d) => d >= comeco).map((d) => {
@@ -36,7 +40,7 @@ export interface LinhaVer { id: string; nome: string; area: string; icone: React
 const horasT = (n: number) => `${fmt(Math.round(n))} h`;
 /** Ex.: 26 tarefas em 16 de 31 dias → 50 no fim do mês. */
 const previsao = (m: Medidor, v: number, j: Janela) => Math.min(m.max ?? Infinity, (v / j.dias.length) * j.total);
-const tarefasEm = (ids: string[], j: Janela) => { const ds = new Set(j.dias.map(([m, d]) => m * 100 + d)); return feitas().filter((f) => ds.has(f.mes * 100 + f.dia) && (!ids.length || ids.includes(f.area))); };
+const tarefasEm = (ids: string[], j: Janela) => { const ds = new Set(j.dias.map(([m, d]) => m * 100 + d)); return feitasAno().filter((f) => ds.has(f.mes * 100 + f.dia) && (!ids.length || ids.includes(f.area))); };
 const parte = (xs: (boolean | null)[]) => { const ys = xs.filter((x) => x != null); return ys.length ? ys.filter(Boolean).length / ys.length : null; };
 const dasTarefas = (f: (xs: Feita[]) => number | null) => (ids: string[], j: Janela) => f(tarefasEm(ids, j));
 export const M_TAREFAS: Medidor[] = [
@@ -82,33 +86,57 @@ export function medidoresArea(habs: Hab[], objs: Obj[]): Medidor[] {
 export const serieDe = (m: Medidor, js: Janela[], ids: string[], nome: string, cor: string, id = nome): Serie => { const vs = js.map((j) => m.valor(ids, j)), u = js.at(-1)!, v = vs.at(-1); return { id, nome, cor, vs, fim: m.soma && u.corre && v != null ? (m.fim ? m.fim(ids, u) : previsao(m, v, u)) : null }; };
 export const PRINCIPAL = 'var(--geg-primaria)';
 
+/** Os anos um sobre o outro, de janeiro a dezembro: dá para ver em que mês um passou o outro. */
+function Sobrepostos({ m, am, ids, nome, visto }: { m: Medidor; am: Medidor; ids: string[]; nome: string; visto: number }) {
+  const as = Array.from({ length: ANTES + 1 }, (_, k) => k - ANTES), cor = (a: number) => (a === visto ? PRINCIPAL : `color-mix(in srgb, var(--geg-texto) ${64 + a * 15}%, var(--geg-superficie))`);
+  const series = as.map((a): Serie => { const vs = mesesDe(m, am, ids, a), v = vs[11]; return { id: String(a), nome: String(ANO_ATUAL + a), cor: cor(a), vs, fim: a ? null : v == null ? null : m.fim ? m.fim(ids, mesesDoAno()[11]!) : m.soma ? Math.min(m.max ?? Infinity, fimDoMes(v)) : null }; }).filter((s) => s.vs.some((v) => v != null)).sort((a, b) => Number(a.id === String(visto)) - Number(b.id === String(visto)));
+  return (
+    <div className="ex-anos">
+      <h3>Mês a mês<small>{nome}</small></h3>
+      <Linhas series={series} xs={mesesDoAno().map((j) => ({ rot: j.rot, nome: j.nome }))} foco={11} texto={m.texto} max={m.max} altura={210} rotulo={`${m.nome}, mês a mês, em cada ano`} />
+      <p className="ex-leg">{[...series].sort((a, b) => Number(b.id) - Number(a.id)).map((s) => <span key={s.id}><i style={{ background: s.cor }} />{s.nome}</span>)}</p>
+    </div>
+  );
+}
 export interface Ver { met?: string; sel?: string[] }
-export function Explorar({ medidores, linhas, todos, mes, per, ver, mudar, ir }: { medidores: Medidor[]; linhas: LinhaVer[]; /** Nome da linha de todos juntos. */ todos: string; mes: number; per: Per; ver: Ver; mudar: (v: Ver & { per?: Per }) => void; ir: (m: number) => void }) {
-  const tom = useTom(), m = medidores.find((x) => x.id === ver.met) ?? medidores[0]!, p = m.soMes ? 'mes' : per, sel = ver.sel ?? [];
-  const js = useMemo(() => janelas(p, mes), [p, mes]), foco = p === 'mes' ? mes + MESES : js.length - 1;
+/** O ano: soma o que se conta e tira a média do que é por mês. Ex.: 18 tarefas em janeiro e 22 em fevereiro → 40; 60% e 80% da meta → 70%. */
+export function doAno(m: Medidor, ids: string[], js: Janela[]): number | null {
+  if (m.soma && !m.max) return js.reduce((s, j) => s + (m.valor(ids, j) ?? 0), 0);
+  if (!m.soma) return m.valor(ids, { ...js.at(-1)!, dias: js.flatMap((j) => j.dias) });
+  const vs = js.map((j) => m.valor(ids, j)).filter((v) => v != null);
+  return vs.length ? media(vs) : null;
+}
+export function Explorar({ ano, anual: soAnos, anoVisto = 0, comAnos, medidores: todosM, linhas, todos, mes, per, ver, mudar, ir }: { /** Os meses do ano; o número passa a ser o do ano todo. */ ano?: Janela[]; /** Um ponto por ano, em vez de meses ou semanas. */ anual?: boolean; anoVisto?: number; /** Oferece os anos junto de meses e semanas. */ comAnos?: boolean; medidores: Medidor[]; linhas: LinhaVer[]; /** Nome da linha de todos juntos. */ todos: string; mes: number; per: Per; ver: Ver; mudar: (v: Ver & { per?: Per }) => void; ir: (m: number) => void }) {
+  const tom = useTom(), emAnos = !!soAnos || (!!comAnos && per === 'ano');
+  const medidores = useMemo(() => (emAnos ? todosM.map((x) => anual(x, linhas.map((l) => l.id))) : todosM), [emAnos, todosM, linhas]);
+  const k = Math.max(0, medidores.findIndex((x) => x.id === ver.met)), m = medidores[k]!, p: Per = emAnos ? 'ano' : ano || m.soMes || per === 'ano' ? 'mes' : per, sel = ver.sel ?? [];
+  const pers = ([['mes', 'Meses'], ['semana', 'Semanas'], ['ano', 'Anos']] as const).filter(([x]) => (x === 'ano' ? comAnos : x === 'mes' || !m.soMes));
+  const js = useMemo(() => ano ?? (p === 'ano' ? janelasDeAno() : janelas(p, mes)), [ano, p, mes]), foco = p === 'ano' ? js.length - 1 + (soAnos ? anoVisto : 0) : !ano && p === 'mes' ? mes + MESES : js.length - 1;
+  const num = (ids: string[], vs?: (number | null)[]) => (ano ? doAno(m, ids, js) : vs ? vs[foco]! : m.valor(ids, js[foco]!));
   const cor = (area: string) => (tom({ area }) as Record<string, string>)['--cor']!;
-  const cada = useMemo(() => linhas.map((l) => ({ l, vs: js.map((j) => m.valor([l.id], j)) })).filter((x) => x.vs.some((v) => v != null)).sort((a, b) => (b.vs[foco] ?? -1) - (a.vs[foco] ?? -1)), [linhas, js, m, foco]);
+  const cada = useMemo(() => linhas.map((l) => { const vs = js.map((j) => m.valor([l.id], j)); return { l, vs, v: num([l.id], vs) }; }).filter((x) => x.vs.some((v) => v != null)).sort((a, b) => (b.v ?? -1) - (a.v ?? -1)), [linhas, js, m, foco]);
   const marcados = cada.filter((x) => sel.includes(x.l.id));
   const series = marcados.length ? marcados.map(({ l }) => serieDe(m, js, [l.id], l.nome, cor(l.area), l.id)) : [serieDe(m, js, [], todos, PRINCIPAL)];
-  const total = m.valor(marcados.map((x) => x.l.id), js[foco]!), texto = (v: number | null) => (v == null ? '–' : m.texto(v));
+  const total = num(marcados.map((x) => x.l.id)), texto = (v: number | null) => (v == null ? '–' : m.texto(v));
   const trocar = (id: string) => mudar({ sel: sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id] });
   return (
     <section className="ex" aria-label="Explorar">
       <div className="ex-filtros">
         <div className="ex-mets" role="group" aria-label="O que ver">{medidores.map((x) => <button key={x.id} type="button" aria-pressed={x === m} onClick={(e) => { e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); mudar({ met: x.id }); }}>{x.nome}</button>)}</div>
-        {!m.soMes && <div className="ex-per" role="group" aria-label="Período">{(['mes', 'semana'] as const).map((x) => <button key={x} type="button" aria-pressed={x === p} onClick={() => mudar({ per: x })}>{x === 'mes' ? 'Meses' : 'Semanas'}</button>)}</div>}
+        {!ano && !soAnos && pers.length > 1 && <div className="ex-per" role="group" aria-label="Período">{pers.map(([x, n]) => <button key={x} type="button" aria-pressed={x === p} onClick={() => mudar({ per: x })}>{n}</button>)}</div>}
       </div>
       <div className="ex-corpo">
         <div className="ex-graf">
-          <p className="rv-num"><b>{texto(total)}</b><span>{m.nota}{js[foco]!.corre ? ' · até hoje' : ''}</span></p>
-          <Linhas series={series} xs={js.map((j) => ({ rot: j.rot, nome: j.nome, ir: p === 'mes' ? () => ir(j.mes) : undefined }))} foco={foco} texto={m.texto} max={m.max} altura={210} rotulo={`${m.nome}, ${p === 'mes' ? 'por mês' : 'por semana'}`} />
+          <p className="rv-num"><b>{texto(total)}</b><span>{m.nota}{ano ? ' · no ano' : js[foco]!.corre ? ' · até hoje' : ''}</span></p>
+          <Linhas series={series} xs={js.map((j) => ({ rot: j.rot, nome: j.nome, ir: !ano && p === 'mes' ? () => ir(j.mes) : undefined }))} foco={foco} texto={m.texto} max={m.max} altura={210} rotulo={`${m.nome}, ${p === 'ano' ? 'por ano' : p === 'mes' ? 'por mês' : 'por semana'}`} />
           <p className="ex-leg">{marcados.length > 1 ? marcados.map(({ l }) => <span key={l.id}><i style={{ background: cor(l.area) }} />{l.nome}</span>) : null}{series.some((s) => s.fim != null) && <span><i data-prev="" />se continuar assim</span>}</p>
         </div>
         <ul className="ex-lin" aria-label="Filtrar">
-          <li><button type="button" aria-pressed={!marcados.length} onClick={() => mudar({ sel: [] })}><i /><span className="nome">{todos}</span><b>{texto(m.valor([], js[foco]!))}</b></button></li>
-          {cada.map(({ l, vs }) => <li key={l.id} style={tom(l)}><button type="button" aria-pressed={sel.includes(l.id)} onClick={() => trocar(l.id)}><i />{l.icone}<span className="nome" title={l.nome}>{l.nome}</span><Fio vs={vs} max={m.max} /><b>{texto(vs[foco]!)}</b></button></li>)}
+          <li><button type="button" aria-pressed={!marcados.length} onClick={() => mudar({ sel: [] })}><i /><span className="nome">{todos}</span><b>{texto(num([]))}</b></button></li>
+          {cada.map(({ l, vs, v }) => <li key={l.id} style={tom(l)}><button type="button" aria-pressed={sel.includes(l.id)} onClick={() => trocar(l.id)}><i />{l.icone}<span className="nome" title={l.nome}>{l.nome}</span><Fio vs={vs} max={m.max} /><b>{texto(v)}</b></button></li>)}
         </ul>
       </div>
+      {emAnos && <Sobrepostos m={todosM[k]!} am={m} ids={marcados.map((x) => x.l.id)} nome={marcados.length ? marcados.map((x) => x.l.nome).join(', ') : todos} visto={soAnos ? anoVisto : 0} />}
     </section>
   );
 }

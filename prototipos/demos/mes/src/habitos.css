@@ -13,12 +13,12 @@
 /* a conta: o que foi feito é o maior da linha; a meta vem embaixo, fina */
 .hb-conta { display: grid; justify-items: end; gap: 2px; font-size: 13px; color: var(--geg-texto-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hb-conta b { display: inline-block; font-size: 21px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--geg-texto); animation: mn-conta 0.35s; }
-.hb-conta .mn-ponto { display: inline-block; box-sizing: border-box; margin-right: 7px; vertical-align: 3px; }
-/* o andamento: fio sob os dias, na mesma régua, ou barrinha curta */
+/* o andamento: do tamanho de uma letra, antes do número */
 .hb-dias { display: block; min-width: 0; }
-.hb-fio { display: block; height: 2px; margin: 5px 1.5px 0; border-radius: 2px; }
-.hb-fio > i, .hb-curta > i { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--cor) 75%, transparent); transition: width 0.3s; }
-.hb-curta { display: block; width: 40px; height: 3px; margin-top: 3px; border-radius: 3px; background: var(--fraco); }
+.hb-and { display: inline-flex; align-items: center; gap: 2px; margin-right: 8px; vertical-align: 1px; }
+.hb-and svg { fill: none; } .hb-and .hb-fundo { fill: color-mix(in srgb, var(--cor) 24%, transparent); }
+.hb-fatia { stroke: var(--cor); stroke-width: 7; } .hb-aro { stroke: var(--fraco); stroke-width: 2; } .hb-arco { stroke: var(--cor); stroke-width: 2; }
+.hb-and i { width: 2.5px; height: 9px; border-radius: 2px; background: color-mix(in srgb, var(--geg-texto) 15%, transparent); } .hb-and i[data-ok] { background: var(--cor); }
 
 /* pulado: traço no meio, sem cor */
 .mn-regua [data-pulado] i { background: linear-gradient(var(--geg-texto-2), var(--geg-texto-2)) center / 55% 2px no-repeat, var(--fraco); }

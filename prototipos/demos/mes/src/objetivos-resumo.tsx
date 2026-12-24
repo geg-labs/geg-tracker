@@ -1,11 +1,11 @@
-/* O resumo dos objetivos, em três versões: a trajetória no mês, o placar de todos os meses e o anel do mês. */
-import { useState, type CSSProperties } from 'react';
+/* O resumo dos objetivos: a trajetória de cada um no mês, contra o ideal. */
+import type { CSSProperties } from 'react';
 import { Icone } from '@geg-labs/react';
 import { IcArea } from '../../src/tela/controles';
 import { progressoObjetivo } from '../../src/tela/mes/ritmo';
 import { media, objNoDia, pct } from './contas';
 import type { Obj } from './dados';
-import { diasDoMes, MESES, nomeMes } from './historico';
+import { diasDoMes } from './historico';
 import { idealDe } from './lista';
 import { areaDe, useTom } from './pecas';
 import { OBJETIVOS } from './revisao-dados';
@@ -43,43 +43,4 @@ export function Trajetorias({ os, mes, resumo }: { os: Resumo[]; mes: number; re
   const tom = useTom();
   if (resumo) return <div className="tj-leque"><Caminho os={os} mes={mes} w={460} h={176} /><p className="tj-eixo"><span>1º</span>{!mes && <span style={{ left: `${(diasDoMes(0).dia / diasDoMes(0).dias) * 100}%` }}>hoje</span>}<span>{diasDoMes(mes).dias}</span></p></div>;
   return <ul className="tj-lista">{os.map((o) => <li key={o.titulo} style={tom(o)}><p><IcArea a={areaDe(o)} tam={15} /><span className="nome" title={o.titulo}>{o.titulo}</span><Fim o={o} /></p><Caminho os={[o]} mes={mes} w={230} h={74} />{o.fim != null && <small>{o.v >= 1 ? 'cumprido' : o.fim >= 0.995 ? 'fecha no ritmo de hoje' : `${pct(o.fim)} no fim do mês`}</small>}</li>)}</ul>;
-}
-
-/** Um anel com o ícone da área: cheio quando cumprido. */
-function Selo({ o, tam }: { o: Resumo; tam: number }) {
-  const r = tam / 2 - 2, c = 2 * Math.PI * r, ok = o.v >= 1;
-  return <span className="pl-selo" data-ok={ok ? '' : undefined} style={{ width: tam, height: tam }}><svg viewBox={`0 0 ${tam} ${tam}`} aria-hidden="true"><circle cx={tam / 2} cy={tam / 2} r={r} />{!ok && <circle cx={tam / 2} cy={tam / 2} r={r} data-v="" strokeDasharray={`${c * o.v} ${c}`} transform={`rotate(-90 ${tam / 2} ${tam / 2})`} />}</svg>{ok ? <Icone nome="check" tamanho={Math.round(tam * 0.5)} /> : <IcArea a={areaDe(o)} tam={Math.round(tam * 0.44)} />}</span>;
-}
-/** Todos os meses lado a lado: cada objetivo é um anel, e os cumpridos ficam embaixo, como uma pilha que cresce. */
-export function Placar({ objs, mes, ir, resumo }: { objs: Obj[]; mes: number; ir: (m: number) => void; resumo?: boolean }) {
-  const tom = useTom(), [em, setEm] = useState<string | null>(null);
-  return (
-    <div className="pl" data-resumo={resumo ? '' : undefined}>
-      {Array.from({ length: MESES + 1 }, (_, k) => k - MESES).map((m) => {
-        const os = objetivosDe(objs, m).sort((a, b) => a.v - b.v), n = os.filter((o) => o.v >= 1).length;
-        return (
-          <div key={m} data-foco={m === mes ? '' : undefined}>
-            <ul>{os.map((o) => { const id = `${m}${o.titulo}`; return <li key={o.titulo} style={tom(o)} onPointerEnter={() => setEm(id)} onPointerLeave={() => setEm(null)} aria-label={`${o.titulo}: ${pct(o.v)}`}><Selo o={o} tam={resumo ? 26 : 36} />{em === id && <span className="mn-balao pl-dica" data-lado={m > -3 ? 'dir' : undefined}><b>{o.titulo}</b><span>{o.v >= 1 ? 'cumprido' : pct(o.v)}</span></span>}</li>; })}</ul>
-            <button type="button" aria-label={`${nomeMes(m)}: ${n} de ${os.length} cumpridos`} onClick={() => ir(m)}><b>{n}/{os.length}</b><small>{nomeMes(m, true)}</small></button>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/** O mês num anel só: um pedaço por objetivo, cheio até onde chegou. */
-export function Anel({ os }: { os: Resumo[] }) {
-  const tom = useTom(), R = 64, c = 2 * Math.PI * R, vao = 9, pedaco = c / os.length - vao;
-  return (
-    <div className="an-obj">
-      <span className="an-roda">
-        <svg viewBox="0 0 150 150" role="img" aria-label={`${os.filter((o) => o.v >= 1).length} de ${os.length} cumpridos`}>
-          {os.map((o, k) => <g key={o.titulo} style={tom(o)} transform={`rotate(${-90 + (k / os.length) * 360 + ((vao / 2) / c) * 360} 75 75)`}><circle cx="75" cy="75" r={R} strokeDasharray={`${pedaco} ${c}`} />{o.v > 0 && <circle cx="75" cy="75" r={R} data-v="" strokeDasharray={`${pedaco * o.v} ${c}`} />}</g>)}
-        </svg>
-        <span><b>{os.filter((o) => o.v >= 1).length} de {os.length}</b><small>cumpridos</small></span>
-      </span>
-      <ul>{os.map((o) => <li key={o.titulo} style={tom(o)}><IcArea a={areaDe(o)} tam={15} /><span className="nome" title={o.titulo}>{o.titulo}</span><Fim o={o} /></li>)}</ul>
-    </div>
-  );
 }

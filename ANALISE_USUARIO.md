@@ -811,9 +811,27 @@ Críticas: a barrinha de Hábitos, o lugar do botão da Revisão, "Mês atual" e
   foi planejado para o dia, quanto saiu; tarefas criadas × concluídas; objetivos que passam de um mês para o outro.
 - **geg-design**: a pedido, o que já foi aprovado virou `docs/fundamentos/estilo-geg.md`, no branch de lá.
 
+## Ano, comparação entre anos e insights, no protótipo (2026-12-24)
+
+Escolhido: "Revisão ›" no fim das abas e o resumo dos objetivos em trajetórias. As outras versões saíram.
+
+- **Hábitos**: só o que foi feito ("9 dias"); a meta aparece ao apontar o sinal e ao abrir. Andamento à esquerda do número:
+  **anelzinho** (recomendado), pizza, tracinhos ou só ao abrir. Volta ao mês atual: **o dia de hoje num quadradinho**
+  (recomendado), uma seta, ou o próprio nome do mês.
+- **Ano** (aba do Mês): fala de um ano só. Tem Objetivos, Linha do tempo (meses × áreas; o que continua em meses seguidos é uma
+  faixa) e Estatísticas. A seta ao lado do título vai ao ano seguinte: levar o que ficou aberto e criar o mensal de janeiro.
+- **Objetivo do ano**, três formas: um número (400 km), passos, ou só a direção, sem porcentagem. Ex.: 311 km até novembro e 32
+  em dezembro → 343 de 400 → 86%; no dia 350 de 365, o passo leva a 357.
+- **A confirmar (DOMAIN §5.5)**: o protótipo não soma os objetivos mensais na porcentagem do anual, só mostra quantos foram
+  cumpridos. O número do ano vem dos mesmos registros do mês, então nada conta duas vezes.
+- **Anual, na Revisão**: compara os anos entre si, com um ponto por ano e os anos sobrepostos mês a mês. Duas versões: **Mensal ou
+  Anual no topo**, valendo para todas as abas (recomendado), ou "Anos" junto de Meses e Semanas. 2023 a 2025 são de exemplo.
+- **Insights**: linguagem de conversa, e cada um diz o que dá para fazer. Ex.: Treinos com 4 de 12 no dia 16 → faltam 8 em 16 dias →
+  "um dia sim, outro não". Quatro à vista, o resto em "Mais 6".
+
 ## Fila (2026-12-24)
 
-1. Escolher as versões acima e as métricas.
+1. Escolher as versões acima e as métricas; confirmar a conta do objetivo do ano.
 2. Versões novas da bolinha de andamento.
 3. Ajustes e detalhes finais, com o usuário.
 4. Uma passada só para o celular, tela por tela (ex.: em Hábitos, o nome do objetivo cortado na linha estreita).

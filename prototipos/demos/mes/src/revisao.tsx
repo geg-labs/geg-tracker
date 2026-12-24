@@ -1,5 +1,5 @@
 /* Revisão, rodada 3: compara meses, áreas e hábitos entre si. O que é de um hábito ou de um dia só fica na página dele. */
-import { useMemo, useContext, type ReactNode } from 'react';
+import { useContext, useMemo, useState, type ReactNode } from 'react';
 import { Abas, Icone } from '@geg-labs/react';
 import { IcArea } from '../../src/tela/controles';
 import { AREAS } from '../../src/tela/dados';
@@ -12,17 +12,20 @@ import { habitosDe, type Dados, type Hab } from './habitos';
 import { diasDoMes, MESES, noMes, nomeMes } from './historico';
 import { insights, type AbaRevisao, type Dica } from './insights';
 import { Fio, Linhas } from './linhas';
-import { Anel, objetivosDe, Placar, Trajetorias } from './objetivos-resumo';
-import { NavMes, Trilho, useTom } from './pecas';
-import { feitas } from './revisao-dados';
+import { objetivosDe, Trajetorias } from './objetivos-resumo';
+import type { Destino } from '../../src/tela/app-shell';
+import { ANTES, anual, janelasDeAno } from './anos';
+import { ANO_ATUAL } from './anual';
 import { Versao } from './versoes';
+import { NavMes, Seta, Trilho, useTom } from './pecas';
+import { feitas } from './revisao-dados';
 import './revisao.css';
 
 export type { AbaRevisao };
-export interface Rev { aba: AbaRevisao; mes: number; per: Per; /** Medida e filtro de cada aba. */ ver: Partial<Record<AbaRevisao, Ver>> }
-export const REV: Rev = { aba: 'geral', mes: 0, per: 'mes', ver: {} };
+export interface Rev { aba: AbaRevisao; mes: number; per: Per; /** A tela toda por ano, e o ano visto: 0 é o atual. */ anual: boolean; ano: number; /** Medida e filtro de cada aba. */ ver: Partial<Record<AbaRevisao, Ver>> }
+export const REV: Rev = { aba: 'geral', mes: 0, per: 'mes', anual: false, ano: 0, ver: {} };
 const ABAS: [AbaRevisao, string][] = [['geral', 'Geral'], ['objetivos', 'Objetivos'], ['tarefas', 'Tarefas'], ['habitos', 'Hábitos'], ['areas', 'Áreas']];
-export interface Ligar { dados: Dados; rev: Rev; mudar: (r: Partial<Rev>) => void; /** Abre uma parte, já com a medida e o filtro. */ abrir: (aba: AbaRevisao, ver?: Ver) => void }
+export interface Ligar { dados: Dados; rev: Rev; mudar: (r: Partial<Rev>) => void; /** Abre uma parte, já com a medida e o filtro. */ abrir: (aba: AbaRevisao, ver?: Ver) => void; /** Vai a outra tela. */ ir: (d: Destino) => void }
 
 /** Sete colunas, uma por dia da semana; a mais alta tem cor. */
 function Semana({ vs, texto, rotulo }: { vs: number[]; texto: (n: number) => string; rotulo: string }) {
@@ -46,23 +49,25 @@ function porDiaDaSemana(habs: Hab[], mes: number) {
   return feito.map((f, w) => (total[w] ? f / total[w]! : 0));
 }
 
-function Insights({ ds, abrir, aqui }: { ds: Dica[]; abrir: Ligar['abrir']; /** Aba onde a lista está. */ aqui: AbaRevisao }) {
-  const tom = useTom();
+const PRIMEIROS = 4;
+function Insights({ ds: todos, abrir, ir, aqui }: { ds: Dica[]; abrir: Ligar['abrir']; ir: Ligar['ir']; /** Aba onde a lista está. */ aqui: AbaRevisao }) {
+  const tom = useTom(), [tudo, setTudo] = useState(false), ds = tudo ? todos : todos.slice(0, PRIMEIROS);
   if (!ds.length) return null;
   return (
     <section className="is" aria-label="Insights">
       <h3>Insights</h3>
       <ul>{ds.map((d) => {
         const a = d.area && AREAS.find((x) => x.id === d.area), dentro = <><span className="is-ic">{d.icone ? <IconeDeArea nome={d.icone as NomeIconeArea} tamanho={17} estilo="contorno" /> : a ? <IcArea a={a} tam={17} /> : null}</span><span><b>{d.titulo}</b><small>{d.detalhe}</small></span></>;
-        return <li key={d.id} style={d.area ? tom({ area: d.area }) : undefined}>{d.met || d.de !== aqui ? <button type="button" onClick={() => abrir(d.de, d.met ? { met: d.met, sel: d.sel } : undefined)}>{dentro}<Icone nome="chev" tamanho={14} /></button> : <p>{dentro}</p>}</li>;
+        return <li key={d.id} style={d.area ? tom({ area: d.area }) : undefined}>{d.tela || d.met || d.de !== aqui ? <button type="button" onClick={() => d.tela ? ir(d.tela) : abrir(d.de, d.met ? { met: d.met, sel: d.sel } : undefined)}>{dentro}<Icone nome="chev" tamanho={14} /></button> : <p>{dentro}</p>}</li>;
       })}</ul>
+      {todos.length > PRIMEIROS && <button type="button" className="is-mais" onClick={() => setTudo(!tudo)}>{tudo ? 'Mostrar menos' : `Mais ${todos.length - PRIMEIROS}`}</button>}
     </section>
   );
 }
 
-/** O conteúdo de uma parte: vale na Revisão e, numa das versões, dentro da própria página. */
-export function Parte({ aba, larg, dados, rev, mudar, abrir }: Ligar & { aba: AbaRevisao; larg: 'celular' | 'desktop' }) {
-  const tom = useTom(), { objetivos: forma } = useContext(Versao), { mes, per } = rev, { objs, soltos } = dados;
+/** O conteúdo de uma aba. */
+function Parte({ aba, larg, dados, rev, mudar, abrir, ir }: Ligar & { aba: AbaRevisao; larg: 'celular' | 'desktop' }) {
+  const tom = useTom(), { anos: versao } = useContext(Versao), { mes, per } = rev, { objs, soltos } = dados;
   const setMes = (m: number) => mudar({ mes: m });
   const habs = useMemo(() => habitosDe({ objs, soltos }), [objs, soltos]), ds = useMemo(() => insights(habs, objs, mes), [habs, objs, mes]);
   const mHab = useMemo(() => medidoresHab(habs), [habs]), mArea = useMemo(() => medidoresArea(habs, objs), [habs, objs]), lHab = useMemo(() => linhasHab(habs), [habs]), lArea = useMemo(L_AREAS, []);
@@ -72,29 +77,42 @@ export function Parte({ aba, larg, dados, rev, mudar, abrir }: Ligar & { aba: Ab
   const titulo = (nome: string, para: AbaRevisao, v?: Ver) => <h3><button type="button" className="rv-ir" onClick={() => abrir(para, v)}>{nome}<Icone nome="chev" tamanho={14} /></button></h3>;
   const numero = (m: Medidor, nota = m.nota) => { const v = m.valor([], js[foco]!), a = mes > -MESES && mes ? m.valor([], js[foco - 1]!) : null, d = v == null || a == null ? null : m.max ? Math.round(v * 100) - Math.round(a * 100) : Math.round(v) - Math.round(a); return <p className="rv-num"><b>{v == null ? '–' : m.texto(v)}</b><span>{nota}{!mes ? ' · até hoje' : d == null ? '' : ` · ${d === 0 ? 'igual a' : `${d > 0 ? '+' : '−'}${Math.abs(d)} contra`} ${nomeMes(mes - 1).toLowerCase()}`}</span></p>; };
   const linha = (m: Medidor, nome: string) => <Linhas series={[serieDe(m, js, [], nome, PRINCIPAL)]} xs={xs} foco={foco} texto={m.texto} max={m.max} rotulo={`${nome} por mês`} />;
-  const resumo = (r: boolean) => (forma === 'placar' ? <Placar objs={objs} mes={mes} ir={setMes} resumo={r} /> : forma === 'anel' ? <Anel os={os} /> : <Trajetorias os={os} mes={mes} resumo={r} />);
+  const resumo = (r: boolean) => <Trajetorias os={os} mes={mes} resumo={r} />;
   const cumpridos = <p className="rv-num"><b>{os.filter((o) => o.v >= 1).length} de {os.length}</b><span>cumpridos · {pct(media(os.map((o) => o.v)))} de progresso médio</span></p>;
+  const mCumpridos: Medidor = { ...mArea.find((m) => m.id === 'objetivos')!, id: 'cumpridos', nome: 'Cumpridos', nota: 'dos objetivos cumpridos', soma: false, valor: (ids, j) => { const xs = [...new Set(j.dias.map(([m]) => m))].flatMap((m) => objetivosDe(objs, m)).filter((o) => !ids.length || ids.includes(o.area)); return xs.length ? xs.filter((o) => o.v >= 1).length / xs.length : null; } };
   const mObj = mArea.find((m) => m.id === 'objetivos')!, horas = mArea[0]!;
   const so = ds.filter((d) => d.de === aba), filtro = ver.sel ?? [];
-  const explorar = (medidores: Medidor[], linhas: typeof lHab, todos: string) => <Explorar medidores={medidores} linhas={linhas} todos={todos} mes={mes} per={per} ver={ver} mudar={mudarVer} ir={setMes} />;
+  const explorar = (medidores: Medidor[], linhas: typeof lHab, todos: string) => <Explorar medidores={medidores} linhas={linhas} todos={todos} comAnos={comAnos} mes={mes} per={per} ver={ver} mudar={mudarVer} ir={setMes} />;
+  const comAnos = versao === 'grafico', emAnos = !comAnos && rev.anual;
+  const explorarAnos = (medidores: Medidor[], linhas: typeof lHab, todos: string) => <Explorar anual anoVisto={rev.ano} medidores={medidores} linhas={linhas} todos={todos} mes={0} per={per} ver={ver} mudar={mudarVer} ir={() => {}} />;
+  const porAno = (nome: string, para: AbaRevisao, m: Medidor, ids: string[], v?: Ver) => {
+    const am = anual(m, ids), as = janelasDeAno(), k = as.length - 1 + rev.ano, x = am.valor([], as[k]!), y = k ? am.valor([], as[k - 1]!) : null, d = x == null || y == null || !y ? null : m.max ? Math.round((x - y) * 100) : Math.round((x / y - 1) * 100);
+    return <section aria-label={nome}>{titulo(nome, para, v)}<p className="rv-num"><b>{x == null ? '–' : m.texto(x)}</b><span>{m.nota}{d == null ? '' : ` · ${d === 0 ? 'igual a' : `${d > 0 ? '+' : '−'}${Math.abs(d)}${m.max ? ' pontos' : '%'} contra`} ${as[k - 1]!.rot}`}{!rev.ano && ' · até hoje'}</span></p><Linhas series={[serieDe(am, as, [], nome, PRINCIPAL)]} xs={as.map((j) => ({ rot: j.rot, nome: j.nome, ir: () => mudar({ ano: j.ano! }) }))} foco={k} texto={m.texto} max={m.max} rotulo={`${nome} por ano`} /></section>;
+  };
+  const corpoAnos = (): ReactNode => {
+    const as = lArea.map((l) => l.id), hs = lHab.map((l) => l.id);
+    if (aba === 'geral') return <>{porAno('Objetivos', 'objetivos', mCumpridos, as)}{porAno('Tarefas concluídas', 'tarefas', M_TAREFAS[0]!, as)}{porAno('Hábitos', 'habitos', mHab[0]!, hs)}{porAno('Horas em tarefas', 'areas', horas, as, { met: 'horas' })}</>;
+    return aba === 'tarefas' ? explorarAnos(M_TAREFAS, lArea, 'Todas as áreas') : aba === 'habitos' ? explorarAnos(mHab, lHab, 'Todos os hábitos') : aba === 'areas' ? explorarAnos(mArea, lArea, 'Todas as áreas') : explorarAnos([mCumpridos, mObj], lArea, 'Todas as áreas');
+  };
   const corpo = (): ReactNode => {
+    if (emAnos) return corpoAnos();
     if (aba === 'geral') return (
       <>
-        <Insights ds={['longe', 'lenta', 'sobe', 'prazo', 'juntos', 'ganhou'].flatMap((id) => ds.find((d) => d.id === id) ?? [])} abrir={abrir} aqui={aba} />
-        <section aria-label="Objetivos">{titulo('Objetivos', 'objetivos')}{forma !== 'anel' && cumpridos}{resumo(true)}</section>
+        <Insights ds={['alcanca', 'perto', 'prazo', 'sobe', 'longe', 'lenta', 'dia', 'juntos', 'metade', 'ganhou'].flatMap((id) => ds.find((d) => d.id === id) ?? [])} abrir={abrir} ir={ir} aqui={aba} />
+        <section aria-label="Objetivos">{titulo('Objetivos', 'objetivos')}{cumpridos}{resumo(true)}</section>
         <section aria-label="Tarefas">{titulo('Tarefas concluídas', 'tarefas')}{numero(M_TAREFAS[0]!)}{linha(M_TAREFAS[0]!, 'Tarefas concluídas')}</section>
         <section aria-label="Hábitos">{titulo('Hábitos', 'habitos')}{numero(mHab[0]!)}{linha(mHab[0]!, 'Hábitos')}</section>
         <section aria-label="Tempo por área">{titulo('Tempo por área', 'areas', { met: 'horas' })}{numero(horas)}<ul className="ex-lin rv-areas">{AREAS.map((a) => ({ a, vs: js.map((j) => horas.valor([a.id], j)) })).sort((p, q) => (q.vs[foco] ?? 0) - (p.vs[foco] ?? 0)).map(({ a, vs }) => <li key={a.id} style={tom({ area: a.id })}><button type="button" onClick={() => abrir('areas', { met: 'horas', sel: [a.id] })}><IcArea a={a} tam={16} /><span className="nome">{a.nome}</span><Fio vs={vs} /><b>{horas.texto(vs[foco] ?? 0)}</b></button></li>)}</ul></section>
       </>
     );
-    if (aba === 'tarefas') { const fs = feitas().filter((f) => f.mes === mes && (!filtro.length || filtro.includes(f.area))); return <>{explorar(M_TAREFAS, lArea, 'Todas as áreas')}<Insights ds={so} abrir={abrir} aqui={aba} /><section aria-label="Tarefas por dia da semana"><h3>Por dia da semana<small>tarefas concluídas</small></h3><Semana vs={DIAS.map((_, w) => fs.filter((f) => f.dow === w).length)} texto={String} rotulo="Tarefas concluídas em cada dia da semana" /></section></>; }
-    if (aba === 'habitos') return <>{explorar(mHab, lHab, 'Todos os hábitos')}<Insights ds={so} abrir={abrir} aqui={aba} /><section aria-label="Hábitos por dia da semana"><h3>Por dia da semana<small>parte dos hábitos feita</small></h3><Semana vs={porDiaDaSemana(filtro.length ? habs.filter((h) => filtro.includes(h.i.id)) : habs, mes)} texto={pct} rotulo="Parte dos hábitos cumprida em cada dia da semana" /></section></>;
-    if (aba === 'areas') return <>{explorar(mArea, lArea, 'Todas as áreas')}<Insights ds={ds.filter((d) => d.area && d.de !== 'habitos' && d.id !== 'longe')} abrir={abrir} aqui={aba} /></>;
+    if (aba === 'tarefas') { const fs = feitas().filter((f) => f.mes === mes && (!filtro.length || filtro.includes(f.area))); return <>{explorar(M_TAREFAS, lArea, 'Todas as áreas')}<Insights ds={so} abrir={abrir} ir={ir} aqui={aba} /><section aria-label="Tarefas por dia da semana"><h3>Por dia da semana<small>tarefas concluídas</small></h3><Semana vs={DIAS.map((_, w) => fs.filter((f) => f.dow === w).length)} texto={String} rotulo="Tarefas concluídas em cada dia da semana" /></section></>; }
+    if (aba === 'habitos') return <>{explorar(mHab, lHab, 'Todos os hábitos')}<Insights ds={so} abrir={abrir} ir={ir} aqui={aba} /><section aria-label="Hábitos por dia da semana"><h3>Por dia da semana<small>parte dos hábitos feita</small></h3><Semana vs={porDiaDaSemana(filtro.length ? habs.filter((h) => filtro.includes(h.i.id)) : habs, mes)} texto={pct} rotulo="Parte dos hábitos cumprida em cada dia da semana" /></section></>;
+    if (aba === 'areas') return <>{explorar(mArea, lArea, 'Todas as áreas')}<Insights ds={ds.filter((d) => d.area && d.de !== 'habitos' && d.id !== 'longe')} abrir={abrir} ir={ir} aqui={aba} /></>;
     const porArea = AREAS.flatMap((a) => { const ys = js.slice(0, foco + 1).flatMap((j) => objetivosDe(objs, j.mes).filter((o) => o.area === a.id)); return ys.length ? [{ a, n: ys.filter((o) => o.v >= 1).length, de: ys.length }] : []; }).sort((x, y) => y.n / y.de - x.n / x.de);
     return (
       <>
-        <section className="ex" aria-label="Objetivos do mês"><h3>{nomeMes(mes)}</h3>{forma !== 'anel' && cumpridos}{resumo(false)}</section>
-        <Insights ds={so} abrir={abrir} aqui={aba} />
+        <section className="ex" aria-label="Objetivos do mês"><h3>{nomeMes(mes)}</h3>{cumpridos}{resumo(false)}</section>
+        <Insights ds={so} abrir={abrir} ir={ir} aqui={aba} />
         <section aria-label="Progresso médio"><h3>Progresso médio</h3>{linha(mObj, 'Progresso médio')}</section>
         <section aria-label="Cumpridos por área"><h3>Cumpridos por área{mes > -MESES && <small>desde julho</small>}</h3><ul className="rv-lin rv-tempo">{porArea.map(({ a, n, de }) => <li key={a.id} style={tom({ area: a.id })}><span><IcArea a={a} tam={15} />{a.nome}</span><Trilho v={n / de} rotulo={`${n} de ${de}`} /><span className="rv-v"><b>{n} de {de}</b></span></li>)}</ul></section>
       </>
@@ -104,15 +122,14 @@ export function Parte({ aba, larg, dados, rev, mudar, abrir }: Ligar & { aba: Ab
 }
 
 export function Revisao({ larg, ...l }: Ligar & { larg: 'celular' | 'desktop' }) {
-  const { caminho } = useContext(Versao), { rev, mudar } = l;
-  // Com o relatório dentro de cada página, aqui fica só o que cruza tudo.
-  const abas = ABAS.filter(([a]) => caminho !== 'aba' || a === 'geral' || a === 'areas'), aba = abas.some(([a]) => a === rev.aba) ? rev.aba : 'geral';
+  const { rev, mudar } = l, { aba } = rev, topo = useContext(Versao).anos === 'tela', anual = topo && rev.anual;
   return (
     <div className="tela in mn hb" data-larg={larg}>
       <div className="tela-princ">
         <header className="in-topo">
-          <div className="mn-titulo"><h2>Revisão</h2><NavMes mes={rev.mes} celular={larg === 'celular'} mudar={(mes) => mudar({ mes })} /></div>
-          <Abas rotulo="Partes da revisão" valor={aba} aoMudar={(v) => mudar({ aba: v as AbaRevisao })} abas={abas.map(([valor, rotulo]) => ({ valor, rotulo }))} />
+          <div className="mn-titulo"><h2>Revisão</h2><span className="mn-acoes rv-topo">{topo && <span className="ex-per" role="group" aria-label="Comparar">{[false, true].map((x) => <button key={String(x)} type="button" aria-pressed={rev.anual === x} onClick={() => mudar({ anual: x })}>{x ? 'Anual' : 'Mensal'}</button>)}</span>}
+            {anual ? <span className="nm"><Seta d={-1} rotulo="Ano anterior" para={rev.ano <= -ANTES} aoPressionar={() => mudar({ ano: rev.ano - 1 })} /><b aria-live="polite">{ANO_ATUAL + rev.ano}</b><Seta d={1} rotulo="Próximo ano" para={!rev.ano} aoPressionar={() => mudar({ ano: rev.ano + 1 })} /></span> : <NavMes mes={rev.mes} mudar={(mes) => mudar({ mes })} />}</span></div>
+          <Abas rotulo="Partes da revisão" valor={aba} aoMudar={(v) => mudar({ aba: v as AbaRevisao })} abas={ABAS.map(([valor, rotulo]) => ({ valor, rotulo }))} />
         </header>
         <div className="tela-lista in-corpo" key={aba}><Parte {...l} aba={aba} larg={larg} /></div>
       </div>

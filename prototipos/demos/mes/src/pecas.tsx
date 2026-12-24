@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { Botao, BotaoIcone, Icone, Menu, useGeg } from '@geg-labs/react';
 import { tonsDaArea } from '../../src/tela/areas';
 import { IcArea, Op, Painel } from '../../src/tela/controles';
@@ -145,37 +145,34 @@ export const NOME: Record<Situacao, string> = { abaixo: 'Abaixo do ideal', 'no-r
 /** O "…" de Áreas e de Tarefas, no fim da linha. */
 export const MaisAcoes = ({ nome, acoes }: { nome: string; acoes: ComponentProps<typeof Menu>['itens'] }) => <Menu gatilho={<BotaoIcone className="mn-mais" icone="more" rotulo={`Mais ações de ${nome}`} tamanhoIcone={17} />} itens={acoes} />;
 
-/** Atalho para a parte da Revisão que fala desta tela: texto no fim das abas, ou ícone ao lado do título. */
-export const IrRevisao = ({ de, ir, so }: { de: string; ir: () => void; /** Só o ícone. */ so?: boolean }) => <button type="button" className="ir-rev" data-so={so ? '' : undefined} aria-label={`Revisão ${de}`} title={so ? `Revisão ${de}` : undefined} onClick={ir}>{so ? <Icone nome="chart" tamanho={18} /> : <>Revisão<Icone nome="chev" tamanho={14} /></>}</button>;
-/** Título com o atalho em ícone, quando for essa a versão. */
-export function Titulo({ children, de, ir }: { children: ReactNode; de: string; ir?: () => void }) {
-  return <span className="tt"><h2>{children}</h2>{useContext(Versao).caminho === 'icone' && ir && <IrRevisao de={de} ir={ir} so />}</span>;
-}
+/** Atalho para a parte da Revisão que fala desta tela, no fim das abas. */
+export const IrRevisao = ({ de, ir }: { de: string; ir: () => void }) => <button type="button" className="ir-rev" aria-label={`Revisão ${de}`} onClick={ir}>Revisão<Icone nome="chev" tamanho={14} /></button>;
 /** As abas da página, com o atalho no fim da linha. */
-export function LinhaAbas({ children, de, ir }: { children: ReactNode; de: string; ir: () => void }) {
-  return <div className="ab-lin">{children}{useContext(Versao).caminho === 'fim' && <IrRevisao de={de} ir={ir} />}</div>;
-}
+export const LinhaAbas = ({ children, de, ir }: { children: ReactNode; de: string; ir: () => void }) => <div className="ab-lin">{children}<IrRevisao de={de} ir={ir} /></div>;
 
-function Faixa({ mes, min, mudar }: { mes: number; min: number; mudar: (m: number) => void }) {
-  const eu = useRef<HTMLSpanElement>(null);
-  useEffect(() => { const c = eu.current!, b = c.querySelector<HTMLElement>('[aria-current]'); if (b) c.scrollLeft = b.offsetLeft - c.clientWidth / 2 + b.offsetWidth / 2; }, [mes]);
-  return <span className="nm-faixa" role="group" aria-label="Mês" ref={eu}>{Array.from({ length: 1 - min }, (_, k) => k + min).map((m) => <button key={m} type="button" aria-label={nomeMes(m)} aria-current={m === mes ? 'true' : undefined} data-hoje={m ? undefined : ''} onClick={() => mudar(m)}>{nomeMes(m, true)}</button>)}</span>;
-}
-/** Trocar de mês, em três versões: o nome abre os meses, uma faixa com todos, ou setas e o botão de hoje. */
-export function NavMes({ mes, min = -MESES, mudar, celular }: { mes: number; min?: number; mudar: (m: number) => void; celular: boolean }) {
-  const { meses } = useContext(Versao);
-  if (meses === 'faixa') return <Faixa mes={mes} min={min} mudar={mudar} />;
-  const seta = (d: -1 | 1) => <button type="button" className="nm-seta" data-d={d} aria-label={d < 0 ? 'Mês anterior' : 'Próximo mês'} disabled={d < 0 ? mes <= min : !mes} onClick={() => mudar(mes + d)}><Icone nome="chev" tamanho={16} /></button>;
+/** Uma seta de cada lado do nome; vale para mês e ano. */
+export const Seta = ({ d, rotulo, para, aoPressionar }: { d: -1 | 1; rotulo: string; para: boolean; aoPressionar: () => void }) => <button type="button" className="nm-seta" data-d={d} aria-label={rotulo} disabled={para} onClick={aoPressionar}><Icone nome="chev" tamanho={16} /></button>;
+/** Trocar de mês. Fora do atual aparece a volta, num lugar já reservado: nada se mexe. */
+export function NavMes({ mes, min = -MESES, mudar }: { mes: number; min?: number; mudar: (m: number) => void }) {
+  const { volta } = useContext(Versao), nome = nomeMes(mes), volte = { 'aria-label': 'Voltar para o mês atual', title: 'Voltar para o mês atual', onClick: () => mudar(0) };
   return (
     <span className="nm">
-      {meses === 'hoje' && <button type="button" className="nm-hoje" data-some={mes ? undefined : ''} tabIndex={mes ? undefined : -1} aria-label="Voltar para o mês atual" title="Mês atual" onClick={() => mudar(0)}><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M4 6h16v14H4zM8 3v4M16 3v4" /><text x="12" y="17">{HOJE.getDate()}</text></svg></button>}
-      {seta(-1)}
-      {meses === 'hoje' ? <b aria-live="polite">{nomeMes(mes)}</b> : (
-        <Painel rotulo="Escolher o mês" titulo="Mês" largura={210} folha={celular} gatilho={<Gat className="nm-nome" data-longe={mes ? '' : undefined} aria-label={`Mês: ${nomeMes(mes)}`}>{nomeMes(mes)}<Icone nome="chevd" tamanho={13} /></Gat>}>
-          {(fechar) => Array.from({ length: 1 - min }, (_, k) => -k).map((m) => <Op key={m} rotulo={nomeMes(m)} extra={m ? undefined : <small className="nm-atual">atual</small>} radio marcado={m === mes} aoPressionar={() => { mudar(m); fechar(); }} />)}
-        </Painel>
-      )}
-      {seta(1)}
+      {volta !== 'nome' && <button type="button" className="nm-volta" data-some={mes ? undefined : ''} tabIndex={mes ? undefined : -1} {...volte}>{volta === 'dia' ? <span>{HOJE.getDate()}</span> : <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.500 3 6.500l3 3M3.200 6.500H9.500a3.250 3.250 0 0 1 0 6.500H6.500" /></svg>}</button>}
+      <Seta d={-1} rotulo="Mês anterior" para={mes <= min} aoPressionar={() => mudar(mes - 1)} />
+      {volta === 'nome' && mes ? <button type="button" className="nm-nome" {...volte}><span aria-live="polite">{nome}</span></button> : <b aria-live="polite">{nome}</b>}
+      <Seta d={1} rotulo="Próximo mês" para={!mes} aoPressionar={() => mudar(mes + 1)} />
+    </span>
+  );
+}
+/** Quanto da meta já foi, num sinal do tamanho de uma letra. Ex.: 9 de 20 → 45%: anel e pizza até 45%, 2 de 5 tracinhos. */
+export function Andamento({ v, dica }: { v: number; dica: string }) {
+  const { andamento: a } = useContext(Versao), c = 2 * Math.PI * 5;
+  if (a === 'nada') return null;
+  return (
+    <span className="hb-and" data-v={a} role="img" aria-label={dica} title={dica}>
+      {a === 'tracos' ? [1, 2, 3, 4, 5].map((n) => <i key={n} data-ok={v * 5 >= n - 1e-9 ? '' : undefined} />)
+        : a === 'pizza' ? <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="7" className="hb-fundo" /><circle cx="7" cy="7" r="3.500" className="hb-fatia" strokeDasharray={`${3.5 * 2 * Math.PI * v} 99`} transform="rotate(-90 7 7)" /></svg>
+          : <svg viewBox="0 0 14 14" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="5" className="hb-aro" />{v > 0 && <circle cx="7" cy="7" r="5" className="hb-arco" strokeDasharray={`${c * v} ${c}`} transform="rotate(-90 7 7)" />}</svg>}
     </span>
   );
 }

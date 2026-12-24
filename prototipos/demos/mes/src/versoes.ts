@@ -2,10 +2,9 @@
 import { createContext } from 'react';
 
 export interface Versoes {
-  /** O andamento da meta em Hábitos: risco sob os dias, barrinha curta ou ponto. */ andamento: 'risco' | 'curta' | 'ponto';
-  /** Trocar de mês: nome que abre os meses, faixa de meses ou botão Hoje. */ meses: 'menu' | 'faixa' | 'hoje';
-  /** Da tela para os números dela: fim das abas, aba própria ou ícone ao lado do título. */ caminho: 'fim' | 'aba' | 'icone';
-  /** Resumo dos objetivos: trajetórias, placar dos meses ou anel. */ objetivos: 'trajetorias' | 'placar' | 'anel';
+  /** O andamento da meta em Hábitos, à esquerda do número: anel, pizza, tracinhos, ou nada (só ao abrir). */ andamento: 'anel' | 'pizza' | 'tracos' | 'nada';
+  /** A volta para o mês atual: o dia de hoje, uma seta, ou o próprio nome do mês. */ volta: 'dia' | 'seta' | 'nome';
+  /** Comparar anos na Revisão: a tela toda vira anual, ou Anos junto de Meses e Semanas. */ anos: 'tela' | 'grafico';
 }
-export const PADRAO: Versoes = { andamento: 'risco', meses: 'menu', caminho: 'fim', objetivos: 'trajetorias' };
+export const PADRAO: Versoes = { andamento: 'anel', volta: 'dia', anos: 'tela' };
 export const Versao = createContext<Versoes>(PADRAO);

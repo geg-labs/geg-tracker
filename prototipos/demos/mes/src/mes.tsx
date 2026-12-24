@@ -1,14 +1,15 @@
 /* Mês, rodada 9: Progresso, Análise e Mês seguinte. */
-import { useContext, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import { Abas, Botao } from '@geg-labs/react';
 import { Ic, type NomeIconeApp } from '../../src/tela/icones';
 import { janelaMes, progressoObjetivo, type Situacao } from '../../src/tela/mes/ritmo';
 import { DEZEMBRO, JANEIRO, porPrio, type Obj } from './dados';
 import { media, pct } from './contas';
-import { LinhaAbas, NavMes, NOME, Par, Titulo, Trilho } from './pecas';
-import { Parte as ParteRevisao, type Ligar } from './revisao';
-import { Versao } from './versoes';
+import { LinhaAbas, NOME, Par, Seta, Trilho } from './pecas';
+import { ANO_ATUAL, type Anos } from './anual';
+import { PaginaAno } from './pagina-ano';
+import type { Ligar } from './revisao';
 import { Restam } from './criador';
 import { Lista, situacao } from './lista';
 import type { FormaMedida } from './medida';
@@ -29,13 +30,12 @@ function Resumo({ objs }: { objs: Obj[] }) {
 /* ------------------------------------------------------------------ a tela */
 /** Agenda de exemplo, feita no dia 10: dois treinos e uma corrida ficaram para trás. */
 const PLANO: Plano = Object.fromEntries(DEZEMBRO.flatMap((o) => o.itens).flatMap((i) => (i.titulo === 'Treinos' ? [[i.id, Object.fromEntries([11, 13, 15, 18, 20, 22, 25, 27, 29].map((d) => [d, 1]))]] : i.titulo === 'Correr 60 km' ? [[i.id, Object.fromEntries([13, 15, 20, 23, 27, 30].map((d) => [d, 7]))]] : [])));
-type Parte = 'progresso' | 'analise' | 'seguinte' | 'rel';
-const RELATORIO: [Parte, string, NomeIconeApp] = ['rel', 'Relatório', 'note'];
-const PARTES: [Parte, string, NomeIconeApp][] = [['progresso', 'Progresso', 'alvo'], ['analise', 'Análise', 'chart'], ['seguinte', 'Mês seguinte', 'seta']];
-export function MesNovo({ larg, medida, objs, setObjs, ligar, rel, relatorio }: { larg: 'celular' | 'desktop'; medida: FormaMedida; objs: Obj[]; setObjs: Dispatch<SetStateAction<Obj[]>>; ligar: Ligar; rel: boolean; relatorio: (sim: boolean) => void }) {
-  const celular = larg === 'celular', comAba = useContext(Versao).caminho === 'aba', revisar = () => { ligar.mudar({ mes: 0 }); ligar.abrir('objetivos'); };
-  const [guardada, guardar] = useState<Parte>('progresso'), parte: Parte = rel && comAba ? 'rel' : guardada;
-  const setParte = (p: Parte) => { relatorio(p === 'rel'); if (p !== 'rel') guardar(p); };
+type Parte = 'progresso' | 'analise' | 'seguinte' | 'ano';
+const PARTES: [Parte, string, NomeIconeApp][] = [['progresso', 'Progresso', 'alvo'], ['analise', 'Análise', 'chart'], ['seguinte', 'Mês seguinte', 'seta'], ['ano', 'Ano', 'cal']];
+export function MesNovo({ larg, medida, objs, setObjs, ligar, anos, setAnos }: { larg: 'celular' | 'desktop'; medida: FormaMedida; objs: Obj[]; setObjs: Dispatch<SetStateAction<Obj[]>>; ligar: Ligar; anos: Anos; setAnos: Dispatch<SetStateAction<Anos>> }) {
+  const celular = larg === 'celular', revisar = () => { ligar.mudar({ mes: 0 }); ligar.abrir('objetivos'); };
+  const [parte, setParte] = useState<Parte>('progresso');
+  const [ano, setAno] = useState(0);
   /** Lugar dos botões da Análise, no cabeçalho. */
   const [barra, setBarra] = useState<HTMLElement | null>(null);
   const [tudo, setTudo] = useState(false);
@@ -76,18 +76,19 @@ export function MesNovo({ larg, medida, objs, setObjs, ligar, rel, relatorio }: 
       <div className="tela-princ">
         <header className="in-topo">
           <div className="mn-titulo">
-            <Titulo de="dos objetivos" ir={editando || decidindo ? undefined : revisar}>{editando ? 'Editar dezembro' : decidindo ? 'Decidir janeiro' : parte === 'seguinte' ? 'Janeiro de 2027' : 'Dezembro de 2026'}</Titulo>
+            <h2>{parte === 'ano' ? `${editando ? 'Editar ' : ''}${ANO_ATUAL + ano}` : editando ? 'Editar dezembro' : decidindo ? 'Decidir janeiro' : parte === 'seguinte' ? 'Janeiro de 2027' : 'Dezembro de 2026'}</h2>
             {editando ? <Botao tamanho="pequeno" aoPressionar={() => { arrumar(); setEditando(false); }}>Pronto</Botao>
-              : parte === 'rel' ? <NavMes mes={ligar.rev.mes} celular={celular} mudar={(mes) => ligar.mudar({ mes })} /> : parte !== 'seguinte' && (
+              : parte !== 'seguinte' && (
                 <span className="mn-acoes">
-                  {parte === 'progresso' ? <button type="button" className="in-txt" onClick={() => { arrumar(); setEditando(true); }}>Editar</button> : <span ref={setBarra} className="mn-barra" />}
+                  {parte === 'ano' && <span className="nm"><Seta d={-1} rotulo="Ano anterior" para={!ano} aoPressionar={() => setAno(0)} /><Seta d={1} rotulo="Próximo ano" para={!!ano} aoPressionar={() => setAno(1)} /></span>}
+                  {parte !== 'analise' ? <button type="button" className="in-txt" onClick={() => { arrumar(); setEditando(true); }}>Editar</button> : <span ref={setBarra} className="mn-barra" />}
                 </span>
               )}
             {parte === 'seguinte' && (decidindo ? <button type="button" className="in-txt" onClick={() => { arrumar(); setDecidindo(false); }}>Voltar ao rascunho</button> : <button type="button" className="mn-decidir" onClick={() => { arrumar(); setDecidindo(true); }}>{decidido ? 'Rever janeiro' : 'Decidir janeiro'}<Ic nome="seta" tamanho={16} /></button>)}
           </div>
           {parte === 'seguinte' && !decidindo && !decidido && <p className="mn-sub">Rascunho</p>}
-          {editando ? <p className="mn-aviso">O mês já começou: se você mudar uma meta, vale a nova, e a antiga fica guardada.</p>
-            : decidindo ? null : <LinhaAbas de="dos objetivos" ir={revisar}><Abas rotulo="Partes do mês" valor={parte} aoMudar={(v) => { arrumar(); setParte(v as Parte); }} abas={[...PARTES, ...(comAba ? [RELATORIO] : [])].map((x) => ({ valor: x[0], rotulo: rotulo(x) }))} /></LinhaAbas>}
+          {editando ? parte !== 'ano' && <p className="mn-aviso">O mês já começou: se você mudar uma meta, vale a nova, e a antiga fica guardada.</p>
+            : decidindo ? null : <LinhaAbas de="dos objetivos" ir={revisar}><Abas rotulo="Partes do mês" valor={parte} aoMudar={(v) => { arrumar(); setParte(v as Parte); }} abas={PARTES.map((x) => ({ valor: x[0], rotulo: rotulo(x) }))} /></LinhaAbas>}
         </header>
         <div className="tela-lista in-corpo" key={editando ? 'ed' : decidindo ? 'dec' : parte}>
           {parte === 'progresso' && (
@@ -105,7 +106,7 @@ export function MesNovo({ larg, medida, objs, setObjs, ligar, rel, relatorio }: 
               {editando && <NovoObjetivo forma={medida} criar={criar(setObjs)} celular={celular} />}
             </>
           )}
-          {parte === 'rel' && <ParteRevisao {...ligar} aba="objetivos" larg={larg} />}
+          {parte === 'ano' && <PaginaAno key={ano} ano={ano} objs={objs} jan={jan} soltos={ligar.dados.soltos} anos={anos} setAnos={setAnos} editando={editando} celular={celular} larg={larg} verMes={() => setParte('progresso')} avisar={(txt, desfazer) => setAviso((a) => ({ txt, desfazer, n: (a?.n ?? 0) + 1 }))} emJaneiro={(o) => { const antes = jan; setJan((x) => [...x, o]); setAviso((a) => ({ txt: `${o.titulo} entrou no rascunho de janeiro`, desfazer: () => setJan(antes), n: (a?.n ?? 0) + 1 })); }} />}
           {parte === 'analise' && <Analise objs={objs} celular={celular} barra={barra} plano={plano} agendar={agendar} />}
           {parte === 'seguinte' && <Seguinte objs={objs} jan={jan} setJan={setJan} medida={medida} decidindo={decidindo} celular={celular} novos={novos} criar={criar(setJan)} plano={planoJan} agendar={setPlanoJan} pronto={() => { setDecidindo(false); setDecidido(true); setAviso((a) => ({ txt: 'Janeiro decidido. Começa no dia 1º', desfazer: () => setDecidido(false), n: (a?.n ?? 0) + 1 })); }} />}
         </div>
