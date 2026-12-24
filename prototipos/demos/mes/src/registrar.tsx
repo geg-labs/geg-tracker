@@ -1,16 +1,16 @@
-/* Registrar um item: o controle à esquerda, os dias ou a barra, e a conta. Serve à aba Registrar e ao objetivo aberto. */
+/* Registrar um item no objetivo aberto: o controle à esquerda, os dias ou a barra, e a conta. */
 import { useContext, useState, type CSSProperties } from 'react';
 import { Icone } from '@geg-labs/react';
-import { IcArea, Painel } from '../../src/tela/controles';
+import { Painel } from '../../src/tela/controles';
 import type { Status } from '../../src/tela/dados';
 import { janelaMes, progressoItem } from '../../src/tela/mes/ritmo';
 import { AtalhosStatus, SeletorStatus, StatusDerivado } from '../../src/tela/status';
-import { Agenda, atraso, Balao, diasDe, nomeDia, textoAtraso } from './agenda';
+import { Agenda, faltas, Balao, diasDe, nomeDia, textoFaltas } from './agenda';
 import { detalhe, esperado, fmt, pct, um, unidade } from './contas';
 import { comLog, girarDia, marcarDia, noDiaD, pularDia, statusDoItem, type Item, type Obj, type Registro } from './dados';
 import { diasDoMes } from './historico';
 import { Num } from './medida';
-import { AnelItem, areaDe, Calendario, Chev, conta, Extras, Gat, Par, Quanto, Regua, Trilho, useTom } from './pecas';
+import { AnelItem, Calendario, Chev, conta, Extras, Gat, Par, Quanto, Regua, Trilho, useTom } from './pecas';
 
 export type MudarItem = (oid: string, iid: string, f: (i: Item) => Item, aviso?: string) => void;
 
@@ -37,24 +37,24 @@ function CalendarioDias({ i, tom, mudar }: { i: Item; tom: CSSProperties; mudar:
   return <div className="mn hb-folha" style={tom}><Calendario i={i} sel={sel} marcar={(d) => (i.porDia ? setSel(sel === d ? null : d) : mudar((x) => girarDia(x, d)))} />{sel != null && <Dia i={i} d={sel} mudar={mudar} fechar={() => setSel(null)} />}</div>;
 }
 
-export function LinhaRegistro({ i, o, celular, item, dentro }: { i: Item; o: Obj; celular: boolean; item: MudarItem; /** Dentro do objetivo aberto: não repete o nome dele. */ dentro?: boolean }) {
-  const tom = useTom()(o), a = areaDe(o);
+export function LinhaRegistro({ i, o, celular, item }: { i: Item; o: Obj; celular: boolean; item: MudarItem }) {
+  const tom = useTom()(o);
   const [aberta, setAberta] = useState(false);
   const { dia } = janelaMes();
   const mudar = (f: (x: Item) => Item, aviso?: string) => item(o.id, i.id, f, aviso);
   const v = progressoItem(i), alvo = i.porDia?.meta ?? 1, hoje = noDiaD(i, dia) >= alvo;
   const somar = (n: number) => mudar((x) => comLog(x, [...x.log, [dia, n]]), i.porDia ? `${i.titulo}: ${fmt(noDiaD(i, dia) + n)} de ${fmt(alvo)} ${i.porDia.un} hoje` : `${i.titulo}: ${fmt(i.feito + n)} de ${fmt(i.compromisso)} ${i.unidade}`);
-  const plano = useContext(Agenda), devendo = atraso(i, plano);
+  const plano = useContext(Agenda), devendo = faltas(i, plano);
   const prox = i.feito < i.compromisso ? diasDe(plano, i.id).find((x) => x > dia) : undefined;
   const st = statusDoItem(i), simples = i.tipo === 'tarefa' && !i.subs;
   const por = (s: Status) => mudar((x) => ({ ...comLog(x, s === 'done' ? [[dia, 1]] : []), status: s }));
-  const agenda = devendo ? <span key="d" className="mn-atras">{textoAtraso(devendo)}</span> : prox ? <span key="p">{nomeDia(prox)}{i.tipo === 'quantidade' ? `: ${fmt(plano[i.id]![prox]!)} ${unidade(plano[i.id]![prox]!, i.unidade)}` : ''}</span> : null;
+  const agenda = devendo.length ? <span key="d" className="mn-atras">{textoFaltas(devendo)}</span> : prox ? <span key="p">{nomeDia(prox)}{i.tipo === 'quantidade' ? `: ${fmt(plano[i.id]![prox]!)} ${unidade(plano[i.id]![prox]!, i.unidade)}` : ''}</span> : null;
   const d = detalhe(i), pede = !simples && !i.subs && v < 1 && v < esperado(i) && <span key="r">{d.cabe ? `pede ${um(d.semana)} por semana` : 'não cabe mais no mês'}</span>;
-  const nome = <><span className="mn-tit">{i.titulo}<Extras i={i} /></span>{dentro ? (pede || agenda) && <small className="rg-partes">{pede}{agenda}</small> : <small><IcArea a={a} tam={12} /><span data-o="">{o.titulo}</span>{agenda && <>· {agenda}</>}</small>}</>;
+  const nome = <><span className="mn-tit">{i.titulo}<Extras i={i} /></span>{(pede || agenda) && <small className="rg-partes">{pede}{agenda}</small>}</>;
   const anel = <AnelItem i={i} acao />;
   return (
     <li style={tom}>
-      <div className="mn-reg" data-tipo={i.tipo} data-dentro={dentro ? '' : undefined} data-ok={v >= 1 ? '' : undefined}>
+      <div className="mn-reg" data-tipo={i.tipo} data-dentro="" data-ok={v >= 1 ? '' : undefined}>
         {i.subs ? <button type="button" className="mn-seta" aria-expanded={aberta} aria-label={`Subtarefas de ${i.titulo}`} onClick={() => setAberta(!aberta)}><Chev /></button> : <span />}
         {i.tipo === 'tarefa' ? (
           <span className="mn-ctl">{i.subs ? <StatusDerivado s={st} titulo={i.titulo} estilo="compacto" /> : <SeletorStatus estilo="compacto" valor={st} titulo={i.titulo} aoMudar={por} />}</span>
@@ -69,7 +69,7 @@ export function LinhaRegistro({ i, o, celular, item, dentro }: { i: Item; o: Obj
         {i.tipo === 'habito' && celular
           ? <Painel rotulo={`Dias de ${i.titulo}`} titulo={i.titulo} folha gatilho={<Gat className="mn-nome mn-abre">{nome}</Gat>}>{() => <CalendarioDias i={i} tom={tom} mudar={mudar} />}</Painel>
           : <span className="mn-nome">{nome}</span>}
-        {i.tipo === 'habito' ? <ReguaDias i={i} mudar={celular ? undefined : mudar} /> : simples ? (dentro ? <span className="mn-sem" /> : <span className="rg-area"><IcArea a={a} tam={15} />{a.nome}</span>) : <Trilho v={v} esp={dentro ? esperado(i) : undefined} rotulo={conta(i)} dica={dentro && <><Par a="Feito" b={conta(i)} tom="feito" /><Par a="Ideal hoje" b={pct(esperado(i))} tom="risco" /></>} />}
+        {i.tipo === 'habito' ? <ReguaDias i={i} mudar={celular ? undefined : mudar} /> : simples ? <span className="mn-sem" /> : <Trilho v={v} esp={esperado(i)} rotulo={conta(i)} dica={<><Par a="Feito" b={conta(i)} tom="feito" /><Par a="Ideal hoje" b={pct(esperado(i))} tom="risco" /></>} />}
         <span className="mn-conta" key={i.feito}>{simples && !celular && <AtalhosStatus s={st} titulo={i.titulo} aoMudar={por} />}{i.porDia ? <><b>{fmt(noDiaD(i, dia))} de {fmt(alvo)} {i.porDia.un}</b><small>{conta(i)}</small></> : conta(i)}</span>
       </div>
       {aberta && (
@@ -81,20 +81,5 @@ export function LinhaRegistro({ i, o, celular, item, dentro }: { i: Item; o: Obj
         </ul>
       )}
     </li>
-  );
-}
-export function Registrar({ objs, celular, item }: { objs: Obj[]; celular: boolean; item: MudarItem }) {
-  // Quem cumpriu desce para o fim só na próxima vez que a aba abrir: marcar não faz a linha pular.
-  const [prontos] = useState(() => new Set(objs.flatMap((o) => o.itens.filter((i) => progressoItem(i) >= 1).map((i) => i.id))));
-  const [ver, setVer] = useState(false);
-  const todos = objs.flatMap((o) => o.itens.map((i) => ({ o, i })));
-  const feitos = todos.filter(({ i }) => prontos.has(i.id));
-  const lista = (xs: typeof todos, rotulo: string) => <ul className="mn-lista" aria-label={rotulo}>{xs.map(({ o, i }) => <LinhaRegistro key={i.id} o={o} i={i} celular={celular} item={item} />)}</ul>;
-  return (
-    <>
-      {lista(todos.filter(({ i }) => !prontos.has(i.id)), 'Itens para registrar')}
-      {feitos.length > 0 && <button type="button" className="mn-cumpridos" aria-expanded={ver} onClick={() => setVer(!ver)}><Chev />Cumpridos <small>{feitos.length}</small></button>}
-      {ver && lista(feitos, 'Itens cumpridos')}
-    </>
   );
 }

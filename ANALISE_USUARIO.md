@@ -719,3 +719,18 @@ só se o período for reaberto). Falta alinhar o DOMAIN §5.8, que hoje espera a
 - **Agendar, versões**: por dias da semana, com ajuste dia a dia ao abrir (recomendado) × grade do mês × calendário com um item
   por vez. Em todas, o menu do item tem todo dia, dia sim dia não, dias úteis, fim de semana e sugerir dias.
 - **Mês seguinte**: o título é "Rascunho de janeiro" até decidir; depois, "Janeiro de 2027".
+
+## Mês, rodada 8 no protótipo (2026-12-24)
+
+- **Decidido por ele**: registrar no Progresso, sem aba própria; agendar em grade "por enquanto"; Revisão em painel.
+- **Linhas quebradas no Progresso**: era uma regra do celular que valia no computador. O passeio agora confere que nome, régua
+  e conta ficam na mesma linha.
+- **Dois cliques no status** concluem a tarefa sem passar pelo menu; numa concluída, reabrem. Vale para o app (`SeletorStatus`).
+- **Atraso**: ele não entendeu "3 dias de atraso". Agora diz o que houve: "faltou dia 11 e 15", só no item. Agendado 11, 13 e 15
+  com registro só no 13 → faltaram 11 e 15; um registro no 14 repõe o mais antigo → falta o 15. "Remarcar" leva as faltas aos
+  dias mais vazios.
+- **Análise numa grade só**: antes a previsão e a agenda eram duas listas dos mesmos objetivos. Agora cada objetivo mostra a
+  previsão e, embaixo, os dias de cada item. As datas ficam presas sob o gráfico, e cada linha diz quanto já tem dia ("600 de
+  1.200 reais"). Saem "Cumprir", "Seguir" e "Parar": item sem dias segue no passo de hoje.
+- **Mês seguinte**: o título volta a ser "Janeiro de 2027", com "rascunho" ao lado.
+- **Abas no celular**: a selecionada mostra o nome junto do ícone.

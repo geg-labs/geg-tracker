@@ -1,4 +1,4 @@
-/* Mês, rodada 7: Progresso, Registrar, Análise e Mês seguinte. */
+/* Mês, rodada 8: Progresso, Análise e Mês seguinte. */
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import { Abas, Botao } from '@geg-labs/react';
@@ -11,8 +11,8 @@ import { Restam } from './criador';
 import { Lista, situacao } from './lista';
 import type { FormaMedida } from './medida';
 import { NovoObjetivo } from './objetivo';
-import { Agenda, type FormaAgenda, type Plano } from './agenda';
-import { Registrar, type MudarItem } from './registrar';
+import { Agenda, type Plano } from './agenda';
+import type { MudarItem } from './registrar';
 import { Analise } from './analise';
 import { Seguinte } from './seguinte';
 import './mes.css';
@@ -27,12 +27,11 @@ function Resumo({ objs }: { objs: Obj[] }) {
 /* ------------------------------------------------------------------ a tela */
 /** Agenda de exemplo, feita no dia 10: dois treinos e uma corrida ficaram para trás. */
 const PLANO: Plano = Object.fromEntries(DEZEMBRO.flatMap((o) => o.itens).flatMap((i) => (i.titulo === 'Treinos' ? [[i.id, Object.fromEntries([11, 13, 15, 18, 20, 22, 25, 27, 29].map((d) => [d, 1]))]] : i.titulo === 'Correr 60 km' ? [[i.id, Object.fromEntries([13, 15, 20, 23, 27, 30].map((d) => [d, 7]))]] : [])));
-type Parte = 'progresso' | 'registrar' | 'analise' | 'seguinte';
-const PARTES: [Parte, string, NomeIconeApp][] = [['progresso', 'Progresso', 'alvo'], ['registrar', 'Registrar', 'check'], ['analise', 'Análise', 'chart'], ['seguinte', 'Mês seguinte', 'seta']];
-export function MesNovo({ larg, medida, agenda, registro, objs, setObjs }: { larg: 'celular' | 'desktop'; medida: FormaMedida; agenda: FormaAgenda; registro: 'progresso' | 'aba'; objs: Obj[]; setObjs: Dispatch<SetStateAction<Obj[]>> }) {
+type Parte = 'progresso' | 'analise' | 'seguinte';
+const PARTES: [Parte, string, NomeIconeApp][] = [['progresso', 'Progresso', 'alvo'], ['analise', 'Análise', 'chart'], ['seguinte', 'Mês seguinte', 'seta']];
+export function MesNovo({ larg, medida, objs, setObjs }: { larg: 'celular' | 'desktop'; medida: FormaMedida; objs: Obj[]; setObjs: Dispatch<SetStateAction<Obj[]>> }) {
   const celular = larg === 'celular';
-  const [parte0, setParte] = useState<Parte>('progresso');
-  const naAba = registro === 'aba', parte = parte0 === 'registrar' && !naAba ? 'progresso' : parte0;
+  const [parte, setParte] = useState<Parte>('progresso');
   /** Lugar dos botões da Análise, no cabeçalho. */
   const [barra, setBarra] = useState<HTMLElement | null>(null);
   const [tudo, setTudo] = useState(false);
@@ -64,7 +63,7 @@ export function MesNovo({ larg, medida, agenda, registro, objs, setObjs }: { lar
   const rotulo = ([v, nome, ic]: (typeof PARTES)[number]) => {
     const n = v === 'seguinte' && jan.length;
     return (celular
-      ? <span className="in-aba"><Ic nome={ic} tamanho={18} />{n ? <small>{n}</small> : null}<span className="geg-oculto">{nome}</span></span>
+      ? <span className="in-aba"><Ic nome={ic} tamanho={18} />{n ? <small>{n}</small> : null}<span className={v === parte ? 'mn-aba-nome' : 'geg-oculto'}>{nome}</span></span>
       : <span className="in-aba">{nome}{n ? <span className="seletor-n">{n}</span> : null}</span>) as unknown as string;
   };
   const diasNovos = parte === 'seguinte' ? 31 : janelaMes().dias - janelaMes().dia + 1;
@@ -73,34 +72,32 @@ export function MesNovo({ larg, medida, agenda, registro, objs, setObjs }: { lar
       <div className="tela-princ">
         <header className="in-topo">
           <div className="mn-titulo">
-            <h2>{editando ? 'Editar dezembro' : decidindo ? 'Decidir janeiro' : parte === 'seguinte' ? (decidido ? 'Janeiro de 2027' : 'Rascunho de janeiro') : 'Dezembro de 2026'}</h2>
+            <h2>{editando ? 'Editar dezembro' : decidindo ? 'Decidir janeiro' : parte === 'seguinte' ? <>Janeiro de 2027{!decidido && <small>rascunho</small>}</> : 'Dezembro de 2026'}</h2>
             {editando ? <Botao tamanho="pequeno" aoPressionar={() => { arrumar(); setEditando(false); }}>Pronto</Botao>
               : parte === 'progresso' && <button type="button" className="in-txt" onClick={() => { arrumar(); setEditando(true); }}>Editar</button>}
             {parte === 'analise' && <span ref={setBarra} className="mn-barra" />}
-            {parte === 'seguinte' && (decidindo ? <button type="button" className="in-txt" onClick={() => { arrumar(); setDecidindo(false); }}>Voltar ao rascunho</button> : <Botao tamanho="pequeno" variante={decidido ? 'fantasma' : undefined} aoPressionar={() => { arrumar(); setDecidindo(true); }}>{decidido ? 'Rever' : 'Decidir janeiro'}</Botao>)}
+            {parte === 'seguinte' && (decidindo ? <button type="button" className="in-txt" onClick={() => { arrumar(); setDecidindo(false); }}>Voltar ao rascunho</button> : <Botao tamanho="pequeno" variante={decidido ? 'fantasma' : undefined} aoPressionar={() => { arrumar(); setDecidindo(true); }}>{decidido ? 'Rever' : celular ? 'Decidir' : 'Decidir janeiro'}</Botao>)}
           </div>
           {editando ? <p className="mn-aviso">O mês já começou: se você mudar uma meta, vale a nova, e a antiga fica guardada.</p>
-            : decidindo ? null : <Abas rotulo="Partes do mês" valor={parte} aoMudar={(v) => { arrumar(); setParte(v as Parte); }} abas={PARTES.filter((x) => naAba || x[0] !== 'registrar').map((x) => ({ valor: x[0], rotulo: rotulo(x) }))} />}
+            : decidindo ? null : <Abas rotulo="Partes do mês" valor={parte} aoMudar={(v) => { arrumar(); setParte(v as Parte); }} abas={PARTES.map((x) => ({ valor: x[0], rotulo: rotulo(x) }))} />}
         </header>
         <div className="tela-lista in-corpo" key={editando ? 'ed' : decidindo ? 'dec' : parte}>
-          {celular && !editando && (parte === 'registrar' || parte === 'analise') && <h3 className="in-nome">{PARTES.find((x) => x[0] === parte)![1]}</h3>}
           {parte === 'progresso' && (
             <>
               {!editando && (
                 <div className="mn-topo">
                   <Resumo objs={objs} />
                   <div className="mn-filtros" role="group" aria-label="Filtrar por situação">
-                    {!naAba && <button type="button" className="mn-tudo" aria-pressed={tudo} onClick={() => setTudo(!tudo)}>{tudo ? 'Fechar todos' : 'Abrir todos'}</button>}
-                    {sits.map(({ s, n }) => <button key={s} type="button" aria-pressed={filtro === s} onClick={() => setSo(filtro === s ? null : s)}><i className="mn-ponto" data-sit={s} />{NOME[s]} <small>{n}</small></button>)}
+                    <button type="button" className="mn-tudo" aria-pressed={tudo} onClick={() => setTudo(!tudo)}>{tudo ? 'Fechar todos' : 'Abrir todos'}</button>
+                    {sits.map(({ s, n }) => <button key={s} type="button" aria-pressed={filtro === s} onClick={() => setSo(filtro === s ? null : s)}><i className="mn-ponto" data-sit={s} />{celular && s === 'abaixo' ? 'Abaixo' : NOME[s]} <small>{n}</small></button>)}
                   </div>
                 </div>
               )}
-              <Lista key={editando ? 'e' : `v${tudo}`} tudo={tudo && !editando} item={naAba ? undefined : item} rotulo="Objetivos de dezembro" modo={editando ? 'editar' : 'ver'} objs={com.filter((x) => !filtro || x.sit === filtro).map((x) => x.o)} por={setObjs} forma={medida} celular={celular} novos={novos} />
+              <Lista key={editando ? 'e' : `v${tudo}`} tudo={tudo && !editando} item={item} rotulo="Objetivos de dezembro" modo={editando ? 'editar' : 'ver'} objs={com.filter((x) => !filtro || x.sit === filtro).map((x) => x.o)} por={setObjs} forma={medida} celular={celular} novos={novos} />
               {editando && <NovoObjetivo forma={medida} criar={criar(setObjs)} celular={celular} />}
             </>
           )}
-          {parte === 'registrar' && <Registrar objs={objs} celular={celular} item={item} />}
-          {parte === 'analise' && <Analise objs={objs} celular={celular} forma={agenda} barra={barra} plano={plano} agendar={agendar} />}
+          {parte === 'analise' && <Analise objs={objs} celular={celular} barra={barra} plano={plano} agendar={agendar} />}
           {parte === 'seguinte' && <Seguinte objs={objs} jan={jan} setJan={setJan} medida={medida} decidindo={decidindo} celular={celular} novos={novos} criar={criar(setJan)} plano={planoJan} agendar={setPlanoJan} pronto={() => { setDecidindo(false); setDecidido(true); setAviso((a) => ({ txt: 'Janeiro decidido. Começa no dia 1º', desfazer: () => setDecidido(false), n: (a?.n ?? 0) + 1 })); }} />}
         </div>
       </div>

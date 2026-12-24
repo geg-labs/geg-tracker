@@ -1,13 +1,13 @@
 /* Agendar: transforma metas em dias, com a quantidade de cada dia. No app, cada dia vira uma tarefa planejada. */
 import { createContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Botao, Icone } from '@geg-labs/react';
-import { Op, Painel } from '../../src/tela/controles';
+import { IcArea } from '../../src/tela/controles';
 import { DIAS, HOJE, INICIO_SEMANA } from '../../src/tela/visoes';
 import { janelaMes } from '../../src/tela/mes/ritmo';
 import { fmt, unidade } from './contas';
 import type { Item, Obj } from './dados';
 import { Num } from './medida';
-import { Chev, Gat, MaisAcoes, Marca, useTom } from './pecas';
+import { areaDe, MaisAcoes, Marca, useTom } from './pecas';
 
 /** Item → dia → quanto. O dia é do mês (dezembro) ou da semana, 0 = domingo (mês seguinte). Hábito e tarefa valem 1. */
 export type Plano = Record<string, Record<number, number>>;
@@ -16,15 +16,15 @@ export const diasDe = (p: Plano, id: string) => Object.keys(p[id] ?? {}).map(Num
 const semana = (d: number) => new Date(HOJE.getFullYear(), HOJE.getMonth(), d).getDay();
 export const nomeDia = (d: number) => `${DIAS[semana(d)]}, ${d}`;
 
-/** Dias agendados que já passaram e não foram repostos. Registrar em outro dia repõe.
-Ex.: agendado 11, 13 e 15; registros em 13 → atraso de 2. Com mais um registro no dia 14 → atraso de 1. */
-export function atraso(i: Item, plano: Plano): number {
+/** Dias agendados que passaram sem registro. Registrar num dia fora da agenda repõe o mais antigo.
+Ex.: agendado 11, 13 e 15; registro só no 13 → faltaram 11 e 15. Com mais um registro no 14 → falta o 15. */
+export function faltas(i: Item, plano: Plano): number[] {
   const passados = diasDe(plano, i.id).filter((d) => d < janelaMes().dia && !i.pulos?.includes(d));
-  if (!passados.length || i.feito >= i.compromisso) return 0;
-  const feitos = new Set(i.log.map((x) => x[0]).filter((d) => d >= Math.min(...passados))).size;
-  return Math.max(0, passados.length - feitos);
+  if (!passados.length || i.feito >= i.compromisso) return [];
+  const feitos = new Set(i.log.map((x) => x[0]).filter((d) => d >= passados[0]!));
+  return passados.filter((d) => !feitos.has(d)).slice([...feitos].filter((d) => !passados.includes(d)).length);
 }
-export const textoAtraso = (n: number) => `${n} ${n === 1 ? 'dia de atraso' : 'dias de atraso'}`;
+export const textoFaltas = (ds: number[]) => `faltou dia ${ds.length > 1 ? `${ds.slice(0, -1).join(', ')} e ${ds.at(-1)}` : ds[0]}`;
 
 export interface LinhaAgenda { o: Obj; i: Item; /** O que falta. */ total: number }
 interface Coluna { k: number; dow: number; n: string; nome: string; semana?: boolean }
@@ -102,7 +102,6 @@ export function Balao({ em, rotulo, fechar, children }: { /** 0 a 1 na largura. 
   return <span ref={eu} className="ag-balao" role="dialog" aria-label={rotulo} style={{ left: `${em * 100}%`, translate: `${-em * 100}%` }} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') fechar(); if (e.key === 'Escape') { e.stopPropagation(); fechar(); } }}>{children}</span>;
 }
 
-export type FormaAgenda = 'semana' | 'dias' | 'calendario';
 interface Comum { linhas: LinhaAgenda[]; colunas: Coluna[]; plano: Plano; mudar: (p: Plano) => void; porMes: number; celular: boolean }
 function useAcoes({ plano, mudar, porMes, colunas, linhas }: Comum) {
   const por = (l: LinhaAgenda, ds: number[]) => mudar({ ...plano, [l.i.id]: ds.length ? dividir(l.i, l.total / porMes, [...ds].sort((a, b) => a - b)) : {} });
@@ -132,13 +131,11 @@ function useAcoes({ plano, mudar, porMes, colunas, linhas }: Comum) {
 export const SEMANAS = 31 / 7;
 export const naSemana = ({ i, total }: LinhaAgenda) => Math.max(1, Math.min(7, Math.ceil(vezes(i, total, 31) / SEMANAS - 0.15)));
 
-/** Aonde o item chega com o que está agendado. */
-function Chega({ l, plano, porMes }: { l: LinhaAgenda; plano: Plano; porMes: number }) {
-  const n = diasDe(plano, l.i.id).length, chega = Math.min(l.i.compromisso, l.i.compromisso - l.total + soma(plano, l.i.id) * porMes), falta = l.i.compromisso - chega;
-  if (!n) return <span className="ag-qt">fora da agenda</span>;
-  const u = l.i.tipo === 'tarefa' ? (l.i.subs ? 'subtarefas' : '') : (l.i.unidade ?? '');
-  const f = porMes > 1 ? Math.floor(falta + 0.01) : falta;
-  return <span className="ag-qt" data-ok={f <= 0 ? '' : undefined}>{f <= 0 ? <><Icone nome="check" tamanho={13} />{u ? `${fmt(l.i.compromisso)} ${unidade(l.i.compromisso, u)}` : 'cumpre'}</> : `faltam ${fmt(Math.round(f * 10) / 10)} ${unidade(f, u)}`}</span>;
+/** Quanto do que falta já tem dia. */
+function Agendado({ l, plano, porMes }: { l: LinhaAgenda; plano: Plano; porMes: number }) {
+  const q = soma(plano, l.i.id) * porMes, tem = porMes > 1 ? Math.min(l.total, Math.floor(q + 0.01)) : Math.round(q * 10) / 10, ok = tem >= l.total;
+  const u = l.i.tipo === 'tarefa' ? 'subtarefas' : (l.i.unidade ?? '');
+  return <span className="ag-qt" data-ok={ok ? '' : undefined}>{ok && <Icone nome="check" tamanho={13} />}{l.i.tipo === 'tarefa' && !l.i.subs ? (ok ? nomeDia(diasDe(plano, l.i.id)[0]!) : 'sem dia') : `${fmt(tem)} de ${fmt(l.total)} ${unidade(l.total, u)}`}</span>;
 }
 const Quanto = ({ l, d, nome, plano, a }: { l: LinhaAgenda; d: number; nome: string; plano: Plano; a: ReturnType<typeof useAcoes> }) => (
   <><small>{nome}</small><span><Num foco v={plano[l.i.id]?.[d] ?? 0} rotulo={`Quanto em ${nome}`} por={(q) => a.valor(l, d, q)} /> {l.i.unidade}</span><button type="button" className="in-txt" onClick={() => a.tocar(l, d)}>Tirar o dia</button></>
@@ -150,76 +147,53 @@ function Dias({ l, c, a }: { l: LinhaAgenda; c: Comum; a: ReturnType<typeof useA
   const conta = l.i.tipo === 'quantidade', p = c.plano[l.i.id] ?? {}, ns = c.colunas.findIndex((x) => x.k === sel);
   return (
     <span className="ag-dias" role="group" aria-label={`Dias de ${l.i.titulo}`}>
-      {c.colunas.map((x) => { const q = p[x.k]; return <button key={x.k} type="button" data-semana={x.semana ? '' : undefined} aria-pressed={q != null} aria-label={`${l.i.titulo}, ${x.nome}${conta && q ? `: ${fmt(q)} ${l.i.unidade}` : ''}`} title={x.nome} onClick={() => { if (conta && q != null) setSel(sel === x.k ? null : x.k); else { a.tocar(l, x.k); setSel(conta ? x.k : null); } }}><i>{conta && q && !c.celular ? fmt(q) : ''}</i></button>; })}
+      {c.colunas.map((x) => { const q = p[x.k]; return <button key={x.k} type="button" data-semana={x.semana ? '' : undefined} aria-pressed={q != null} aria-label={`${l.i.titulo}, ${x.nome}${conta && q ? `: ${fmt(q)} ${l.i.unidade}` : ''}`} title={q == null ? `Agendar para ${x.nome}` : conta ? `${x.nome}: ${fmt(q)} ${l.i.unidade}` : `Tirar de ${x.nome}`} onClick={() => { if (conta && q != null) setSel(sel === x.k ? null : x.k); else { a.tocar(l, x.k); setSel(conta ? x.k : null); } }}><i>{conta && q && !c.celular ? fmt(q) : ''}</i></button>; })}
       {sel != null && p[sel] != null && ns >= 0 && <Balao em={(ns + 0.5) / c.colunas.length} rotulo={`${l.i.titulo}, ${c.colunas[ns]!.nome}`} fechar={() => setSel(null)}><Quanto l={l} d={sel} nome={c.colunas[ns]!.nome} plano={c.plano} a={a} /></Balao>}
     </span>
   );
 }
-const Cabeca = ({ colunas }: Pick<Comum, 'colunas'>) => <div className="ag-lin ag-cab" aria-hidden="true"><span /><span /><span className="ag-dias">{colunas.map((c) => <span key={c.k} data-semana={c.semana ? '' : undefined}><small>{DIAS[c.dow]!.slice(0, 1)}</small>{c.n}</span>)}</span><span /></div>;
+/** As datas, presas embaixo do gráfico: valem para todas as linhas. */
+export const Cabeca = ({ colunas }: Pick<Comum, 'colunas'>) => <div className="ag-lin ag-cab"><span className="ag-dica">Toque num dia para agendar</span><span className="ag-dias" aria-hidden="true">{colunas.map((c) => <span key={c.k} data-semana={c.semana ? '' : undefined}><small>{DIAS[c.dow]!.slice(0, 1)}</small>{c.n}</span>)}</span><span className="ag-qt">agendado</span></div>;
 
-/** Escolher os dias da semana: um toque em "sex" agenda todas as sextas. Abrir a linha ajusta dia a dia. */
+/** A semana: um toque em "sex" vale para todas as sextas. */
 function PorSemana(c: Comum) {
-  const a = useAcoes(c), tom = useTom(), [aberto, setAberto] = useState<string | null>(null), mensal = c.porMes === 1;
+  const a = useAcoes(c), tom = useTom();
   return (
     <ul className="ag-sem">
       {c.linhas.map((l) => {
-        const p = c.plano[l.i.id] ?? {}, ds = diasDe(c.plano, l.i.id), qs = new Set(Object.values(p)), ab = aberto === l.i.id;
-        // Tarefa que se faz uma vez só: a letra escolhe o próximo dia, e uma troca a outra.
-        const uma = mensal && l.i.tipo === 'tarefa' && l.total === 1;
+        const p = c.plano[l.i.id] ?? {}, ds = diasDe(c.plano, l.i.id), qs = new Set(Object.values(p));
         return (
           <li key={l.i.id} style={tom(l.o)} data-fora={ds.length ? undefined : ''}>
             <div className="ag-ls">
               <Marca i={l.i} />
-              {mensal ? <button type="button" className="mn-tit ag-abre" aria-expanded={ab} aria-label={`Dias de ${l.i.titulo}, um a um`} onClick={() => setAberto(ab ? null : l.i.id)}><span>{l.i.titulo}</span><Chev /></button> : <span className="mn-tit"><span>{l.i.titulo}</span></span>}
-              <span className="ag-letras" role="group" aria-label={`Dias da semana de ${l.i.titulo}`}>{DA_SEMANA.map((w) => { const cs = c.colunas.filter((x) => x.dow === w).map((x) => x.k), tem = cs.filter((k) => p[k] != null).length; return <button key={w} type="button" disabled={!cs.length} aria-pressed={!tem ? false : uma || tem === cs.length ? true : 'mixed'} title={mensal ? `dia ${(tem ? cs.filter((k) => p[k] != null) : uma ? cs.slice(0, 1) : cs).join(', ')}` : undefined} aria-label={`${l.i.titulo}: ${DIAS[w]}`} onClick={() => a.por(l, uma ? (tem ? [] : cs.slice(0, 1)) : tem === cs.length ? ds.filter((d) => !cs.includes(d)) : [...new Set([...ds, ...cs])])}>{DIAS[w]!.slice(0, 1).toUpperCase()}</button>; })}</span>
-              <span className="ag-vez">{l.i.tipo === 'quantidade' && ds.length > 0 && <><Num v={qs.size === 1 ? [...qs][0]! : 0} dica="varia" rotulo={`Quanto por vez em ${l.i.titulo}`} por={(q) => c.mudar({ ...c.plano, [l.i.id]: Object.fromEntries(ds.map((d) => [d, q])) })} /> por vez</>}{l.i.tipo !== 'quantidade' && ds.length > 0 && (mensal && ds.length === 1 ? nomeDia(ds[0]!) : `${ds.length} ${ds.length === 1 ? 'dia' : 'dias'}`)}</span>
-              <Chega l={l} plano={c.plano} porMes={c.porMes} />
+              <span className="mn-tit"><span>{l.i.titulo}</span></span>
+              <span className="ag-letras" role="group" aria-label={`Dias da semana de ${l.i.titulo}`}>{DA_SEMANA.map((w) => <button key={w} type="button" aria-pressed={p[w] != null} aria-label={`${l.i.titulo}: ${DIAS[w]}`} onClick={() => a.por(l, p[w] != null ? ds.filter((d) => d !== w) : [...ds, w])}>{DIAS[w]!.slice(0, 1).toUpperCase()}</button>)}</span>
+              <span className="ag-vez">{l.i.tipo === 'quantidade' && ds.length > 0 && <><Num v={qs.size === 1 ? [...qs][0]! : 0} dica="varia" rotulo={`Quanto por vez em ${l.i.titulo}`} por={(q) => c.mudar({ ...c.plano, [l.i.id]: Object.fromEntries(ds.map((d) => [d, q])) })} /> por vez</>}{l.i.tipo !== 'quantidade' && ds.length > 0 && `${ds.length} por semana`}</span>
+              <Agendado l={l} plano={c.plano} porMes={c.porMes} />
               <MaisAcoes nome={`agendar ${l.i.titulo}`} acoes={a.prontos(l)} />
             </div>
-            {ab && <div className="ag-um"><Cabeca colunas={c.colunas} /><Dias l={l} c={c} a={a} /></div>}
           </li>
         );
       })}
     </ul>
   );
 }
-function PorDias(c: Comum) {
-  const a = useAcoes(c), tom = useTom();
-  const conta = (k: number) => c.linhas.filter((l) => c.plano[l.i.id]?.[k] != null).length, alto = Math.max(1, ...c.colunas.map((x) => conta(x.k)));
+/** O mês em grade: cada objetivo com a previsão dele e, embaixo, os dias de cada item. */
+export function Grade({ objs, foco, focar, previsao, ...x }: Omit<Comum, 'porMes'> & { objs: Obj[]; foco: string | null; focar: (id: string | null) => void; previsao: (o: Obj) => ReactNode }) {
+  const c = { ...x, porMes: 1 }, a = useAcoes(c), tom = useTom();
+  const conta = (k: number) => c.linhas.filter((l) => c.plano[l.i.id]?.[k] != null).length, alto = Math.max(1, ...c.colunas.map((y) => conta(y.k)));
   return (
-    <div className="ag-grade">
-      <Cabeca colunas={c.colunas} />
-      {c.linhas.map((l) => <div key={l.i.id} className="ag-lin" style={tom(l.o)} data-fora={diasDe(c.plano, l.i.id).length ? undefined : ''}><Marca i={l.i} /><span className="mn-tit">{l.i.titulo}</span><Dias l={l} c={c} a={a} /><Chega l={l} plano={c.plano} porMes={1} /><MaisAcoes nome={`agendar ${l.i.titulo}`} acoes={a.prontos(l)} /></div>)}
-      <div className="ag-lin ag-carga"><span /><span>Itens por dia</span><span className="ag-dias">{c.colunas.map((x) => <span key={x.k} data-semana={x.semana ? '' : undefined} style={{ '--h': conta(x.k) / alto } as CSSProperties}>{conta(x.k) || ''}</span>)}</span><span /></div>
+    <div className="ag-grade" role="group" aria-label="Agenda do mês">
+      {objs.map((o) => (
+        <section key={o.id} style={tom(o)} aria-label={o.titulo} data-foco={foco === o.id ? '' : undefined}>
+          <div className="ag-lin ag-obj"><IcArea a={areaDe(o)} tam={17} /><button type="button" className="mn-tit" aria-pressed={foco === o.id} title="Ver só este no gráfico" onClick={() => focar(foco === o.id ? null : o.id)}>{o.titulo}</button>{previsao(o)}</div>
+          {c.linhas.filter((l) => l.o.id === o.id).map((l) => <div key={l.i.id} className="ag-lin"><Marca i={l.i} /><span className="mn-tit">{l.i.titulo}</span><Dias l={l} c={c} a={a} /><Agendado l={l} plano={c.plano} porMes={1} /><MaisAcoes nome={`agendar ${l.i.titulo}`} acoes={a.prontos(l)} /></div>)}
+        </section>
+      ))}
+      <div className="ag-lin ag-carga"><span /><span>Itens por dia</span><span className="ag-dias">{c.colunas.map((y) => <span key={y.k} data-semana={y.semana ? '' : undefined} style={{ '--h': conta(y.k) / alto } as CSSProperties}>{conta(y.k) || ''}</span>)}</span><span /></div>
     </div>
   );
 }
-/** Um calendário só: escolhe o item, toca nos dias. As bolinhas são os outros itens do dia. */
-function NoCalendario(c: Comum) {
-  const a = useAcoes(c), tom = useTom(), [id, setId] = useState(c.linhas[0]!.i.id), [sel, setSel] = useState<number | null>(null);
-  const l = c.linhas.find((x) => x.i.id === id) ?? c.linhas[0]!, p = c.plano[l.i.id] ?? {}, conta = l.i.tipo === 'quantidade';
-  const { dia, dias } = janelaMes(), vazio = (semana(1) - INICIO_SEMANA + 7) % 7;
-  const escolher = (x: string) => { setId(x); setSel(null); };
-  const desde = dia + 1 - ((semana(dia + 1) - INICIO_SEMANA + 7) % 7);
-  return (
-    <div className="ag-cal">
-      {c.celular ? (
-        <div className="ag-esc" style={tom(l.o)}><Painel rotulo="Item para agendar" titulo="Agendar" folha gatilho={<Gat className="ag-item" aria-label={`Agendando ${l.i.titulo}`}><Marca i={l.i} /><span className="mn-tit">{l.i.titulo}</span><Icone nome="chevd" tamanho={13} /></Gat>}>{(f) => c.linhas.map((x) => <Op key={x.i.id} rotulo={x.i.titulo} inicio={<span style={tom(x.o)}><Marca i={x.i} /></span>} radio marcado={x.i.id === l.i.id} aoPressionar={() => { escolher(x.i.id); f(); }} />)}</Painel><Chega l={l} plano={c.plano} porMes={1} /><MaisAcoes nome={`agendar ${l.i.titulo}`} acoes={a.prontos(l)} /></div>
-      ) : (
-        <ul>{c.linhas.map((x) => <li key={x.i.id} style={tom(x.o)} data-fora={diasDe(c.plano, x.i.id).length ? undefined : ''} data-sel={x === l ? '' : undefined}><button type="button" className="ag-item" aria-pressed={x === l} onClick={() => escolher(x.i.id)}><Marca i={x.i} /><span className="mn-tit">{x.i.titulo}</span></button><Chega l={x} plano={c.plano} porMes={1} /><MaisAcoes nome={`agendar ${x.i.titulo}`} acoes={a.prontos(x)} /></li>)}</ul>
-      )}
-      <div className="ag-mes" role="group" aria-label={`Dias de ${l.i.titulo}`} style={tom(l.o)}>
-        {DA_SEMANA.map((w) => <small key={w}>{DIAS[w]!.slice(0, 3)}</small>)}
-        {Array.from({ length: dias + vazio - (desde > 0 ? desde - 1 + vazio : 0) }, (_, k) => (desde > 0 ? desde : 1 - vazio) + k).map((d) => {
-          const q = p[d], outros = c.linhas.filter((x) => x !== l && c.plano[x.i.id]?.[d] != null);
-          if (d < 1) return <span key={d} />;
-          return <div key={d}><button type="button" disabled={d <= dia} aria-pressed={q != null} aria-label={`${l.i.titulo}, ${nomeDia(d)}`} onClick={() => { if (conta && q != null) setSel(sel === d ? null : d); else { a.tocar(l, d); setSel(conta ? d : null); } }}><b>{d}</b>{conta && q != null && <em>{fmt(q)}</em>}<span className="ag-pts">{outros.slice(0, 5).map((x) => <i key={x.i.id} style={tom(x.o)} title={x.i.titulo} />)}</span></button>{sel === d && q != null && <Balao em={((semana(d) - INICIO_SEMANA + 7) % 7) / 6} rotulo={`${l.i.titulo}, ${nomeDia(d)}`} fechar={() => setSel(null)}><Quanto l={l} d={d} nome={nomeDia(d)} plano={c.plano} a={a} /></Balao>}</div>;
-        })}
-      </div>
-    </div>
-  );
-}
-export const AgendaMes = ({ forma, ...c }: Omit<Comum, 'porMes'> & { forma: FormaAgenda }) => { const p = { ...c, porMes: 1 }; return forma === 'semana' ? <PorSemana {...p} /> : forma === 'dias' ? <PorDias {...p} /> : <NoCalendario {...p} />; };
 
 /** A semana que se repete no mês seguinte. */
 export function AgendaSemana({ linhas, inicial, celular, agendar }: { linhas: LinhaAgenda[]; inicial?: Plano; celular: boolean; agendar: (p: Plano) => void }) {

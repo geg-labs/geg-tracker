@@ -85,6 +85,8 @@ export function SeletorMenu<T extends string | number | null>({
   gatilho,
   classe,
   alinhar = 'esquerda',
+  aoDuplo,
+  dicaDuplo,
 }: {
   valor: T;
   opcoes: Opcao<T>[];
@@ -93,7 +95,11 @@ export function SeletorMenu<T extends string | number | null>({
   gatilho: ReactNode;
   classe?: string;
   alinhar?: 'esquerda' | 'direita';
+  /** Dois cliques seguidos: faz o mais comum sem passar pelo menu. */
+  aoDuplo?: () => void;
+  dicaDuplo?: string;
 }) {
+  const ultimo = useRef(0);
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
   const botao = useRef<HTMLButtonElement>(null);
@@ -143,8 +149,18 @@ export function SeletorMenu<T extends string | number | null>({
         aria-expanded={aberto}
         aria-controls={aberto ? id : undefined}
         aria-label={`${rotulo}: ${atual?.rotulo ?? ''}`}
-        title={atual?.rotulo}
-        onClick={() => setAberto((a) => !a)}
+        title={[atual?.rotulo, dicaDuplo].filter(Boolean).join(' · ')}
+        onClick={() => {
+          const agora = Date.now();
+          if (aoDuplo && agora - ultimo.current < 350) {
+            ultimo.current = 0;
+            fechar();
+            aoDuplo();
+            return;
+          }
+          ultimo.current = agora;
+          setAberto((a) => !a);
+        }}
       >
         {gatilho}
       </button>
@@ -222,6 +238,11 @@ export function SeletorStatus({
   vez?: boolean;
 }) {
   const opcoes = vez ? OPCOES_VEZ : OPCOES_STATUS;
+  const feita = valor === 'done';
+  const duplo = {
+    aoDuplo: () => aoMudar(feita ? 'todo' : 'done'),
+    dicaDuplo: feita ? 'dois cliques reabrem' : 'dois cliques concluem',
+  };
   return estilo === 'compacto' ? (
     <SeletorMenu
       valor={valor}
@@ -229,6 +250,7 @@ export function SeletorStatus({
       aoMudar={aoMudar}
       rotulo={`Status de ${titulo}`}
       classe="st-gatilho--c"
+      {...duplo}
       gatilho={<GlifoStatus s={valor} />}
     />
   ) : (
@@ -238,6 +260,7 @@ export function SeletorStatus({
       aoMudar={aoMudar}
       rotulo={`Status de ${titulo}`}
       classe="st-gatilho--pilula"
+      {...duplo}
       alinhar="direita"
       gatilho={<Pilula s={valor} curta={curta} vez={vez} />}
     />

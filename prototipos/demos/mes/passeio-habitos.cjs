@@ -46,8 +46,7 @@ async function passear(b, k) {
   // um dia com quantidade pede o valor
   if (k) { await lin('Beber água').locator('.mn-regua button').nth(9).click(); await f.getByLabel('Quanto no dia 10').waitFor(); await cabe('dia'); await foto('dia'); await p.keyboard.press('Escape'); }
   // o Mês vê a mesma coisa
-  await opcao(/aba própria/);
-  await f.locator('.geg-nav, .geg-lateral').getByRole('button', { name: 'Mês' }).locator('visible=true').click(); await f.getByRole('tab', { name: 'Registrar' }).click(); await f.locator('.mn-reg', { hasText: 'Ler' }).getByText('10 de 20 dias').waitFor();
+  await f.locator('.geg-nav, .geg-lateral').getByRole('button', { name: 'Mês' }).locator('visible=true').click(); await B('Abrir todos').click(); await f.locator('.mn-reg', { hasText: 'Ler' }).getByText('10 de 20 dias').waitFor();
   await f.locator('.geg-nav, .geg-lateral').getByRole('button', { name: 'Hábitos' }).locator('visible=true').click();
   await opcao(/^Escuro/); await B('Abrir Escrever no diário').click(); await foto('esc_aberto');
   if (!k) { await p.addStyleTag({ content: '.moldura--celular{width:320px!important}' }); await p.waitForTimeout(150); await cabe('320 linha'); await foto('w320'); await B('Editar', { exact: true }).click(); await cabe('320 editar'); }

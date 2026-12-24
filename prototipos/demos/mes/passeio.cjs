@@ -1,4 +1,4 @@
-// Passeio pelo Mês (rodada 7), celular e computador em paralelo. Antes: LOCAL=1 ../build.sh mes e um servidor em :4610.
+// Passeio pelo Mês (rodada 8), celular e computador em paralelo. Antes: LOCAL=1 ../build.sh mes e um servidor em :4610.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const out = process.argv[2] || '.';
@@ -24,11 +24,14 @@ async function passear(b, k) {
   await cabe('progresso');
   if (k) await f.locator('.mn-ln .mn-tr').nth(1).hover();
   await foto('progresso');
+  // cada linha do objetivo aberto fica numa altura só: nome, régua ou barra e conta
+  const linhas = await f.locator('.mn-reg').evaluateAll((xs) => xs.map((x) => { const c = x.querySelector('.mn-conta').getBoundingClientRect(), t = x.querySelector('.mn-tit').getBoundingClientRect(), r = x.children[3].getBoundingClientRect(); return { junto: c.top < t.bottom + 12 && c.left > t.left, larga: r.width }; }));
+  assert.ok(linhas.length === 3 && linhas.every((x) => x.junto && x.larga > 150), `${s}: linhas inteiras ${JSON.stringify(linhas)}`);
   // registrar no objetivo aberto: o dia de um hábito e a situação igual à barra
   await B('Abrir todos').click(); const hoje = B('Treinos hoje'); await hoje.click(); await f.getByText('5 de 12 dias').waitFor(); assert.equal(await hoje.getAttribute('title'), 'Desmarcar hoje'); await foto('marcado'); await hoje.click(); await f.getByText('4 de 12 dias').waitFor();
   await foto('abertos'); await B('Fechar todos').click();
   assert.equal(await f.getByText(/[Ss]em ritmo/).count(), 0);
-  await B(/^Abaixo do ideal/).click(); for (const r of await f.locator('.mn-ln [aria-label*="%"]').evaluateAll((xs) => xs.map((x) => x.getAttribute('aria-label')))) assert.match(r, /abaixo do ideal/); await B(/^Abaixo do ideal/).click();
+  await B(/^Abaixo( do ideal)? \d/).click(); for (const r of await f.locator('.mn-ln [aria-label*="%"]').evaluateAll((xs) => xs.map((x) => x.getAttribute('aria-label')))) assert.match(r, /abaixo do ideal/); await B(/^Abaixo( do ideal)? \d/).click();
 
   assert.equal(await f.getByRole('button', { name: /^(Tarefa|Hábito|Novo objetivo)$/ }).count(), 0, 'Progresso é só leitura');
   await B('Editar', { exact: true }).click();
@@ -49,49 +52,42 @@ async function passear(b, k) {
   await B('Criar objetivo').click(); await f.getByLabel('Nome de Aprender a nadar').waitFor(); await f.getByLabel('Nome de Fazer 8 aulas').waitFor(); await foto('editar');
   await B('Pronto').click();
 
-  // registrar, na aba própria
-  await opcao(/aba própria/);
-  await f.getByRole('tab', { name: 'Registrar' }).click();
-  await B('Subtarefas de Cortar assinaturas').click();
-  await B('Status de Academia antiga: Não iniciada').click(); await f.getByRole('menuitemradio', { name: 'Fazendo' }).click();
-  await B('Status de Academia antiga: Fazendo').click(); await f.getByRole('menuitemradio', { name: 'Concluída' }).click();
-  await f.getByText('3 de 4 subtarefas').waitFor();
-  await B('Mais 0,25 em Beber água').click(); await f.getByText('0,75 de 2 litros', { exact: true }).waitFor();
-  await B('Praticar 15 minutos hoje').click(); await f.getByText('10 de 20 dias').waitFor();
+  // registrar no objetivo
+  await B('Abrir todos').click(); await B('Subtarefas de Cortar assinaturas').click();
+  const duplo = async (n) => { await B(n).click(); await B(n).click(); };
+  await duplo('Status de Academia antiga: Não iniciada'); await f.locator('.mn-conta', { hasText: '3 de 4 subtarefas' }).waitFor(); assert.equal(await f.getByRole('menu').count(), 0);
+  await B('Status de Seguro do celular velho: Não iniciada').click(); await f.getByRole('menuitemradio', { name: 'Fazendo' }).click(); await B('Status de Seguro do celular velho: Fazendo').waitFor();
+  await B('Mais 0,25 em Beber água').click(); await f.locator('.mn-conta', { hasText: '0,75 de 2 litros' }).waitFor();
   await B('Registrar Guardar').click(); await f.getByLabel('Quanto registrar em reais').fill('150,5'); await p.keyboard.press('Enter');
-  await f.getByText('1.950,5 de 3.000 reais', { exact: true }).waitFor(); await B('Desfazer').click(); await f.getByText('1.800 de 3.000 reais').waitFor();
-  if (k) { await f.getByRole('group', { name: 'Dias de Beber água' }).or(f.locator('.mn-reg', { hasText: 'Beber água' }).locator('.mn-regua')).first().locator('button').nth(9).click(); await f.getByLabel('Quanto no dia 10').fill('2'); await cabe('dia'); await foto('dia'); await p.keyboard.press('Enter'); assert.equal(await f.getByLabel('Quanto no dia 10').count(), 0); }
-  await cabe('registrar'); await foto('registrar');
+  await f.locator('.mn-conta', { hasText: '1.950,5 de 3.000 reais' }).waitFor(); await B('Desfazer').click(); await f.locator('.mn-conta', { hasText: '1.800 de 3.000 reais' }).waitFor();
+  await f.getByText('faltou dia 11 e 15').waitFor(); await cabe('registrar'); await foto('registrar'); await B('Fechar todos').click();
 
-  // análise: cada toque na agenda muda o gráfico
+  // análise: cada toque na grade muda o gráfico
   await f.getByRole('tab', { name: 'Análise' }).click(); await cabe('análise'); await foto('analise');
-  await f.getByText('3 dias agendados passaram sem registro').waitFor();
-  const cen = () => f.locator('.mn-cen').getAttribute('d'), semana = (i, d) => B(`${i}: ${d}`, { exact: true });
-  await B('Redistribuir').click(); assert.equal(await f.getByText(/passaram sem registro/).count(), 0, 'redistribuir zera o atraso');
-  await B('Só os abaixo do ideal').click(); await f.locator('.ag').evaluate((e) => e.scrollIntoView({ block: 'start' })); await cabe('agenda por semana'); await foto('ag_semana');
-  await B('Cumprir tudo').click(); const antes = await cen(); await B('Mais ações de agendar Guardar').click(); await f.getByText('Tirar da agenda', { exact: true }).last().click(); assert.notEqual(await cen(), antes, 'o gráfico acompanha');
-  await semana('Guardar', 'sex').click(); await f.getByLabel('Quanto por vez em Guardar').waitFor(); assert.equal(await f.getByLabel('Quanto por vez em Guardar').inputValue(), '600'); await foto('ag_600');
-  assert.ok(await f.locator('.mn-graf').evaluate((g) => { const a = g.getBoundingClientRect(), m = g.closest('.moldura').getBoundingClientRect(); return a.top >= m.top && a.bottom <= m.bottom; }), 'gráfico à vista enquanto agenda');
-  await B('Dias de Guardar, um a um').click(); await cabe('dia a dia'); await foto('ag_dias');
-  for (const [nome, re] of [['grade', /em grade/], ['calendario', /no calendário/]]) { await opcao(re); await f.locator('.ag').evaluate((e) => e.scrollIntoView({ block: 'start' })); await cabe(nome); await foto(`ag_${nome}`); }
-  await opcao(/por semana/); await B('Agendar', { exact: true }).click(); await f.getByText(/itens agendados até o dia 31/).waitFor(); assert.equal(await B('Descartar').count(), 0);
-  await f.getByRole('tab', { name: 'Registrar' }).click(); await cabe('registrar com agenda'); await f.locator('.mn-reg', { hasText: 'Comprar enfeites' }).scrollIntoViewIfNeeded(); await foto('registrar_ag');
-  await opcao(/no Progresso/); await f.getByRole('tab', { name: 'Progresso' }).click(); assert.equal(await f.getByRole('tab', { name: 'Registrar' }).count(), 0);
+  const cen = () => f.locator('.mn-cen').getAttribute('d'), dias = (i) => f.getByRole('group', { name: `Dias de ${i}` }), chip = (n) => f.getByRole('group', { name: 'Sugerir dias para' }).getByRole('button', { name: n, exact: true });
+  await f.getByText(/Treinos faltou dia 11 e 15/).waitFor(); await B('Remarcar').click(); assert.equal(await f.getByText(/faltou dia/).count(), 0); assert.equal(await dias('Treinos').locator('[aria-pressed=true]').count(), 8);
+  await chip('Todos').click(); const antes = await cen(); await B('Mais ações de agendar Guardar').click(); await f.getByText('Tirar da agenda', { exact: true }).last().click(); assert.notEqual(await cen(), antes, 'o gráfico acompanha');
+  const g = dias('Guardar').locator('button'); await g.nth(1).click(); await f.getByLabel(/^Quanto em/).waitFor(); assert.equal(await f.getByLabel(/^Quanto em/).inputValue(), '1200'); await cabe('valor do dia'); await foto('ag_valor'); await p.keyboard.press('Enter');
+  await g.nth(8).click(); assert.equal(await f.getByLabel(/^Quanto em/).inputValue(), '600'); await p.keyboard.press('Enter'); await f.getByText('1.200 de 1.200 reais').waitFor();
+  await dias('Jantar sem celular').scrollIntoViewIfNeeded(); await cabe('grade'); await foto('ag_grade');
+  assert.ok(await f.locator('.mn-fixo').evaluate((x) => { const a = x.getBoundingClientRect(), m = x.closest('.moldura').getBoundingClientRect(); return document.elementFromPoint(a.left + 40, a.top - 6)?.closest('.ag-grade, .mn-prontos') == null && a.top >= m.top - 2 && a.bottom <= m.bottom; }), 'gráfico e datas à vista');
+  await f.getByRole('button', { name: 'Correr 10 km', exact: true }).click(); await foto('ag_foco'); await B('Ver todos').click();
+  await B('Salvar agenda').click(); await f.getByText(/itens agendados até o dia 31/).waitFor(); assert.equal(await B('Descartar').count(), 0);
 
   // mês seguinte: rascunho e decisão
-  await f.getByRole('tab', { name: /Mês seguinte/ }).click(); await f.getByRole('heading', { name: 'Rascunho de janeiro' }).waitFor();
+  await f.getByRole('tab', { name: /Mês seguinte/ }).click(); await f.getByRole('heading', { name: /Janeiro de 2027.*rascunho/ }).waitFor();
   await f.getByLabel('Anotar objetivo para janeiro').fill('Montar um álbum de fotos'); await p.keyboard.press('Enter'); await f.getByLabel('Nome de Montar um álbum de fotos').waitFor(); await cabe('rascunho'); await foto('rascunho');
-  await B('Decidir janeiro').click(); await cabe('fechar'); await foto('seg_1');
+  await B(/^Decidir/).click(); await cabe('fechar'); await foto('seg_1');
   await B(/^Levar Correr 10 km/).click(); await f.getByRole('menuitemradio', { name: 'Continuar o que falta' }).click();
   await B('Acertar as metas').click(); await B('Abrir Correr 10 km').click(); await f.getByLabel('Nome de Correr 28 km').waitFor(); await cabe('metas'); await foto('seg_2');
   await B(/^Usar/).first().click(); await B('Agendar a semana').click(); await cabe('semana'); await foto('seg_3');
-  await B('Agendar e concluir').click(); await B('Rever').waitFor(); await f.getByRole('heading', { name: 'Janeiro de 2027' }).waitFor(); await foto('decidido');
+  await B('Agendar e concluir').click(); await B('Rever').waitFor(); await f.getByRole('heading', { name: 'Janeiro de 2027', exact: true }).waitFor(); await foto('decidido');
   await opcao(/^Escuro/);
   await f.getByRole('tab', { name: 'Análise' }).click(); await foto('esc_cenarios');
   await f.getByRole('tab', { name: 'Progresso' }).click(); await B('Abrir Correr 10 km').click(); await foto('esc_progresso');
   if (!k) {
     await p.addStyleTag({ content: '.moldura--celular{width:320px!important}' });
-    await opcao(/aba própria/); for (const t of ['Progresso', 'Registrar', 'Análise', /Mês seguinte/]) { await f.getByRole('tab', { name: t }).click(); await p.waitForTimeout(120); await cabe(`320 ${t}`); }
+    for (const t of ['Progresso', 'Análise', /Mês seguinte/]) { await f.getByRole('tab', { name: t }).click(); await p.waitForTimeout(120); await cabe(`320 ${t}`); }
   }
   assert.deepEqual(erros, []);
 }
