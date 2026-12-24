@@ -6,7 +6,7 @@ import { Ic, type NomeIconeApp } from '../../src/tela/icones';
 import { janelaMes, progressoObjetivo, type Situacao } from '../../src/tela/mes/ritmo';
 import { DEZEMBRO, JANEIRO, porPrio, type Obj } from './dados';
 import { media, pct } from './contas';
-import { NOME, Par, Trilho } from './pecas';
+import { IrRevisao, NOME, Par, Trilho } from './pecas';
 import { Restam } from './criador';
 import { Lista, situacao } from './lista';
 import type { FormaMedida } from './medida';
@@ -29,7 +29,7 @@ function Resumo({ objs }: { objs: Obj[] }) {
 const PLANO: Plano = Object.fromEntries(DEZEMBRO.flatMap((o) => o.itens).flatMap((i) => (i.titulo === 'Treinos' ? [[i.id, Object.fromEntries([11, 13, 15, 18, 20, 22, 25, 27, 29].map((d) => [d, 1]))]] : i.titulo === 'Correr 60 km' ? [[i.id, Object.fromEntries([13, 15, 20, 23, 27, 30].map((d) => [d, 7]))]] : [])));
 type Parte = 'progresso' | 'analise' | 'seguinte';
 const PARTES: [Parte, string, NomeIconeApp][] = [['progresso', 'Progresso', 'alvo'], ['analise', 'Análise', 'chart'], ['seguinte', 'Mês seguinte', 'seta']];
-export function MesNovo({ larg, medida, objs, setObjs }: { larg: 'celular' | 'desktop'; medida: FormaMedida; objs: Obj[]; setObjs: Dispatch<SetStateAction<Obj[]>> }) {
+export function MesNovo({ larg, medida, objs, setObjs, revisar }: { larg: 'celular' | 'desktop'; medida: FormaMedida; objs: Obj[]; setObjs: Dispatch<SetStateAction<Obj[]>>; revisar: () => void }) {
   const celular = larg === 'celular';
   const [parte, setParte] = useState<Parte>('progresso');
   /** Lugar dos botões da Análise, no cabeçalho. */
@@ -74,8 +74,12 @@ export function MesNovo({ larg, medida, objs, setObjs }: { larg: 'celular' | 'de
           <div className="mn-titulo">
             <h2>{editando ? 'Editar dezembro' : decidindo ? 'Decidir janeiro' : parte === 'seguinte' ? 'Janeiro de 2027' : 'Dezembro de 2026'}</h2>
             {editando ? <Botao tamanho="pequeno" aoPressionar={() => { arrumar(); setEditando(false); }}>Pronto</Botao>
-              : parte === 'progresso' && <button type="button" className="in-txt" onClick={() => { arrumar(); setEditando(true); }}>Editar</button>}
-            {parte === 'analise' && <span ref={setBarra} className="mn-barra" />}
+              : parte !== 'seguinte' && (
+                <span className="mn-acoes">
+                  <IrRevisao de="dos objetivos" ir={revisar} />
+                  {parte === 'progresso' ? <button type="button" className="in-txt" onClick={() => { arrumar(); setEditando(true); }}>Editar</button> : <span ref={setBarra} className="mn-barra" />}
+                </span>
+              )}
             {parte === 'seguinte' && (decidindo ? <button type="button" className="in-txt" onClick={() => { arrumar(); setDecidindo(false); }}>Voltar ao rascunho</button> : <button type="button" className="mn-decidir" onClick={() => { arrumar(); setDecidindo(true); }}>{decidido ? 'Rever janeiro' : 'Decidir janeiro'}<Ic nome="seta" tamanho={16} /></button>)}
           </div>
           {parte === 'seguinte' && !decidindo && !decidido && <p className="mn-sub">Rascunho</p>}

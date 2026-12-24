@@ -9,9 +9,13 @@ export const OBJETIVOS: Record<number, { titulo: string; area: string; v: number
 };
 type Conta = [cumpridos: number, total: number];
 /** Prazo é obrigatório; data alvo é uma estimativa. Por isso não se somam. */
-export const TAREFAS: Record<number, { feitas: number; prazo: Conta; alvo: Conta }> = {
-  [-5]: { feitas: 31, prazo: [6, 8], alvo: [7, 16] }, [-4]: { feitas: 38, prazo: [9, 10], alvo: [10, 19] }, [-3]: { feitas: 29, prazo: [5, 7], alvo: [8, 17] },
-  [-2]: { feitas: 44, prazo: [11, 12], alvo: [15, 23] }, [-1]: { feitas: 47, prazo: [10, 10], alvo: [18, 25] }, 0: { feitas: 26, prazo: [7, 8], alvo: [9, 13] },
+export const TAREFAS: Record<number, { feitas: number; prazo: Conta; alvo: Conta; /** Concluídas em cada dia da semana, de domingo a sábado. */ semana: number[]; /** Dias, em média, entre criar e concluir. */ espera: number; canceladas: number }> = {
+  [-5]: { feitas: 31, prazo: [6, 8], alvo: [7, 16], semana: [2, 6, 7, 5, 5, 4, 2], espera: 9, canceladas: 2 },
+  [-4]: { feitas: 38, prazo: [9, 10], alvo: [10, 19], semana: [3, 8, 8, 6, 6, 5, 2], espera: 8, canceladas: 1 },
+  [-3]: { feitas: 29, prazo: [5, 7], alvo: [8, 17], semana: [1, 6, 6, 5, 5, 4, 2], espera: 9, canceladas: 4 },
+  [-2]: { feitas: 44, prazo: [11, 12], alvo: [15, 23], semana: [3, 9, 9, 8, 7, 5, 3], espera: 6, canceladas: 2 },
+  [-1]: { feitas: 47, prazo: [10, 10], alvo: [18, 25], semana: [4, 9, 10, 8, 8, 5, 3], espera: 5, canceladas: 3 },
+  0: { feitas: 26, prazo: [7, 8], alvo: [9, 13], semana: [2, 5, 6, 4, 4, 3, 2], espera: 5, canceladas: 1 },
 };
 /** Horas por área: a soma da duração das tarefas concluídas. */
 export const TEMPO: Record<number, Record<string, number>> = {

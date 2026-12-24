@@ -77,7 +77,7 @@ const TEXTO: Record<Exclude<Destino, 'tarefas'>, string> = {
   revisao: 'Fechamento mensal, estatísticas e comparações.',
 };
 
-/** Aparelho: navegação do app + conteúdo. `tarefas` recebe como abrir as Configurações. */
+/** Aparelho: navegação do app + conteúdo. `tarefas` recebe como abrir as Configurações e como ir a outro destino. */
 export function Aparelho({
   larg,
   tarefas,
@@ -90,7 +90,7 @@ export function Aparelho({
   destaque = 'cor',
 }: {
   larg: 'celular' | 'desktop';
-  tarefas: (abrirConfig: () => void) => ReactNode;
+  tarefas: (abrirConfig: () => void, ir: (d: Destino) => void) => ReactNode;
   /** `outra` só vem quando a outra página não é a de onde se veio (aí quem leva a ela é o voltar). */
   configuracoes: (
     voltar: () => void,
@@ -187,7 +187,7 @@ export function Aparelho({
         : DESTINOS.find((d) => d.valor === destino)!.rotulo,
     )
   ) : destino === 'tarefas' ? (
-    tarefas(() => setCaminho(['tarefas']))
+    tarefas(() => setCaminho(['tarefas']), ir)
   ) : destino === 'inicio' && inicio ? (
     inicio()
   ) : destino === 'mes' && mes ? (

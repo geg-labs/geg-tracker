@@ -7,7 +7,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from 'react';
-import { Botao, Dica } from '@geg-labs/react';
+import { Botao, Dica, Icone } from '@geg-labs/react';
 import {
   COLUNAS_PADRAO,
   Controles,
@@ -64,6 +64,7 @@ function Tela({
   cols,
   alternarCol,
   abrirConfig,
+  verRevisao,
   principais,
   mudarPrincipais,
 }: {
@@ -81,6 +82,7 @@ function Tela({
   /** 8e: colunas e engrenagem vêm do app (preferências da conta). */ cols: Set<Coluna>;
   alternarCol: (c: Coluna) => void;
   abrirConfig: () => void;
+  /** Leva à Revisão das tarefas; sem ela, o atalho não aparece. */ verRevisao?: () => void;
   /** O que entra em Principais (preferência da conta). */ principais: ConfigPrincipais;
   mudarPrincipais: (c: ConfigPrincipais) => void;
 }) {
@@ -388,6 +390,20 @@ function Tela({
       style={{ '--recuo-titulo': `${recuo}px` } as CSSProperties}
     >
       <div className="tela-princ" data-pos={base ? 'base' : undefined}>
+        <header className="tela-nome">
+          <h2>Tarefas</h2>
+          {verRevisao && (
+            <button
+              type="button"
+              className="tela-rev"
+              aria-label="Revisão das tarefas"
+              onClick={verRevisao}
+            >
+              <Icone nome="chart" tamanho={17} />
+              <span>Revisão</span>
+            </button>
+          )}
+        </header>
         {!base && controles}
         <div className="tela-lista">
           {total === 0 ? (
@@ -569,6 +585,7 @@ export function App({
   comInicio,
   mes,
   telas,
+  aoRevisar,
   destinoInicial,
 }: {
   larg: Largura;
@@ -587,6 +604,8 @@ export function App({
   mes?: ReactNode;
   /** Hábitos e Revisão, ainda só nos protótipos. */
   telas?: ComponentProps<typeof Aparelho>['telas'];
+  /** Prepara a Revisão na parte de tarefas (só nos protótipos); com ela, Tarefas ganha o atalho. */
+  aoRevisar?: () => void;
   destinoInicial?: Destino;
 }) {
   const prefs = cfg.prefs as Prefs;
@@ -666,7 +685,7 @@ export function App({
             origem={origem}
           />
         )}
-        tarefas={(abrirConfig) => (
+        tarefas={(abrirConfig, ir) => (
           <Tela
             key={`${larg}|${forma}`}
             larg={larg}
@@ -674,6 +693,13 @@ export function App({
             forma={forma}
             add={celular ? cfg.addC : cfg.addD}
             abrirConfig={abrirConfig}
+            verRevisao={
+              aoRevisar &&
+              (() => {
+                aoRevisar();
+                ir('revisao');
+              })
+            }
             prefs={prefs}
             tarefas={linhas}
             acoes={acoes}

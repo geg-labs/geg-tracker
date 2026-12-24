@@ -916,6 +916,48 @@ details.prefs[open] {
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
+.tela-nome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* o mesmo título de Início */
+.tela-nome h2 {
+  margin: 0;
+  padding: 16px 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+.tela-rev {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--geg-texto-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tela-rev:hover {
+  color: var(--geg-texto);
+}
+.moldura--celular .tela-nome h2 {
+  padding-top: 10px;
+}
+.moldura--celular .tela-rev {
+  justify-content: center;
+  min-width: 34px;
+}
+.moldura--celular .tela-rev span {
+  display: none;
+}
 .ctl {
   display: grid;
   gap: 8px;

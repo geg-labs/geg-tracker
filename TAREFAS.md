@@ -129,6 +129,8 @@ Todas mostram os mesmos dados, e cada item aparece uma vez.
 - **Por enquanto**: visualizações predefinidas, com filtros ajustáveis.
 - **Futuro**: visualizações salvas e personalizadas (§10).
 
+O cabeçalho traz o título "Tarefas", como nas outras telas (2026-12-24).
+
 ## 5. Hierarquia e lista plana
 
 A tabela lista **só tarefas**; objetivos mensais não são linhas (ficam na tela Mês).

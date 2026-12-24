@@ -144,6 +144,8 @@ export const NOME: Record<Situacao, string> = { abaixo: 'Abaixo do ideal', 'no-r
 /** O "…" de Áreas e de Tarefas, no fim da linha. */
 export const MaisAcoes = ({ nome, acoes }: { nome: string; acoes: ComponentProps<typeof Menu>['itens'] }) => <Menu gatilho={<BotaoIcone className="mn-mais" icone="more" rotulo={`Mais ações de ${nome}`} tamanhoIcone={17} />} itens={acoes} />;
 
+/** Atalho do cabeçalho para a parte da Revisão que fala desta tela. */
+export const IrRevisao = ({ de, ir }: { de: string; ir: () => void }) => <button type="button" className="tela-rev" aria-label={`Revisão ${de}`} title={`Revisão ${de}`} onClick={ir}><Icone nome="chart" tamanho={17} /><span>Revisão</span></button>;
 /** ‹ Dezembro › */
 export const NavMes = ({ mes, min = -MESES, mudar }: { mes: number; min?: number; mudar: (m: number) => void }) => (
   <>

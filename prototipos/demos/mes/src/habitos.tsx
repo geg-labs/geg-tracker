@@ -11,10 +11,10 @@ import { nomeDia } from './agenda';
 import { Criador, Restam } from './criador';
 import { comLog, girarDia, marcarDia, metaDia, noDiaD, pularDia, type Item, type Obj } from './dados';
 import { detalhe, esperado, fmt, pct, um, unidade } from './contas';
-import { ANO, diasDoMes, noMes, sequencia, textoSeq } from './historico';
+import { ANO, diasDoMes, MESES, noMes, sequencia, textoSeq } from './historico';
 import { Ano } from './ano';
 import type { FormaMedida } from './medida';
-import { AnelItem, areaDe, Calendario, Campo, Chev, Gat, iconeDe, NavMes, Par, SeletorArea, Trilho, useTom } from './pecas';
+import { AnelItem, areaDe, Calendario, Campo, Chev, Gat, iconeDe, IrRevisao, NavMes, Par, SeletorArea, Trilho, useTom } from './pecas';
 import { Dia, ReguaDias } from './registrar';
 import './habitos.css';
 
@@ -150,7 +150,7 @@ function LinhaEdita({ h, objs, celular, mudar, mover, areaPor, excluir }: { h: H
   );
 }
 
-export function Habitos({ larg, medida, dados }: { larg: 'celular' | 'desktop'; medida: FormaMedida; dados: Dados }) {
+export function Habitos({ larg, medida, dados, revisar }: { larg: 'celular' | 'desktop'; medida: FormaMedida; dados: Dados; /** Abre a Revisão dos hábitos no mês em que se está. */ revisar: (mes: number) => void }) {
   const celular = larg === 'celular';
   const { objs, setObjs, soltos, setSoltos } = dados;
   const [mes, setMes] = useState(0);
@@ -192,7 +192,8 @@ export function Habitos({ larg, medida, dados }: { larg: 'celular' | 'desktop'; 
             {editando ? <Botao tamanho="pequeno" aoPressionar={() => { setEditando(false); setCriando(false); setAviso(null); }}>Pronto</Botao> : (
               <span className="hb-nav">
                 {parte === 'ano' ? <b>{HOJE.getFullYear()}</b> : <NavMes mes={mes} min={-ANO} mudar={(m) => { setMes(m); setAviso(null); }} />}
-                <span className="hb-fim">{parte === 'mes' && mes ? <button type="button" className="in-txt" onClick={() => { setMes(0); setAviso(null); }}>Mês atual</button> : <button type="button" className="in-txt" onClick={() => setEditando(true)}>Editar</button>}</span>
+                <IrRevisao de="dos hábitos" ir={() => revisar(parte === 'ano' ? 0 : Math.max(-MESES, mes))} />
+                <span className="hb-fim">{parte === 'mes' && mes ? <button type="button" className="in-txt" aria-label="Mês atual" onClick={() => { setMes(0); setAviso(null); }}>{celular ? 'Atual' : 'Mês atual'}</button> : <button type="button" className="in-txt" onClick={() => setEditando(true)}>Editar</button>}</span>
               </span>
             )}
           </div>

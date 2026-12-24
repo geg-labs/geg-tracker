@@ -777,9 +777,19 @@ Pedidos: ver o ano, hábito sem meta do dia e um registro do dia mais bonito ("o
   e digitar 5 no 0 dá 5.
 - **Mês atual**: noutro mês, o botão aparece no lugar de "Editar".
 
+## Revisão, rodada 2 no protótipo (2026-12-24)
+
+- **Abas**: Geral (os quatro assuntos, e cada título leva à aba dele), Hábitos, Tarefas e Objetivos. Só o painel, já decidido.
+- **Hábitos**: média das metas, metas cumpridas, a evolução de cada um e o dia da semana. Ex.: 5 hábitos em 3 segundas, 9 feitos
+  e 1 pulado → 9 de 14 → 64%.
+- **Tarefas**: concluídas, prazo e data alvo separados, dias até concluir, canceladas, dia da semana e tempo por área.
+- **Objetivos**: progresso médio, cumpridos, cada objetivo com o risco do ideal de hoje e os cumpridos por área desde julho.
+- **Atalhos**: o ícone de gráfico no cabeçalho de Hábitos, Tarefas e Mês leva à aba daquela tela. Vindo de Hábitos em novembro,
+  a Revisão abre em novembro. Noutro mês aparece "Mês atual".
+- **Tarefas ganhou título**, igual ao das outras telas. É no app (`App.tsx`); o atalho só aparece onde há Revisão.
+
 ## Fila (2026-12-24)
 
-1. Revisão em painel, com as abas Geral, Hábitos, Tarefas e Objetivos, e atalhos de Hábitos, Tarefas e Mês para a aba certa.
-2. Versões novas da bolinha de andamento.
-3. Ajustes e detalhes finais, com o usuário.
-4. Uma passada só para o celular, tela por tela (ex.: em Hábitos, o nome do objetivo cortado na linha estreita).
+1. Versões novas da bolinha de andamento.
+2. Ajustes e detalhes finais, com o usuário.
+3. Uma passada só para o celular, tela por tela (ex.: em Hábitos, o nome do objetivo cortado na linha estreita).

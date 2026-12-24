@@ -6,6 +6,11 @@
 .mn button:disabled { opacity: 0.45; cursor: default; }
 .mn-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
 .mn-titulo .in-txt { min-height: 40px; padding: 8px 0 0; }
+.mn-acoes { display: flex; align-items: center; gap: 22px; }
+.mn .tela-rev { display: inline-flex; padding: 8px 0; color: var(--geg-texto-2); font-size: 14px; font-weight: 600; }
+.mn .tela-rev:hover { color: var(--geg-texto); }
+.mn-acoes > .tela-rev { margin-top: 8px; }
+[data-larg='celular'] .mn-acoes { gap: 8px; }
 .in-topo .mn-aviso { padding: 0 0 12px; border-bottom: 1px solid var(--geg-contorno); color: var(--geg-texto-2); }
 
 /* topo de Progresso */
