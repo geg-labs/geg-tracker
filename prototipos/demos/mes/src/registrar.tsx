@@ -1,5 +1,5 @@
 /* Registrar um item no objetivo aberto: o controle à esquerda, os dias ou a barra, e a conta. */
-import { createContext, useContext, useState, type CSSProperties } from 'react';
+import { useContext, useState, type CSSProperties } from 'react';
 import { Painel } from '../../src/tela/controles';
 import type { Status } from '../../src/tela/dados';
 import { janelaMes, progressoItem } from '../../src/tela/mes/ritmo';
@@ -8,36 +8,52 @@ import { Agenda, faltas, Balao, diasDe, nomeDia, textoFaltas } from './agenda';
 import { detalhe, esperado, fmt, pct, um, unidade } from './contas';
 import { comLog, forte, girarDia, marcarDia, metaDia, noDiaD, pularDia, somaValor, statusDoItem, type Item, type Obj, type Registro } from './dados';
 import { diasDoMes } from './historico';
-import { Num } from './medida';
 import { AnelItem, Calendario, Chev, conta, Extras, Gat, Par, Quanto, Regua, Trilho, useTom } from './pecas';
 
 export type MudarItem = (oid: string, iid: string, f: (i: Item) => Item, aviso?: string) => void;
 
-/** Aparência do registro do dia: a barra que se arrasta ou o anel do hábito, grande. */
-export const FormaDoDia = createContext<'barra' | 'anel'>('barra');
 /** O passo do − e do +. Ex.: 2 litros de 0,25 em 0,25 → 8 partes; 15 minutos de 15 em 15 seria uma só, então vai de 1 em 1. */
 const passoDia = (i: Item) => { const { meta, passo } = i.porDia!; return i.livre ? (passo ?? 1) : passo && meta / passo >= 3 ? passo : meta <= 30 ? 1 : 5; };
-/** Quanto foi feito num dia: escrever, arrastar ou de passo em passo. */
+/** O número que se escreve por cima. Vazio é 0, com o cursor depois dele: digitar 5 no 0 dá 5, nunca 05 nem 50. */
+function NumDia({ v, por, rotulo, foco }: { v: number; por: (n: number) => void; rotulo: string; foco?: boolean }) {
+  const escrito = (n: number) => fmt(n).replace(/\./g, '');
+  const [t, setT] = useState(escrito(v));
+  const txt = (Number(t.replace(',', '.')) || 0) === v ? t : escrito(v);
+  const fim = (e: { currentTarget: HTMLInputElement }) => (txt === '0' ? e.currentTarget.setSelectionRange(1, 1) : undefined);
+  return (
+    <input className="dq-campo" autoFocus={foco} inputMode="decimal" autoComplete="off" aria-label={rotulo} value={txt} data-zero={v ? undefined : ''} style={{ width: `${[...txt].reduce((s, c) => s + (c === ',' ? 0.45 : 1), 0.1)}ch` }}
+      onFocus={(e) => (v ? e.target.select() : fim(e))} onClick={fim}
+      onChange={(e) => {
+        const x = e.target.value;
+        if (!/^\d*[.,]?\d*$/.test(x)) return;
+        const n = (txt === '0' && /^\d\d$/.test(x) ? x.replace('0', '') : x.replace(/^0+(?=\d)/, '')) || '0';
+        setT(n); por(Number(n.replace(',', '.')) || 0);
+      }} />
+  );
+}
+/** Quanto foi feito num dia: escrever, arrastar ou de passo em passo. A altura é a mesma vazio ou preenchido. */
 export function Dia({ i, d, mudar, fechar, foco }: { i: Item; d: number; mudar: (f: (x: Item) => Item) => void; fechar: () => void; foco?: boolean }) {
-  const forma = useContext(FormaDoDia), { meta, un } = i.porDia!, q = noDiaD(i, d), passo = passoDia(i), pulado = i.pulos?.includes(d);
+  const { meta, un } = i.porDia!, q = noDiaD(i, d), passo = passoDia(i), pulado = i.pulos?.includes(d);
   const max = i.livre ? forte(i) : meta, v = max ? Math.min(1, q / max) : 0, partes = !i.livre && meta / passo <= 12 ? Math.round(meta / passo) : 0;
   const por = (n: number) => { const x = Math.max(0, Math.round(n * 100) / 100); mudar((y) => comLog({ ...y, pulos: y.pulos?.filter((k) => k !== d) }, [...y.log.filter(([k]) => k !== d), ...(x > 0 ? [[d, x] as Registro] : [])])); };
-  const nota = pulado ? 'Pulado: não conta nem quebra a sequência' : i.livre ? (i.compromisso ? `${fmt(i.feito)} de ${fmt(i.compromisso)} ${i.unidade} no mês` : `${fmt(i.feito)} ${i.unidade} no mês`) : q >= meta ? 'Meta do dia cumprida' : `${meta - q === 1 ? 'Falta' : 'Faltam'} ${fmt(Math.round((meta - q) * 100) / 100)} ${unidade(meta - q, un)}`;
-  const numero = <label className="dq-num"><Num foco={foco} v={q} dica="0" rotulo={`Quanto no dia ${d}`} por={por} /><span>{i.livre ? un : `de ${fmt(meta)} ${un}`}</span></label>;
-  const c = 2 * Math.PI * 62;
+  const nota = pulado ? 'Pulado, não conta' : i.livre ? (i.compromisso ? `${fmt(i.feito)} de ${fmt(i.compromisso)} ${i.unidade} no mês` : `${fmt(i.feito)} ${i.unidade} no mês`) : q >= meta ? 'Meta do dia cumprida' : `${meta - q === 1 ? 'Falta' : 'Faltam'} ${fmt(Math.round((meta - q) * 100) / 100)} ${unidade(meta - q, un)}`;
   return (
-    <div className="hb-dia" data-forma={forma} role="group" aria-label={`Dia ${d} de ${i.titulo}`} onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') fechar(); }}>
+    <div className="hb-dia" role="group" aria-label={`Dia ${d} de ${i.titulo}`} onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') fechar(); }}>
       <p className="dq-cab">{i.titulo} · {d === janelaMes().dia ? 'hoje' : nomeDia(d)}</p>
       <div className="dq-meio">
         <button type="button" className="dq-passo" aria-label={`Menos ${fmt(passo)}`} disabled={!q} onClick={() => por(q - passo)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.500 8h9" /></svg></button>
-        {forma === 'anel'
-          ? <span className="dq-anel"><svg viewBox="0 0 136 136" aria-hidden="true"><circle cx="68" cy="68" r="62" />{v > 0 && <circle cx="68" cy="68" r="62" className="dq-arco" strokeDasharray={`${c * v} ${c}`} transform="rotate(-90 68 68)" />}</svg>{numero}</span>
-          : numero}
+        <div className="dq-num">
+          <span>
+            <NumDia foco={foco} v={q} rotulo={`Quanto no dia ${d}`} por={por} />
+            <button type="button" className="dq-limpar" data-some={q ? undefined : ''} aria-label="Limpar" title="Limpar" onClick={(e) => { por(0); e.currentTarget.parentElement!.querySelector('input')!.focus(); }}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6" /></svg></button>
+          </span>
+          <small>{i.livre ? un : `de ${fmt(meta)} ${un}`}</small>
+        </div>
         <button type="button" className="dq-passo" aria-label={`Mais ${fmt(passo)}`} onClick={() => por(q + passo)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.500v9M3.500 8h9" /></svg></button>
       </div>
-      {forma === 'barra' && <span className="dq-barra" style={{ '--v': pct(v) } as CSSProperties}><i />{Array.from({ length: Math.max(0, partes - 1) }, (_, k) => <s key={k} style={{ left: `${((k + 1) / partes) * 100}%` }} />)}<input type="range" aria-label={`${i.titulo} no dia ${d}`} min={0} max={max} step={i.livre ? Math.min(passo, 5) : passo} value={Math.min(q, max)} onChange={(e) => por(Number(e.target.value))} /></span>}
+      <span className="dq-barra" style={{ '--v': pct(v) } as CSSProperties}><i />{Array.from({ length: Math.max(0, partes - 1) }, (_, k) => <s key={k} style={{ left: `${((k + 1) / partes) * 100}%` }} />)}<input type="range" aria-label={`${i.titulo} no dia ${d}`} min={0} max={max} step={i.livre ? Math.min(passo, 5) : passo} value={Math.min(q, max)} onChange={(e) => por(Number(e.target.value))} /></span>
       <p className="dq-nota">{nota}</p>
-      {(!i.livre || q > 0) && <div className="dq-pe">{!i.livre && <button type="button" aria-pressed={pulado} onClick={() => mudar((x) => pularDia(x, d))}>{pulado ? 'Não pular' : 'Pular o dia'}</button>}{q > 0 && <button type="button" onClick={() => por(0)}>Limpar</button>}</div>}
+      {!i.livre && <button type="button" className="dq-pular" aria-pressed={pulado} onClick={() => mudar((x) => pularDia(x, d))}>{pulado ? 'Não pular' : 'Pular o dia'}</button>}
     </div>
   );
 }

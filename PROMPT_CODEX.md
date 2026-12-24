@@ -60,7 +60,7 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 | Página | Código | Escolhas abertas | Link |
 |---|---|---|---|
 | Tarefas (recorrência) | `apps/web/src/tela` | — (aprovada) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
-| Hábitos (rodada 2, só protótipo) | `prototipos/demos/mes/src/habitos.tsx` | mês em linha (recomendado) × calendário; ano em dias (recomendado) × em meses; registrar o dia em barra (recomendado) × anel | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
+| Hábitos (rodada 3, só protótipo) | `prototipos/demos/mes/src/habitos.tsx` | andamento da meta em barrinha (recomendado) × em palavras | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | Revisão (rodada 1, só protótipo) | `prototipos/demos/mes/src/revisao.tsx` | painel (recomendado) × relatório; decidido: o mês fecha sozinho quando termina | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | Início (no ar, decidido) | `tela/inicio/` (regras: `packages/domain/src/dayplan.ts` e `grupos.ts`) | — (decidido: proposta Z; eventos e hábitos entram quando houver dados) | <https://claude.ai/artifact/Aob3vBFrgo8E8saqFUKAGx> |
 | Mês (objetivos e ritmo) | No app, provisório: `tela/mes/` (`ritmo.ts`, sobre `pace`). Rodada 9, só protótipo: `prototipos/demos/mes/src/` (`mes.tsx`, `lista.tsx`, `analise.tsx`, `criador.tsx`, `medida.tsx`, `objetivo.tsx`, `agenda.tsx`, `registrar.tsx`, `seguinte.tsx`) | registrar no Progresso e agendar em grade; “Decidir janeiro” fica ao lado do título (decidido); Concluir ou Com progresso segue com ícone, sem escolha dele ainda | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
@@ -91,5 +91,5 @@ A lista abaixo é anterior a ela e foi absorvida pelas rodadas.
 2. Início: ligar hábitos (etapa 4) e eventos (Google Agenda, rodada 7) nos lugares já aprovados na demonstração.
 3. Mês: depende da etapa 5 (objetivos na API: schema, rotas, domínio já existe); o modelo de `ritmo.ts` vira o
    DTO real, e a regra "situação = pior item com previsão" vai para o domínio com exemplo.
-4. Mês, rodada 9: em validação (ANALISE_USUARIO, "Mês, rodada 9 no protótipo"); escolhido o jeito de dar progresso a uma tarefa, levar o componente a Tarefas e Início. Hábitos, rodada 2 (ano, só anotar e registro do dia), está na mesma demonstração (em linha × calendário; regra da sequência a confirmar), e a Revisão, rodada 1 (painel, decidido). Próximas, uma por vez: Revisão com as abas Geral, Hábitos, Tarefas e Objetivos; depois, versões novas da bolinha de andamento (`GlifoStatus`), com mais cara de GEG.
+4. Mês, rodada 9: em validação (ANALISE_USUARIO, "Mês, rodada 9 no protótipo"); escolhido o jeito de dar progresso a uma tarefa, levar o componente a Tarefas e Início. Hábitos, rodada 3 (mês em linha, ano em dias), está na mesma demonstração (regra da sequência a confirmar), e a Revisão, rodada 1 (painel, decidido). Próximas, uma por vez: Revisão com as abas Geral, Hábitos, Tarefas e Objetivos; depois, versões novas da bolinha de andamento (`GlifoStatus`), com mais cara de GEG.
 5. Subáreas na interface (ROADMAP etapa 3).

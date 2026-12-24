@@ -1,4 +1,4 @@
-// Passeio por Hábitos (rodada 2), celular e computador em paralelo. Antes: LOCAL=1 ../build.sh mes e um servidor em :4610.
+// Passeio por Hábitos (rodada 3), celular e computador em paralelo. Antes: LOCAL=1 ../build.sh mes e um servidor em :4610.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const out = process.argv[2] || '.';
@@ -19,7 +19,7 @@ async function passear(b, k) {
     assert.deepEqual(n, [], `${s}: nada passa da largura em ${onde}`);
   };
   const opcao = (name) => p.getByRole('radio', { name }).click();
-  const lin = (nome) => f.locator('.hb-lin, .hb-bloco').filter({ hasText: nome }).first();
+  const lin = (nome) => f.locator('.hb-lin').filter({ hasText: nome }).first();
   await f.getByRole('heading', { name: 'Hábitos' }).waitFor();
   await lin('Escrever no diário').getByText('9 dias seguidos').waitFor();
   await foto('linha'); await cabe('linha');
@@ -36,20 +36,17 @@ async function passear(b, k) {
   await B('Abrir Beber água').click(); await cal.getByRole('button', { name: '11', exact: true }).click(); const dia = f.getByRole('group', { name: 'Dia 11 de Beber água' });
   await dia.getByText('Faltam 1,25 litros').waitFor(); await cabe('dia'); await foto('dia'); await dia.getByRole('button', { name: 'Mais 0,25' }).click(); assert.equal(await dia.getByLabel('Quanto no dia 11').inputValue(), '1');
   await dia.getByRole('slider').fill('2'); await dia.getByText('Meta do dia cumprida').waitFor(); await lin('Beber água').getByText('12 de 25').first().waitFor();
-  await opcao(/^Dia em anel/); await cabe('anel'); await foto('dia_anel'); await opcao(/^Dia em barra/); await dia.getByRole('button', { name: 'Limpar' }).click(); await lin('Beber água').getByText('11 de 25').first().waitFor(); if (!k) await f.getByRole('button', { name: 'Pronto' }).click(); assert.equal(await dia.count(), k);
+  const alto = (await dia.boundingBox()).height; await dia.getByRole('button', { name: 'Limpar' }).click(); await lin('Beber água').getByText('11 de 25').first().waitFor(); assert.equal((await dia.boundingBox()).height, alto); if (!k) await f.getByRole('button', { name: 'Pronto' }).click(); assert.equal(await dia.count(), k);
   // sem meta do dia: soma no mês e pinta pela quantidade
-  await B('Abrir Ler').click(); await cal.getByRole('button', { name: '12', exact: true }).click(); await f.getByLabel('Quanto no dia 12').fill('10'); await lin('Ler').getByText('152 de 200', { exact: true }).first().waitFor(); assert.equal(await cal.locator('[data-d="12"]').getAttribute('data-n'), '50%'); await cabe('livre'); await foto('livre'); if (!k) await f.getByRole('button', { name: 'Pronto' }).click(); await foto('livre_cal'); await B('Fechar Ler').click();
-  await B('Anotar hoje em Ler').click(); await f.getByLabel('Quanto no dia 16').fill('30'); await lin('Ler').getByText('182 de 200', { exact: true }).first().waitFor(); await cabe('hoje'); await foto('livre_hoje'); await p.keyboard.press('Enter'); await p.keyboard.press('Escape'); await lin('Ler').getByText('30 páginas hoje').waitFor();
+  await B('Abrir Ler').click(); await cal.getByRole('button', { name: '12', exact: true }).click(); await f.getByLabel('Quanto no dia 12').fill('10'); await lin('Ler').locator('.hb-conta', { hasText: '152 de 200' }).waitFor(); assert.equal(await cal.locator('[data-d="12"]').getAttribute('data-n'), '50%'); await cabe('livre'); await foto('livre'); if (!k) await f.getByRole('button', { name: 'Pronto' }).click(); await foto('livre_cal'); await B('Fechar Ler').click();
+  await B('Anotar hoje em Ler').click(); const num = f.getByLabel('Quanto no dia 16'), folha = f.getByRole('group', { name: 'Dia 16 de Ler' }); assert.equal(await num.inputValue(), '0'); await p.waitForTimeout(350); const h0 = (await folha.boundingBox()).height; await num.click({ position: { x: 1, y: 20 } }); await foto('livre_vazio'); await num.press('3'); assert.equal(await num.inputValue(), '3'); await num.press('0'); assert.equal(await num.inputValue(), '30'); await num.press('Backspace'); await num.press('Backspace'); assert.equal(await num.inputValue(), '0'); await num.press(','); await num.press('5'); assert.equal(await num.inputValue(), '0,5'); await folha.getByRole('button', { name: 'Limpar' }).click(); assert.equal(await num.inputValue(), '0'); assert.equal((await folha.boundingBox()).height, h0); await num.press('3'); await num.press('0'); await lin('Ler').locator('.hb-conta', { hasText: '182 de 200' }).waitFor(); await cabe('hoje'); await foto('livre_hoje'); await p.keyboard.press('Enter'); await p.keyboard.press('Escape'); await lin('Ler').getByText('30 páginas hoje').waitFor();
   // outro mês é só leitura
-  await B('Mês anterior').click(); await f.getByText('Novembro', { exact: true }).waitFor(); assert.equal(await B('Escrever no diário hoje').count(), 0); await cabe('novembro'); await foto('novembro'); await B('Próximo mês').click();
+  await B('Mês anterior').click(); await f.getByText('Novembro', { exact: true }).waitFor(); assert.equal(await B('Escrever no diário hoje').count(), 0); await cabe('novembro'); await foto('novembro'); await B('Mês anterior').click(); await B('Mês atual').click(); await f.getByText('Dezembro', { exact: true }).waitFor(); await B('Editar', { exact: true }).waitFor();
+  await opcao(/^Andamento em pal/); await lin('Praticar 15 minutos').getByText('1 abaixo do ideal').waitFor(); await cabe('palavras'); await foto('palavras'); await opcao(/^Andamento em bar/);
   // o ano: dias e meses, e tocar leva ao mês
   await f.getByRole('tab', { name: 'Ano' }).click(); const an = f.locator('.an > li').filter({ hasText: 'Ler' }); assert.ok(await an.locator('rect').count() === 365); await cabe('ano'); if (k) await an.locator('rect').nth(312).hover(); await foto('ano'); await an.scrollIntoViewIfNeeded(); if (k) await an.locator('rect').nth(312).hover(); await foto('ano2');
-  await opcao(/^Ano em meses/); await cabe('ano meses'); await foto('ano_meses'); await an.getByRole('button', { name: /^Março/ }).click(); await f.getByText('Março', { exact: true }).waitFor(); await foto('marco'); for (let n = 0; n < 9; n++) await B('Próximo mês').click(); await opcao(/^Ano em dias/);
+  await an.getByRole('button', { name: 'Abrir março' }).click(); await f.getByText('Março', { exact: true }).waitFor(); await foto('marco'); await B('Mês atual').click();
   await B('Mais ações de Cozinhar em casa').click(); await f.getByRole('menuitem', { name: 'Ver o ano' }).click(); await f.locator('.an > li[data-foco]').waitFor(); await f.getByRole('tab', { name: 'Mês' }).click();
-  // calendário por hábito
-  await opcao(/^Hábitos em cal/); await cabe('calendário'); await foto('calendario');
-  if (!k) { await B('Abrir Treinos').click(); await foto('folha'); await p.keyboard.press('Escape'); }
-  await opcao(/^Hábitos em lin/);
   // editar e criar
   await B('Editar', { exact: true }).click(); await f.getByLabel('Meta de Escrever no diário').fill('25'); await B('Objetivo de Ler: nenhum').click(); await foto('objetivo'); await f.locator('.painel, .folha').getByText('Desenvolver conversação em inglês').click(); await B(/^Objetivo de Ler: Desenvolver/).waitFor();
   await B('Hábito', { exact: true }).click(); await f.getByLabel('Nome do hábito').fill('Alongar'); await cabe('criar'); await foto('criar'); await B('Criar', { exact: true }).click(); await f.getByLabel('Nome de Alongar').waitFor(); await f.getByLabel('Nome do hábito').fill('Caminhar'); await f.getByRole('radio', { name: 'Só anotar' }).click(); await f.getByLabel('Total no mês', { exact: true }).fill('300'); await cabe('criar livre'); await foto('criar_livre'); await B('Criar', { exact: true }).click(); await f.getByLabel('Total no mês de Caminhar').waitFor(); await B('Fechar', { exact: true }).click(); await cabe('editar'); await foto('editar');

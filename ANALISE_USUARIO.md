@@ -766,3 +766,20 @@ Pedidos: ver o ano, hábito sem meta do dia e um registro do dia mais bonito ("o
   mês. Tocar leva ao mês. "Ver evolução" virou "Ver o ano" e não sai mais de Hábitos.
 - **Revisão**: ele decidiu pelo painel; o relatório saiu da demonstração. As abas Geral, Hábitos, Tarefas e Objetivos são a
   próxima rodada.
+
+## Hábitos, rodada 3 no protótipo (2026-12-24)
+
+- **Decidido**: mês em linha, ano em dias e registro do dia em barra. Saem o calendário, o ano em meses e o anel.
+- **A conta é o principal da linha**: "9 de 20 dias", "142 de 200 páginas", "170 minutos em 5 dias". O andamento da meta fica
+  embaixo, em barrinha com o risco de hoje (recomendado) × em palavras. Ex.: 9 de 20 no dia 16 de 31 → o ideal é 10,3 → "1
+  abaixo do ideal".
+- **Registro do dia**: a altura não muda mais. "Limpar" virou um × ao lado do número. Vazio mostra 0 com o cursor depois dele,
+  e digitar 5 no 0 dá 5.
+- **Mês atual**: noutro mês, o botão aparece no lugar de "Editar".
+
+## Fila (2026-12-24)
+
+1. Revisão em painel, com as abas Geral, Hábitos, Tarefas e Objetivos, e atalhos de Hábitos, Tarefas e Mês para a aba certa.
+2. Versões novas da bolinha de andamento.
+3. Ajustes e detalhes finais, com o usuário.
+4. Uma passada só para o celular, tela por tela (ex.: em Hábitos, o nome do objetivo cortado na linha estreita).

@@ -1,15 +1,14 @@
-/* O ano de cada hábito: um quadradinho por dia ou uma coluna por mês. Tocar leva ao mês. */
+/* O ano de cada hábito: um quadradinho por dia. Tocar leva ao mês. */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { IconeDeArea } from '../../src/tela/icones';
 import { DIAS, INICIO_SEMANA } from '../../src/tela/visoes';
-import { Colunas, noHab, serie } from './colunas';
+import { noHab } from './colunas';
 import { fmt, unidade } from './contas';
 import { forte, tomDia, type Item } from './dados';
 import type { Hab } from './habitos';
 import { ANO, anoDe, noMes, nomeMes, type DiaDoAno } from './historico';
 import { iconeDe, useTom } from './pecas';
 
-export type FormaAno = 'dias' | 'meses';
 const MESES_ANO = Array.from({ length: 12 }, (_, k) => k - ANO);
 const TAM = 12;
 
@@ -40,7 +39,7 @@ function Mapa({ i, irMes }: { i: Item; irMes: (m: number) => void }) {
     </div>
   );
 }
-function LinhaAno({ h: { i, area }, forma, foco, irMes }: { h: Hab; forma: FormaAno; foco: boolean; irMes: (m: number) => void }) {
+function LinhaAno({ h: { i, area }, foco, irMes }: { h: Hab; foco: boolean; irMes: (m: number) => void }) {
   const tom = useTom(), eu = useRef<HTMLLIElement>(null);
   useEffect(() => { if (foco) eu.current?.scrollIntoView({ block: 'nearest' }); }, [foco]);
   const ms = MESES_ANO.flatMap((m) => { const x = m > 0 ? null : noMes(i, m); return x ? [{ m, x }] : []; });
@@ -50,8 +49,8 @@ function LinhaAno({ h: { i, area }, forma, foco, irMes }: { h: Hab; forma: Forma
     <li ref={eu} style={tom({ area })} data-foco={foco ? '' : undefined}>
       <span className="mn-ic"><IconeDeArea nome={iconeDe(i)} tamanho={18} estilo="contorno" /></span>
       <span className="an-nome"><span className="mn-tit">{i.titulo}</span><span className="an-total"><b>{fmt(total)}</b> {unidade(total, i.unidade)}</span>{melhor && <small>melhor mês: {nomeMes(melhor.m).toLowerCase()}, {fmt(melhor.x.feito)}</small>}</span>
-      {forma === 'dias' ? <Mapa i={i} irMes={irMes} /> : <Colunas {...serie(i)} meses={MESES_ANO.filter((m) => m <= 0)} mes={0} ir={irMes} rotulo={`${i.titulo} em cada mês`} />}
+      <Mapa i={i} irMes={irMes} />
     </li>
   );
 }
-export const Ano = ({ habitos, forma, foco, irMes }: { habitos: Hab[]; forma: FormaAno; foco: string | null; irMes: (m: number) => void }) => <ul className="mn-lista an" aria-label="Hábitos no ano" data-forma={forma}>{habitos.map((h) => <LinhaAno key={h.i.id} h={h} forma={forma} foco={foco === h.i.id} irMes={irMes} />)}</ul>;
+export const Ano = ({ habitos, foco, irMes }: { habitos: Hab[]; foco: string | null; irMes: (m: number) => void }) => <ul className="mn-lista an" aria-label="Hábitos no ano">{habitos.map((h) => <LinhaAno key={h.i.id} h={h} foco={foco === h.i.id} irMes={irMes} />)}</ul>;

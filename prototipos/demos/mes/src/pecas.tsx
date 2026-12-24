@@ -64,11 +64,11 @@ export function Regua({ i, marcar, mes = 0, sel }: { i: Item; marcar?: (d: numbe
   );
 }
 /** O mês como calendário, para marcar com o dedo. */
-export function Calendario({ i, tom, marcar, mes = 0, sel, mini }: { i: Item; tom?: CSSProperties; marcar?: (d: number) => void; mes?: number; sel?: number | null; mini?: boolean }) {
+export function Calendario({ i, tom, marcar, mes = 0, sel }: { i: Item; tom?: CSSProperties; marcar?: (d: number) => void; mes?: number; sel?: number | null}) {
   const { dia, dias } = diasDoMes(mes);
   const vazio = (new Date(HOJE.getFullYear(), HOJE.getMonth() + mes, 1).getDay() - INICIO_SEMANA + 7) % 7;
   return (
-    <div className="mn-cal" style={tom} data-mini={mini ? '' : undefined}>
+    <div className="mn-cal" style={tom}>
       {[0, 1, 2, 3, 4, 5, 6].map((n) => <small key={n}>{DIAS[(n + INICIO_SEMANA) % 7]!.slice(0, 1).toUpperCase()}</small>)}
       {Array.from({ length: vazio }, (_, n) => <span key={`v${n}`} />)}
       {Array.from({ length: dias }, (_, n) => n + 1).map((d) => {

@@ -8,10 +8,8 @@ import { DEFAULT_PREFERENCES } from '@geg/schemas';
 import { configDe, principaisDe } from '../../src/dados/preferencias';
 import { App } from '../../src/tela/App';
 import { MesNovo } from './mes';
-import type { FormaAno } from './ano';
-import { FormaDoDia } from './registrar';
 import { DEZEMBRO, SOLTOS } from './dados';
-import { Habitos, type Dados, type FormaHabitos } from './habitos';
+import { Andamento, Habitos, type Dados, type FormaAndamento } from './habitos';
 import { Revisao } from './revisao';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area } from '../../src/tela/dados';
@@ -32,7 +30,7 @@ definirAreas(AREAS);
 
 const PERFIL = { ...perfil, cabecalho: { estilo: 'neutro' }, cobrinha: { ...perfil.cobrinha, posicao: 'nenhuma' } };
 
-function Aparelho({ larg, cfg, mudar, habitos, ano }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void; habitos: FormaHabitos; ano: FormaAno }) {
+function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void }) {
   const [principais, setPrincipais] = useState<ConfigPrincipais>(principaisDe(DEFAULT_PREFERENCES));
   // Fica acima das telas: marcar um hábito aqui muda o Mês, e vice-versa.
   const [objs, setObjs] = useState(DEZEMBRO);
@@ -55,7 +53,7 @@ function Aparelho({ larg, cfg, mudar, habitos, ano }: { larg: 'celular' | 'deskt
       mes={
         <MesNovo larg={larg} medida="icone" objs={objs} setObjs={setObjs} />
       }
-      telas={{ habitos: () => <Habitos larg={larg} forma={habitos} ano={ano} medida="icone" dados={dados} />, revisao: () => <Revisao larg={larg} forma="painel" dados={dados} foco={foco} focar={setFoco} /> }}
+      telas={{ habitos: () => <Habitos larg={larg} medida="icone" dados={dados} />, revisao: () => <Revisao larg={larg} forma="painel" dados={dados} foco={foco} focar={setFoco} /> }}
       destinoInicial="habitos"
     />
   );
@@ -64,13 +62,11 @@ function Aparelho({ larg, cfg, mudar, habitos, ano }: { larg: 'celular' | 'deskt
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'claro' }));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
-  const [habitos, setHabitos] = useState<FormaHabitos>('linha');
-  const [ano, setAno] = useState<FormaAno>('dias');
-  const [dia, setDia] = useState<'barra' | 'anel'>('barra');
+  const [andamento, setAndamento] = useState<FormaAndamento>('barra');
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · Hábitos (rodada 2), Mês (rodada 9), Revisão (rodada 1)</p>
+        <p className="sobre">GEG Tracker · Hábitos (rodada 3), Mês (rodada 9), Revisão (rodada 1)</p>
         <h1>Hábitos, Mês e Revisão, com os mesmos dados</h1>
         <p>
           Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Troque de tela
@@ -79,30 +75,12 @@ function Pagina() {
       </header>
       <div className="controles">
         <Segmentado
-          rotulo="Hábitos: os dias do mês"
-          valor={habitos}
-          aoMudar={(x) => setHabitos(x as FormaHabitos)}
+          rotulo="Hábitos: o andamento da meta"
+          valor={andamento}
+          aoMudar={(x) => setAndamento(x as FormaAndamento)}
           opcoes={[
-            { valor: 'linha', rotulo: 'Hábitos em linha (recomendo)' },
-            { valor: 'calendario', rotulo: 'Hábitos em calendário' },
-          ]}
-        />
-        <Segmentado
-          rotulo="Hábitos: o ano"
-          valor={ano}
-          aoMudar={(x) => setAno(x as FormaAno)}
-          opcoes={[
-            { valor: 'dias', rotulo: 'Ano em dias (recomendo)' },
-            { valor: 'meses', rotulo: 'Ano em meses' },
-          ]}
-        />
-        <Segmentado
-          rotulo="Hábitos: registrar um dia"
-          valor={dia}
-          aoMudar={(x) => setDia(x as 'barra' | 'anel')}
-          opcoes={[
-            { valor: 'barra', rotulo: 'Dia em barra (recomendo)' },
-            { valor: 'anel', rotulo: 'Dia em anel' },
+            { valor: 'barra', rotulo: 'Andamento em barrinha (recomendo)' },
+            { valor: 'texto', rotulo: 'Andamento em palavras' },
           ]}
         />
         <Segmentado
@@ -118,20 +96,20 @@ function Pagina() {
       <section className="variante">
         <div className="variante-texto">
           <h2>O que comparar</h2>
-          <p><b>Hábitos</b>: em linha, com tudo à vista, ou um calendário por hábito. A aba Ano mostra cada dia ou cada mês. Em “Beber água”, toque num dia para ver o registro novo; “Ler” e “Tocar violão” não têm meta do dia.</p>
+          <p><b>Hábitos</b>: o que foi contado vem primeiro, e o andamento da meta fica embaixo, em barrinha ou em palavras. Volte um mês para ver “Mês atual”; toque no anel de “Ler” para anotar.</p>
           <p><b>Revisão</b>: em painel, com os quatro assuntos juntos. Toque numa coluna para ir ao mês e num hábito para ver a evolução.</p>
           <p><b>Mês</b>: no Progresso, abra um objetivo para registrar. Na Análise, toque nos dias e veja o gráfico mudar.</p>
         </div>
-        <FormaDoDia value={dia}><div className="molduras">
+        <Andamento value={andamento}><div className="molduras">
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
-            <Aparelho larg="celular" cfg={cfg} mudar={mudar} habitos={habitos} ano={ano} />
+            <Aparelho larg="celular" cfg={cfg} mudar={mudar} />
           </figure>
           <figure>
             <figcaption>Computador</figcaption>
-            <Aparelho larg="desktop" cfg={cfg} mudar={mudar} habitos={habitos} ano={ano} />
+            <Aparelho larg="desktop" cfg={cfg} mudar={mudar} />
           </figure>
-        </div></FormaDoDia>
+        </div></Andamento>
       </section>
     </GegProvider>
   );
