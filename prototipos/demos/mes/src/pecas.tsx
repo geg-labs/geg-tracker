@@ -10,7 +10,7 @@ import { GlifoStatus } from '../../src/tela/status';
 import { DIAS, HOJE, INICIO_SEMANA } from '../../src/tela/visoes';
 import { noDiaD, statusDoItem, type Item } from './dados';
 import { diasDoMes, MESES, nomeMes } from './historico';
-import { Agenda } from './agenda';
+import { Agenda, diasDe } from './agenda';
 import { fmt, pct } from './contas';
 
 export const areaDe = (o: { area: string }) => areaPorId(o.area) ?? SEM_AREA;
@@ -46,7 +46,7 @@ export const Par = ({ a, b, tom }: { a: ReactNode; b: ReactNode; tom?: 'forte' |
 /** Os dias do mês. Ao apontar, cada quadrado diz o dia. Com `marcar`, cada dia até hoje é um botão. */
 export function Regua({ i, marcar, mes = 0, sel }: { i: Item; marcar?: (d: number) => void; /** 0 é o mês atual; -1, o anterior. */ mes?: number; sel?: number | null }) {
   const { dia, dias } = diasDoMes(mes);
-  const agenda = useContext(Agenda)[i.id], marcado = mes ? undefined : agenda;
+  const agenda = useContext(Agenda), marcado = mes ? undefined : diasDe(agenda, i.id);
   const dow = (d: number) => new Date(HOJE.getFullYear(), HOJE.getMonth() + mes, d).getDay();
   return (
     <span className="mn-regua" role={marcar ? 'group' : 'img'} aria-label={marcar ? `Dias de ${i.titulo}` : conta(i)}>
@@ -78,7 +78,7 @@ export function Calendario({ i, tom, marcar, mes = 0, sel, mini }: { i: Item; to
   );
 }
 
-/** O anel dos hábitos do Início: ícone dentro; ao apontar, vira o que o toque faz (✓ ou +). */
+/** O anel dos hábitos do Início: ícone dentro; ao apontar, mostra o ✓ ou o +; marcado, continua no ✓. */
 export function AnelItem({ i, tam = 30, acao }: { i: Item; tam?: number; acao?: boolean }) {
   const hab = i.tipo === 'habito';
   const v = hab ? Math.min(noDiaD(i, janelaMes().dia) / (i.porDia?.meta ?? 1), 1) : progressoItem(i);
@@ -90,7 +90,7 @@ export function AnelItem({ i, tam = 30, acao }: { i: Item; tam?: number; acao?: 
         {v > 0 && <circle cx={m} cy={m} r={r} className="mn-arco" strokeDasharray={`${c * v} ${c}`} transform={`rotate(-90 ${m} ${m})`} />}
       </svg>
       <IconeDeArea nome={iconeDe(i)} tamanho={Math.round(tam * 0.5)} estilo="contorno" />
-      {acao && <svg className="mn-acao" viewBox="0 0 16 16" aria-hidden="true"><path d={hab && !i.porDia ? (v ? 'M4.500 4.500l7 7M11.500 4.500l-7 7' : 'M3.600 8.400l2.900 2.900 5.900-6.300') : 'M8 3.500v9M3.500 8h9'} /></svg>}
+      {acao && <svg className="mn-acao" viewBox="0 0 16 16" aria-hidden="true"><path d={hab && !i.porDia ? 'M3.600 8.400l2.900 2.900 5.900-6.300' : 'M8 3.500v9M3.500 8h9'} /></svg>}
     </span>
   );
 }
@@ -137,7 +137,7 @@ export function SeletorArea({ area, mudar, celular, titulo, children }: { area: 
 }
 export const Prio = ({ p, titulo, mudar }: { p: Prioridade; titulo: string; mudar: (p: Prioridade) => void }) => <SeletorPrio valor={p} titulo={titulo} estilo="numero" aoMudar={mudar} />;
 export const Chev = () => <Icone nome="chev" tamanho={14} />;
-export const NOME: Record<Situacao, string> = { abaixo: 'Abaixo', 'no-ritmo': 'No ritmo', cumprido: 'Cumpridos', 'sem-previsao': 'Sem ritmo' };
+export const NOME: Record<Situacao, string> = { abaixo: 'Abaixo do ideal', 'no-ritmo': 'Em dia', cumprido: 'Cumpridos', 'sem-previsao': '' };
 
 /** O "…" de Áreas e de Tarefas, no fim da linha. */
 export const MaisAcoes = ({ nome, acoes }: { nome: string; acoes: ComponentProps<typeof Menu>['itens'] }) => <Menu gatilho={<BotaoIcone className="mn-mais" icone="more" rotulo={`Mais ações de ${nome}`} tamanhoIcone={17} />} itens={acoes} />;

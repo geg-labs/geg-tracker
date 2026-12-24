@@ -11,7 +11,7 @@ import { MesNovo } from './mes';
 import { DEZEMBRO, SOLTOS } from './dados';
 import { Habitos, type Dados, type FormaHabitos } from './habitos';
 import { Revisao, type FormaRevisao } from './revisao';
-import type { FormaMedida } from './medida';
+import type { FormaAgenda } from './agenda';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area } from '../../src/tela/dados';
 import perfil from '../../src/tela/perfil.json';
@@ -31,7 +31,7 @@ definirAreas(AREAS);
 
 const PERFIL = { ...perfil, cabecalho: { estilo: 'neutro' }, cobrinha: { ...perfil.cobrinha, posicao: 'nenhuma' } };
 
-function Aparelho({ larg, cfg, mudar, medida, habitos, revisao }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void; medida: FormaMedida; habitos: FormaHabitos; revisao: FormaRevisao }) {
+function Aparelho({ larg, cfg, mudar, agenda, registro, habitos, revisao }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void; agenda: FormaAgenda; registro: 'progresso' | 'aba'; habitos: FormaHabitos; revisao: FormaRevisao }) {
   const [principais, setPrincipais] = useState<ConfigPrincipais>(principaisDe(DEFAULT_PREFERENCES));
   // Fica acima das telas: marcar um hábito aqui muda o Mês, e vice-versa.
   const [objs, setObjs] = useState(DEZEMBRO);
@@ -52,9 +52,9 @@ function Aparelho({ larg, cfg, mudar, medida, habitos, revisao }: { larg: 'celul
       areas={null}
       comInicio
       mes={
-        <MesNovo larg={larg} medida={medida} objs={objs} setObjs={setObjs} />
+        <MesNovo larg={larg} medida="icone" agenda={agenda} registro={registro} objs={objs} setObjs={setObjs} />
       }
-      telas={{ habitos: (ir) => <Habitos larg={larg} forma={habitos} medida={medida} dados={dados} evoluir={(id) => { setFoco(id); ir('revisao'); }} />, revisao: () => <Revisao larg={larg} forma={revisao} dados={dados} foco={foco} focar={setFoco} /> }}
+      telas={{ habitos: (ir) => <Habitos larg={larg} forma={habitos} medida="icone" dados={dados} evoluir={(id) => { setFoco(id); ir('revisao'); }} />, revisao: () => <Revisao larg={larg} forma={revisao} dados={dados} foco={foco} focar={setFoco} /> }}
       destinoInicial="habitos"
     />
   );
@@ -63,13 +63,14 @@ function Aparelho({ larg, cfg, mudar, medida, habitos, revisao }: { larg: 'celul
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'claro' }));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
-  const [medida, setMedida] = useState<FormaMedida>('icone');
+  const [agenda, setAgenda] = useState<FormaAgenda>('semana');
+  const [registro, setRegistro] = useState<'progresso' | 'aba'>('progresso');
   const [habitos, setHabitos] = useState<FormaHabitos>('linha');
   const [revisao, setRevisao] = useState<FormaRevisao>('painel');
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · Hábitos e Revisão (rodada 1), Mês (rodada 6)</p>
+        <p className="sobre">GEG Tracker · Hábitos e Revisão (rodada 1), Mês (rodada 7)</p>
         <h1>Hábitos, Mês e Revisão, com os mesmos dados</h1>
         <p>
           Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Troque de tela
@@ -78,22 +79,31 @@ function Pagina() {
       </header>
       <div className="controles">
         <Segmentado
+          rotulo="Mês: como agendar"
+          valor={agenda}
+          aoMudar={(x) => setAgenda(x as FormaAgenda)}
+          opcoes={[
+            { valor: 'semana', rotulo: 'Agendar por semana (recomendo)' },
+            { valor: 'dias', rotulo: 'Agendar em grade' },
+            { valor: 'calendario', rotulo: 'Agendar no calendário' },
+          ]}
+        />
+        <Segmentado
+          rotulo="Mês: onde registrar"
+          valor={registro}
+          aoMudar={(x) => setRegistro(x as 'progresso' | 'aba')}
+          opcoes={[
+            { valor: 'progresso', rotulo: 'Registrar no Progresso (recomendo)' },
+            { valor: 'aba', rotulo: 'Registrar em aba própria' },
+          ]}
+        />
+        <Segmentado
           rotulo="Hábitos: os dias do mês"
           valor={habitos}
           aoMudar={(x) => setHabitos(x as FormaHabitos)}
           opcoes={[
             { valor: 'linha', rotulo: 'Hábitos em linha (recomendo)' },
             { valor: 'calendario', rotulo: 'Hábitos em calendário' },
-          ]}
-        />
-        <Segmentado
-          rotulo="Aparência de Concluir ou Com progresso"
-          valor={medida}
-          aoMudar={(x) => setMedida(x as FormaMedida)}
-          opcoes={[
-            { valor: 'icone', rotulo: 'Com ícone (recomendo)' },
-            { valor: 'fundo', rotulo: 'Fundo suave' },
-            { valor: 'menu', rotulo: 'Menu' },
           ]}
         />
         <Segmentado
@@ -120,16 +130,16 @@ function Pagina() {
           <h2>O que comparar</h2>
           <p><b>Hábitos</b>: em linha, com tudo à vista, ou um calendário por hábito. Toque no anel para marcar hoje, num dia para corrigir e no nome para abrir.</p>
           <p><b>Revisão</b>: em painel, os quatro assuntos juntos, ou em relatório, um embaixo do outro com a lista dos objetivos. Toque numa coluna para ir ao mês e num hábito para ver a evolução.</p>
-          <p><b>Mês</b>: a aparência de Concluir e Com progresso ao criar uma tarefa. Para ver, toque em Editar, abra um objetivo e toque em Tarefa.</p>
+          <p><b>Mês</b>: na Análise, agende e veja o gráfico mudar: pelos dias da semana, numa grade ou num calendário. No Progresso, abra um objetivo para registrar ali, ou volte para a aba própria.</p>
         </div>
         <div className="molduras">
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
-            <Aparelho larg="celular" cfg={cfg} mudar={mudar} medida={medida} habitos={habitos} revisao={revisao} />
+            <Aparelho larg="celular" cfg={cfg} mudar={mudar} agenda={agenda} registro={registro} habitos={habitos} revisao={revisao} />
           </figure>
           <figure>
             <figcaption>Computador</figcaption>
-            <Aparelho larg="desktop" cfg={cfg} mudar={mudar} medida={medida} habitos={habitos} revisao={revisao} />
+            <Aparelho larg="desktop" cfg={cfg} mudar={mudar} agenda={agenda} registro={registro} habitos={habitos} revisao={revisao} />
           </figure>
         </div>
       </section>

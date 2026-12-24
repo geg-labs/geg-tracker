@@ -8,11 +8,12 @@ import { IconeDeArea, ICONES_DE_AREA } from '../../src/tela/icones';
 import { janelaMes } from '../../src/tela/mes/ritmo';
 import { HOJE } from '../../src/tela/visoes';
 import { Criador, Restam } from './criador';
-import { comLog, girarDia, marcarDia, noDiaD, pularDia, type Item, type Obj, type Registro } from './dados';
+import { comLog, girarDia, marcarDia, noDiaD, pularDia, type Item, type Obj } from './dados';
 import { detalhe, fmt, pct, um } from './contas';
 import { diasDoMes, noMes, sequencia, textoSeq } from './historico';
-import { Num, type FormaMedida } from './medida';
-import { AnelItem, areaDe, Calendario, Campo, Chev, Gat, iconeDe, NavMes, Regua, SeletorArea, useTom } from './pecas';
+import type { FormaMedida } from './medida';
+import { AnelItem, areaDe, Calendario, Campo, Chev, Gat, iconeDe, NavMes, SeletorArea, useTom } from './pecas';
+import { Dia, ReguaDias } from './registrar';
 import './habitos.css';
 
 export type FormaHabitos = 'linha' | 'calendario';
@@ -24,18 +25,6 @@ export const habitosDe = (d: Pick<Dados, 'objs' | 'soltos'>): Hab[] => [
 ];
 const alvoDe = (i: Item) => i.porDia?.meta ?? 1;
 
-/** Quanto foi feito num dia de um hábito com quantidade: número, pular ou limpar. */
-function Dia({ i, d, mudar, fechar }: { i: Item; d: number; mudar: (f: (x: Item) => Item) => void; fechar: () => void }) {
-  const pulado = i.pulos?.includes(d);
-  return (
-    <div className="hb-dia" role="group" aria-label={`Dia ${d} de ${i.titulo}`}>
-      <b>Dia {d}</b>
-      <span><Num v={noDiaD(i, d)} rotulo={`Quanto no dia ${d}`} por={(n) => mudar((x) => comLog({ ...x, pulos: x.pulos?.filter((y) => y !== d) }, [...x.log.filter(([y]) => y !== d), ...(n > 0 ? [[d, n] as Registro] : [])]))} /> de {fmt(alvoDe(i))} {i.porDia!.un}</span>
-      <button type="button" className="in-txt" aria-pressed={pulado} onClick={() => mudar((x) => pularDia(x, d))}>{pulado ? 'Não pular' : 'Pular o dia'}</button>
-      <button type="button" className="nb md-fecha" aria-label="Fechar o dia" onClick={fechar}><Icone nome="x" tamanho={14} /></button>
-    </div>
-  );
-}
 function Fatos({ i, mes, evoluir }: { i: Item; mes: number; evoluir: () => void }) {
   const s = sequencia(i), d = detalhe(i), pulos = i.pulos?.length ?? 0;
   return (
@@ -74,14 +63,13 @@ function EmLinha({ h, mes, celular, mudar, evoluir, aberto, abrir }: Linha & { a
   const editor = sel != null && !mes && i.porDia && <Dia i={i} d={sel} mudar={mudar} fechar={() => setSel(null)} />;
   return (
     <li style={tom({ area: h.area })}>
-      <div className="mn-reg hb-lin" data-fechado={mes ? '' : undefined} onClick={(e) => !(e.target as HTMLElement).closest('button:not(.hb-nome), .mn-regua, .geg-menu') && abrir()}>
+      <div className="mn-reg hb-lin" data-fechado={mes ? '' : undefined} onClick={(e) => !(e.target as HTMLElement).closest('button:not(.hb-nome), .rg-caixa, .geg-menu') && abrir()}>
         {mes ? <span className="mn-ctl"><span className="mn-ic"><IconeDeArea nome={iconeDe(i)} tamanho={18} estilo="contorno" /></span></span> : <Hoje h={h} mudar={mudar} />}
         <button type="button" className="mn-nome hb-nome" aria-expanded={aberto} aria-label={`${aberto ? 'Fechar' : 'Abrir'} ${i.titulo}`}><span className="mn-tit">{i.titulo}<Chev /></span><Resto h={h} mes={mes} /></button>
-        <Regua i={i} mes={mes} marcar={celular ? undefined : tocar} sel={mes ? null : sel} />
+        <ReguaDias i={i} mes={mes} mudar={celular || mes ? undefined : mudar} />
         <Conta i={i} />
         {!mes && <Menu gatilho={<BotaoIcone className="mn-mais" icone="more" rotulo={`Mais ações de ${i.titulo}`} tamanhoIcone={17} />} itens={[{ rotulo: i.pulos?.includes(dia) ? 'Não pular hoje' : 'Pular hoje', icone: 'chev', aoPressionar: () => mudar((x) => pularDia(x, dia)) }, { rotulo: 'Ver evolução', icone: 'chart', aoPressionar: evoluir }]} />}
       </div>
-      {!aberto && editor}
       {aberto && (
         <div className="hb-dentro">
           <div><Calendario i={i} mes={mes} marcar={tocar} sel={mes ? null : sel} />{editor}</div>

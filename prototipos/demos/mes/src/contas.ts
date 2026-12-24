@@ -11,11 +11,11 @@ export const unidade = (n: number, u = '') => (n !== 1 ? u : u === 'reais' ? 're
 export const pct = (x: number) => `${Math.round(x * 100)}%`;
 const fracao = (q: number, i: Item) => (i.compromisso > 0 ? Math.min(q / i.compromisso, 1) : 0);
 
-/** Quanto do item já devia estar feito hoje: a parte do mês que passou desde que ele entrou. Tarefa vale o que está feito.
+/** Quanto do item já devia estar feito hoje: a parte do mês que passou desde que ele entrou. Tarefa também.
 Ex.: criado no dia 1º, hoje 16 de 31 → 52%. Criado hoje → 1 de 16 dias → 6%. */
 export function esperado(i: Item): number {
   const { dia, dias } = janelaMes(), d = i.desde ?? 1;
-  return i.tipo === 'tarefa' ? progressoItem(i) : (dia - d + 1) / (dias - d + 1);
+  return (dia - d + 1) / (dias - d + 1);
 }
 const porDia = (i: Item) => i.feito / (janelaMes().dia - (i.desde ?? 1) + 1);
 /** O máximo que ainda dá: num hábito, um por dia que resta, com hoje se ainda não foi marcado. */
@@ -51,11 +51,7 @@ export function fimEm(i: Item, e: Escolha): number {
   if (e === 'cumprir') return Math.min(i.compromisso, teto(i));
   return i.tipo === 'tarefa' ? i.feito : Math.min(i.compromisso, teto(i), i.feito + porDia(i) * (dias - dia));
 }
-export const objEm = (o: Obj, e: Escolha) => media(o.itens.map((i) => fracao(fimEm(i, e), i)));
-export function curvaEm(objs: Obj[], qual: (o: Obj) => Escolha): number[] {
-  const { dia, dias } = janelaMes();
-  return curva(objs).map((v, k) => {
-    const d = k + 1;
-    return d <= dia ? v : media(objs.map((o) => media(o.itens.map((i) => fracao(i.feito + ((fimEm(i, qual(o)) - i.feito) * (d - dia)) / (dias - dia), i)))));
-  });
-}
+/** A curva com o que foi agendado: até hoje, o real; depois, `quanto` diz o que cada item terá no fim do dia. */
+export const curvaCom = (objs: Obj[], quanto: (o: Obj, i: Item, d: number) => number) => curva(objs).map((v, k) => (k + 1 <= janelaMes().dia ? v : media(objs.map((o) => media(o.itens.map((i) => fracao(quanto(o, i, k + 1), i)))))));
+/** O item no fim do dia `d` se continuar assim. */
+export const seguindo = (i: Item, d: number) => { const { dia, dias } = janelaMes(); return i.feito + ((fimEm(i, 'manter') - i.feito) * (d - dia)) / (dias - dia); };

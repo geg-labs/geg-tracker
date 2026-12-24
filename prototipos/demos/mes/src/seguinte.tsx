@@ -1,11 +1,11 @@
-/* Mês seguinte: ao longo do mês, um rascunho. Na hora de decidir, três etapas: fechar o atual, acertar as metas e agendar. */
+/* Mês seguinte: ao longo do mês, um rascunho. Na hora de decidir, três etapas: trazer do atual (que fecha sozinho quando termina), acertar as metas e agendar. */
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Botao, Icone } from '@geg-labs/react';
 import { IcArea } from '../../src/tela/controles';
 import { Ic } from '../../src/tela/icones';
 import { janelaMes, progressoObjetivo } from '../../src/tela/mes/ritmo';
 import { SeletorMenu, type Opcao } from '../../src/tela/status';
-import { Agendar, colunasDaSemana, vezes, type Plano } from './agenda';
+import { AgendaSemana, SEMANAS, vezes, type Plano } from './agenda';
 import { pct, um } from './contas';
 import { id, levar, type Leva, type Obj } from './dados';
 import { Lista } from './lista';
@@ -13,7 +13,6 @@ import type { FormaMedida } from './medida';
 import { NovoObjetivo } from './objetivo';
 import { areaDe, Par, Trilho, useTom } from './pecas';
 
-const SEMANAS = 31 / 7;
 const LEVA: Opcao<Leva | 'decidir'>[] = [
   { v: 'resto', rotulo: 'Continuar o que falta', inicio: <Ic nome="seta" tamanho={15} /> },
   { v: 'igual', rotulo: 'Repetir igual', inicio: <Ic nome="alvo" tamanho={15} /> },
@@ -52,7 +51,7 @@ export function Seguinte({ objs, jan, setJan, medida, decidindo, celular, novos,
   const faltam = objs.filter((o) => levaDe(o) === 'decidir').length;
   const itens = jan.flatMap((o) => o.itens.filter((i) => i.tipo !== 'tarefa').map((i) => ({ o, i, total: i.compromisso })));
   const fechar = (
-    <section className="in-sec" aria-label="Fechar dezembro">
+    <section className="in-sec" aria-label="Trazer de dezembro">
       <header><h3>O que vai para janeiro {faltam > 0 && <small>{faltam} para decidir</small>}</h3></header>
       <ul className="mn-lista">
         {objs.map((o) => { const v = progressoObjetivo(o), l = levaDe(o); return (
@@ -71,8 +70,8 @@ export function Seguinte({ objs, jan, setJan, medida, decidindo, celular, novos,
     </section>
   );
   const chave = itens.map(({ i }) => `${i.id}:${i.compromisso}`).join();
-  const semana = <Agendar key={chave} linhas={itens} colunas={colunasDaSemana()} porMes={SEMANAS} quantas={({ i, total }) => Math.max(1, Math.min(7, Math.ceil(vezes(i, total, 31) / SEMANAS - 0.15)))} inicial={plano && itens.every(({ i }) => plano[i.id]) ? plano : undefined} salva={plano} titulo="Semana de janeiro" acao="Agendar e concluir" agendar={(p) => { agendar(p); pronto(); }} />;
-  const PASSOS = ['Fechar dezembro', 'Metas', 'Agendar'];
+  const semana = <AgendaSemana key={chave} linhas={itens} celular={celular} inicial={plano && itens.every(({ i }) => plano[i.id]) ? plano : undefined} agendar={(p) => { agendar(p); pronto(); }} />;
+  const PASSOS = ['Trazer de dezembro', 'Metas', 'Agendar'];
   return (
     <>
       <nav className="sg-passos" aria-label="Etapas">{PASSOS.map((p, k) => <button key={p} type="button" aria-current={k === n ? 'step' : undefined} onClick={() => setN(k)}><b>{k + 1}</b>{p}</button>)}</nav>

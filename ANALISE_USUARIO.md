@@ -699,5 +699,23 @@ Na mesma demonstração de Hábitos e Mês. Os meses de julho a novembro são am
 - **"Ver evolução"** em Hábitos chega com o hábito aberto.
 - **Versões**: painel (recomendado: os quatro à vista) × relatório (um embaixo do outro, com a lista dos objetivos).
 
-**Em aberto, para ele decidir**: o que acontece ao fechar o mês. O DOMAIN já guarda o resultado (snapshot imutável, refeito só se
-o período for reaberto); falta decidir se fechar é um gesto na Revisão, faz parte de "Decidir janeiro" no Mês ou é automático no dia 1º.
+**Decidido por ele (2026-12-24)**: o mês fecha sozinho quando termina. O DOMAIN já guarda o resultado (snapshot imutável, refeito
+só se o período for reaberto). Falta alinhar o DOMAIN §5.8, que hoje espera a revisão por 7 dias, ao levar a tela ao app.
+
+## Mês, rodada 7 no protótipo (2026-12-24)
+
+- **Situação igual à barra**: ele viu "no ritmo" dentro de "sem ritmo", e era erro: a situação vinha do pior item, e a barra
+  mostra a média. Agora compara o feito com o ideal de hoje: "Abaixo do ideal", "Em dia" e "Cumpridos". Sai "Sem ritmo". Ex.:
+  33% feito com ideal de 52% → abaixo; 55% → em dia. "Devia estar em" vira "Ideal hoje".
+- **Regra proposta, a confirmar**: tarefa sem data também espera a fração do mês (dia 16 de 31 → 52%).
+- **Marcar um hábito**: depois do toque o anel continua no ✓; não vira X.
+- **Registrar**: versões no Progresso, abrindo o objetivo (recomendado: Hábitos, Início e Tarefas já registram), × aba própria.
+  Na aba, a tarefa de só marcar mostra o ícone e o nome da área onde as outras têm a barra.
+- **Dia com quantidade**: tocar no dia da régua, em Hábitos e no Mês, abre o valor ali mesmo.
+- **Gráfico**: os nomes das linhas ficam na margem direita e se afastam quando terminam juntas; no celular, só os números e uma
+  legenda. Ele fica fixo no alto e muda a cada toque na agenda; "Agendar" confirma e "Descartar" volta.
+- **Agenda com quantidade**: cada dia guarda quanto. Faltam 1.200 reais → "toda sexta" dá 600 no dia 18 e 600 no dia 25. Mudar
+  os dias redivide o que falta, a não ser que os valores tenham sido escritos à mão.
+- **Agendar, versões**: por dias da semana, com ajuste dia a dia ao abrir (recomendado) × grade do mês × calendário com um item
+  por vez. Em todas, o menu do item tem todo dia, dia sim dia não, dias úteis, fim de semana e sugerir dias.
+- **Mês seguinte**: o título é "Rascunho de janeiro" até decidir; depois, "Janeiro de 2027".
