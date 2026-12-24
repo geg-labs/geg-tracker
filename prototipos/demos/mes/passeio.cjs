@@ -15,7 +15,7 @@ async function passear(b, k) {
   const B = (name, o = {}) => f.getByRole('button', { name, ...o });
   const foto = async (nome) => { await p.waitForTimeout(400); await f.screenshot({ path: `${out}/${nome}_${s}.png` }); };
   const cabe = async (onde) => {
-    const n = await f.locator('.moldura').evaluate((m) => { const l = m.getBoundingClientRect(); return [...m.querySelectorAll('.mn *, .janela *')].filter((x) => !x.closest('.mn-dica') && x.getBoundingClientRect().right > l.right + 1).map((x) => String(x.className.baseVal ?? x.className) || x.tagName); });
+    const n = await f.locator('.moldura').evaluate((m) => { const l = m.getBoundingClientRect(); return [...m.querySelectorAll('.mn *, .janela *')].filter((x) => !x.closest('.mn-dica, .login-botao-fundo') && x.getBoundingClientRect().right > l.right + 1).map((x) => String(x.className.baseVal ?? x.className) || x.tagName); });
     assert.deepEqual(n, [], `${s}: nada passa da largura em ${onde}`);
   };
   const opcao = (name) => p.getByRole('radio', { name }).click();
@@ -66,10 +66,13 @@ async function passear(b, k) {
   await f.getByRole('tab', { name: 'Análise' }).click(); await cabe('análise'); await foto('analise');
   const cen = () => f.locator('.mn-cen').getAttribute('d'), dias = (i) => f.getByRole('group', { name: `Dias de ${i}` }), chip = (n) => f.getByRole('group', { name: 'Sugerir dias para' }).getByRole('button', { name: n, exact: true });
   await f.getByText(/Treinos faltou dia 11 e 15/).waitFor(); await B('Remarcar').click(); assert.equal(await f.getByText(/faltou dia/).count(), 0); assert.equal(await dias('Treinos').locator('[aria-pressed=true]').count(), 8);
-  await chip('Todos').click(); const antes = await cen(); await B('Mais ações de agendar Guardar').click(); await f.getByText('Tirar da agenda', { exact: true }).last().click(); assert.notEqual(await cen(), antes, 'o gráfico acompanha');
-  const g = dias('Guardar').locator('button'); await g.nth(1).click(); await f.getByLabel(/^Quanto em/).waitFor(); assert.equal(await f.getByLabel(/^Quanto em/).inputValue(), '1200'); await cabe('valor do dia'); await foto('ag_valor'); await p.keyboard.press('Enter');
+  await chip('Todos').click(); const antes = await cen(); await B('Preencher Guardar').click(); await f.getByRole('button', { name: 'Tirar da agenda' }).click(); assert.notEqual(await cen(), antes, 'o gráfico acompanha');
+  const g = dias('Guardar').locator('button'); await g.nth(1).click(); await f.getByLabel(/^Quanto em/).waitFor(); assert.equal(await f.getByLabel(/^Quanto em/).inputValue(), '1200'); await cabe('valor do dia'); await foto('ag_valor'); await p.keyboard.press('Enter'); assert.equal(await f.getByLabel(/^Quanto em/).count(), 0);
+  // o que se conta nunca passa do que falta
+  await B('Preencher Aulas com professor').click(); assert.equal(await f.getByRole('button', { name: /^Todo dia/ }).count(), 0); await cabe('preencher'); await foto('ag_menu'); await f.getByRole('button', { name: /^Dias úteis/ }).click(); await f.getByText('4 de 4 aulas').waitFor();
   await g.nth(8).click(); assert.equal(await f.getByLabel(/^Quanto em/).inputValue(), '600'); await p.keyboard.press('Enter'); await f.getByText('1.200 de 1.200 reais').waitFor();
-  await dias('Jantar sem celular').scrollIntoViewIfNeeded(); await cabe('grade'); await foto('ag_grade');
+  await dias('Jantar sem celular').scrollIntoViewIfNeeded(); if (k) await dias('Jantar sem celular').locator('button').nth(6).hover(); await cabe('grade'); await foto('ag_grade');
+  await f.getByRole('img', { name: /^ter, 22: / }).scrollIntoViewIfNeeded(); await f.getByRole('img', { name: /^ter, 22: / }).focus(); await cabe('itens por dia'); await foto('ag_carga');
   assert.ok(await f.locator('.mn-fixo').evaluate((x) => { const a = x.getBoundingClientRect(), m = x.closest('.moldura').getBoundingClientRect(); return document.elementFromPoint(a.left + 40, a.top - 6)?.closest('.ag-grade, .mn-prontos') == null && a.top >= m.top - 2 && a.bottom <= m.bottom; }), 'gráfico e datas à vista');
   await f.getByRole('button', { name: 'Correr 10 km', exact: true }).click(); await foto('ag_foco'); await B('Ver todos').click();
   await B('Salvar agenda').click(); await f.getByText(/itens agendados até o dia 31/).waitFor(); assert.equal(await B('Descartar').count(), 0);
@@ -77,13 +80,14 @@ async function passear(b, k) {
   // mês seguinte: rascunho e decisão
   await f.getByRole('tab', { name: /Mês seguinte/ }).click(); await f.getByRole('heading', { name: /Janeiro de 2027.*rascunho/ }).waitFor();
   await f.getByLabel('Anotar objetivo para janeiro').fill('Montar um álbum de fotos'); await p.keyboard.press('Enter'); await f.getByLabel('Nome de Montar um álbum de fotos').waitFor(); await cabe('rascunho'); await foto('rascunho');
+  await f.getByLabel('Nome de Montar um álbum de fotos').count(); await opcao(/^Decidir ao lado/); await cabe('decidir b'); await foto('dec_b'); await opcao(/^Decidir no fim/); await cabe('decidir c'); await foto('dec_c'); await opcao(/^Decidir na linha/);
   await B(/^Decidir/).click(); await cabe('fechar'); await foto('seg_1');
   await B(/^Levar Correr 10 km/).click(); await f.getByRole('menuitemradio', { name: 'Continuar o que falta' }).click();
-  await B('Acertar as metas').click(); await B('Abrir Correr 10 km').click(); await f.getByLabel('Nome de Correr 28 km').waitFor(); await cabe('metas'); await foto('seg_2');
+  await B('Acertar as metas').click(); await B('Abrir Correr 10 km').click(); await f.getByLabel('Nome de Correr 28 km').waitFor(); await cabe('metas'); await foto('seg_2'); await f.getByLabel('Nome de Correr 28 km').focus(); await foto('campo');
   await B(/^Usar/).first().click(); await B('Agendar a semana').click(); await cabe('semana'); await foto('seg_3');
-  await B('Agendar e concluir').click(); await B('Rever').waitFor(); await f.getByRole('heading', { name: 'Janeiro de 2027', exact: true }).waitFor(); await foto('decidido');
+  await B('Agendar e concluir').click(); await B('Rever janeiro').waitFor(); await f.getByRole('heading', { name: 'Janeiro de 2027', exact: true }).waitFor(); await foto('decidido');
   await opcao(/^Escuro/);
-  await f.getByRole('tab', { name: 'Análise' }).click(); await foto('esc_cenarios');
+  await f.getByRole('tab', { name: 'Análise' }).click(); await foto('esc_cenarios'); await B('Preencher Treinos').click(); await foto('esc_menu'); await p.keyboard.press('Escape');
   await f.getByRole('tab', { name: 'Progresso' }).click(); await B('Abrir Correr 10 km').click(); await foto('esc_progresso');
   if (!k) {
     await p.addStyleTag({ content: '.moldura--celular{width:320px!important}' });

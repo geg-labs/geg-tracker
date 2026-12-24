@@ -734,3 +734,17 @@ só se o período for reaberto). Falta alinhar o DOMAIN §5.8, que hoje espera a
   1.200 reais"). Saem "Cumprir", "Seguir" e "Parar": item sem dias segue no passo de hoje.
 - **Mês seguinte**: o título volta a ser "Janeiro de 2027", com "rascunho" ao lado.
 - **Abas no celular**: a selecionada mostra o nome junto do ícone.
+
+## Mês, rodada 9 no protótipo (2026-12-24)
+
+- Ele **gostou da nova Análise** (grade única).
+- **Os dois popups da agenda** passam a usar o painel do app (folha no celular). O do valor tem a cara de registrar uma
+  quantidade e diz quanto falta agendar. O do "…" mostra, em cada jeito de preencher, em que dias cai e quantos são.
+- **Preencher não passa do que falta** no que se conta: 4 aulas em dias úteis, com 11 pela frente → 4 dias espalhados (antes
+  dava "11 de 4 aulas"). Uma tarefa de concluir tem um dia só: tocar noutro muda o dia.
+- **Itens por dia**: uma pilha com a cor de cada área, a média e o dia mais cheio; ao apontar ou tocar, o que cai no dia.
+- **Quadradinho**: ao apontar, o dia ("qua, 23") e a quantidade, na hora.
+- **Título**: em Início, o título da tela não muda com a aba; no Mês mudava. Na versão recomendada fica "Dezembro de 2026", e
+  "Janeiro de 2027 · rascunho" vira o título da seção. O campo de renomear segue o de Áreas, sem encostar no ícone.
+- **Em aberto, "Decidir janeiro"**: na linha da seção, tonal (recomendado) × ao lado do título, só texto e seta × no fim da
+  lista, com as cobrinhas do login.
