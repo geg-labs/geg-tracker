@@ -6,7 +6,7 @@ import { observarEncaixe } from '../../src/tela/encaixe';
 import { DIAS, HOJE, INICIO_SEMANA } from '../../src/tela/visoes';
 import { janelaMes } from '../../src/tela/mes/ritmo';
 import { fmt, um, unidade } from './contas';
-import type { Item, Obj } from './dados';
+import { somaValor, type Item, type Obj } from './dados';
 import { Num } from './medida';
 import { areaDe, Marca, Par, useTom } from './pecas';
 
@@ -39,13 +39,13 @@ export const colunasDaSemana = (): Coluna[] => DA_SEMANA.map((w) => ({ k: w, dow
 /** Quantas vezes no período. Contado (aulas, dias): uma por unidade. Dinheiro: uma por semana. O resto: três por semana.
 Ex.: 28 km em 15 dias → 6 vezes. */
 export function vezes(i: Item, total: number, dias: number): number {
-  const n = i.tipo === 'tarefa' ? (i.subs ? total : 1) : i.tipo === 'habito' || i.passo === 1 ? Math.ceil(total) : i.unidade === 'reais' ? dias / 7 : (dias / 7) * 3;
+  const n = i.tipo === 'tarefa' ? (i.subs ? total : 1) : (i.tipo === 'habito' && !i.livre) || i.passo === 1 ? Math.ceil(total) : i.unidade === 'reais' ? dias / 7 : (dias / 7) * 3;
   return Math.max(1, Math.min(dias, Math.round(n)));
 }
 /** Divide o que falta pelos dias, em números redondos; a sobra vai para os primeiros.
 Ex.: 1.200 reais em 2 dias → 600 e 600; 28 km em 5 dias → 6, 5,5, 5,5, 5,5 e 5,5. */
 export function dividir(i: Item, total: number, dias: number[]): Record<number, number> {
-  if (i.tipo !== 'quantidade') return Object.fromEntries(dias.map((d) => [d, 1]));
+  if (!somaValor(i)) return Object.fromEntries(dias.map((d) => [d, 1]));
   const n = dias.length, passo = i.passo === 1 ? 1 : total / n >= 20 ? 5 : 0.5, base = Math.floor(total / n / passo) * passo;
   let resta = total - base * n;
   return Object.fromEntries(dias.map((d) => { const mais = Math.min(passo, Math.max(0, resta)); resta -= mais; return [d, Math.max(passo === 1 ? 1 : 0.5, Math.round((base + mais) * 100) / 100)]; }));
@@ -122,7 +122,7 @@ function useAcoes({ plano, mudar, porMes, colunas, linhas }: Comum) {
     /** Jeitos prontos de preencher, com os dias que cada um dá. O que se conta (aulas, subtarefas) nunca passa do que falta.
     Ex.: 4 aulas em dias úteis, com 11 pela frente → 4 dias espalhados; "Todo dia" daria 15 e não aparece. */
     prontos: (l: LinhaAgenda) => {
-      const conta = l.i.tipo === 'tarefa' || (l.i.tipo === 'quantidade' && l.i.passo === 1), alvo = porMes > 1 ? naSemana(l) : Math.ceil(l.total);
+      const conta = l.i.tipo === 'tarefa' || (somaValor(l.i) && l.i.passo === 1), alvo = porMes > 1 ? naSemana(l) : Math.ceil(l.total);
       const so = (f: (c: Coluna, k: number) => boolean) => colunas.filter(f).map((c) => c.k);
       const ate = (ds: number[]) => (conta && ds.length > alvo ? Array.from({ length: alvo }, (_, k) => ds[Math.floor(((k + 0.5) * ds.length) / alvo)]!) : ds);
       const sug = (porMes > 1 ? sugerir([l], colunas, naSemana, porMes) : sugerirMes([l], colunas))[l.i.id]!;
@@ -176,7 +176,7 @@ const curto = (n: number) => (n >= 1000 ? `${um(n / 1000)}k` : fmt(n));
 /** Os dias que restam, um a um; com quantidade, o valor fica no dia. */
 function Dias({ l, c, a }: { l: LinhaAgenda; c: Comum; a: ReturnType<typeof useAcoes> }) {
   const [sel, setSel] = useState<number | null>(null);
-  const conta = l.i.tipo === 'quantidade', p = c.plano[l.i.id] ?? {}, ns = c.colunas.findIndex((x) => x.k === sel);
+  const conta = somaValor(l.i), p = c.plano[l.i.id] ?? {}, ns = c.colunas.findIndex((x) => x.k === sel);
   return (
     <span className="ag-dias" role="group" aria-label={`Dias de ${l.i.titulo}`}>
       {c.colunas.map((x) => { const q = p[x.k]; return <button key={x.k} type="button" data-semana={x.semana ? '' : undefined} aria-pressed={q != null} aria-label={`${l.i.titulo}, ${x.nome}${conta && q ? `: ${fmt(q)} ${l.i.unidade}` : ''}`} data-dica={sel === x.k ? undefined : `${x.nome}${conta && q ? `: ${fmt(q)} ${unidade(q, l.i.unidade)}` : ''}`} onClick={() => { if (conta && q != null) setSel(sel === x.k ? null : x.k); else { a.tocar(l, x.k); setSel(conta ? x.k : null); } }}><i>{conta && q && !c.celular ? curto(q) : ''}</i></button>; })}
@@ -200,7 +200,7 @@ function PorSemana(c: Comum) {
               <Marca i={l.i} />
               <span className="mn-tit"><span>{l.i.titulo}</span></span>
               <span className="ag-letras" role="group" aria-label={`Dias da semana de ${l.i.titulo}`}>{DA_SEMANA.map((w) => <button key={w} type="button" aria-pressed={p[w] != null} aria-label={`${l.i.titulo}: ${DIAS[w]}`} onClick={() => a.por(l, p[w] != null ? ds.filter((d) => d !== w) : [...ds, w])}>{DIAS[w]!.slice(0, 1).toUpperCase()}</button>)}</span>
-              <span className="ag-vez">{l.i.tipo === 'quantidade' && ds.length > 0 && <><Num v={qs.size === 1 ? [...qs][0]! : 0} dica="varia" rotulo={`Quanto por vez em ${l.i.titulo}`} por={(q) => c.mudar({ ...c.plano, [l.i.id]: Object.fromEntries(ds.map((d) => [d, q])) })} /> por vez</>}{l.i.tipo !== 'quantidade' && ds.length > 0 && `${ds.length} por semana`}</span>
+              <span className="ag-vez">{somaValor(l.i) && ds.length > 0 && <><Num v={qs.size === 1 ? [...qs][0]! : 0} dica="varia" rotulo={`Quanto por vez em ${l.i.titulo}`} por={(q) => c.mudar({ ...c.plano, [l.i.id]: Object.fromEntries(ds.map((d) => [d, q])) })} /> por vez</>}{!somaValor(l.i) && ds.length > 0 && `${ds.length} por semana`}</span>
               <Agendado l={l} plano={c.plano} porMes={c.porMes} />
               <Preencher l={l} c={c} a={a} />
             </div>
@@ -223,7 +223,7 @@ function Carga({ linhas, colunas, plano }: Comum) {
           <span key={y.k} tabIndex={0} role="img" data-semana={y.semana ? '' : undefined} data-cheio={ls.length > 1 && ls.length === cheio.ls.length ? '' : undefined} aria-label={`${y.nome}: ${ls.length ? ls.map((l) => l.i.titulo).join(', ') : 'nada agendado'}`}>
             <b>{ls.length || ''}</b>
             {ls.map((l) => <s key={l.i.id} style={tom(l.o)} />)}
-            <span className="mn-dica" style={{ translate: `${(-(k + 0.5) / n) * 100}%` }}><b>{y.nome}</b>{ls.length ? ls.map((l) => { const q = plano[l.i.id]![y.k]!; return <span key={l.i.id} className="ag-carga-it" style={tom(l.o)}><Par a={<><i />{l.i.titulo}</>} b={l.i.tipo === 'quantidade' ? `${fmt(q)} ${unidade(q, l.i.unidade)}` : ''} /></span>; }) : 'Nada agendado'}</span>
+            <span className="mn-dica" style={{ translate: `${(-(k + 0.5) / n) * 100}%` }}><b>{y.nome}</b>{ls.length ? ls.map((l) => { const q = plano[l.i.id]![y.k]!; return <span key={l.i.id} className="ag-carga-it" style={tom(l.o)}><Par a={<><i />{l.i.titulo}</>} b={somaValor(l.i) ? `${fmt(q)} ${unidade(q, l.i.unidade)}` : ''} /></span>; }) : 'Nada agendado'}</span>
           </span>
         ))}
       </span>

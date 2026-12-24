@@ -1,7 +1,7 @@
 /* Curva do mês, previsão, "onde devia estar" e cenários. A previsão é linear, a do domínio (`pace`): quem fez 9 em 16 dias
 segue nesse passo até o dia 31. Tarefa de concluir não tem ritmo: a previsão a deixa como está. */
 import { janelaMes, progressoItem } from '../../src/tela/mes/ritmo';
-import { ate, noDiaD, type Item, type Obj } from './dados';
+import { ate, metaDia, noDiaD, type Item, type Obj } from './dados';
 
 export const media = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0);
 export const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -19,7 +19,7 @@ export function esperado(i: Item): number {
 }
 const porDia = (i: Item) => i.feito / (janelaMes().dia - (i.desde ?? 1) + 1);
 /** O máximo que ainda dá: num hábito, um por dia que resta, com hoje se ainda não foi marcado. */
-const teto = (i: Item) => (i.tipo === 'habito' ? i.feito + janelaMes().dias - janelaMes().dia + (noDiaD(i, janelaMes().dia) >= (i.porDia?.meta ?? 1) ? 0 : 1) : Infinity);
+const teto = (i: Item) => (i.tipo === 'habito' && !i.livre ? i.feito + janelaMes().dias - janelaMes().dia + (noDiaD(i, janelaMes().dia) >= metaDia(i) ? 0 : 1) : Infinity);
 
 /** Fração do item no fim do dia `d`: real até hoje, prevista depois. */
 export function noDia(i: Item, d: number): number {

@@ -48,13 +48,13 @@ export function Criador({ tipo, area, criar, fechar, celular, forma }: { tipo: T
   const { dia } = janelaMes();
   const med = m !== undefined ? m : ((!hab && lerMedida(t.titulo)) || null);
   const mudar = (c: Partial<Tarefa>) => setT((x) => ({ ...x, ...c }));
-  const pronto = !!t.titulo.trim() && (!med || med.meta > 0);
+  const pronto = !!t.titulo.trim() && (!med || med.livre || med.meta > 0);
   const enviar = () => {
     const titulo = t.titulo.trim();
     if (!titulo) return fechar();
     if (!pronto) return;
     const base = { id: id(), titulo, feito: 0, log: [], prio: t.prio, prazo: t.prazo, plano: t.plano, tempo: t.tempo, desde: dia };
-    criar(hab ? { ...base, tipo: 'habito', compromisso: Math.min(freq || 1, restam), unidade: 'dias', icone, porDia: med ?? undefined }
+    criar(hab && med?.livre ? { ...base, tipo: 'habito', livre: true, compromisso: med.meta, unidade: med.un || 'vezes', icone, porDia: { meta: 0, un: med.un || 'vezes', passo: med.passo } } : hab ? { ...base, tipo: 'habito', compromisso: Math.min(freq || 1, restam), unidade: 'dias', icone, porDia: med ?? undefined }
       : med ? { ...base, tipo: 'quantidade', compromisso: med.meta, unidade: med.un || 'vezes', passo: med.passo } : { ...base, tipo: 'tarefa', compromisso: 1 }, t.area);
     setT(tarefaVazia(area)); setM(undefined);
     campo.current?.focus();
@@ -71,9 +71,9 @@ export function Criador({ tipo, area, criar, fechar, celular, forma }: { tipo: T
       <Props t={t} mudar={mudar} celular={celular} ids={hab ? ['area', 'prio'] : ['area', 'prio', 'prazo', 'plano', 'repete', 'tempo']}>
         {hab && (
           <>
-            <Painel rotulo="Frequência" titulo="Quantos dias no mês" largura={230} alinhar="esquerda" folha={celular} gatilho={<Gat className="cr-chip"><Icone nome="cal" tamanho={13} /><span className="cr-chip-txt">{freq === 1 ? '1 dia' : `${freq} dias`} no mês</span></Gat>}>
+            {!med?.livre && <Painel rotulo="Frequência" titulo="Quantos dias no mês" largura={230} alinhar="esquerda" folha={celular} gatilho={<Gat className="cr-chip"><Icone nome="cal" tamanho={13} /><span className="cr-chip-txt">{freq === 1 ? '1 dia' : `${freq} dias`} no mês</span></Gat>}>
               {(f) => <>{FREQ.map(([n, r]) => { const d = porSemana(n, restam); return <Op key={n} rotulo={r} extra={<small className="md-nota">{d} {d === 1 ? 'dia' : 'dias'}</small>} radio marcado={freq === d} aoPressionar={() => { setFreq(d); f(); }} />; })}<label className="md-outro">Outro <Num v={freq} por={(n) => setFreq(Math.min(restam, Math.round(n)))} rotulo="Dias no mês" /> dias no mês</label></>}
-            </Painel>
+            </Painel>}
             <Painel rotulo="Ícone" titulo="Ícone" largura={276} alinhar="esquerda" folha={celular} gatilho={<Gat className="cr-chip"><IconeDeArea nome={icone} tamanho={13} estilo="contorno" />Ícone</Gat>}>
               {(f) => <div className="md-icones">{ICONES_DE_AREA.map(([n, r]) => <button key={n} type="button" className="nb" aria-label={r} title={r} aria-pressed={n === icone} onClick={() => { setIcone(n); f(); }}><IconeDeArea nome={n} tamanho={18} estilo="contorno" /></button>)}</div>}
             </Painel>

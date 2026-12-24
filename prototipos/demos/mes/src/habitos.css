@@ -1,5 +1,4 @@
 /* Hábitos: a linha é a de Registrar no Mês, com menu no fim. */
-.hb .in-topo { padding-bottom: 10px; }
 .hb .in-corpo { padding-top: 10px; }
 .hb-nav { display: flex; align-items: center; gap: 2px; padding-top: 6px; }
 .hb-nav > b { min-width: 86px; text-align: center; font-size: 14.5px; }
@@ -24,7 +23,7 @@
 .mn-regua [data-pulado] i { background: linear-gradient(var(--geg-texto-2), var(--geg-texto-2)) center / 55% 2px no-repeat, var(--fraco); }
 .mn-regua [data-sel] i { box-shadow: 0 0 0 2px var(--geg-foco); }
 
-.hb-dentro { display: grid; grid-template-columns: 330px minmax(0, 260px); gap: 14px 48px; padding: 6px 0 18px 43px; animation: mn-abre 0.2s; }
+.hb-dentro { display: grid; grid-template-columns: 330px minmax(0, 230px) minmax(0, 270px); gap: 14px 40px; padding: 6px 0 18px 43px; animation: mn-abre 0.2s; }
 .hb-dentro .mn-cal { padding: 0; }
 .hb-dentro .mn-cal [data-d] { height: 34px; border-radius: 9px; font-size: 13px; }
 .hb-fatos dl { display: grid; gap: 9px; margin: 22px 0 12px; }
@@ -32,9 +31,69 @@
 .hb-fatos dt { color: var(--geg-texto-2); }
 .hb-fatos dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .mn .hb-evo { display: flex; align-items: center; gap: 4px; min-height: 36px; font-weight: 600; }
-.hb-dia { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 44px; color: var(--geg-texto-2); animation: mn-abre 0.2s; }
-.hb-dia b { color: var(--geg-texto); }
-.hb-dia .in-txt { min-height: 36px; }
+
+/* o dia com quantidade; vale também na folha do celular, fora da tela */
+.hb-dia { display: grid; gap: 12px; width: 100%; max-width: 330px; box-sizing: border-box; padding: 8px 10px 6px; font-size: 13px; color: var(--geg-texto-2); text-align: center; white-space: normal; animation: mn-abre 0.2s; }
+.hb-dia p { margin: 0; }
+.hb-dia button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.dq-cab { font-size: 12px; font-weight: 700; text-align: left; }
+.dq-meio { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; justify-items: center; }
+.hb-dia .dq-passo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--cor) 13%, transparent); color: color-mix(in oklab, var(--cor) 75%, var(--geg-texto)); transition: background 0.14s, scale 0.1s; }
+.hb-dia .dq-passo:hover:not(:disabled) { background: color-mix(in srgb, var(--cor) 24%, transparent); }
+.hb-dia .dq-passo:active:not(:disabled) { scale: 0.92; }
+.hb-dia .dq-passo:disabled { opacity: 0.4; cursor: default; }
+.dq-passo svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.dq-num { display: grid; justify-items: center; gap: 1px; cursor: text; }
+.hb-dia .dq-num .md-num { width: 110px; min-width: 0; max-width: none; height: 42px; padding: 0; background: none; box-shadow: none; font-size: 36px; letter-spacing: -0.03em; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.hb-dia .dq-num .md-num:focus { box-shadow: none; }
+.dq-num:focus-within .md-num { caret-color: var(--cor); }
+.dq-barra { position: relative; display: block; height: 26px; border-radius: 9px; overflow: hidden; background: color-mix(in srgb, var(--cor) 16%, transparent); }
+.dq-barra:has(:focus-visible) { outline: 2px solid var(--geg-foco); outline-offset: 2px; }
+.dq-barra > i { position: absolute; inset: 0 auto 0 0; width: var(--v); background: var(--cor); transition: width 0.16s; }
+.dq-barra > s { position: absolute; inset: 0 auto 0; width: 3px; margin-left: -2px; background: var(--geg-superficie); }
+.dq-barra > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.dq-anel { position: relative; display: grid; place-items: center; width: 136px; height: 136px; }
+.dq-anel > svg { position: absolute; inset: 0; fill: none; stroke: color-mix(in srgb, var(--cor) 16%, transparent); stroke-width: 9; }
+.dq-anel .dq-arco { stroke: var(--cor); stroke-linecap: round; transition: stroke-dasharray 0.25s; }
+.dq-anel .md-num { width: 92px !important; font-size: 30px !important; height: 34px !important; }
+.dq-nota { font-variant-numeric: tabular-nums; }
+.dq-pe { display: flex; justify-content: center; gap: 22px; margin-top: -4px; }
+.hb-dia .dq-pe button { min-height: 34px; font-weight: 600; }
+.hb-dia .dq-pe button:hover { color: var(--geg-texto); }
+.folha .hb-dia { margin-inline: auto; }
+.hb-dentro > .hb-dia { align-self: start; padding: 20px 0 0; }
+.hb-folha-dia .dq-cab { display: none; }
+.folha .hb-dia { padding-block: 10px 14px; }
+
+/* o ano */
+.an > li { display: grid; grid-template-columns: 24px 190px minmax(0, 1fr); gap: 0 12px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--geg-contorno); }
+.an > li:last-child { border-bottom: 0; }
+.an .mn-ic { height: 22px; align-content: center; }
+.an-nome { display: grid; gap: 3px; line-height: 1.35; }
+.an-nome small { line-height: 1.4; }
+.an-total { color: var(--geg-texto-2); font-size: 13px; }
+.an-total b { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--geg-texto); }
+.an-mapa { position: relative; }
+.an-mapa > svg { display: block; width: 100%; cursor: pointer; touch-action: pan-y; }
+.an-meses { position: relative; height: 19px; }
+.mn .an-meses button { position: absolute; top: 0; font-size: 11.5px; line-height: 16px; color: var(--geg-texto-2); }
+.mn .an-meses button:not(:disabled):hover { color: var(--geg-texto); text-decoration: underline; }
+.an-meses button:disabled { opacity: 0.55; cursor: default; }
+.an-mapa rect { fill: var(--fraco); }
+.an-mapa rect[data-e='antes'], .an-mapa rect[data-e='vem'] { fill: color-mix(in srgb, var(--geg-texto) 4%, transparent); }
+.an-mapa rect[data-e='pulado'] { fill: color-mix(in srgb, var(--geg-texto) 26%, transparent); }
+.an-mapa rect[data-e='parte'] { fill: color-mix(in srgb, var(--cor) 38%, var(--geg-superficie)); }
+.an-mapa rect[data-e='feito'] { fill: color-mix(in srgb, var(--cor) var(--n, 100%), var(--geg-superficie)); }
+.an-mapa rect[data-em] { stroke: var(--geg-texto); stroke-width: 1.5; }
+.an-mapa > .an-dica { z-index: 6; top: auto; bottom: calc(100% - 14px); }
+.an .rv-col { height: 74px; }
+.hb[data-larg='celular'] .an > li { grid-template-columns: 24px minmax(0, 1fr); gap: 10px 8px; padding: 14px 0 16px; }
+.hb[data-larg='celular'] .an > li > :last-child { grid-column: 1 / -1; }
+.hb[data-larg='celular'] .an-nome { grid-template-columns: minmax(0, 1fr) auto; }
+.hb[data-larg='celular'] .an-nome small { grid-column: 1 / -1; }
+.hb[data-larg='celular'] .an-total b { font-size: 16px; }
+.hb[data-larg='celular'] .an .rv-cols { gap: 4px; }
+.hb[data-larg='celular'] .an-mapa rect { rx: 2px; }
 
 /* um calendário por hábito */
 .hb-blocos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 26px 40px; padding-top: 10px; }

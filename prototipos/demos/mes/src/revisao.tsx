@@ -6,50 +6,23 @@ import { IcArea } from '../../src/tela/controles';
 import { AREAS } from '../../src/tela/dados';
 import { IconeDeArea } from '../../src/tela/icones';
 import { progressoObjetivo } from '../../src/tela/mes/ritmo';
-import { detalhe, media, objNoDia, pct } from './contas';
-import type { Item } from './dados';
+import { fmt, media, objNoDia, pct } from './contas';
 import { habitosDe, type Dados, type Hab } from './habitos';
+import { Colunas, noHab, serie, type Ponto } from './colunas';
 import { diasDoMes, MESES, nomeMes, noMes } from './historico';
 import { areaDe, Chev, iconeDe, NavMes, Par, Trilho, useTom } from './pecas';
 import { OBJETIVOS, TAREFAS, TEMPO } from './revisao-dados';
 import './revisao.css';
 
 export type FormaRevisao = 'painel' | 'relatorio';
-const TODOS = Array.from({ length: MESES + 1 }, (_, k) => k - MESES);
-interface Ponto { v: number | null; /** Mês atual: onde termina se continuar assim. */ ate?: number }
-
-/** Uma coluna por mês. O mês em foco tem cor; os outros são contexto. Tocar numa coluna vai para o mês dela. */
-function Colunas({ de, max, texto, mes, ir, rotulo, mini }: { de: (m: number) => Ponto; max?: number; texto: (n: number) => string; mes: number; ir?: (m: number) => void; rotulo: string; mini?: boolean }) {
-  const ps = TODOS.map((m) => ({ m, ...de(m) }));
-  const topo = max ?? Math.max(...ps.map((p) => Math.max(p.v ?? 0, p.ate ?? 0)), 1);
-  return (
-    <div className="rv-cols" role="group" aria-label={rotulo} data-mini={mini ? '' : undefined}>
-      {ps.map(({ m, v, ate }) => {
-        const dentro = (
-          <>
-            <span className="rv-col">
-              {v != null && <b style={{ bottom: `${(Math.max(v, ate ?? 0) / topo) * 100}%` }} data-fim={ate != null ? '' : undefined}>{texto(ate ?? v)}</b>}
-              {ate != null && <s style={{ height: `${(ate / topo) * 100}%` }} />}
-              {v != null && <i style={{ height: `${(v / topo) * 100}%` }} />}
-            </span>
-            {!mini && <small>{nomeMes(m, true)}</small>}
-          </>
-        );
-        const p = { 'data-foco': m === mes ? '' : undefined, 'data-sem': v == null ? '' : undefined, title: mini && v != null ? `${nomeMes(m)}: ${texto(v)}` : ate != null ? `Hoje ${texto(v ?? 0)}, no fim do mês ${texto(ate)}` : undefined };
-        return ir && v != null ? <button key={m} type="button" {...p} aria-label={`${nomeMes(m)}: ${texto(v)}`} aria-pressed={m === mes} onClick={() => ir(m)}>{dentro}</button> : <span key={m} {...p}>{dentro}</span>;
-      })}
-    </div>
-  );
-}
 /** Mês fechado se compara com o anterior; o atual ainda não terminou, então só diz até onde vai. */
 function Numero({ v, antes, mes, pontos, nota }: { v: number; antes: number | null; mes: number; pontos?: boolean; nota?: ReactNode }) {
   const n = (x: number) => (pontos ? Math.round(x * 100) : x), d = antes == null ? null : n(v) - n(antes);
   return <p className="rv-num"><b>{pontos ? pct(v) : v}</b><span>{nota}{!mes ? 'até hoje' : d == null ? '' : d === 0 ? `igual a ${nomeMes(mes - 1).toLowerCase()}` : `${d > 0 ? '+' : '−'}${Math.abs(d)}${pontos ? (Math.abs(d) === 1 ? ' ponto' : ' pontos') : ''} em relação a ${nomeMes(mes - 1).toLowerCase()}`}</span></p>;
 }
-const noHab = (i: Item, m: number): Ponto => { const x = noMes(i, m); return x ? { v: Math.min(1, x.feito / x.compromisso), ate: m ? undefined : Math.min(1, detalhe(x).previsto / x.compromisso) } : { v: null }; };
 
 function LinhaHabito({ h, mes, ir, aberto, abrir }: { h: Hab; mes: number; ir: (m: number) => void; aberto: boolean; abrir: () => void }) {
-  const tom = useTom(), { i } = h, v = noHab(i, mes).v, a = mes > -MESES ? noHab(i, mes - 1).v : null;
+  const tom = useTom(), { i } = h, solto = i.livre && !i.compromisso, v = noHab(i, mes).v, a = mes > -MESES ? noHab(i, mes - 1).v : null;
   const x = noMes(i, mes), d = mes && v != null && a != null ? Math.round(v * 100) - Math.round(a * 100) : null;
   const eu = useRef<HTMLLIElement>(null);
   useEffect(() => { if (aberto) eu.current?.scrollIntoView({ block: 'nearest' }); }, [aberto]);
@@ -58,10 +31,10 @@ function LinhaHabito({ h, mes, ir, aberto, abrir }: { h: Hab; mes: number; ir: (
       <button type="button" className="mn-reg rv-hab" aria-expanded={aberto} onClick={abrir}>
         <span className="mn-ic"><IconeDeArea nome={iconeDe(i)} tamanho={17} estilo="contorno" /></span>
         <span className="mn-tit">{i.titulo}<Chev /></span>
-        {!aberto && <Colunas de={(m) => noHab(i, m)} max={1} texto={pct} mes={mes} rotulo={`Evolução de ${i.titulo}`} mini />}
-        <span className="rv-v"><b>{v == null ? '–' : pct(v)}</b>{x && <small>{d == null ? `${x.feito} de ${x.compromisso}` : d === 0 ? 'igual' : `${d > 0 ? '+' : '−'}${Math.abs(d)}`}</small>}</span>
+        {!aberto && <Colunas {...serie(i)} mes={mes} rotulo={`Evolução de ${i.titulo}`} mini />}
+        <span className="rv-v"><b>{solto && x ? fmt(x.feito) : v == null ? '–' : pct(v)}</b>{x && <small>{solto ? i.unidade : d == null ? `${x.feito} de ${x.compromisso}` : d === 0 ? 'igual' : `${d > 0 ? '+' : '−'}${Math.abs(d)}`}</small>}</span>
       </button>
-      {aberto && <div className="rv-evo"><Colunas de={(m) => noHab(i, m)} max={1} texto={pct} mes={mes} ir={ir} rotulo={`Evolução de ${i.titulo}`} /></div>}
+      {aberto && <div className="rv-evo"><Colunas {...serie(i)} mes={mes} ir={ir} rotulo={`Evolução de ${i.titulo}`} /></div>}
     </li>
   );
 }

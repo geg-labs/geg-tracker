@@ -9,7 +9,7 @@ import { id, type Item, type Obj } from './dados';
 import type { FormaMedida } from './medida';
 import { Marca } from './pecas';
 
-const resumo = (i: Item) => (i.tipo === 'tarefa' ? '' : i.tipo === 'habito' ? `${i.porDia ? `${fmt(i.porDia.meta)} ${i.porDia.un} por dia, ` : ''}${i.compromisso} dias no mês` : `${fmt(i.compromisso)} ${i.unidade}`);
+const resumo = (i: Item) => (i.tipo === 'tarefa' ? '' : i.livre ? `${fmt(i.compromisso)} ${i.unidade} no mês` : i.tipo === 'habito' ? `${i.porDia ? `${fmt(i.porDia.meta)} ${i.porDia.un} por dia, ` : ''}${i.compromisso} dias no mês` : `${fmt(i.compromisso)} ${i.unidade}`);
 export function NovoObjetivo({ celular, forma, criar }: { celular: boolean; forma: FormaMedida; criar: (o: Obj) => void }) {
   const [r, setR] = useState<Obj | null>(null);
   const por = (c: Partial<Obj>) => setR((x) => x && { ...x, ...c });

@@ -8,13 +8,13 @@ import { janelaMes, progressoItem, type Situacao } from '../../src/tela/mes/ritm
 import { IndicadorPrio, SeletorPrio } from '../../src/tela/prioridade';
 import { GlifoStatus } from '../../src/tela/status';
 import { DIAS, HOJE, INICIO_SEMANA } from '../../src/tela/visoes';
-import { noDiaD, statusDoItem, type Item } from './dados';
+import { forte, metaDia, noDiaD, statusDoItem, tomDia, type Item } from './dados';
 import { diasDoMes, MESES, nomeMes } from './historico';
 import { Agenda, diasDe } from './agenda';
-import { fmt, pct } from './contas';
+import { fmt, pct, unidade } from './contas';
 
 export const areaDe = (o: { area: string }) => areaPorId(o.area) ?? SEM_AREA;
-export const conta = (i: Item) => (i.subs ? `${i.feito} de ${i.compromisso} subtarefas` : i.tipo === 'tarefa' ? '' : `${fmt(i.feito)} de ${fmt(i.compromisso)} ${i.unidade ?? ''}`.trim());
+export const conta = (i: Item) => (i.subs ? `${i.feito} de ${i.compromisso} subtarefas` : i.livre && !i.compromisso ? `${fmt(i.feito)} ${i.unidade}` : i.tipo === 'tarefa' ? '' : `${fmt(i.feito)} de ${fmt(i.compromisso)} ${i.unidade ?? ''}`.trim());
 
 /** Cor da área: a do hover da linha (`--ln-hover`, como em Tarefas) e a das barras (`--cor`). */
 export function useTom() {
@@ -46,14 +46,16 @@ export const Par = ({ a, b, tom }: { a: ReactNode; b: ReactNode; tom?: 'forte' |
 /** Os dias do mês. Ao apontar, cada quadrado diz o dia. Com `marcar`, cada dia até hoje é um botão. */
 export function Regua({ i, marcar, mes = 0, sel }: { i: Item; marcar?: (d: number) => void; /** 0 é o mês atual; -1, o anterior. */ mes?: number; sel?: number | null }) {
   const { dia, dias } = diasDoMes(mes);
+  const max = i.livre ? forte(i) : 0;
   const agenda = useContext(Agenda), marcado = mes ? undefined : diasDe(agenda, i.id);
   const dow = (d: number) => new Date(HOJE.getFullYear(), HOJE.getMonth() + mes, d).getDay();
   return (
     <span className="mn-regua" role={marcar ? 'group' : 'img'} aria-label={marcar ? `Dias de ${i.titulo}` : conta(i)}>
       {Array.from({ length: dias }, (_, k) => k + 1).map((d) => {
-        const q = noDiaD(i, d), m = i.porDia?.meta ?? 1, ok = q >= m;
+        const q = noDiaD(i, d), m = metaDia(i), ok = q >= m;
         const pulado = i.pulos?.includes(d);
-        const p = { 'data-pulado': pulado ? '' : undefined, 'data-sel': sel === d ? '' : undefined, 'data-ok': ok ? '' : undefined, 'data-parte': !ok && q > 0 ? '' : undefined, 'data-hoje': !mes && d === dia ? '' : undefined, 'data-vem': d > dia ? '' : undefined, 'data-perdeu': d < dia && !q && !pulado && marcado?.includes(d) ? '' : undefined, 'data-ag': d > dia && marcado?.includes(d) ? '' : undefined, 'data-semana': d > 1 && dow(d) === INICIO_SEMANA ? '' : undefined, 'data-dica': `${DIAS[dow(d)]}, ${d}${pulado ? ', pulado' : ''}${i.porDia && d <= dia && !pulado ? `: ${fmt(q)} de ${fmt(m)} ${i.porDia.un}` : ''}${d > dia && marcado?.includes(d) ? ', agendado' : ''}${d < dia && !q && marcado?.includes(d) ? ', agendado e sem registro' : ''}` };
+        const n = i.livre && q > 0 ? tomDia(i, q, max) : undefined;
+        const p = { 'data-n': n, style: n && ({ '--n': n } as CSSProperties) || undefined, 'data-pulado': pulado ? '' : undefined, 'data-sel': sel === d ? '' : undefined, 'data-ok': ok && !i.livre ? '' : undefined, 'data-parte': !ok && q > 0 ? '' : undefined, 'data-hoje': !mes && d === dia ? '' : undefined, 'data-vem': d > dia ? '' : undefined, 'data-perdeu': d < dia && !q && !pulado && marcado?.includes(d) ? '' : undefined, 'data-ag': d > dia && marcado?.includes(d) ? '' : undefined, 'data-semana': d > 1 && dow(d) === INICIO_SEMANA ? '' : undefined, 'data-dica': `${DIAS[dow(d)]}, ${d}${pulado ? ', pulado' : ''}${i.porDia && d <= dia && !pulado ? (i.livre ? (q ? `: ${fmt(q)} ${unidade(q, i.porDia.un)}` : '') : `: ${fmt(q)} de ${fmt(m)} ${i.porDia.un}`) : ''}${d > dia && marcado?.includes(d) ? ', agendado' : ''}${d < dia && !q && marcado?.includes(d) ? ', agendado e sem registro' : ''}` };
         return marcar && d <= dia
           ? <button key={d} type="button" {...p} aria-pressed={ok} aria-label={`${i.titulo}, ${DIAS[dow(d)]} ${d}${pulado ? ', pulado' : ''}`} onClick={() => marcar(d)}><i /></button>
           : <span key={d} {...p}><i /></span>;
@@ -70,8 +72,8 @@ export function Calendario({ i, tom, marcar, mes = 0, sel, mini }: { i: Item; to
       {[0, 1, 2, 3, 4, 5, 6].map((n) => <small key={n}>{DIAS[(n + INICIO_SEMANA) % 7]!.slice(0, 1).toUpperCase()}</small>)}
       {Array.from({ length: vazio }, (_, n) => <span key={`v${n}`} />)}
       {Array.from({ length: dias }, (_, n) => n + 1).map((d) => {
-        const q = noDiaD(i, d), ok = q >= (i.porDia?.meta ?? 1), pulado = i.pulos?.includes(d);
-        const p = { 'data-d': d, 'data-ok': ok ? '' : undefined, 'data-parte': !ok && q > 0 ? '' : undefined, 'data-pulado': pulado ? '' : undefined, 'data-vem': d > dia ? '' : undefined, 'data-hoje': !mes && d === dia ? '' : undefined, 'data-sel': sel === d ? '' : undefined };
+        const q = noDiaD(i, d), ok = q >= metaDia(i), pulado = i.pulos?.includes(d), n = i.livre && q > 0 ? tomDia(i, q) : undefined;
+        const p = { 'data-d': d, 'data-n': n, style: n && ({ '--n': n } as CSSProperties) || undefined, 'data-ok': ok && !i.livre ? '' : undefined, 'data-parte': !ok && q > 0 ? '' : undefined, 'data-pulado': pulado ? '' : undefined, 'data-vem': d > dia ? '' : undefined, 'data-hoje': !mes && d === dia ? '' : undefined, 'data-sel': sel === d ? '' : undefined };
         return marcar && d <= dia ? <button key={d} type="button" {...p} aria-pressed={ok} aria-label={`${d}${pulado ? ', pulado' : ''}`} onClick={() => marcar(d)}>{d}</button> : <span key={d} {...p}>{d}</span>;
       })}
     </div>
@@ -81,7 +83,7 @@ export function Calendario({ i, tom, marcar, mes = 0, sel, mini }: { i: Item; to
 /** O anel dos hábitos do Início: ícone dentro; ao apontar, mostra o ✓ ou o +; marcado, continua no ✓. */
 export function AnelItem({ i, tam = 30, acao }: { i: Item; tam?: number; acao?: boolean }) {
   const hab = i.tipo === 'habito';
-  const v = hab ? Math.min(noDiaD(i, janelaMes().dia) / (i.porDia?.meta ?? 1), 1) : progressoItem(i);
+  const v = i.livre ? (i.compromisso ? progressoItem(i) : i.feito && noDiaD(i, janelaMes().dia) ? 1 : 0) : hab ? Math.min(noDiaD(i, janelaMes().dia) / metaDia(i), 1) : progressoItem(i);
   const r = (tam - 3) / 2, c = 2 * Math.PI * r, m = tam / 2;
   return (
     <span className="mn-anel" style={{ width: tam, height: tam }} data-pronto={v >= 1 ? '' : undefined}>
@@ -143,9 +145,9 @@ export const NOME: Record<Situacao, string> = { abaixo: 'Abaixo do ideal', 'no-r
 export const MaisAcoes = ({ nome, acoes }: { nome: string; acoes: ComponentProps<typeof Menu>['itens'] }) => <Menu gatilho={<BotaoIcone className="mn-mais" icone="more" rotulo={`Mais ações de ${nome}`} tamanhoIcone={17} />} itens={acoes} />;
 
 /** ‹ Dezembro › */
-export const NavMes = ({ mes, mudar }: { mes: number; mudar: (m: number) => void }) => (
+export const NavMes = ({ mes, min = -MESES, mudar }: { mes: number; min?: number; mudar: (m: number) => void }) => (
   <>
-    <button type="button" aria-label="Mês anterior" disabled={mes <= -MESES} onClick={() => mudar(mes - 1)}><Icone nome="chev" tamanho={16} /></button>
+    <button type="button" aria-label="Mês anterior" disabled={mes <= min} onClick={() => mudar(mes - 1)}><Icone nome="chev" tamanho={16} /></button>
     <b aria-live="polite">{nomeMes(mes)}</b>
     <button type="button" aria-label="Próximo mês" disabled={!mes} onClick={() => mudar(mes + 1)}><Icone nome="chev" tamanho={16} /></button>
   </>

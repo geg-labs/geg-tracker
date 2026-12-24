@@ -8,10 +8,11 @@ import { DEFAULT_PREFERENCES } from '@geg/schemas';
 import { configDe, principaisDe } from '../../src/dados/preferencias';
 import { App } from '../../src/tela/App';
 import { MesNovo } from './mes';
-import type { FormaDecidir } from './seguinte';
+import type { FormaAno } from './ano';
+import { FormaDoDia } from './registrar';
 import { DEZEMBRO, SOLTOS } from './dados';
 import { Habitos, type Dados, type FormaHabitos } from './habitos';
-import { Revisao, type FormaRevisao } from './revisao';
+import { Revisao } from './revisao';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area } from '../../src/tela/dados';
 import perfil from '../../src/tela/perfil.json';
@@ -31,12 +32,12 @@ definirAreas(AREAS);
 
 const PERFIL = { ...perfil, cabecalho: { estilo: 'neutro' }, cobrinha: { ...perfil.cobrinha, posicao: 'nenhuma' } };
 
-function Aparelho({ larg, cfg, mudar, habitos, revisao, decisao }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void; habitos: FormaHabitos; revisao: FormaRevisao; decisao: FormaDecidir }) {
+function Aparelho({ larg, cfg, mudar, habitos, ano }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void; habitos: FormaHabitos; ano: FormaAno }) {
   const [principais, setPrincipais] = useState<ConfigPrincipais>(principaisDe(DEFAULT_PREFERENCES));
   // Fica acima das telas: marcar um hábito aqui muda o Mês, e vice-versa.
   const [objs, setObjs] = useState(DEZEMBRO);
   const [soltos, setSoltos] = useState(SOLTOS);
-  /** Hábito aberto na Revisão: “Ver evolução” chega com ele aberto. */
+  /** Hábito aberto na Revisão. */
   const [foco, setFoco] = useState<string | null>(null);
   const dados: Dados = { objs, setObjs, soltos, setSoltos };
   return (
@@ -52,9 +53,9 @@ function Aparelho({ larg, cfg, mudar, habitos, revisao, decisao }: { larg: 'celu
       areas={null}
       comInicio
       mes={
-        <MesNovo larg={larg} decisao={decisao} medida="icone" objs={objs} setObjs={setObjs} />
+        <MesNovo larg={larg} medida="icone" objs={objs} setObjs={setObjs} />
       }
-      telas={{ habitos: (ir) => <Habitos larg={larg} forma={habitos} medida="icone" dados={dados} evoluir={(id) => { setFoco(id); ir('revisao'); }} />, revisao: () => <Revisao larg={larg} forma={revisao} dados={dados} foco={foco} focar={setFoco} /> }}
+      telas={{ habitos: () => <Habitos larg={larg} forma={habitos} ano={ano} medida="icone" dados={dados} />, revisao: () => <Revisao larg={larg} forma="painel" dados={dados} foco={foco} focar={setFoco} /> }}
       destinoInicial="habitos"
     />
   );
@@ -64,12 +65,12 @@ function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'claro' }));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
   const [habitos, setHabitos] = useState<FormaHabitos>('linha');
-  const [revisao, setRevisao] = useState<FormaRevisao>('painel');
-  const [decisao, setDecisao] = useState<FormaDecidir>('secao');
+  const [ano, setAno] = useState<FormaAno>('dias');
+  const [dia, setDia] = useState<'barra' | 'anel'>('barra');
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · Hábitos e Revisão (rodada 1), Mês (rodada 9)</p>
+        <p className="sobre">GEG Tracker · Hábitos (rodada 2), Mês (rodada 9), Revisão (rodada 1)</p>
         <h1>Hábitos, Mês e Revisão, com os mesmos dados</h1>
         <p>
           Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Troque de tela
@@ -77,16 +78,6 @@ function Pagina() {
         </p>
       </header>
       <div className="controles">
-        <Segmentado
-          rotulo="Mês seguinte: decidir janeiro"
-          valor={decisao}
-          aoMudar={(x) => setDecisao(x as FormaDecidir)}
-          opcoes={[
-            { valor: 'secao', rotulo: 'Decidir na linha da lista (recomendo)' },
-            { valor: 'titulo', rotulo: 'Decidir ao lado do título' },
-            { valor: 'fim', rotulo: 'Decidir no fim da lista' },
-          ]}
-        />
         <Segmentado
           rotulo="Hábitos: os dias do mês"
           valor={habitos}
@@ -97,12 +88,21 @@ function Pagina() {
           ]}
         />
         <Segmentado
-          rotulo="Revisão: organização"
-          valor={revisao}
-          aoMudar={(x) => setRevisao(x as FormaRevisao)}
+          rotulo="Hábitos: o ano"
+          valor={ano}
+          aoMudar={(x) => setAno(x as FormaAno)}
           opcoes={[
-            { valor: 'painel', rotulo: 'Revisão em painel (recomendo)' },
-            { valor: 'relatorio', rotulo: 'Revisão em relatório' },
+            { valor: 'dias', rotulo: 'Ano em dias (recomendo)' },
+            { valor: 'meses', rotulo: 'Ano em meses' },
+          ]}
+        />
+        <Segmentado
+          rotulo="Hábitos: registrar um dia"
+          valor={dia}
+          aoMudar={(x) => setDia(x as 'barra' | 'anel')}
+          opcoes={[
+            { valor: 'barra', rotulo: 'Dia em barra (recomendo)' },
+            { valor: 'anel', rotulo: 'Dia em anel' },
           ]}
         />
         <Segmentado
@@ -118,20 +118,20 @@ function Pagina() {
       <section className="variante">
         <div className="variante-texto">
           <h2>O que comparar</h2>
-          <p><b>Hábitos</b>: em linha, com tudo à vista, ou um calendário por hábito. Toque no anel para marcar hoje, num dia para corrigir e no nome para abrir.</p>
-          <p><b>Revisão</b>: em painel, os quatro assuntos juntos, ou em relatório, um embaixo do outro com a lista dos objetivos. Toque numa coluna para ir ao mês e num hábito para ver a evolução.</p>
-          <p><b>Mês</b>: no Progresso, abra um objetivo para registrar. Na Análise, toque nos dias e veja o gráfico mudar. No Mês seguinte, compare o lugar e o botão de “Decidir janeiro”.</p>
+          <p><b>Hábitos</b>: em linha, com tudo à vista, ou um calendário por hábito. A aba Ano mostra cada dia ou cada mês. Em “Beber água”, toque num dia para ver o registro novo; “Ler” e “Tocar violão” não têm meta do dia.</p>
+          <p><b>Revisão</b>: em painel, com os quatro assuntos juntos. Toque numa coluna para ir ao mês e num hábito para ver a evolução.</p>
+          <p><b>Mês</b>: no Progresso, abra um objetivo para registrar. Na Análise, toque nos dias e veja o gráfico mudar.</p>
         </div>
-        <div className="molduras">
+        <FormaDoDia value={dia}><div className="molduras">
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
-            <Aparelho larg="celular" cfg={cfg} mudar={mudar} habitos={habitos} revisao={revisao} decisao={decisao} />
+            <Aparelho larg="celular" cfg={cfg} mudar={mudar} habitos={habitos} ano={ano} />
           </figure>
           <figure>
             <figcaption>Computador</figcaption>
-            <Aparelho larg="desktop" cfg={cfg} mudar={mudar} habitos={habitos} revisao={revisao} decisao={decisao} />
+            <Aparelho larg="desktop" cfg={cfg} mudar={mudar} habitos={habitos} ano={ano} />
           </figure>
-        </div>
+        </div></FormaDoDia>
       </section>
     </GegProvider>
   );

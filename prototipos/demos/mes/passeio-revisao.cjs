@@ -21,17 +21,15 @@ async function passear(b, k) {
   const opcao = (name) => p.getByRole('radio', { name }).click();
   const ir = (name) => f.locator('.geg-nav, .geg-lateral').getByRole('button', { name }).locator('visible=true').click();
   const sec = (name) => f.getByRole('region', { name });
-  // chega de Hábitos com o hábito aberto
-  await B('Escrever no diário hoje').click(); await B('Mais ações de Escrever no diário').click(); await f.getByRole('menuitem', { name: 'Ver evolução' }).click();
-  await f.getByRole('heading', { name: 'Revisão' }).waitFor(); await sec('Hábitos').getByRole('button', { name: 'Novembro: 90%' }).waitFor(); await cabe('evolução'); await foto('evolucao');
+  // o que se marca em Hábitos aparece aqui
+  await B('Escrever no diário hoje').click(); await ir('Revisão'); await f.getByRole('heading', { name: 'Revisão' }).waitFor(); await sec('Hábitos').getByRole('button', { name: /^Escrever no diário/ }).click(); await sec('Hábitos').getByRole('button', { name: 'Novembro: 90%' }).waitFor(); await cabe('evolução'); await foto('evolucao');
   await sec('Hábitos').getByRole('button', { name: /^Escrever no diário/ }).click(); await f.locator('.tela-lista').evaluate((e) => e.scrollTo(0, 0)); await cabe('painel'); await foto('painel');
   // tocar na coluna leva ao mês, que se compara com o anterior
   await sec('Objetivos').getByRole('button', { name: 'Novembro: 80%' }).click(); await sec('Objetivos').getByText('3 de 5').waitFor(); await sec('Tarefas').getByText('+3 em relação a outubro').waitFor(); await cabe('novembro'); await foto('novembro');
   if (!k) { await sec('Tempo por área').scrollIntoViewIfNeeded(); await foto('fundo'); }
   for (let n = 0; n < 4; n++) await B('Mês anterior').click(); assert.ok(await B('Mês anterior').isDisabled()); await cabe('julho'); await foto('julho');
   for (let n = 0; n < 5; n++) await B('Próximo mês').click();
-  await opcao(/^Revisão em rel/); await cabe('relatório'); await foto('relatorio');
-  await opcao(/^Escuro/); await foto('esc_relatorio'); await opcao(/^Revisão em pai/); await foto('esc_painel');
+  await opcao(/^Escuro/); await foto('esc_painel');
   if (!k) { await p.addStyleTag({ content: '.moldura--celular{width:320px!important}' }); await p.waitForTimeout(150); await cabe('320'); await foto('w320'); }
   await ir('Hábitos'); await f.getByText('10 dias seguidos').waitFor();
   assert.deepEqual(erros, []);

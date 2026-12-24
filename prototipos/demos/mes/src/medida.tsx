@@ -7,7 +7,7 @@ import { GlifoStatus } from '../../src/tela/status';
 import { fmt } from './contas';
 import { Gat } from './pecas';
 
-export interface Medida { meta: number; un: string; passo?: number }
+export interface Medida { meta: number; un: string; passo?: number; /** Sem meta do dia: `meta` é o total do mês, 0 se não houver. */ livre?: boolean }
 /** Aparência da escolha entre concluir e ter progresso. */
 export type FormaMedida = 'icone' | 'fundo' | 'menu';
 
@@ -34,10 +34,11 @@ export function Num({ v, por, rotulo, dica, foco }: { v: number; por: (n: number
   return <input className="md-num" autoFocus={foco} inputMode="decimal" placeholder={dica} aria-label={rotulo} value={lido === v ? t : escrito(v)} onFocus={(e) => e.target.select()} onChange={(e) => { if (/^\d*[.,]?\d*$/.test(e.target.value)) { setT(e.target.value); por(Number(e.target.value.replace(',', '.')) || 0); } }} />;
 }
 /** "12 km": o número se escreve, a unidade abre a lista. */
-export function Numero({ m, por, celular, dia, foco }: { m: Medida; por: (m: Medida) => void; celular: boolean; dia?: boolean; foco?: boolean }) {
+export function Numero({ m, por: porM, celular, dia, foco }: { m: Medida; por: (m: Medida) => void; celular: boolean; dia?: boolean; foco?: boolean }) {
+  const por = (x: Medida) => porM({ ...x, livre: m.livre });
   return (
     <span className="md-numero">
-      <Num v={m.meta} foco={foco} dica={dia ? '30' : '12'} rotulo={dia ? 'Meta do dia' : 'Meta'} por={(meta) => por({ ...m, meta })} />
+      <Num v={m.meta} foco={foco} dica={m.livre ? 'sem total' : dia ? '30' : '12'} rotulo={m.livre ? 'Total no mês' : dia ? 'Meta do dia' : 'Meta'} por={(meta) => por({ ...m, meta })} />
       <Painel rotulo="Unidade" titulo="Unidade" largura={200} alinhar="esquerda" folha={celular} gatilho={<Gat className="nb md-un" aria-label={`Unidade: ${m.un}`}>{m.un || 'unidade'}<Icone nome="chevd" tamanho={12} /></Gat>}>
         {(fechar) => (
           <>
@@ -46,19 +47,19 @@ export function Numero({ m, por, celular, dia, foco }: { m: Medida; por: (m: Med
           </>
         )}
       </Painel>
-      {dia && <span>por dia</span>}
+      {dia && <span>{m.livre ? 'no mês' : 'por dia'}</span>}
     </span>
   );
 }
 const OPCOES = {
   tarefa: [['Concluir', 'Termina quando você marca como feita. Ex.: comprar um tênis.'], ['Com progresso', 'Avança aos poucos até um número. Ex.: correr 12 km.']],
-  habito: [['Sim ou não', 'Um toque marca o dia. Ex.: meditar.'], ['Com quantidade', 'O dia conta quando chega à meta. Ex.: 2 litros de água.']],
+  habito: [['Sim ou não', 'Um toque marca o dia. Ex.: meditar.'], ['Meta por dia', 'O dia conta quando chega à meta. Ex.: 2 litros de água.'], ['Só anotar', 'Cada dia soma o que você fez, sem meta do dia. Ex.: 30 páginas hoje, 10 amanhã.']],
 } as const;
 /** Dois jeitos de cumprir, logo abaixo do nome: é o que a tarefa é, não uma propriedade dela. A dica vem se o ponteiro parar. */
 export function Como({ m, por, celular, dia, forma }: { m: Medida | null; por: (m: Medida | null) => void; celular: boolean; dia?: boolean; forma: FormaMedida }) {
-  const ops = OPCOES[dia ? 'habito' : 'tarefa'], qual = m ? 1 : 0;
-  const escolher = (k: number) => { if (k !== qual) por(k ? medida(0, dia ? 'minutos' : 'km') : null); };
-  const icone = (k: number) => (k ? <Anelzinho /> : dia ? <Icone nome="check" tamanho={15} /> : <GlifoStatus s="todo" />);
+  const ops = OPCOES[dia ? 'habito' : 'tarefa'], qual = m?.livre ? 2 : m ? 1 : 0;
+  const escolher = (k: number) => { if (k !== qual) por(k ? { ...medida(0, m?.un ?? (k === 2 ? 'páginas' : dia ? 'minutos' : 'km')), livre: k === 2 } : null); };
+  const icone = (k: number) => (k === 2 ? <Tons /> : k ? <Anelzinho /> : dia ? <Icone nome="check" tamanho={15} /> : <GlifoStatus s="todo" />);
   const rotulo = dia ? 'Como marcar o dia' : 'Como a tarefa termina';
   return (
     <div className="md-como">
@@ -75,4 +76,6 @@ export function Como({ m, por, celular, dia, forma }: { m: Medida | null; por: (
     </div>
   );
 }
+/** Quatro dias, cada um num tom. */
+export const Tons = () => <svg width="17" height="17" viewBox="0 0 17 17" fill="currentColor" aria-hidden="true">{[[1.5, 1.5, 0.3], [9.5, 1.5, 0.95], [1.5, 9.5, 0.65], [9.5, 9.5, 0.45]].map(([x, y, o]) => <rect key={`${x}${y}`} x={x} y={y} width="6" height="6" rx="1.800" opacity={o} />)}</svg>;
 export const Anelzinho = () => <svg className="md-anel" width="17" height="17" viewBox="0 0 17 17" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.8" /><path d="M8.5 1.7a6.8 6.8 0 0 1 6.5 8.8" /></svg>;

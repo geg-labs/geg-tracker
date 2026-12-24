@@ -14,7 +14,7 @@ import { NovoObjetivo } from './objetivo';
 import { Agenda, type Plano } from './agenda';
 import type { MudarItem } from './registrar';
 import { Analise } from './analise';
-import { Decidir, Seguinte, type FormaDecidir } from './seguinte';
+import { Seguinte } from './seguinte';
 import './mes.css';
 
 /** Topo de Progresso: uma linha, com o risco de hoje. */
@@ -29,7 +29,7 @@ function Resumo({ objs }: { objs: Obj[] }) {
 const PLANO: Plano = Object.fromEntries(DEZEMBRO.flatMap((o) => o.itens).flatMap((i) => (i.titulo === 'Treinos' ? [[i.id, Object.fromEntries([11, 13, 15, 18, 20, 22, 25, 27, 29].map((d) => [d, 1]))]] : i.titulo === 'Correr 60 km' ? [[i.id, Object.fromEntries([13, 15, 20, 23, 27, 30].map((d) => [d, 7]))]] : [])));
 type Parte = 'progresso' | 'analise' | 'seguinte';
 const PARTES: [Parte, string, NomeIconeApp][] = [['progresso', 'Progresso', 'alvo'], ['analise', 'Análise', 'chart'], ['seguinte', 'Mês seguinte', 'seta']];
-export function MesNovo({ larg, medida, decisao, objs, setObjs }: { larg: 'celular' | 'desktop'; medida: FormaMedida; /** Onde fica “Decidir janeiro”. */ decisao: FormaDecidir; objs: Obj[]; setObjs: Dispatch<SetStateAction<Obj[]>> }) {
+export function MesNovo({ larg, medida, objs, setObjs }: { larg: 'celular' | 'desktop'; medida: FormaMedida; objs: Obj[]; setObjs: Dispatch<SetStateAction<Obj[]>> }) {
   const celular = larg === 'celular';
   const [parte, setParte] = useState<Parte>('progresso');
   /** Lugar dos botões da Análise, no cabeçalho. */
@@ -66,20 +66,19 @@ export function MesNovo({ larg, medida, decisao, objs, setObjs }: { larg: 'celul
       ? <span className="in-aba"><Ic nome={ic} tamanho={18} />{n ? <small>{n}</small> : null}<span className={v === parte ? 'mn-aba-nome' : 'geg-oculto'}>{nome}</span></span>
       : <span className="in-aba">{nome}{n ? <span className="seletor-n">{n}</span> : null}</span>) as unknown as string;
   };
-  const decidir = <Decidir forma={decisao} decidido={decidido} aoPressionar={() => { arrumar(); setDecidindo(true); }} />;
   const diasNovos = parte === 'seguinte' ? 31 : janelaMes().dias - janelaMes().dia + 1;
   return (
     <Restam value={diasNovos}><Agenda value={plano ?? {}}><div ref={raiz} className="tela in mn" data-larg={larg}>
       <div className="tela-princ">
         <header className="in-topo">
           <div className="mn-titulo">
-            <h2>{editando ? 'Editar dezembro' : decidindo ? 'Decidir janeiro' : parte === 'seguinte' && decisao !== 'secao' ? 'Janeiro de 2027' : 'Dezembro de 2026'}</h2>
+            <h2>{editando ? 'Editar dezembro' : decidindo ? 'Decidir janeiro' : parte === 'seguinte' ? 'Janeiro de 2027' : 'Dezembro de 2026'}</h2>
             {editando ? <Botao tamanho="pequeno" aoPressionar={() => { arrumar(); setEditando(false); }}>Pronto</Botao>
               : parte === 'progresso' && <button type="button" className="in-txt" onClick={() => { arrumar(); setEditando(true); }}>Editar</button>}
             {parte === 'analise' && <span ref={setBarra} className="mn-barra" />}
-            {parte === 'seguinte' && (decidindo ? <button type="button" className="in-txt" onClick={() => { arrumar(); setDecidindo(false); }}>Voltar ao rascunho</button> : decisao === 'titulo' && decidir)}
+            {parte === 'seguinte' && (decidindo ? <button type="button" className="in-txt" onClick={() => { arrumar(); setDecidindo(false); }}>Voltar ao rascunho</button> : <button type="button" className="mn-decidir" onClick={() => { arrumar(); setDecidindo(true); }}>{decidido ? 'Rever janeiro' : 'Decidir janeiro'}<Ic nome="seta" tamanho={16} /></button>)}
           </div>
-          {parte === 'seguinte' && !decidindo && decisao !== 'secao' && !decidido && <p className="mn-sub">Rascunho</p>}
+          {parte === 'seguinte' && !decidindo && !decidido && <p className="mn-sub">Rascunho</p>}
           {editando ? <p className="mn-aviso">O mês já começou: se você mudar uma meta, vale a nova, e a antiga fica guardada.</p>
             : decidindo ? null : <Abas rotulo="Partes do mês" valor={parte} aoMudar={(v) => { arrumar(); setParte(v as Parte); }} abas={PARTES.map((x) => ({ valor: x[0], rotulo: rotulo(x) }))} />}
         </header>
@@ -100,8 +99,7 @@ export function MesNovo({ larg, medida, decisao, objs, setObjs }: { larg: 'celul
             </>
           )}
           {parte === 'analise' && <Analise objs={objs} celular={celular} barra={barra} plano={plano} agendar={agendar} />}
-          {parte === 'seguinte' && !decidindo && decisao === 'secao' && <header className="mn-jan"><h3>Janeiro de 2027{!decidido && <small>rascunho</small>}</h3>{decidir}</header>}
-          {parte === 'seguinte' && <Seguinte pe={decisao === 'fim' && decidir} objs={objs} jan={jan} setJan={setJan} medida={medida} decidindo={decidindo} celular={celular} novos={novos} criar={criar(setJan)} plano={planoJan} agendar={setPlanoJan} pronto={() => { setDecidindo(false); setDecidido(true); setAviso((a) => ({ txt: 'Janeiro decidido. Começa no dia 1º', desfazer: () => setDecidido(false), n: (a?.n ?? 0) + 1 })); }} />}
+          {parte === 'seguinte' && <Seguinte objs={objs} jan={jan} setJan={setJan} medida={medida} decidindo={decidindo} celular={celular} novos={novos} criar={criar(setJan)} plano={planoJan} agendar={setPlanoJan} pronto={() => { setDecidindo(false); setDecidido(true); setAviso((a) => ({ txt: 'Janeiro decidido. Começa no dia 1º', desfazer: () => setDecidido(false), n: (a?.n ?? 0) + 1 })); }} />}
         </div>
       </div>
       {aviso && ancora && createPortal(

@@ -1,5 +1,5 @@
 /* Mês seguinte: ao longo do mês, um rascunho. Na hora de decidir, três etapas: trazer do atual (que fecha sozinho quando termina), acertar as metas e agendar. */
-import { useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Botao, Icone } from '@geg-labs/react';
 import { IcArea } from '../../src/tela/controles';
 import { Ic } from '../../src/tela/icones';
@@ -11,7 +11,6 @@ import { id, levar, type Leva, type Obj } from './dados';
 import { Lista } from './lista';
 import type { FormaMedida } from './medida';
 import { NovoObjetivo } from './objetivo';
-import '../../src/login.css';
 import { areaDe, Par, Trilho, useTom } from './pecas';
 
 const LEVA: Opcao<Leva | 'decidir'>[] = [
@@ -31,29 +30,15 @@ function Carga({ jan, dez }: { jan: Obj[]; dez: Obj[] }) {
   return <div className="mn-res mn-carga"><div><span><b>{Math.round(pede)}</b> registros por semana</span><span><b>{Math.round(fez)}</b> em dezembro</span></div><Trilho v={pede / max} esp={fez / max} rotulo={`Janeiro pede ${um(pede)} vezes por semana; dezembro teve ${um(fez)}`} dica={<>{linhas.map(({ i, n }) => <Par key={i.id} a={i.titulo} b={um(n)} />)}</>} /></div>;
 }
 
-/** “Decidir janeiro”, em três lugares: na linha da seção, ao lado do título ou no fim da lista, com as cobrinhas do login. */
-export type FormaDecidir = 'secao' | 'titulo' | 'fim';
-export function Decidir({ forma, decidido, aoPressionar }: { forma: FormaDecidir; decidido: boolean; aoPressionar: () => void }) {
-  const nome = decidido ? 'Rever janeiro' : 'Decidir janeiro';
-  if (forma === 'titulo') return <button type="button" className="mn-decidir" onClick={aoPressionar}>{nome}<Ic nome="seta" tamanho={16} /></button>;
-  if (forma === 'secao' || decidido) return <Botao tamanho="pequeno" variante={decidido ? 'fantasma' : 'tonal'} aoPressionar={aoPressionar}>{nome}</Botao>;
-  return (
-    <Botao largo tamanho="grande" className="login-botao" aoPressionar={aoPressionar}>
-      <span className="login-botao-fundo"><svg className="login-botao-cobras" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true">{['M-60 6 C 20 2, 70 44, 160 44 S 290 4, 360 8 S 440 30, 470 40', 'M-60 -4 C 40 10, 120 14, 210 2 S 360 -6, 470 6'].map((d, i) => <path key={d} d={d} style={{ '--i': i } as CSSProperties} />)}</svg></span>
-      <span className="login-botao-txt">{nome}</span>
-    </Botao>
-  );
-}
-
 /** Rascunho: escrever e Enter. Detalhes ficam para depois. */
 function Anotar({ criar }: { criar: (t: string) => void }) {
   const [t, setT] = useState('');
   return <label className="mn-anotar"><Icone nome="plus" tamanho={16} /><input aria-label="Anotar objetivo para janeiro" placeholder="Anotar um objetivo para janeiro" value={t} onChange={(e) => setT(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && t.trim()) { criar(t.trim()); setT(''); } }} onBlur={() => { if (t.trim()) { criar(t.trim()); setT(''); } }} /></label>;
 }
 
-export function Seguinte({ objs, jan, setJan, medida, decidindo, celular, novos, criar, plano, agendar, pronto, pe }: {
+export function Seguinte({ objs, jan, setJan, medida, decidindo, celular, novos, criar, plano, agendar, pronto }: {
   objs: Obj[]; jan: Obj[]; setJan: Dispatch<SetStateAction<Obj[]>>; medida: FormaMedida; decidindo: boolean; celular: boolean; novos: Set<string>;
-  criar: (o: Obj) => void; plano: Plano | null; agendar: (p: Plano) => void; pronto: () => void; pe?: ReactNode;
+  criar: (o: Obj) => void; plano: Plano | null; agendar: (p: Plano) => void; pronto: () => void;
 }) {
   const tom = useTom();
   const [n, setN] = useState(0);
@@ -76,7 +61,7 @@ export function Seguinte({ objs, jan, setJan, medida, decidindo, celular, novos,
     </section>
   );
   const lista = <Lista rotulo="Objetivos de janeiro" modo="plano" forma={medida} objs={jan} por={setJan} celular={celular} novos={novos} />;
-  if (!decidindo) return <>{lista}<Anotar criar={(titulo) => setJan((xs) => [...xs, { id: id(), titulo, area: '', prio: null, itens: [] }])} />{pe && <div className="mn-decidir-pe">{pe}</div>}</>;
+  if (!decidindo) return <>{lista}<Anotar criar={(titulo) => setJan((xs) => [...xs, { id: id(), titulo, area: '', prio: null, itens: [] }])} /></>;
   const metas = (
     <section className="in-sec" aria-label="Metas de janeiro">
       <Carga jan={jan} dez={objs} />

@@ -746,5 +746,23 @@ só se o período for reaberto). Falta alinhar o DOMAIN §5.8, que hoje espera a
 - **Quadradinho**: ao apontar, o dia ("qua, 23") e a quantidade, na hora.
 - **Título**: em Início, o título da tela não muda com a aba; no Mês mudava. Na versão recomendada fica "Dezembro de 2026", e
   "Janeiro de 2027 · rascunho" vira o título da seção. O campo de renomear segue o de Áreas, sem encostar no ícone.
-- **Em aberto, "Decidir janeiro"**: na linha da seção, tonal (recomendado) × ao lado do título, só texto e seta × no fim da
-  lista, com as cobrinhas do login.
+- **Decidido, "Decidir janeiro"**: ao lado do título, só texto e seta, com "Rascunho" embaixo do título. As outras duas versões
+  saíram da demonstração.
+- **Itens em duas linhas** (editar o mês e decidir janeiro): o ícone fica na linha do nome, e a segunda linha é detalhe do nome,
+  mais leve. Antes o ícone ficava no meio das duas.
+
+## Hábitos, rodada 2 no protótipo (2026-12-24)
+
+Pedidos: ver o ano, hábito sem meta do dia e um registro do dia mais bonito ("o da água tá muito feio").
+
+- **Só anotar**: terceiro jeito de criar um hábito. Cada dia soma o que foi feito, sem meta do dia, e o total do mês é opcional.
+  Os dias ficam em 4 tons, pelo dia mais forte. Exemplo: "Ler", 200 páginas no mês, com dias de 10, 30, 12, 25, 5, 20, 15 e 25 →
+  142 de 200 (71%). Escala até 35: 10 páginas ficam no 2º tom, 30 no 4º. "Tocar violão" não tem total: mostra 170 minutos, sem %.
+- Num hábito de só anotar não há sequência nem "pular o dia", porque nenhum dia é obrigatório. Aberto, ele mostra total, dias com
+  registro, média, maior dia e quanto falta por semana. *A confirmar: a regra e o peso dele num objetivo.*
+- **Registro do dia**: número grande para escrever, − e + dos lados e uma barra que se arrasta (recomendada) × o anel do hábito.
+  No celular abre em folha.
+- **Ano**: aba ao lado do Mês, com o total e o melhor mês de cada hábito. Um quadradinho por dia (recomendado) × uma coluna por
+  mês. Tocar leva ao mês. "Ver evolução" virou "Ver o ano" e não sai mais de Hábitos.
+- **Revisão**: ele decidiu pelo painel; o relatório saiu da demonstração. As abas Geral, Hábitos, Tarefas e Objetivos são a
+  próxima rodada.

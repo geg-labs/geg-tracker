@@ -35,7 +35,7 @@ function LinhaItem({ i, edita, plano, mudar, tirar }: { i: Item; edita: boolean;
   const meta = (x: string) => mudar((y) => { const n = Number(x); const orig = y.antes ?? y.compromisso; return { ...y, compromisso: n, antes: plano || n === orig ? undefined : orig }; });
   const agenda = useContext(Agenda);
   const partes: ReactNode[] = [];
-  if (edita && contavel) partes.push(<span key="m">{!plano && `${fmt(i.feito)} de `}<Campo numero valor={i.compromisso ? String(i.compromisso) : ''} rotulo={`Meta de ${i.titulo}`} mudar={meta} /> {i.tipo === 'habito' ? 'dias' : <Campo valor={i.unidade ?? ''} rotulo={`Unidade de ${i.titulo}`} mudar={(unidade) => mudar((x) => ({ ...x, unidade }))} />}</span>);
+  if (edita && contavel) partes.push(<span key="m">{!plano && `${fmt(i.feito)} de `}<Campo numero valor={i.compromisso ? String(i.compromisso) : ''} rotulo={`Meta de ${i.titulo}`} mudar={meta} /> {i.livre ? i.unidade : i.tipo === 'habito' ? 'dias' : <Campo valor={i.unidade ?? ''} rotulo={`Unidade de ${i.titulo}`} mudar={(unidade) => mudar((x) => ({ ...x, unidade }))} />}</span>);
   else if (conta(i)) partes.push(plano ? `${i.compromisso} subtarefas` : conta(i));
   if (i.antes != null) partes.push(edita ? <span key="a">era {fmt(i.antes)} <button type="button" className="nb mn-volta" onClick={() => meta(String(i.antes))}>Voltar</button></span> : `ajustado de ${fmt(i.antes)}`);
   else if (!edita && r.situacao === 'abaixo') partes.push(d.cabe ? `pede ${um(d.semana)} por semana` : 'não cabe mais no mês');
