@@ -15,3 +15,6 @@
     margin-left: 4px;
   }
 }
+
+.pagina .controles { display: grid; justify-items: start; gap: 10px; }
+.controles .escolha { display: grid; grid-template-columns: 190px max-content; align-items: center; gap: 4px; font-size: 13px; }

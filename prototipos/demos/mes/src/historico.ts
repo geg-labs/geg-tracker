@@ -75,3 +75,5 @@ export function anoDe(i: Item): DiaDoAno[] {
     });
   });
 }
+/** O mês de um hábito, de 0 a 1 da meta; `null` se não havia hábito ou total. */
+export const noHab = (i: Item, m: number) => { const x = noMes(i, m); return { v: x?.compromisso ? Math.min(1, x.feito / x.compromisso) : null }; };

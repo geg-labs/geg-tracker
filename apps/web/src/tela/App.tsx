@@ -7,7 +7,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from 'react';
-import { Botao, Dica, Icone } from '@geg-labs/react';
+import { Botao, Dica } from '@geg-labs/react';
 import {
   COLUNAS_PADRAO,
   Controles,
@@ -64,7 +64,7 @@ function Tela({
   cols,
   alternarCol,
   abrirConfig,
-  verRevisao,
+  noTitulo,
   principais,
   mudarPrincipais,
 }: {
@@ -82,7 +82,7 @@ function Tela({
   /** 8e: colunas e engrenagem vêm do app (preferências da conta). */ cols: Set<Coluna>;
   alternarCol: (c: Coluna) => void;
   abrirConfig: () => void;
-  /** Leva à Revisão das tarefas; sem ela, o atalho não aparece. */ verRevisao?: () => void;
+  /** O que mais houver na linha do título. */ noTitulo?: ReactNode;
   /** O que entra em Principais (preferência da conta). */ principais: ConfigPrincipais;
   mudarPrincipais: (c: ConfigPrincipais) => void;
 }) {
@@ -392,17 +392,7 @@ function Tela({
       <div className="tela-princ" data-pos={base ? 'base' : undefined}>
         <header className="tela-nome">
           <h2>Tarefas</h2>
-          {verRevisao && (
-            <button
-              type="button"
-              className="tela-rev"
-              aria-label="Revisão das tarefas"
-              onClick={verRevisao}
-            >
-              <Icone nome="chart" tamanho={17} />
-              <span>Revisão</span>
-            </button>
-          )}
+          {noTitulo}
         </header>
         {!base && controles}
         <div className="tela-lista">
@@ -585,7 +575,7 @@ export function App({
   comInicio,
   mes,
   telas,
-  aoRevisar,
+  noTitulo,
   destinoInicial,
 }: {
   larg: Largura;
@@ -604,8 +594,8 @@ export function App({
   mes?: ReactNode;
   /** Hábitos e Revisão, ainda só nos protótipos. */
   telas?: ComponentProps<typeof Aparelho>['telas'];
-  /** Prepara a Revisão na parte de tarefas (só nos protótipos); com ela, Tarefas ganha o atalho. */
-  aoRevisar?: () => void;
+  /** O que mais houver na linha do título de Tarefas (só nos protótipos). */
+  noTitulo?: (ir: (d: Destino) => void) => ReactNode;
   destinoInicial?: Destino;
 }) {
   const prefs = cfg.prefs as Prefs;
@@ -693,13 +683,7 @@ export function App({
             forma={forma}
             add={celular ? cfg.addC : cfg.addD}
             abrirConfig={abrirConfig}
-            verRevisao={
-              aoRevisar &&
-              (() => {
-                aoRevisar();
-                ir('revisao');
-              })
-            }
+            noTitulo={noTitulo?.(ir)}
             prefs={prefs}
             tarefas={linhas}
             acoes={acoes}

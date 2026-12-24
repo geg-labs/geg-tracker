@@ -186,14 +186,14 @@ export function Aparelho({
         ? TITULO_CONFIG[caminho.at(-2)!]
         : DESTINOS.find((d) => d.valor === destino)!.rotulo,
     )
+  ) : telas?.[destino] ? (
+    telas[destino](ir)
   ) : destino === 'tarefas' ? (
     tarefas(() => setCaminho(['tarefas']), ir)
   ) : destino === 'inicio' && inicio ? (
     inicio()
   ) : destino === 'mes' && mes ? (
     mes
-  ) : telas?.[destino] ? (
-    telas[destino](ir)
   ) : (
     <div className="em-breve">
       <Vazio

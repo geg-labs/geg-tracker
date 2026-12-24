@@ -2,11 +2,10 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { IconeDeArea } from '../../src/tela/icones';
 import { DIAS, INICIO_SEMANA } from '../../src/tela/visoes';
-import { noHab } from './colunas';
 import { fmt, unidade } from './contas';
 import { forte, tomDia, type Item } from './dados';
 import type { Hab } from './habitos';
-import { ANO, anoDe, noMes, nomeMes, type DiaDoAno } from './historico';
+import { ANO, anoDe, noMes, nomeMes, type DiaDoAno, noHab } from './historico';
 import { iconeDe, useTom } from './pecas';
 
 const MESES_ANO = Array.from({ length: 12 }, (_, k) => k - ANO);

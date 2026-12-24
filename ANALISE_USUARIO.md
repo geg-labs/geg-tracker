@@ -788,8 +788,33 @@ Pedidos: ver o ano, hábito sem meta do dia e um registro do dia mais bonito ("o
   a Revisão abre em novembro. Noutro mês aparece "Mês atual".
 - **Tarefas ganhou título**, igual ao das outras telas. É no app (`App.tsx`); o atalho só aparece onde há Revisão.
 
+## Revisão, rodada 3, e Hábitos, rodada 4, no protótipo (2026-12-24)
+
+Críticas: a barrinha de Hábitos, o lugar do botão da Revisão, "Mês atual" e o resumo dos objetivos. Cada uma tem três versões:
+
+| | Recomendada | Outras |
+|---|---|---|
+| Andamento em Hábitos | fio sob os dias: na mesma régua, chegar até hoje é estar em dia | barrinha curta × só um ponto |
+| Trocar de mês | o nome abre os meses, com o atual no alto | faixa de meses × botão com o dia de hoje |
+| Da página para a Revisão | "Revisão ›" no fim das abas | aba Relatório na página × ícone ao lado do título |
+| Resumo dos objetivos | trajetórias contra o ideal | placar dos meses × anel |
+
+- **Página ou Revisão (proposta)**: a página mostra e registra o que é dela (o ano de um hábito continua lá). A Revisão compara
+  meses, áreas e hábitos entre si. Na versão com aba Relatório, a Revisão fica só com Geral e Áreas.
+- **Áreas** é uma aba nova. "Tempo por área" leva a ela, não mais a Tarefas.
+- **Explorar** (Tarefas, Hábitos e Áreas): escolhe-se a medida e o período (6 meses ou 12 semanas), e a lista é legenda e filtro
+  ao mesmo tempo. Medidas de tarefas: concluídas, dias até concluir, horas, prazo cumprido e data alvo cumprida.
+- **Parte da meta por semana**: a meta do mês é repartida pelos dias. Ex.: 20 dias em 31 pedem 4,5 por semana; 4 feitos → 89%.
+- **Previsão da média**: cada hábito para nos 100% antes da média. Ex.: 30% e 90% no dia 16 de 31 → 58% e 100% → 79%.
+- **Insights** saem dos registros e levam ao gráfico que os mostra. "Andam juntos" é coincidência de dias, não causa.
+- **Métricas sugeridas, a escolher** (pedem dado novo ou outra tela): quantas vezes uma tarefa foi adiada; estimado × real; do que
+  foi planejado para o dia, quanto saiu; tarefas criadas × concluídas; objetivos que passam de um mês para o outro.
+- **geg-design**: a pedido, o que já foi aprovado virou `docs/fundamentos/estilo-geg.md`, no branch de lá.
+
 ## Fila (2026-12-24)
 
-1. Versões novas da bolinha de andamento.
-2. Ajustes e detalhes finais, com o usuário.
-3. Uma passada só para o celular, tela por tela (ex.: em Hábitos, o nome do objetivo cortado na linha estreita).
+1. Escolher as versões acima e as métricas.
+2. Versões novas da bolinha de andamento.
+3. Ajustes e detalhes finais, com o usuário.
+4. Uma passada só para o celular, tela por tela (ex.: em Hábitos, o nome do objetivo cortado na linha estreita).
+5. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).

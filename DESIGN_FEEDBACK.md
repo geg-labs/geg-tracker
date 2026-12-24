@@ -10,7 +10,8 @@ Este arquivo reúne o que o geg-tracker encontrou ao usar o
 
 **Regras**:
 
-- Nada aqui foi aplicado ao repositório compartilhado. Cada item vira uma issue no geg-design só depois da
+- As escolhas de estilo já aprovadas estão no geg-design, em `docs/fundamentos/estilo-geg.md` (2026-12-24, a pedido).
+- Nenhuma proposta de componente daqui foi aplicada ao repositório compartilhado. Cada item vira uma issue no geg-design só depois da
   aprovação do Gabriel.
 - Enquanto isso, o geg-tracker resolve com componentes locais em `src/ui/`, feitos só com papéis de cor
   (`var(--geg-*)` / `useTema().cores`).
