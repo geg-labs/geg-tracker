@@ -1,440 +1,454 @@
-/* Mês: objetivos do mês, ritmo e rascunho do próximo mês (PRODUCT §5–7). PROTÓTIPO, rodada 1: os objetivos
-ainda não estão na API; a tela recebe dados de exemplo (modelo em ritmo.ts) e guarda os registros só em memória.
-A aparência tem alternativas (`definirVarianteMes`) para o usuário escolher. */
-import { useState, type ReactNode } from 'react';
-import { Anel, Botao, BotaoIcone, Etiqueta, Icone } from '@geg-labs/react';
-import type { NomeIcone } from '@geg-labs/core';
-import { Janela, IcArea } from '../controles';
-import { areaPorId, SEM_AREA } from '../dados';
-import { IndicadorPrio } from '../prioridade';
-import {
-  janelaMes,
-  progressoItem,
-  progressoObjetivo,
-  ritmoItem,
-  ritmoObjetivo,
-  type ItemObjetivo,
-  type JanelaMes,
-  type Objetivo,
-  type Situacao,
-} from './ritmo';
+/* Objetivos. Mensais: Progresso, Análise e Mês seguinte. Anuais: Progresso, Linha do tempo e Estatísticas. */
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Abas, Botao } from '@geg-labs/react';
+import { Ic, type NomeIconeApp } from '../icones';
+import { janelaMes, progressoObjetivo, type Situacao } from './ritmo';
+import { porPrio, type Obj } from './dados';
+import { media, pct } from './contas';
+import { LinhaAbas, NOME, Par, rotuloAba, Trilho } from './pecas';
+import { TopoPeriodo, type Alcance } from './periodo';
+import { ANO_ATUAL, DoAno } from './anual';
+import { ANO, diasDoMes, mesMin, nomeMes } from './historico';
+import { PaginaAno, type Vista } from './pagina-ano';
+import type { Ligar } from './revisao';
+import { Restam } from './criador';
+import { Lista, situacao } from './lista';
+import type { FormaMedida } from './medida';
+import { NovoObjetivo } from './objetivo';
+import { Agenda, type Plano } from './agenda';
+import type { MudarItem } from './registrar';
+import { Analise } from './analise';
+import { Seguinte } from './seguinte';
 import './mes.css';
 
-/* ------------------------------------------------------------------ alternativas da rodada */
-/** A · lista (uma linha por objetivo, abre no lugar); B · cartões agrupados por área. */
-export type VarianteMes = 'lista' | 'cartoes';
-let VARIANTE: VarianteMes = 'lista';
-export const definirVarianteMes = (v: VarianteMes) => {
-  VARIANTE = v;
-};
-
-export interface PropsMes {
-  larg: 'celular' | 'desktop';
-  objetivos: Objetivo[];
-  /** Rascunho do próximo mês (objetivos planejados). */
-  proximo: Objetivo[];
-  /** Fechamento do mês anterior ainda não feito. */
-  fechamento?: { mes: string; objetivos: number; diasRestantes: number };
-  /** Aviso no topo (no app: "dados de exemplo", até os objetivos chegarem à API). */
-  aviso?: ReactNode;
+/** Topo de Progresso: uma linha, com o risco de hoje. */
+function Resumo({ objs }: { objs: Obj[] }) {
+  const { dia, dias } = janelaMes();
+  const m = dia / dias,
+    v = media(objs.map(progressoObjetivo));
+  return (
+    <div className="mn-res">
+      <div>
+        <span>
+          <b>{pct(v)}</b> dos objetivos
+        </span>
+        <span>
+          <b>{pct(m)}</b> do mês
+        </span>
+      </div>
+      <Trilho
+        v={v}
+        esp={m}
+        rotulo={`${pct(v)} dos objetivos, ${pct(m)} do mês`}
+        dica={
+          <>
+            <Par a="Média dos objetivos" b={pct(v)} tom="feito" />
+            <Par a={`Hoje, dia ${dia} de ${dias}`} b={pct(m)} tom="risco" />
+          </>
+        }
+      />
+    </div>
+  );
 }
 
-const MESES_LONGOS = [
-  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
-]; // prettier-ignore
-const nomeMes = (j: JanelaMes) => MESES_LONGOS[Number(j.inicio.slice(5, 7)) - 1]!;
-const pct = (x: number) => `${Math.round(x * 100)}%`;
-const num = (x: number) => x.toLocaleString('pt-BR');
-
-const TOM: Record<Situacao, 'sucesso' | 'aviso' | 'primaria' | 'neutro'> = {
-  cumprido: 'primaria',
-  'no-ritmo': 'sucesso',
-  abaixo: 'aviso',
-  'sem-previsao': 'neutro',
-};
-const ROTULO: Record<Situacao, string> = {
-  cumprido: 'Cumprido',
-  'no-ritmo': 'No ritmo',
-  abaixo: 'Abaixo do ritmo',
-  'sem-previsao': 'Em andamento',
-};
-const ICONE_TIPO: Record<ItemObjetivo['tipo'], NomeIcone> = {
-  tarefa: 'check',
-  quantidade: 'chart',
-  habito: 'flame',
-};
-
-/* ------------------------------------------------------------------ tela */
-export function Mes({ larg, objetivos, proximo, fechamento, aviso }: PropsMes) {
-  const j = janelaMes();
-  const jProx = janelaMes(1);
-  const [objs, setObjs] = useState(objetivos);
-  const [revisao, setRevisao] = useState(false);
-  /** Registro rápido: +1 na quantidade ou no hábito; na tarefa, alterna feita. */
-  const registrar = (oid: string, iid: string) =>
-    setObjs((os) =>
-      os.map((o) =>
-        o.id !== oid
-          ? o
-          : {
-              ...o,
-              itens: o.itens.map((i) =>
-                i.id !== iid
-                  ? i
-                  : i.tipo === 'tarefa' && i.compromisso === 1
-                    ? { ...i, feito: i.feito ? 0 : 1 }
-                    : {
-                        ...i,
-                        feito: Math.min(i.feito + 1, i.tipo === 'habito' ? j.dia : Infinity),
-                      },
-              ),
-            },
+/* ------------------------------------------------------------------ a tela */
+type Parte = 'progresso' | 'analise' | 'seguinte';
+const DO_ANO: [Vista, string, NomeIconeApp][] = [
+  ['objetivos', 'Progresso', 'alvo'],
+  ['tempo', 'Linha do tempo', 'cal'],
+  ['numeros', 'Estatísticas', 'chart'],
+];
+const PARTES: [Parte, string, NomeIconeApp][] = [
+  ['progresso', 'Progresso', 'alvo'],
+  ['analise', 'Análise', 'chart'],
+  ['seguinte', 'Mês seguinte', 'seta'],
+];
+export function MesNovo({
+  larg,
+  medida,
+  ligar,
+}: {
+  larg: 'celular' | 'desktop';
+  medida: FormaMedida;
+  ligar: Ligar;
+}) {
+  const {
+    objs,
+    setObjs,
+    jan,
+    setJan,
+    anos,
+    setAnos,
+    plano,
+    setPlano,
+    planoJan,
+    setPlanoJan,
+    decidido,
+    setDecidido,
+  } = ligar.dados;
+  const celular = larg === 'celular',
+    revisar = () => {
+      ligar.mudar({ mes: 0 });
+      ligar.abrir('objetivos');
+    };
+  const [parte, setParte] = useState<Parte>('progresso');
+  const [anual, setAnual] = useState(false),
+    [ano, setAno] = useState(0),
+    [guardada, setVista] = useState<Vista>('objetivos'),
+    [doAno, setDoAno] = useState<string | null>(null);
+  const vista: Vista = ano && guardada === 'numeros' ? 'objetivos' : guardada,
+    seguinte = !anual && parte === 'seguinte';
+  /** Lugar dos botões da Análise, no cabeçalho. */
+  const [barra, setBarra] = useState<HTMLElement | null>(null);
+  const [tudo, setTudo] = useState(false);
+  const [editando, setEditando] = useState(false);
+  const [so, setSo] = useState<Situacao | null>(null);
+  const [decidindo, setDecidindo] = useState(false);
+  const [novos, setNovos] = useState<Set<string>>(() => new Set());
+  const [aviso, setAviso] = useState<{ txt: string; desfazer: () => void; n: number } | null>(null);
+  const raiz = useRef<HTMLDivElement>(null);
+  const [ancora, setAncora] = useState<HTMLElement | null>(null);
+  useEffect(() => setAncora(raiz.current?.closest<HTMLElement>('.moldura') ?? null), []);
+  useEffect(() => {
+    if (!aviso) return;
+    const t = setTimeout(() => setAviso(null), 5000);
+    return () => clearTimeout(t);
+  }, [aviso]);
+  const item: MudarItem = (oid, iid, f, txt) => {
+    if (txt) setAviso((a) => ({ txt, desfazer: () => setObjs(objs), n: (a?.n ?? 0) + 1 }));
+    setObjs((xs) =>
+      xs.map((o) =>
+        o.id === oid ? { ...o, itens: o.itens.map((i) => (i.id === iid ? f(i) : i)) } : o,
       ),
     );
-  const sits = objs.map((o) => ritmoObjetivo(o, j).situacao);
-  const n = (s: Situacao) => sits.filter((x) => x === s).length;
-  const v = VARIANTE;
-  const celular = larg === 'celular';
-
-  return (
-    <div className="mes" data-larg={larg} data-v={v}>
-      <header className="ms-cab">
-        <div>
-          <p className="ms-sobre">Mês</p>
-          <h2 className="ms-titulo">
-            {nomeMes(j)[0]!.toUpperCase() + nomeMes(j).slice(1)} de {j.inicio.slice(0, 4)}
-          </h2>
-        </div>
-        <div className="ms-tempo" aria-label={`Dia ${j.dia} de ${j.dias}`}>
-          <span className="ms-tempo-txt">
-            Dia <b>{j.dia}</b> de {j.dias} · faltam {j.dias - j.dia} dias
-          </span>
-          <span className="ms-trilho" aria-hidden="true">
-            <span style={{ width: pct(j.dia / j.dias) }} />
-          </span>
-        </div>
-      </header>
-      {aviso}
-
-      <p className="ms-resumo">
-        <b>{objs.length} objetivos</b>
-        {n('cumprido') > 0 && <span>{n('cumprido')} cumprido</span>}
-        {n('no-ritmo') > 0 && <span>{n('no-ritmo')} no ritmo</span>}
-        {n('abaixo') > 0 && <span data-s="abaixo">{n('abaixo')} abaixo do ritmo</span>}
-      </p>
-
-      {fechamento && (
-        <button type="button" className="ms-aviso" onClick={() => setRevisao(true)}>
-          <Icone nome="info" tamanho={16} />
-          <span>
-            Falta fechar <b>{fechamento.mes}</b>: {fechamento.objetivos} objetivos esperam o
-            resultado.
-          </span>
-          <b>Revisar</b>
-        </button>
-      )}
-
-      <div className="ms-corpo">
-        <section className="ms-sec" aria-label="Objetivos do mês">
-          <h3 className="ms-sec-tit">Objetivos de {nomeMes(j)}</h3>
-          {v === 'lista' ? (
-            <ul className="ms-lista">
-              {objs.map((o) => (
-                <LinhaObjetivo key={o.id} o={o} j={j} registrar={registrar} />
-              ))}
-            </ul>
-          ) : (
-            <Cartoes objs={objs} j={j} registrar={registrar} />
-          )}
-        </section>
-
-        <section className="ms-sec ms-prox" aria-label="Rascunho do próximo mês">
-          <h3 className="ms-sec-tit">
-            Rascunho de {nomeMes(jProx)}
-            <span className="ms-sec-n">{proximo.length}</span>
-          </h3>
-          <p className="ms-nota">
-            Planejado aos poucos; vira o ponto de partida do fechamento de {nomeMes(j)}.
-          </p>
-          <ul className="ms-rascunho">
-            {proximo.map((o) => {
-              const a = areaPorId(o.area) ?? SEM_AREA;
-              return (
-                <li key={o.id}>
-                  <IcArea a={a} circulo />
-                  <span className="ms-r-txt">
-                    <span className="ms-r-tit">{o.titulo}</span>
-                    <span className="ms-meta">
-                      {o.continua ? (
-                        <span>continua “{o.continua}”</span>
-                      ) : o.anual ? (
-                        <span>do anual “{o.anual}”</span>
-                      ) : (
-                        <span>novo</span>
-                      )}
-                      <span>
-                        {o.itens.length} {o.itens.length === 1 ? 'item' : 'itens'}
-                      </span>
-                    </span>
-                  </span>
-                  {o.prio != null && <IndicadorPrio p={o.prio} />}
-                </li>
-              );
-            })}
-          </ul>
-          <Botao variante="tonal" icone="plus" tamanho="pequeno">
-            Objetivo para {nomeMes(jProx)}
-          </Botao>
-        </section>
-      </div>
-
-      {revisao && fechamento && (
-        <Janela
-          titulo={`Fechar ${fechamento.mes}`}
-          celular={celular}
-          aoFechar={() => setRevisao(false)}
-          rodape={
-            <>
-              <Botao variante="fantasma" neutro aoPressionar={() => setRevisao(false)}>
-                Depois
-              </Botao>
-              <span className="rp-esp" />
-              <Botao variante="primario" aoPressionar={() => setRevisao(false)}>
-                Começar
-              </Botao>
-            </>
-          }
-        >
-          <p className="ms-janela-txt">
-            Os números de {fechamento.mes} já estão certos; a revisão registra o resultado de cada
-            objetivo e o destino do que ficou pendente. Se não for feita em{' '}
-            {fechamento.diasRestantes} dias, o mês é congelado como está.
-          </p>
-          <ol className="ms-passos">
-            <li>Revisar o mês</li>
-            <li>Resolver pendências</li>
-            <li>Revisitar objetivos anuais</li>
-            <li>Planejar {nomeMes(j)}</li>
-          </ol>
-        </Janela>
-      )}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ A · lista */
-function LinhaObjetivo({
-  o,
-  j,
-  registrar,
-}: {
-  o: Objetivo;
-  j: JanelaMes;
-  registrar: (oid: string, iid: string) => void;
-}) {
-  const [aberto, setAberto] = useState(false);
-  const a = areaPorId(o.area) ?? SEM_AREA;
-  const p = progressoObjetivo(o);
-  const { situacao, abaixo } = ritmoObjetivo(o, j);
-  return (
-    <li className="ms-obj" data-aberto={aberto ? '' : undefined}>
+  };
+  /** Trocar de parte arruma a lista: ordem por prioridade e sem nada em branco. */
+  const arrumar = () => {
+    const f = (xs: Obj[]) => porPrio(xs.filter((o) => o.titulo.trim()));
+    setObjs(f);
+    setJan(f);
+    setNovos(new Set());
+    setSo(null);
+    setAviso(null);
+  };
+  const criar = (por: typeof setObjs) => (o: Obj) => {
+    setSo(null);
+    por((x) => [...x, o]);
+    setNovos((s) => new Set(s).add(o.id));
+  };
+  const com = objs.map((o) => ({ o, sit: situacao(o) }));
+  const sits = (['abaixo', 'no-ritmo', 'cumprido'] as const)
+    .map((s) => ({ s, n: com.filter((x) => x.sit === s).length }))
+    .filter((x) => x.n);
+  const filtro = so && sits.some((x) => x.s === so) ? so : null;
+  /** No app: cria uma tarefa planejada por dia, que aparece no Início e em Tarefas. */
+  const agendar = (p: Plano) => {
+    const n = Object.values(p).filter((x) => Object.keys(x).length).length;
+    setPlano(p);
+    setAviso((a) => ({
+      txt: `${n} ${n === 1 ? 'item agendado' : 'itens agendados'} até o dia ${janelaMes().dias}`,
+      desfazer: () => setPlano(plano),
+      n: (a?.n ?? 0) + 1,
+    }));
+  };
+  const rascunhoVivo = seguinte && !decidido,
+    editar = (anual ? vista === 'objetivos' : parte === 'progresso')
+      ? () => {
+          arrumar();
+          setEditando(true);
+        }
+      : undefined;
+  /** O mês seguinte só é do outro ano em dezembro. */
+  const anoSeguinte = ANO === 11 ? 1 : 0;
+  const irMes = (m: number) => {
+      arrumar();
+      setParte(m ? 'seguinte' : parte === 'seguinte' ? 'progresso' : parte);
+      setAnual(false);
+    },
+    irAno = (a: number) => {
+      arrumar();
+      setAno(a);
+      setAnual(true);
+    };
+  const alcance: Alcance = {
+    anual,
+    mes: anual ? ano && anoSeguinte : seguinte ? 1 : 0,
+    ano: anual ? ano : seguinte ? anoSeguinte : 0,
+    meses: [0, 1],
+    anos: [0, 1],
+    irMes,
+    irAno,
+  };
+  const rotulo = ([v, nome, icone]: [string, string, NomeIconeApp], ativa: string) =>
+    rotuloAba({ celular, ativa: v === ativa, nome, icone, n: v === 'seguinte' ? jan.length : 0 });
+  const decidir = seguinte && !decidindo && (
+    <span className="ob-acao">
       <button
         type="button"
-        className="ms-obj-cab"
-        aria-expanded={aberto}
-        onClick={() => setAberto((x) => !x)}
+        className="mn-decidir"
+        onClick={() => {
+          arrumar();
+          setDecidindo(true);
+        }}
       >
-        <IcArea a={a} circulo tam={16} />
-        <span className="ms-obj-txt">
-          <span className="ms-obj-tit">{o.titulo}</span>
-          <span className="ms-meta">
-            <span>{a.nome}</span>
-            {o.anual && <span>do anual “{o.anual}”</span>}
-            {abaixo > 0 && (
-              <span data-s="abaixo">
-                {abaixo} {abaixo === 1 ? 'item abaixo' : 'itens abaixo'} do ritmo
-              </span>
-            )}
-          </span>
-        </span>
-        {o.prio != null && <IndicadorPrio p={o.prio} />}
-        <span className="ms-obj-pct">{pct(p)}</span>
-        <Barra valor={p} marca={j.dia / j.dias} situacao={situacao} />
-        <span className="ms-obj-chev" aria-hidden="true">
-          <Icone nome="chevd" tamanho={16} />
-        </span>
+        {decidido ? 'Rever' : 'Decidir'} {mesMin(1)}
+        <Ic nome="seta" tamanho={16} />
       </button>
-      {aberto && (
-        <div className="ms-obj-corpo">
-          {o.motivacao && <p className="ms-motivo">“{o.motivacao}”</p>}
-          <ul className="ms-itens">
-            {o.itens.map((i) => (
-              <LinhaItem key={i.id} i={i} j={j} aoRegistrar={() => registrar(o.id, i.id)} />
-            ))}
-          </ul>
-        </div>
-      )}
-    </li>
-  );
-}
-
-/** Barra do objetivo; a marca é quanto do mês já passou (não uma expectativa para tarefas). */
-function Barra({ valor, marca, situacao }: { valor: number; marca: number; situacao: Situacao }) {
-  return (
-    <span className="ms-barra" data-s={situacao} aria-hidden="true">
-      <span className="ms-barra-v" style={{ width: pct(valor) }} />
-      <span className="ms-barra-m" style={{ left: pct(marca) }} />
     </span>
   );
-}
-
-function LinhaItem({
-  i,
-  j,
-  aoRegistrar,
-  compacta,
-}: {
-  i: ItemObjetivo;
-  j: JanelaMes;
-  aoRegistrar: () => void;
-  compacta?: boolean;
-}) {
-  const r = ritmoItem(i, j);
-  const simples = i.tipo === 'tarefa' && i.compromisso === 1;
-  const quanto = simples
-    ? i.feito
-      ? 'feita'
-      : 'pendente'
-    : `${num(i.feito)} de ${num(i.compromisso)}${i.unidade ? ` ${i.unidade}` : i.tipo === 'tarefa' ? ' subtarefas' : ''}`;
+  const diasNovos = seguinte ? diasDoMes(1).dias : janelaMes().dias - janelaMes().dia + 1;
   return (
-    <li className="ms-item" data-feito={simples && i.feito ? '' : undefined} data-s={r.situacao}>
-      {simples ? (
-        <button
-          type="button"
-          className="ms-check"
-          role="checkbox"
-          aria-checked={!!i.feito}
-          aria-label={`Concluir ${i.titulo}`}
-          onClick={aoRegistrar}
-        >
-          {i.feito ? <Icone nome="check" tamanho={13} /> : null}
-        </button>
-      ) : (
-        <span className="ms-item-ic" aria-hidden="true">
-          <Icone nome={ICONE_TIPO[i.tipo]} tamanho={14} />
-        </span>
-      )}
-      <span className="ms-item-txt">
-        <span className="ms-item-tit">{i.titulo}</span>
-        <span className="ms-meta">
-          <span>{quanto}</span>
-          {!compacta && r.frase && r.situacao !== 'cumprido' && (
-            <span data-s={r.situacao}>{r.frase}</span>
-          )}
-          {r.situacao === 'cumprido' && !simples && <span data-s="cumprido">cumprido</span>}
-        </span>
-      </span>
-      {!simples && (
-        <span className="ms-item-mini" aria-hidden="true">
-          <span style={{ width: pct(progressoItem(i)) }} />
-        </span>
-      )}
-      {!simples && i.tipo !== 'tarefa' && (
-        <BotaoIcone
-          icone="plus"
-          rotulo={i.tipo === 'habito' ? `Marcar hoje em ${i.titulo}` : `Registrar 1 em ${i.titulo}`}
-          variante="tonal"
-          tamanhoIcone={14}
-          aoPressionar={aoRegistrar}
-        />
-      )}
-    </li>
-  );
-}
-
-/* ------------------------------------------------------------------ B · cartões por área */
-function Cartoes({
-  objs,
-  j,
-  registrar,
-}: {
-  objs: Objetivo[];
-  j: JanelaMes;
-  registrar: (oid: string, iid: string) => void;
-}) {
-  const areas = [...new Set(objs.map((o) => o.area))];
-  return (
-    <div className="ms-areas">
-      {areas.map((id) => {
-        const a = areaPorId(id) ?? SEM_AREA;
-        return (
-          <div key={id} className="ms-area">
-            <h4 className="ms-area-tit">
-              <IcArea a={a} tam={14} />
-              {a.nome}
-            </h4>
-            <div className="ms-cartoes">
-              {objs
-                .filter((o) => o.area === id)
-                .map((o) => (
-                  <Cartao key={o.id} o={o} j={j} registrar={registrar} />
-                ))}
+    <Restam value={diasNovos}>
+      <Agenda value={plano ?? {}}>
+        <div ref={raiz} className="tela in mn" data-larg={larg}>
+          <div className="tela-princ">
+            <header className="in-topo">
+              <div className="mn-titulo">
+                {editando || decidindo ? (
+                  <h2>
+                    {editando
+                      ? `Editar ${anual ? ANO_ATUAL + ano : mesMin(0)}`
+                      : `Decidir ${mesMin(1)}`}
+                  </h2>
+                ) : (
+                  <h2>Objetivos</h2>
+                )}
+                {editando ? (
+                  <Botao
+                    tamanho="pequeno"
+                    aoPressionar={() => {
+                      arrumar();
+                      setEditando(false);
+                    }}
+                  >
+                    Pronto
+                  </Botao>
+                ) : decidindo ? (
+                  <button
+                    type="button"
+                    className="in-txt"
+                    onClick={() => {
+                      arrumar();
+                      setDecidindo(false);
+                    }}
+                  >
+                    Voltar ao rascunho
+                  </button>
+                ) : (
+                  <>
+                    {!celular &&
+                      (decidir ||
+                        (!anual && parte === 'analise' && (
+                          <span ref={setBarra} className="ob-acao mn-barra" />
+                        )))}
+                    <TopoPeriodo
+                      a={alcance}
+                      celular={celular}
+                      nota={rascunhoVivo ? 'rascunho' : undefined}
+                    />
+                  </>
+                )}
+              </div>
+              {editando ? (
+                !anual && (
+                  <p className="mn-aviso">
+                    O mês já começou: se você mudar uma meta, vale a nova, e a antiga fica guardada.
+                  </p>
+                )
+              ) : decidindo ? null : (
+                <LinhaAbas de="dos objetivos" ir={revisar} celular={celular} editar={editar}>
+                  {anual ? (
+                    <Abas
+                      key="ano"
+                      rotulo="Partes do ano"
+                      valor={vista}
+                      aoMudar={(v) => setVista(v as Vista)}
+                      abas={DO_ANO.filter(([v]) => !ano || v !== 'numeros').map((x) => ({
+                        valor: x[0],
+                        rotulo: rotulo(x, vista),
+                      }))}
+                    />
+                  ) : (
+                    <Abas
+                      key="mes"
+                      rotulo="Partes do mês"
+                      valor={parte}
+                      aoMudar={(v) => {
+                        arrumar();
+                        setParte(v as Parte);
+                      }}
+                      abas={PARTES.map((x) => ({ valor: x[0], rotulo: rotulo(x, parte) }))}
+                    />
+                  )}
+                </LinhaAbas>
+              )}
+            </header>
+            <div
+              className="tela-lista in-corpo"
+              key={editando ? 'ed' : decidindo ? 'dec' : anual ? `ano${vista}` : parte}
+            >
+              <DoAno
+                value={{
+                  ano: seguinte ? anoSeguinte : 0,
+                  lista: anos[seguinte ? anoSeguinte : 0],
+                  objs,
+                  abrir: (x) => {
+                    arrumar();
+                    setAno(seguinte ? anoSeguinte : 0);
+                    setVista('objetivos');
+                    setDoAno(x);
+                    setAnual(true);
+                  },
+                }}
+              >
+                {celular && decidir && <div className="ob-decidir">{decidir}</div>}
+                {!anual && parte === 'progresso' && (
+                  <>
+                    {!editando && objs.length > 0 && (
+                      <div className="mn-topo">
+                        <Resumo objs={objs} />
+                        <div className="mn-filtros" role="group" aria-label="Filtrar por situação">
+                          <button
+                            type="button"
+                            className="mn-tudo"
+                            aria-pressed={tudo}
+                            onClick={() => setTudo(!tudo)}
+                          >
+                            {tudo ? 'Fechar todos' : 'Abrir todos'}
+                          </button>
+                          {sits.map(({ s, n }) => (
+                            <button
+                              key={s}
+                              type="button"
+                              aria-pressed={filtro === s}
+                              onClick={() => setSo(filtro === s ? null : s)}
+                            >
+                              <i className="mn-ponto" data-sit={s} />
+                              {celular && s === 'abaixo' ? 'Abaixo' : NOME[s]} <small>{n}</small>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <Lista
+                      key={editando ? 'e' : `v${tudo}`}
+                      tudo={tudo && !editando}
+                      item={item}
+                      rotulo={`Objetivos de ${mesMin(0)}`}
+                      modo={editando ? 'editar' : 'ver'}
+                      objs={com.filter((x) => !filtro || x.sit === filtro).map((x) => x.o)}
+                      por={setObjs}
+                      forma={medida}
+                      celular={celular}
+                      novos={novos}
+                    />
+                    {!editando && !objs.length && (
+                      <p className="ao-vazio">Nenhum objetivo em {mesMin(0)} ainda.</p>
+                    )}
+                    {(editando || !objs.length) && (
+                      <NovoObjetivo forma={medida} criar={criar(setObjs)} celular={celular} />
+                    )}
+                  </>
+                )}
+                {anual && (
+                  <PaginaAno
+                    key={ano}
+                    vista={vista}
+                    aberto={doAno}
+                    setAberto={setDoAno}
+                    ano={ano}
+                    objs={objs}
+                    jan={anoSeguinte ? jan : []}
+                    soltos={ligar.dados.soltos}
+                    anos={anos}
+                    setAnos={setAnos}
+                    editando={editando}
+                    celular={celular}
+                    larg={larg}
+                    verMes={() => {
+                      setAnual(false);
+                      setParte('progresso');
+                    }}
+                    avisar={(txt, desfazer) =>
+                      setAviso((a) => ({ txt, desfazer, n: (a?.n ?? 0) + 1 }))
+                    }
+                    emJaneiro={(o) => {
+                      const antes = jan;
+                      setJan((x) => [...x, o]);
+                      setAviso((a) => ({
+                        txt: `${o.titulo} entrou no rascunho de ${mesMin(1)}`,
+                        desfazer: () => setJan(antes),
+                        n: (a?.n ?? 0) + 1,
+                      }));
+                    }}
+                  />
+                )}
+                {!anual && parte === 'analise' && !objs.length && (
+                  <p className="ao-vazio">A análise aparece quando {mesMin(0)} tiver objetivos.</p>
+                )}
+                {!anual && parte === 'analise' && objs.length > 0 && (
+                  <Analise
+                    objs={objs}
+                    celular={celular}
+                    barra={barra}
+                    plano={plano}
+                    agendar={agendar}
+                  />
+                )}
+                {seguinte && (
+                  <Seguinte
+                    objs={objs}
+                    jan={jan}
+                    setJan={setJan}
+                    medida={medida}
+                    decidindo={decidindo}
+                    notas={ligar.dados.notas}
+                    anotar={ligar.dados.setNotas}
+                    fora={ligar.dados.fora}
+                    setFora={ligar.dados.setFora}
+                    celular={celular}
+                    novos={novos}
+                    criar={criar(setJan)}
+                    plano={planoJan}
+                    agendar={setPlanoJan}
+                    pronto={() => {
+                      setDecidindo(false);
+                      setDecidido(true);
+                      setAviso((a) => ({
+                        txt: `${nomeMes(1)} decidido. Começa no dia 1º`,
+                        desfazer: () => setDecidido(false),
+                        n: (a?.n ?? 0) + 1,
+                      }));
+                    }}
+                  />
+                )}
+                {celular && !anual && parte === 'analise' && (
+                  <div ref={setBarra} className="mn-barra mn-barra--pe" />
+                )}
+              </DoAno>
             </div>
           </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function Cartao({
-  o,
-  j,
-  registrar,
-}: {
-  o: Objetivo;
-  j: JanelaMes;
-  registrar: (oid: string, iid: string) => void;
-}) {
-  const p = progressoObjetivo(o);
-  const { situacao } = ritmoObjetivo(o, j);
-  // A frase do cartão é a do item mais atrasado (ou a do primeiro com previsão).
-  const frases = o.itens.map((i) => ritmoItem(i, j)).filter((r) => r.frase);
-  const destaque = frases.find((r) => r.situacao === 'abaixo') ?? frases[0];
-  return (
-    <article className="ms-cartao" data-s={situacao}>
-      <div className="ms-cartao-cab">
-        <Anel valor={p} tamanho={58} mostrarValor rotulo={`Progresso de ${o.titulo}`} />
-        <div className="ms-cartao-tit">
-          <h5>{o.titulo}</h5>
-          <span className="ms-meta">
-            <Etiqueta tom={TOM[situacao]} ponto>
-              {ROTULO[situacao]}
-            </Etiqueta>
-            {o.prio != null && <IndicadorPrio p={o.prio} />}
-          </span>
+          {aviso &&
+            ancora &&
+            createPortal(
+              <div key={aviso.n} className="aviso-acao" role="status">
+                <span>{aviso.txt}</span>
+                <Botao
+                  variante="fantasma"
+                  tamanho="pequeno"
+                  aoPressionar={() => {
+                    aviso.desfazer();
+                    setAviso(null);
+                  }}
+                >
+                  Desfazer
+                </Botao>
+              </div>,
+              ancora,
+            )}
         </div>
-      </div>
-      {o.motivacao && <p className="ms-motivo ms-motivo--curto">{o.motivacao}</p>}
-      <ul className="ms-itens ms-itens--cartao">
-        {o.itens.map((i) => (
-          <LinhaItem key={i.id} i={i} j={j} compacta aoRegistrar={() => registrar(o.id, i.id)} />
-        ))}
-      </ul>
-      {destaque && <Frase s={destaque.situacao}>{destaque.frase}</Frase>}
-    </article>
-  );
-}
-
-function Frase({ s, children }: { s: Situacao; children: ReactNode }) {
-  return (
-    <p className="ms-frase" data-s={s}>
-      <Icone nome={s === 'abaixo' ? 'alert' : s === 'cumprido' ? 'check' : 'chart'} tamanho={14} />
-      <span>
-        {children}
-        {s !== 'cumprido' && <span className="ms-estimativa"> · estimativa</span>}
-      </span>
-    </p>
+      </Agenda>
+    </Restam>
   );
 }

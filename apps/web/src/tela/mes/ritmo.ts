@@ -62,10 +62,12 @@ export function janelaMes(desloc = 0): JanelaMes {
 export const progressoItem = (i: ItemObjetivo) =>
   i.compromisso > 0 ? Math.min(i.feito / i.compromisso, 1) : 0;
 
-/** Média dos itens, com peso 1 (DOMAIN §5.3). */
+/** Só entra na conta o que tem meta: hábito sem total aparece no objetivo, mas não muda o progresso. */
+export const contam = <T extends ItemObjetivo>(is: T[]): T[] => is.filter((i) => i.compromisso > 0);
+/** Média dos itens que têm meta, com peso 1 (DOMAIN §5.3). Ex.: 50%, 100% e um hábito sem total → 75%. */
 export function progressoObjetivo(o: Objetivo): number {
-  if (!o.itens.length) return 0;
-  return o.itens.reduce((s, i) => s + progressoItem(i), 0) / o.itens.length;
+  const xs = contam(o.itens);
+  return xs.length ? xs.reduce((s, i) => s + progressoItem(i), 0) / xs.length : 0;
 }
 
 export type Situacao = 'cumprido' | 'no-ritmo' | 'abaixo' | 'sem-previsao';

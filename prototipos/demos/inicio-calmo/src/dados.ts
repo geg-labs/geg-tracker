@@ -3,7 +3,7 @@ import { definirAreas, type Area, type Tarefa } from '../../src/tela/dados';
 import { definirHoje } from '../../src/tela/visoes';
 import { achatar } from '../../src/tela/inicio/grupos';
 import { itensDoDia, type Evento } from '../../src/tela/inicio/pecas';
-import { OBJETIVOS_EXEMPLO } from '../../src/tela/mes/exemplo';
+import { OBJETIVOS_EXEMPLO } from './exemplo';
 import { expandir } from '../../src/tela/repeticao';
 
 const HOJE = '2026-12-16';

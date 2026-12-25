@@ -97,6 +97,8 @@ export const ReviewData = z.object({
   areas: z.record(Id, z.union([z.literal(1), z.literal(2), z.literal(3)])).default({}),
   /** Objetivos que não seguem para o mês seguinte. */
   ended: z.array(Id).max(200).default([]),
+  /** Objetivos do mês seguinte que vieram deste: só o que faltava, ou tudo de novo. */
+  carried: z.record(Id, z.enum(['rest', 'same'])).default({}),
   /** O mês seguinte já foi decidido. */
   decided: z.boolean().default(false),
 });

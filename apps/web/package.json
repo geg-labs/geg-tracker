@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -p .",
     "test": "vitest run",
-    "e2e": "node e2e/fluxo.mjs"
+    "e2e": "node e2e/fluxo.mjs && node e2e/plano.mjs"
   },
   "dependencies": {
     "@geg/domain": "workspace:*",

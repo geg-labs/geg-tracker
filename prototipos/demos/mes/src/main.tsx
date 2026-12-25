@@ -7,12 +7,15 @@ import { GegProvider, Segmentado } from '@geg-labs/react';
 import { DEFAULT_PREFERENCES } from '@geg/schemas';
 import { configDe, principaisDe } from '../../src/dados/preferencias';
 import { App } from '../../src/tela/App';
-import { MesNovo } from './mes';
-import { DEZEMBRO, SOLTOS } from './dados';
-import { Habitos, type Dados } from './habitos';
-import { IrRevisao } from './pecas';
-import { REV, Revisao, type Ligar, type Rev } from './revisao';
-import { ANOS, comAnual, type Anos } from './anual';
+import { MesNovo } from '../../src/tela/mes/mes';
+import { Habitos, type Dados } from '../../src/tela/mes/habitos';
+import { definirFonte } from '../../src/tela/mes/historico';
+import type { Item, Obj } from '../../src/tela/mes/dados';
+import { IrRevisao } from '../../src/tela/mes/pecas';
+import { REV, Revisao, type Ligar, type Rev } from '../../src/tela/mes/revisao';
+import type { Anos } from '../../src/tela/mes/anual';
+import type { Plano } from '../../src/tela/mes/agenda';
+import { AMOSTRA, ANOS, DEZEMBRO, JANEIRO, NOTAS, PLANO, SOLTOS } from './amostra';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area, type Tarefa } from '../../src/tela/dados';
 import perfil from '../../src/tela/perfil.json';
@@ -20,6 +23,7 @@ import type { Destino } from '../../src/tela/app-shell';
 import { definirHoje, type ConfigPrincipais } from '../../src/tela/visoes';
 
 definirHoje('2026-12-16', 0);
+definirFonte(AMOSTRA);
 
 const AREAS: Area[] = [
   { id: 'pessoas', nome: 'Pessoas', cor: 'red', icone: 'heart' },
@@ -43,13 +47,21 @@ const PERFIL = { ...perfil, cabecalho: { estilo: 'neutro' }, cobrinha: { ...perf
 function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void }) {
   const [principais, setPrincipais] = useState<ConfigPrincipais>(principaisDe(DEFAULT_PREFERENCES));
   // Fica acima das telas: marcar um hábito aqui muda o Mês, e vice-versa.
-  const [objs, setObjs] = useState(() => comAnual(DEZEMBRO));
+  const [objs, setObjs] = useState<Obj[]>(DEZEMBRO);
+  const [jan, setJan] = useState<Obj[]>(JANEIRO);
+  const [plano, setPlano] = useState<Plano | null>(PLANO), [planoJan, setPlanoJan] = useState<Plano | null>(null);
+  const [notas, setNotas] = useState(NOTAS), [fora, setFora] = useState<string[]>([]), [decidido, setDecidido] = useState(false);
+  const [arquivados, setArquivados] = useState<Item[]>([]);
   const [soltos, setSoltos] = useState(SOLTOS);
   const [tarefas, setTarefas] = useState(TAREFAS);
   /** A Revisão guarda aba, mês, medida e filtro: os atalhos chegam na parte certa. */
   const [rev, setRev] = useState<Rev>(REV);
   const [anos, setAnos] = useState<Anos>(ANOS);
-  const dados: Dados = { objs, setObjs, soltos, setSoltos };
+  const dados: Dados = {
+    objs, setObjs, soltos, setSoltos, jan, setJan, anos, setAnos, plano, setPlano, planoJan, setPlanoJan, notas, setNotas, fora, setFora, decidido, setDecidido, arquivados,
+    tirar: (i, como) => { if (como === 'arquivar') setArquivados((xs) => [...xs, i]); },
+    voltar: (i) => { setArquivados((xs) => xs.filter((x) => x.id !== i.id)); setSoltos((xs) => [...xs.filter((x) => x.id !== i.id), i]); },
+  };
   const mudarRev = (m: Partial<Rev>) => setRev((r) => ({ ...r, ...m }));
   const ligar = (ir: (d: Destino) => void): Ligar => ({ dados, rev, mudar: mudarRev, ir, abrir: (aba, ver) => { setRev((r) => ({ ...r, aba, ver: ver ? { ...r.ver, [aba]: ver } : r.ver })); ir('revisao'); } });
   return (
@@ -66,7 +78,7 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
       areas={null}
       comInicio
       telas={{
-        mes: (ir) => <MesNovo larg={larg} medida="icone" objs={objs} setObjs={setObjs} ligar={ligar(ir)} anos={anos} setAnos={setAnos} />,
+        mes: (ir) => <MesNovo larg={larg} medida="icone" ligar={ligar(ir)} />,
         habitos: (ir) => <Habitos larg={larg} medida="icone" ligar={ligar(ir)} />,
         revisao: (ir) => <Revisao larg={larg} {...ligar(ir)} />,
       }}
@@ -81,7 +93,7 @@ function Pagina() {
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · Hábitos (rodada 7), Objetivos (rodada 15), Revisão (rodada 8)</p>
+        <p className="sobre">GEG Tracker · Hábitos (rodada 8), Objetivos (rodada 16), Revisão (rodada 9)</p>
         <h1>Hábitos, Objetivos e Revisão, com os mesmos dados</h1>
         <p>
           Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Troque de tela
@@ -102,7 +114,7 @@ function Pagina() {
       <section className="variante">
         <div className="variante-texto">
           <h2>Onde olhar</h2>
-          <p><b>Mês e ano</b>: em Objetivos e na Revisão, à direita do título.</p>
+          <p><b>Mês e ano</b>: à direita do título; toque no nome para escolher Mensal ou Anual e ir direto a um período.</p>
           <p><b>Como foi o mês</b>: em Objetivos, aba Mês seguinte, botão Decidir janeiro. A resposta aparece em Revisão › Áreas, ao abrir uma área.</p>
         </div>
         <div className="molduras">

@@ -1,7 +1,7 @@
 /* Amostra da Revisão: objetivos dos meses fechados e as tarefas concluídas de julho a hoje, uma a uma. Todos os números, gráficos
-e insights saem desta lista; no app, viriam das tarefas. A chave dos meses é a distância do atual (-1 é novembro). */
+e insights saem desta lista; no app, saem das tarefas. A chave dos meses é a distância do atual (-1 é novembro). */
 import { HOJE } from '../../src/tela/visoes';
-import { diasDoMes } from './historico';
+import { diasDoMes, type Feita } from '../../src/tela/mes/historico';
 
 export const OBJETIVOS: Record<number, { titulo: string; area: string; v: number }[]> = {
   [-11]: [{ titulo: 'Definir as metas do ano', area: 'carreira', v: 1 }, { titulo: 'Exames de rotina', area: 'saude', v: 1 }],
@@ -17,7 +17,6 @@ export const OBJETIVOS: Record<number, { titulo: string; area: string; v: number
   [-1]: [{ titulo: 'Quitar o cartão', area: 'financas', v: 1 }, { titulo: 'Inglês: conversar 5 vezes', area: 'estudos', v: 1 }, { titulo: 'Correr 45 km', area: 'saude', v: 0.7 }, { titulo: 'Jantar em família toda semana', area: 'pessoas', v: 1 }, { titulo: 'Arrumar a despensa', area: 'casa', v: 0.3 }],
 };
 
-export interface Feita { area: string; mes: number; dia: number; dow: number; /** Dias entre criar e concluir. */ espera: number; horas: number; /** Prazo obrigatório cumprido; `null` se não tinha. */ prazo: boolean | null; /** Data alvo cumprida; é estimativa, por isso não se soma ao prazo. */ alvo: boolean | null }
 const QUANTAS: Record<number, number> = { [-11]: 18, [-10]: 22, [-9]: 27, [-8]: 21, [-7]: 33, [-6]: 29, [-5]: 31, [-4]: 38, [-3]: 29, [-2]: 44, [-1]: 47, 0: 26 };
 const PESO: Record<string, (m: number) => number> = { carreira: () => 0.3, estudos: (m) => Math.max(0.08, 0.24 + m * 0.03), saude: () => 0.14, casa: () => 0.18, pessoas: () => 0.13, financas: () => 0.09 };
 const ESPERA: Record<string, number> = { casa: 12, carreira: 4, estudos: 3, saude: 6, pessoas: 5, financas: 7 };

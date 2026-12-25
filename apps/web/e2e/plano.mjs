@@ -1,0 +1,238 @@
+/**
+ * Hábitos, Objetivos e Revisão contra um Worker local: a conta vazia em dias difíceis (dia 1º, último dia, virada do
+ * ano) e um caminho completo que sobrevive a recarregar. Mesmas variáveis de `fluxo.mjs`.
+ */
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const URL = process.env.E2E_URL ?? 'http://localhost:8787';
+const { E2E_USUARIO: username, E2E_SENHA: password } = process.env;
+if (!username || !password) {
+  console.error('Defina E2E_USUARIO e E2E_SENHA (usuário criado com create-user -- --local).');
+  process.exit(1);
+}
+const CAPTURAS = process.env.E2E_CAPTURAS ?? join(tmpdir(), 'geg-e2e');
+mkdirSync(CAPTURAS, { recursive: true });
+const TELAS = { cel: { width: 390, height: 844 }, pc: { width: 1280, height: 800 } };
+const VAZIO = {
+  trackers: [],
+  targets: [],
+  entries: [],
+  goals: [],
+  items: [],
+  steps: [],
+  reviews: [],
+};
+const b = await chromium.launch();
+const erros = [];
+const passo = (s) => console.log(`· ${s}`);
+
+const entrada = await b.newContext();
+{
+  const p = await entrada.newPage();
+  await p.goto(URL);
+  const status = await p.evaluate(
+    async (corpo) =>
+      (
+        await fetch('/api/v1/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(corpo),
+        })
+      ).status,
+    { username, password, mode: 'cookie' },
+  );
+  assert.equal(status, 200, 'login');
+}
+const sessao = await entrada.storageState();
+
+async function abrir(tela, { dia, vazio } = {}) {
+  const ctx = await b.newContext({ viewport: TELAS[tela], storageState: sessao });
+  const p = await ctx.newPage();
+  p.setDefaultTimeout(6000);
+  p.on('pageerror', (e) => erros.push(`${tela} ${dia}: ${e.message}`));
+  p.on(
+    'console',
+    (m) => m.type() === 'error' && erros.push(`${tela} ${dia}: ${m.text().slice(0, 300)}`),
+  );
+  if (dia) await p.clock.setFixedTime(new Date(`${dia}T15:00:00Z`));
+  if (vazio) {
+    await p.route('**/api/v1/plan', (r) => r.fulfill({ json: VAZIO }));
+    await p.route('**/api/v1/plan/batch', (r) => r.fulfill({ status: 204 }));
+    await p.route('**/api/v1/tasks', (r) =>
+      r.request().method() === 'GET'
+        ? r.fulfill({ json: { tasks: [], notes: [], occurrences: [] } })
+        : r.fallback(),
+    );
+  }
+  await p.goto(URL);
+  await p.locator('.geg-nav, .geg-lateral').locator('visible=true').first().waitFor();
+  const ir = (nome) =>
+    p
+      .locator('.geg-nav, .geg-lateral')
+      .getByRole('button', { name: nome })
+      .locator('visible=true')
+      .click();
+  /** Sem número quebrado e sem nada além da largura. */
+  const ver = async (onde) => {
+    const txt = await p.locator('.moldura').innerText();
+    assert.doesNotMatch(
+      txt,
+      /NaN|undefined|Infinity|Invalid|\bnull\b/,
+      `${tela} ${dia} ${onde}: ${txt.slice(0, 200)}`,
+    );
+    const sobra = await p
+      .locator('.moldura')
+      .evaluate((m) =>
+        [...m.querySelectorAll('.mn *')]
+          .filter(
+            (x) =>
+              !x.closest('.mn-dica, .mn-balao, .ex-mets, .nm-faixa, .tl') &&
+              x.getBoundingClientRect().right > m.getBoundingClientRect().right + 1,
+          )
+          .map((x) => String(x.className.baseVal ?? x.className) || x.tagName),
+      );
+    assert.deepEqual(sobra, [], `${tela} ${dia} ${onde}: passa da largura`);
+  };
+  const periodo = async (t) => {
+    await p.locator('.nm-nome').click();
+    await p.getByRole('group', { name: 'Ver por' }).getByRole('button', { name: t }).click();
+    await p.keyboard.press('Escape');
+  };
+  const abas = async (onde) => {
+    const n = await p.locator('.in-topo').getByRole('tab').count();
+    for (let k = 0; k < n; k++) {
+      await p.locator('.in-topo').getByRole('tab').nth(k).click();
+      await ver(`${onde} ${k}`);
+    }
+  };
+  /** Todas as abas das três telas, por mês e por ano. */
+  const tudo = async () => {
+    await ir('Hábitos');
+    await ver('Hábitos');
+    await abas('Hábitos');
+    for (const t of ['Objetivos', 'Revisão']) {
+      await ir(t);
+      await abas(t);
+      await periodo('Anual');
+      await abas(`${t} anual`);
+      await periodo('Mensal');
+    }
+  };
+  const foto = async (nome) => {
+    await p.waitForTimeout(350);
+    await p.screenshot({ path: join(CAPTURAS, `plano-${nome}-${tela}.png`) });
+  };
+  return { p, ctx, ir, ver, tudo, foto, periodo };
+}
+
+passo('conta vazia: todas as abas, no meio do mês, no dia 1º, no último dia e em janeiro');
+await Promise.all(
+  ['2026-12-25', '2027-01-01', '2026-12-31', '2027-02-28'].map(async (dia, k) => {
+    const x = await abrir(k % 2 ? 'cel' : 'pc', { dia, vazio: true });
+    await x.tudo();
+    if (!k)
+      for (const t of ['Hábitos', 'Objetivos', 'Revisão']) {
+        await x.ir(t);
+        await x.foto(`vazio-${t}`);
+      }
+    await x.ctx.close();
+  }),
+);
+
+passo('criar hábito e objetivo, registrar e recarregar: tudo continua lá');
+const s = Date.now().toString(36);
+const HAB = `Hábito ${s}`;
+const OBJ = `Objetivo ${s}`;
+const x = await abrir('pc');
+const { p } = x;
+const B = (name, o = {}) => p.getByRole('button', { name, ...o });
+const salvo = () => p.waitForResponse((r) => r.url().endsWith('/plan/batch') && r.status() === 204);
+await x.ir('Hábitos');
+if (!(await B('Hábito', { exact: true }).count())) await B('Editar', { exact: true }).click();
+await B('Hábito', { exact: true }).click();
+await p.getByLabel('Nome do hábito').fill(HAB);
+let ok = salvo();
+await B('Criar', { exact: true }).click();
+await ok;
+if (await B('Pronto').count()) await B('Pronto').click();
+ok = salvo();
+await B(`${HAB} hoje`).click();
+await ok;
+await x.ir('Objetivos');
+if (!(await B('Novo objetivo').count())) await B('Editar', { exact: true }).click();
+await B('Novo objetivo').click();
+await p.getByLabel('Nome do objetivo').fill(OBJ);
+await p.locator('.janela').getByRole('button', { name: 'Tarefa', exact: true }).click();
+await p.getByLabel('Título da tarefa').fill(`Tarefa ${s}`);
+await p.locator('.janela').getByRole('button', { name: 'Criar', exact: true }).click();
+await p.getByLabel('Título da tarefa').fill(`Ler 10 páginas ${s}`);
+await p.locator('.janela').getByRole('button', { name: 'Criar', exact: true }).click();
+ok = salvo();
+await B('Criar objetivo').click();
+await ok;
+await p.reload();
+await x.ir('Objetivos');
+await B(`Abrir ${OBJ}`).click();
+await p.getByText(`Tarefa ${s}`).first().waitFor();
+await x.foto('objetivo');
+await x.ir('Tarefas');
+await p.getByText(`Tarefa ${s}`).first().waitFor();
+await x.ir('Hábitos');
+assert.equal(await B(`${HAB} hoje`).getAttribute('aria-pressed'), 'true');
+await x.foto('habito');
+await x.tudo();
+
+passo('no celular, com dados, em outro dia: o dia seguinte e o próximo mês');
+await Promise.all(
+  [undefined, '2027-01-01', '2027-02-03'].map(async (dia, k) => {
+    const c = await abrir('cel', { dia });
+    await c.tudo();
+    if (!k) {
+      await c.ir('Objetivos');
+      await c.p.locator('.nm-nome').click();
+      await c.foto('periodo');
+    }
+    if (k === 1) {
+      await c.ir('Hábitos');
+      await c.p.getByText(HAB).waitFor();
+      await c.foto('janeiro');
+      await c.ir('Revisão');
+      await c.foto('janeiro-revisao');
+    }
+    await c.ctx.close();
+  }),
+);
+
+passo('excluir o que foi criado');
+await x.ir('Objetivos');
+await B('Editar', { exact: true }).click();
+await B(`Mais ações de ${OBJ}`).click();
+ok = salvo();
+await p.getByRole('menuitem', { name: 'Excluir' }).click();
+await ok;
+await x.ir('Hábitos');
+await B('Editar', { exact: true }).click();
+await B(`Mais ações de ${HAB}`).click();
+ok = salvo();
+await p.getByRole('menuitem', { name: 'Excluir' }).click();
+await ok;
+await p.reload();
+await x.ir('Hábitos');
+assert.equal(await p.getByText(HAB).count(), 0);
+// A tarefa fica: só o usuário a exclui.
+const tarefa = await p.evaluate(async (t) => {
+  const { tasks } = await (await fetch('/api/v1/tasks')).json();
+  const x = tasks.find((y) => y.title === t);
+  if (x) await fetch(`/api/v1/tasks/${x.id}`, { method: 'DELETE' });
+  return !!x;
+}, `Tarefa ${s}`);
+assert.ok(tarefa, 'excluir o objetivo não exclui a tarefa');
+
+await b.close();
+assert.deepEqual(erros, [], 'sem erros no console');
+console.log(`ok · capturas em ${CAPTURAS}`);

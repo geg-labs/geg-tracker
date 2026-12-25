@@ -4,19 +4,23 @@
  */
 import { logicalDay } from '@geg/domain';
 import type { CategoryDto, UserPreferences } from '@geg/schemas';
-import { Alerta, GegProvider, Vazio } from '@geg-labs/react';
+import { GegProvider, Vazio } from '@geg-labs/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GrupoAreas } from './Areas';
 import { Login } from './Login';
 import { areaDe, tarefasDe, type Hoje } from './dados/adaptar';
 import { api, ErroApi, quandoSair } from './dados/api';
+import { Conta } from './dados/conta';
 import { configDe, patchPreferencias, principaisDe } from './dados/preferencias';
 import { Sincronizador } from './dados/sincronizar';
 import { perfilCom } from './marca/cores';
 import { App } from './tela/App';
 import type { Largura } from './tela/linhas';
-import { Mes } from './tela/mes/mes';
-import { OBJETIVOS_EXEMPLO, PROXIMO_EXEMPLO } from './tela/mes/exemplo';
+import { Habitos } from './tela/mes/habitos';
+import { MesNovo } from './tela/mes/mes';
+import { IrRevisao } from './tela/mes/pecas';
+import { REV, Revisao, type Ligar, type Rev } from './tela/mes/revisao';
+import type { Destino } from './tela/app-shell';
 import type { Config } from './tela/configuracoes';
 import { definirAreas, type Tarefa } from './tela/dados';
 import { definirHoje, type ConfigPrincipais } from './tela/visoes';
@@ -45,10 +49,15 @@ function naOrdemDe(local: Tarefa[], doServidor: Tarefa[]): Tarefa[] {
   });
 }
 
-/** Rede da carga inicial: a sessão, as áreas e as tarefas. */
+/** Rede da carga inicial: a sessão, as áreas, as tarefas e os hábitos e objetivos. */
 async function buscar() {
-  const [eu, listaAreas, lista] = await Promise.all([api.eu(), api.areas(), api.tarefas()]);
-  return { eu, listaAreas, lista };
+  const [eu, listaAreas, lista, plano] = await Promise.all([
+    api.eu(),
+    api.areas(),
+    api.tarefas(),
+    api.plano(),
+  ]);
+  return { eu, listaAreas, lista, plano };
 }
 
 type Estado =
@@ -64,6 +73,10 @@ export function Raiz() {
   const [cfg, setCfg] = useState<Config | null>(null);
   const [principais, setPrincipais] = useState<ConfigPrincipais | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  /** A Revisão guarda aba, mês, medida e filtro: os atalhos chegam na parte certa. */
+  const [rev, setRev] = useState<Rev>(REV);
+  const [, redesenhar] = useState(0);
+  const conta = useRef<Conta | null>(null);
   const sinc = useRef<Sincronizador | null>(null);
   const atual = useRef<Tarefa[]>([]);
   const diaCarregado = useRef<{ dia: string; tz: string; dayStart: string } | null>(null);
@@ -86,7 +99,7 @@ export function Raiz() {
     async (adiantada?: ReturnType<typeof buscar> | null) => {
       setEstado({ fase: 'carregando' });
       try {
-        const { eu, listaAreas, lista } = await (adiantada ?? buscar());
+        const { eu, listaAreas, lista, plano } = await (adiantada ?? buscar());
         aplicarAreas(listaAreas);
         const hoje: Hoje = {
           dia: logicalDay(Date.now(), eu.timezone, eu.dayStart),
@@ -111,6 +124,22 @@ export function Raiz() {
             setAviso('Não deu para salvar · a lista voltou ao que está salvo; tente de novo');
           },
         });
+        conta.current?.parar();
+        conta.current = new Conta(
+          plano,
+          () => ({
+            dia: hoje.dia,
+            agora: Date.now(),
+            diaDe: (ms) => logicalDay(ms, eu.timezone, eu.dayStart),
+          }),
+          {
+            tarefas: () => atual.current,
+            setTarefas: (f) => mudarTarefas.current(f),
+            ocupado: () => sinc.current?.ocupado ?? false,
+            mudou: () => redesenhar((n) => n + 1),
+            avisar: setAviso,
+          },
+        );
         const c = configDe(eu.preferences);
         const p = principaisDe(eu.preferences);
         salvas.current = { cfg: c, principais: p };
@@ -133,13 +162,20 @@ export function Raiz() {
   useEffect(() => {
     const ver = () => {
       const d = diaCarregado.current;
-      if (document.visibilityState !== 'visible' || !d || sinc.current?.ocupado) return;
+      // Saindo do app: o que ainda espera na fila vai agora.
+      if (document.visibilityState !== 'visible') return void conta.current?.enviar();
+      if (!d || sinc.current?.ocupado || conta.current?.ocupado) return;
       if (logicalDay(Date.now(), d.tz, d.dayStart) !== d.dia) void carregar();
     };
+    const voltou = () => {
+      if (document.visibilityState === 'visible') void conta.current?.atualizar();
+    };
     document.addEventListener('visibilitychange', ver);
+    document.addEventListener('visibilitychange', voltou);
     const x = setInterval(ver, 60_000);
     return () => {
       document.removeEventListener('visibilitychange', ver);
+      document.removeEventListener('visibilitychange', voltou);
       clearInterval(x);
     };
   }, [carregar]);
@@ -173,8 +209,24 @@ export function Raiz() {
     setTarefasEstado(novo);
     sinc.current?.mudou(novo);
   }, []);
+  const mudarTarefas = useRef(setTarefas);
+
+  const mudarRev = (m: Partial<Rev>) => setRev((r) => ({ ...r, ...m }));
+  /** O que Hábitos, Objetivos e Revisão dividem; `ir` troca de tela. */
+  const ligar = (ir: (d: Destino) => void): Ligar => ({
+    dados: conta.current!.dados(),
+    rev,
+    mudar: mudarRev,
+    ir,
+    abrir: (aba, ver) => {
+      setRev((r) => ({ ...r, aba, ver: ver ? { ...r.ver, [aba]: ver } : r.ver }));
+      ir('revisao');
+    },
+  });
 
   const sair = async () => {
+    await conta.current?.enviar();
+    conta.current?.parar();
     await api.sair().catch(() => {});
     setEstado({ fase: 'login' });
   };
@@ -217,23 +269,20 @@ export function Raiz() {
           sair={() => void sair()}
           areas={<GrupoAreas areas={areas} mudou={carregarAreas} celular={larg === 'celular'} />}
           comInicio
-          mes={
-            <Mes
-              larg={larg}
-              objetivos={OBJETIVOS_EXEMPLO}
-              proximo={PROXIMO_EXEMPLO}
-              aviso={
-                <Alerta
-                  tom="info"
-                  titulo="Tela provisória, com dados de exemplo"
-                  className="ms-exemplo"
-                >
-                  Os objetivos do mês ainda não são salvos na conta. O que você marcar aqui some ao
-                  recarregar.
-                </Alerta>
-              }
+          noTitulo={(ir) => (
+            <IrRevisao
+              de="das tarefas"
+              ir={() => {
+                mudarRev({ mes: 0 });
+                ligar(ir).abrir('tarefas');
+              }}
             />
-          }
+          )}
+          telas={{
+            mes: (ir) => <MesNovo larg={larg} medida="icone" ligar={ligar(ir)} />,
+            habitos: (ir) => <Habitos larg={larg} medida="icone" ligar={ligar(ir)} />,
+            revisao: (ir) => <Revisao larg={larg} {...ligar(ir)} />,
+          }}
         />
       )}
       {aviso && (

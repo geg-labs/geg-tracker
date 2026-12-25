@@ -88,7 +88,7 @@ describe('plano: hábitos, objetivos e revisão', () => {
       id: uuidv7(),
       periodType: 'month',
       periodKey: '2026-12',
-      data: { areas: {}, ended: [month.id], decided: true },
+      data: { areas: {}, ended: [month.id], carried: {}, decided: true },
     };
     const i = item(month.id, {
       trackerId: t.id,
@@ -141,7 +141,7 @@ describe('plano: hábitos, objetivos e revisão', () => {
       id: uuidv7(),
       periodType: 'month',
       periodKey: '2026-12',
-      data: { areas: {}, ended: [], decided },
+      data: { areas: {}, ended: [], carried: {}, decided },
     });
     expect(await save(a, { trackers: [t], targets: [meta(20)], reviews: [rev(false)] })).toBe(204);
     expect(await save(a, { targets: [meta(12)], reviews: [rev(true)] })).toBe(204);

@@ -1,0 +1,506 @@
+import type { PlanDto } from '@geg/schemas';
+import { PlanBatch } from '@geg/schemas';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { Conta, lotes } from '../src/dados/conta';
+import { semLinhas, somaMes, type Linhas } from '../src/dados/plano';
+import { ErroApi } from '../src/dados/api';
+import type { Tarefa } from '../src/tela/dados';
+import { comLog, id, levar, marcarDia, pularDia, type Item, type Obj } from '../src/tela/mes/dados';
+import { FONTE, noMes, sequencia } from '../src/tela/mes/historico';
+import { feitoNoAno, porMes, type ObjAno } from '../src/tela/mes/anual';
+import { progressoObjetivo } from '../src/tela/mes/ritmo';
+import { definirHoje } from '../src/tela/visoes';
+
+const AREA = '0190a000-0000-7000-8000-000000000001';
+/** Uma conta de mentira: o servidor é um objeto que recebe as linhas. */
+function mundo(dia: string, dto: PlanDto = semLinhas(), tarefas: Tarefa[] = []) {
+  definirHoje(dia, 0);
+  const m = {
+    dia,
+    tarefas,
+    servidor: structuredClone(dto),
+    enviadas: [] as Linhas[],
+    avisos: [] as string[],
+    falhar: null as Error | null,
+  };
+  const conta = new Conta(
+    structuredClone(dto),
+    () => ({
+      dia,
+      agora: new Date(`${dia}T12:00:00`).getTime(),
+      diaDe: (ms) => {
+        const d = new Date(ms);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      },
+    }),
+    {
+      tarefas: () => m.tarefas,
+      setTarefas: (f) => void (m.tarefas = f(m.tarefas)),
+      ocupado: () => false,
+      mudou: () => {},
+      avisar: (t) => void m.avisos.push(t),
+    },
+    {
+      ler: () => Promise.resolve(vivas(m.servidor)),
+      gravar: (l) => {
+        if (m.falhar) return Promise.reject(m.falhar);
+        PlanBatch.parse(l);
+        m.enviadas.push(l);
+        for (const t of Object.keys(l) as (keyof Linhas)[])
+          for (const x of l[t]) {
+            const ls = m.servidor[t] as { id: string }[];
+            const n = ls.findIndex((y) => y.id === x.id);
+            if (n < 0) ls.push(x);
+            else ls[n] = x;
+          }
+        return Promise.resolve();
+      },
+    },
+  );
+  return Object.assign(m, { conta, d: () => conta.dados() });
+}
+/** O que o GET devolve: sem as linhas excluídas. */
+const vivas = (d: PlanDto): PlanDto => ({
+  ...structuredClone(d),
+  trackers: d.trackers.filter((x) => !x.deleted),
+  entries: d.entries.filter((x) => !x.deleted),
+  goals: d.goals.filter((x) => !x.deleted),
+  items: d.items.filter((x) => !x.removed),
+  steps: d.steps.filter((x) => !x.deleted),
+});
+const habito = (x: Partial<Item> = {}): Item => ({
+  id: id(),
+  titulo: 'Treinar',
+  tipo: 'habito',
+  compromisso: 12,
+  unidade: 'dias',
+  feito: 0,
+  log: [],
+  ...x,
+});
+const quantidade = (x: Partial<Item> = {}): Item => ({
+  id: id(),
+  titulo: 'Correr 60 km',
+  tipo: 'quantidade',
+  compromisso: 60,
+  unidade: 'km',
+  feito: 0,
+  log: [],
+  ...x,
+});
+const objetivo = (itens: Item[], x: Partial<Obj> = {}): Obj => ({
+  id: id(),
+  titulo: 'Saúde',
+  area: AREA,
+  prio: null,
+  itens,
+  ...x,
+});
+const doAno = (x: Partial<ObjAno> = {}): ObjAno => ({
+  id: id(),
+  titulo: 'Correr 400 km',
+  area: AREA,
+  como: 'numero',
+  meta: 400,
+  un: 'km',
+  meses: [],
+  passos: [],
+  ...x,
+});
+/** Reabre o app: outro dia, com o que foi salvo. */
+async function reabrir(m: ReturnType<typeof mundo>, dia = m.dia) {
+  await m.conta.enviar();
+  return mundo(dia, vivas(m.servidor), m.tarefas);
+}
+
+beforeEach(() => definirHoje('2026-12-10', 0));
+
+describe('conta vazia', () => {
+  it('mostra listas vazias e não grava nada', async () => {
+    const m = mundo('2026-12-10');
+    const d = m.d();
+    expect([d.objs, d.jan, d.soltos, d.anos, d.plano, d.notas]).toEqual([
+      [],
+      [],
+      [],
+      [[], []],
+      null,
+      {},
+    ]);
+    d.setObjs((x) => x);
+    d.setJan((x) => x);
+    d.setSoltos((x) => x);
+    d.setAnos((x) => x);
+    await m.conta.enviar();
+    expect(m.enviadas).toEqual([]);
+    expect(FONTE.anos).toBe(0);
+  });
+});
+
+describe('hábitos', () => {
+  it('marcar, pular e desmarcar viram registros, e sobrevivem a reabrir', async () => {
+    let m = mundo('2026-12-10');
+    m.d().setSoltos([habito({ area: AREA })]);
+    const mudar = (f: (i: Item) => Item) => m.d().setSoltos((xs) => xs.map(f));
+    mudar((i) => marcarDia(i, 10));
+    mudar((i) => marcarDia(i, 9));
+    mudar((i) => pularDia(i, 8));
+    mudar((i) => marcarDia(i, 9));
+    m = await reabrir(m);
+    const i = m.d().soltos[0]!;
+    expect(i.log).toEqual([[10, 1]]);
+    expect(i.pulos).toEqual([8]);
+    expect(i.feito).toBe(1);
+    expect(i.area).toBe(AREA);
+    expect(m.servidor.trackers[0]!.valueType).toBe('boolean');
+  });
+  it('com quantidade: o dia só conta quando chega à meta', async () => {
+    let m = mundo('2026-12-10');
+    m.d().setSoltos([
+      habito({ titulo: 'Água', porDia: { meta: 2, un: 'litros', passo: 0.25 } }),
+      habito({
+        titulo: 'Ler',
+        livre: true,
+        compromisso: 0,
+        unidade: 'páginas',
+        porDia: { meta: 0, un: 'páginas', passo: 5 },
+      }),
+    ]);
+    m.d().setSoltos((xs) =>
+      xs.map((i) =>
+        comLog(
+          i,
+          i.livre
+            ? [[10, 12]]
+            : [
+                [9, 1],
+                [9, 1],
+                [10, 0.25],
+              ],
+        ),
+      ),
+    );
+    m = await reabrir(m);
+    const [agua, ler] = m.d().soltos;
+    expect(agua!.feito).toBe(1);
+    expect(agua!.porDia).toEqual({ meta: 2, un: 'litros', passo: 0.25 });
+    expect([ler!.livre, ler!.feito, ler!.compromisso, ler!.unidade]).toEqual([
+      true,
+      12,
+      0,
+      'páginas',
+    ]);
+  });
+  it('criado no dia 25 para todo dia, em janeiro pede o mês inteiro', async () => {
+    let m = mundo('2026-12-25');
+    m.d().setSoltos([habito({ compromisso: 7, desde: 25 })]);
+    expect(m.d().soltos[0]!.compromisso).toBe(7);
+    expect(m.d().soltos[0]!.desde).toBe(25);
+    m.d().setSoltos((xs) => xs.map((i) => marcarDia(marcarDia(i, 25), 25)));
+    m.d().setSoltos((xs) => xs.map((i) => marcarDia(i, 25)));
+    m = await reabrir(m, '2027-01-02');
+    const i = m.d().soltos[0]!;
+    expect(i.compromisso).toBe(31);
+    expect(i.desde).toBeUndefined();
+    expect(i.log).toEqual([]);
+    expect(noMes(i, -1)!.log).toEqual([[25, 1]]);
+    expect(noMes(i, -1)!.compromisso).toBe(7);
+    expect(noMes(i, -2)).toBeNull();
+  });
+  it('a sequência atravessa a virada do ano', async () => {
+    let m = mundo('2026-12-31');
+    m.d().setSoltos([habito({ compromisso: 31 })]);
+    m.d().setSoltos((xs) =>
+      xs.map((i) =>
+        comLog(i, [
+          [29, 1],
+          [30, 1],
+          [31, 1],
+        ]),
+      ),
+    );
+    m = await reabrir(m, '2027-01-01');
+    m.d().setSoltos((xs) => xs.map((i) => marcarDia(i, 1)));
+    m.d();
+    expect(sequencia(m.d().soltos[0]!).atual).toBe(4);
+  });
+  it('arquivar, excluir e voltar', async () => {
+    let m = mundo('2026-12-10');
+    m.d().setSoltos([habito(), habito({ titulo: 'Ler' })]);
+    m.d().tirar(m.d().soltos[0]!, 'arquivar');
+    expect(m.d().soltos.map((i) => i.titulo)).toEqual(['Ler']);
+    expect(m.d().arquivados.map((i) => i.titulo)).toEqual(['Treinar']);
+    const ler = m.d().soltos[0]!;
+    m.d().tirar(ler, 'excluir');
+    expect(m.d().soltos).toEqual([]);
+    m.d().voltar(ler);
+    m = await reabrir(m);
+    expect(m.d().soltos.map((i) => i.titulo)).toEqual(['Ler']);
+  });
+});
+
+describe('objetivos do mês', () => {
+  it('guarda itens, meta trocada e registros; hábito sem total não muda o progresso', async () => {
+    let m = mundo('2026-12-10');
+    m.d().setObjs([
+      objetivo([
+        quantidade({ passo: 1 }),
+        habito({ livre: true, compromisso: 0, porDia: { meta: 0, un: 'min' }, unidade: 'min' }),
+      ]),
+    ]);
+    m.d().setObjs((xs) =>
+      xs.map((o) => ({
+        ...o,
+        itens: o.itens.map((i) =>
+          i.tipo === 'quantidade' ? comLog({ ...i, compromisso: 40, antes: 60 }, [[10, 20]]) : i,
+        ),
+      })),
+    );
+    m = await reabrir(m);
+    const o = m.d().objs[0]!;
+    expect(o.itens[0]).toMatchObject({ compromisso: 40, antes: 60, feito: 20, passo: 1 });
+    expect(progressoObjetivo(o)).toBe(0.5);
+  });
+  it('a tarefa do objetivo é uma tarefa de verdade, dos dois lados', () => {
+    const m = mundo('2026-12-10');
+    m.d().setObjs([
+      objetivo([
+        { id: id(), titulo: 'Comprar tênis', tipo: 'tarefa', compromisso: 1, feito: 0, log: [] },
+      ]),
+    ]);
+    expect(m.tarefas[0]).toMatchObject({ titulo: 'Comprar tênis', status: 'todo', area: AREA });
+    m.d().setObjs((xs) =>
+      xs.map((o) => ({
+        ...o,
+        itens: o.itens.map((i) => ({ ...comLog(i, [[10, 1]]), status: 'done' as const })),
+      })),
+    );
+    expect(m.tarefas[0]).toMatchObject({ status: 'done', fechada: 0 });
+    m.tarefas = [{ ...m.tarefas[0]!, status: 'todo', fechada: undefined }];
+    expect(m.d().objs[0]!.itens[0]!.feito).toBe(0);
+    // Tirar do objetivo não apaga a tarefa.
+    m.d().setObjs([]);
+    expect(m.tarefas).toHaveLength(1);
+  });
+  it('subtarefas contam uma a uma; cancelada sai da conta', () => {
+    const sub = (titulo: string, x: Partial<Tarefa>): Tarefa => ({
+      id: id(),
+      titulo,
+      area: AREA,
+      prio: null,
+      status: 'todo',
+      ...x,
+    });
+    const t: Tarefa = {
+      ...sub('Mala', {}),
+      filhos: [
+        sub('Roupas', { status: 'done', fechada: 2 }),
+        sub('Remédios', {}),
+        sub('Livro', { status: 'cancelled' }),
+      ],
+    };
+    const m = mundo('2026-12-10', semLinhas(), [t]);
+    m.d().setObjs([
+      objetivo([
+        { id: id(), ref: t.id, titulo: 'Mala', tipo: 'tarefa', compromisso: 2, feito: 0, log: [] },
+      ]),
+    ]);
+    const i = m.d().objs[0]!.itens[0]!;
+    expect([i.feito, i.compromisso, i.log]).toEqual([1, 2, [[8, 1]]]);
+  });
+  it('hábito entra num objetivo, sai e desfaz sem perder registros', async () => {
+    let m = mundo('2026-12-10');
+    m.d().setSoltos([habito({ area: AREA })]);
+    m.d().setSoltos((xs) => xs.map((i) => marcarDia(i, 10)));
+    m.d().setObjs([objetivo([])]);
+    const h = m.d().soltos[0]!;
+    m.d().setSoltos((xs) => xs.filter((i) => i.id !== h.id));
+    m.d().setObjs((xs) =>
+      xs.map((o) => ({ ...o, itens: [...o.itens, { ...h, area: undefined }] })),
+    );
+    expect(m.d().soltos).toEqual([]);
+    expect(m.d().objs[0]!.itens[0]!.log).toEqual([[10, 1]]);
+    const antes = m.d().objs;
+    m.d().setObjs([]);
+    expect(m.d().soltos).toHaveLength(1);
+    m.d().setObjs(antes);
+    m = await reabrir(m);
+    expect(m.d().soltos).toEqual([]);
+    expect(m.d().objs[0]!.itens[0]!.feito).toBe(1);
+  });
+  it('a agenda guarda o dia; a do mês seguinte vale para cada dia da semana', async () => {
+    let m = mundo('2026-12-10');
+    m.d().setObjs([objetivo([quantidade()])]);
+    const i = m.d().objs[0]!.itens[0]!;
+    m.d().setPlano({ [i.id]: { 15: 7 } });
+    m.d().setJan([objetivo([quantidade()])]);
+    m.d().setPlanoJan({ [m.d().jan[0]!.itens[0]!.id]: { 5: 10 } });
+    m = await reabrir(m);
+    expect(m.d().plano).toEqual({ [i.id]: { 15: 7 } });
+    expect(Object.values(m.d().planoJan!)).toEqual([{ 5: 10 }]);
+    m = await reabrir(m, '2027-01-01');
+    // Sextas de janeiro de 2027.
+    expect(Object.values(m.d().plano!)).toEqual([{ 1: 10, 8: 10, 15: 10, 22: 10, 29: 10 }]);
+  });
+});
+
+describe('virada do mês', () => {
+  it('leva o que falta: a quantidade recomeça, o hábito e a tarefa são os mesmos', async () => {
+    let m = mundo('2026-12-30');
+    m.d().setObjs([
+      objetivo([
+        quantidade(),
+        // Os 2 dias que restam: em janeiro, o mês inteiro.
+        habito({ compromisso: 2 }),
+        { id: id(), titulo: 'Tênis', tipo: 'tarefa', compromisso: 1, feito: 0, log: [] },
+      ]),
+      objetivo([], { titulo: 'Outro' }),
+    ]);
+    m.d().setObjs((xs) =>
+      xs.map((o) => ({
+        ...o,
+        itens: o.itens.map((i) =>
+          i.tipo === 'quantidade'
+            ? comLog(i, [[30, 32]])
+            : i.tipo === 'habito'
+              ? marcarDia(i, 30)
+              : i,
+        ),
+      })),
+    );
+    const [o, outro] = m.d().objs;
+    m.d().setFora([outro!.id]);
+    m.d().setJan((xs) => [...xs, levar(o!, 'resto')]);
+    m.d().setDecidido(true);
+    m.d().setNotas({ [AREA]: [...Array<null>(11).fill(null), 3] });
+    expect(m.tarefas).toHaveLength(1);
+    const j = m.d().jan[0]!;
+    expect([j.leva, j.continua]).toEqual(['resto', o!.id]);
+    expect(j.itens.map((i) => i.base?.titulo)).toEqual(['Correr 60 km', 'Treinar', 'Tênis']);
+    m = await reabrir(m);
+    expect([m.d().decidido, m.d().fora, m.d().notas[AREA]![11]]).toEqual([true, [outro!.id], 3]);
+    m = await reabrir(m, '2027-01-03');
+    const [n] = m.d().objs;
+    expect(m.d().objs).toHaveLength(1);
+    expect(n!.itens.map((i) => [i.titulo, i.feito, i.compromisso])).toEqual([
+      ['Correr 28 km', 0, 28],
+      ['Treinar', 0, 31],
+      ['Tênis', 0, 1],
+    ]);
+    expect(m.d().soltos).toEqual([]);
+    expect(m.d().decidido).toBe(false);
+    const [antes] = FONTE.objetivos(-1);
+    // 32 de 60, 1 de 2 e 0 de 1.
+    expect(antes!.v).toBeCloseTo((32 / 60 + 1 / 2) / 3);
+    expect(antes!.ys).toHaveLength(31);
+    expect(antes!.ys[28]).toBe(0);
+    expect(FONTE.anos).toBe(1);
+  });
+  it('desistir de levar tira do rascunho só o que nasceu nele', () => {
+    const m = mundo('2026-12-30');
+    m.d().setObjs([objetivo([habito()])]);
+    m.d().setJan([levar(m.d().objs[0]!, 'igual')]);
+    m.d().setJan((xs) => [
+      ...xs,
+      objetivo([
+        { id: id(), titulo: 'Nova', tipo: 'tarefa', compromisso: 1, feito: 0, log: [] },
+        habito({ titulo: 'Novo' }),
+      ]),
+    ]);
+    expect(m.d().soltos).toEqual([]);
+    expect(m.tarefas).toHaveLength(1);
+    const antes = m.d().jan;
+    m.d().setJan([]);
+    expect(m.tarefas).toEqual([]);
+    expect(m.d().objs[0]!.itens).toHaveLength(1);
+    m.d().setJan(antes);
+    expect(m.d().jan.flatMap((o) => o.itens.map((i) => i.titulo))).toEqual([
+      'Treinar',
+      'Nova',
+      'Novo',
+    ]);
+  });
+});
+
+describe('objetivos do ano', () => {
+  it('soma o mensal ligado e os registros dele, sem contar duas vezes', async () => {
+    let m = mundo('2026-11-20');
+    m.d().setAnos([[doAno()], []]);
+    const ano = m.d().anos[0][0]!;
+    m.d().setObjs([objetivo([quantidade()], { anual: ano.id })]);
+    m.d().setObjs((xs) =>
+      xs.map((o) => ({ ...o, itens: o.itens.map((i) => comLog(i, [[20, 30]])) })),
+    );
+    expect(feitoNoAno(m.d().anos[0][0]!, m.d().objs)).toBe(30);
+    m = await reabrir(m, '2026-12-05');
+    const somar = (n: number) =>
+      m
+        .d()
+        .setAnos(([a, b]) => [
+          a.map((o) => ({ ...o, meses: o.meses.map((x, k) => (k === 11 ? x + n : x)) })),
+          b,
+        ]);
+    somar(8);
+    somar(5);
+    somar(-5);
+    m = await reabrir(m);
+    const o = m.d().anos[0][0]!;
+    expect(porMes(o, m.d().objs).slice(9)).toEqual([0, 30, 8]);
+  });
+  it('passos guardam o mês, e o do ano seguinte continua o deste', async () => {
+    let m = mundo('2026-12-05');
+    const p = (titulo: string) => ({ id: id(), titulo, mes: null });
+    m.d().setAnos([[doAno({ como: 'passos', passos: [p('Um'), p('Dois')] })], []]);
+    m.d().setAnos(([a, b]) => [
+      a.map((o) => ({ ...o, passos: o.passos.map((x, k) => (k ? x : { ...x, mes: 11 })) })),
+      b,
+    ]);
+    const o = m.d().anos[0][0]!;
+    m.d().setAnos(([a, b]) => [
+      a,
+      [
+        ...b,
+        { ...o, id: id(), de: o.id, passos: o.passos.slice(1).map((x) => ({ ...x, id: id() })) },
+      ],
+    ]);
+    m = await reabrir(m, '2027-01-02');
+    expect(m.d().anos[0][0]!.passos).toMatchObject([{ titulo: 'Dois', mes: null }]);
+    expect(m.servidor.steps.map((s) => s.doneDay)).toEqual(['2026-12-05', null, null]);
+  });
+});
+
+describe('fila', () => {
+  it('manda quem é citado antes, em lotes', () => {
+    const l = semLinhas();
+    l.entries = Array.from({ length: 50 }, () => ({}) as never);
+    l.trackers = [{} as never];
+    const r = lotes(l);
+    expect(r.map((x) => [x.trackers.length, x.entries.length])).toEqual([
+      [1, 39],
+      [0, 11],
+    ]);
+  });
+  it('sem rede guarda e tenta de novo; recusada, volta ao que está salvo', async () => {
+    const m = mundo('2026-12-10');
+    m.falhar = new TypeError('fetch');
+    m.d().setSoltos([habito()]);
+    await m.conta.enviar();
+    expect(m.conta.ocupado).toBe(true);
+    m.falhar = null;
+    await m.conta.enviar();
+    expect(m.servidor.trackers).toHaveLength(1);
+    m.falhar = new ErroApi(409, 'invalid_reference');
+    m.d().setSoltos((xs) => xs.map((i) => ({ ...i, titulo: 'Outro' })));
+    await m.conta.enviar();
+    expect(m.d().soltos[0]!.titulo).toBe('Treinar');
+    expect(m.avisos).toHaveLength(2);
+    m.conta.parar();
+  });
+  it('soma meses', () => {
+    expect([somaMes('2026-12', 1), somaMes('2027-01', -1), somaMes('2026-03', -14)]).toEqual([
+      '2027-01',
+      '2026-12',
+      '2025-01',
+    ]);
+  });
+});

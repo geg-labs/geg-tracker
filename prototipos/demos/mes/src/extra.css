@@ -20,3 +20,6 @@
 .controles .escolha { display: grid; grid-template-columns: 190px max-content; align-items: center; gap: 4px; font-size: 13px; }
 
 @media (max-width: 760px) { .controles .escolha { grid-template-columns: minmax(0, 1fr); max-width: 100%; } .controles .escolha > :last-child { overflow-x: auto; max-width: calc(100vw - 32px); } }
+
+.pagina .controles { flex-wrap: wrap; gap: 10px 20px; height: auto; }
+.pagina .controles > * { flex: 0 1 auto; flex-wrap: wrap; width: auto; max-width: 100%; }

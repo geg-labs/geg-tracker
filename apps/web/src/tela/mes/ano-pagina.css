@@ -1,0 +1,420 @@
+/* Ano: as linhas são as do Progresso; a linha do tempo tem uma coluna por mês. */
+.mn .ao-qtd {
+  justify-self: start;
+}
+.ao h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ao-dentro > p + .ao-partes {
+  margin-top: 6px;
+}
+.ao-partes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 48px;
+  padding: 0 9px 6px;
+}
+.ao-nota {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--geg-texto-2);
+}
+.ao-meses {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  margin: 2px 2.6% 0 0.8%;
+  font-size: 11px;
+  text-align: center;
+  color: var(--geg-texto-2);
+}
+.ao-meses [data-hoje] {
+  font-weight: 700;
+  color: var(--geg-texto);
+}
+.ao-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ao-lista > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+.ao-lista > li > span:not(.ic-area) {
+  flex: 1;
+  min-width: 0;
+}
+.ao-lista > li > small:first-child {
+  flex: none;
+  width: 74px;
+}
+.ao-lista > li > :is(svg, .ic-area) {
+  flex: none;
+}
+.ao-lista input {
+  width: 100%;
+  min-height: 32px;
+}
+.ao-lista svg {
+  color: var(--geg-texto-2);
+}
+.ao-lista small svg {
+  color: var(--geg-sucesso);
+}
+.mn .ao-passo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 32px;
+  margin-left: -4px;
+}
+.mn .ao-ir:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mn .ao-mais,
+.ao-mais {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--geg-texto-2);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ao-mais:hover {
+  color: var(--geg-texto);
+  background: color-mix(in srgb, var(--geg-texto) 6%, transparent);
+}
+.ao-sobra {
+  max-width: 560px;
+  margin-top: 34px;
+}
+.mn .ao-levar {
+  flex: none;
+  min-height: 34px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--geg-primaria);
+}
+.ao-levar:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ao-vazio {
+  padding: 20px 0;
+  color: var(--geg-texto-2);
+}
+.ao-fatos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 18px 32px;
+}
+.ao-fatos p {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  margin: 0;
+}
+.ao-fatos b {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.ao-fatos span {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--geg-texto-2);
+}
+
+/* criar */
+.ao-form .mn-area {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 9px;
+  margin-left: -9px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ao-form .mn-area:hover {
+  background: var(--geg-neutro-tonal);
+}
+.ao-como {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 11px;
+  align-items: start;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ao-como > i {
+  box-sizing: border-box;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  border: 1.75px solid var(--geg-contorno-forte);
+  border-radius: 50%;
+}
+.ao-como[aria-checked='true'] > i {
+  border: 5px solid var(--geg-primaria);
+}
+.ao-como span {
+  display: grid;
+  gap: 1px;
+}
+.ao-como b {
+  font-size: 14px;
+}
+.ao-como small {
+  font-size: 12.5px;
+  color: var(--geg-texto-2);
+}
+.ao-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--geg-texto-2);
+}
+.ao-meta .md-num {
+  font: inherit;
+  color: var(--geg-texto);
+}
+.ao-novo {
+  width: 100%;
+  min-height: 40px;
+  border: 0;
+  outline: 0;
+  padding: 0 0 0 29px;
+  box-sizing: border-box;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+
+[data-larg='celular'] .ao-partes {
+  grid-template-columns: minmax(0, 1fr);
+  padding-left: 0;
+}
+[data-larg='celular'] .ao-lista > li {
+  min-height: 42px;
+}
+[data-larg='celular'] .ao-fatos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ao-lista small {
+  display: inline-flex;
+  align-items: center;
+}
+.ao-lista > li > small:last-child {
+  justify-content: flex-end;
+  min-width: 34px;
+}
+
+/* linha do tempo: um ano na horizontal, com as colunas em --cols; ou os meses de cima para baixo */
+.tl-dentro {
+  position: relative;
+}
+.tl-cols {
+  display: grid;
+  grid-template-columns: var(--cols);
+}
+.tl-meses {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--geg-contorno);
+  font-size: 12.5px;
+  color: var(--geg-texto-2);
+}
+.tl-meses > * {
+  min-width: 0;
+  padding-left: 6px;
+}
+.tl-meses [data-hoje] {
+  font-weight: 700;
+  color: var(--geg-texto);
+}
+.tl-hoje {
+  position: absolute;
+  z-index: 0;
+  top: 26px;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--geg-primaria);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.tl section {
+  padding: 13px 0 15px;
+}
+.tl section + section {
+  border-top: 1px solid var(--geg-contorno);
+}
+.tl h4 {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: 8px;
+  padding-right: 8px;
+  background: var(--geg-superficie);
+  font-size: 13.5px;
+}
+.tl h4 small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--geg-texto-2);
+}
+.tl h4 > .ic-area {
+  flex: none;
+}
+.mn .tl-ir:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tl-filas {
+  gap: 5px 0;
+}
+.tl-vaga {
+  display: grid;
+  min-width: 0;
+  padding: 0 2px 0 3px;
+}
+.tl-vaga > * {
+  display: grid;
+  min-width: 0;
+}
+.mn .tl-faixa {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 7px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cor) 13%, var(--geg-superficie));
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.tl-faixa > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--cor) 26%, transparent);
+}
+.tl-faixa > span {
+  position: relative;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tl-faixa:hover {
+  box-shadow: inset 0 0 0 1.5px var(--cor);
+}
+/* o que cada mês somou, ou os passos feitos, sob o nome do objetivo do ano */
+.tl-somas {
+  align-items: end;
+  height: 26px;
+  margin-bottom: 5px;
+}
+.tl-somas > span {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  padding: 0 2px 0 3px;
+}
+.tl-somas i {
+  flex: 1;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: var(--cor);
+}
+.tl-passos {
+  min-height: 22px;
+  margin-bottom: 5px;
+}
+.tl-passos > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cor);
+}
+.tl-ficha {
+  display: grid;
+  gap: 7px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--geg-texto-2);
+}
+.tl-ficha > b {
+  color: var(--geg-texto);
+  font-size: 14px;
+}
+.tl-ficha .mn-par b {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: right;
+}
+.tl-ficha .mn-par > span {
+  flex: none;
+}
+.tl-ficha button {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--geg-texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* de cima para baixo */
+[data-larg='celular'] .tl[data-rola] {
+  margin-inline: -14px;
+  padding-inline: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+[data-larg='celular'] .tl[data-rola] .tl-dentro {
+  width: 1080px;
+}
+[data-larg='celular'] .tl[data-rola] h4 {
+  max-width: 320px;
+}

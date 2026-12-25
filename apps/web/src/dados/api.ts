@@ -6,6 +6,8 @@ import type {
   MeResponse,
   NoteInput,
   OccurrenceBatch,
+  PlanBatch,
+  PlanDto,
   PreferencesPatch,
   TaskList,
   UpdateCategory,
@@ -55,6 +57,9 @@ export const api = {
   mudarArea: (id: string, c: UpdateCategory) =>
     chamar<CategoryDto>('PATCH', `/categories/${id}`, c),
   excluirArea: (id: string) => chamar<void>('DELETE', `/categories/${id}`),
+
+  plano: () => chamar<PlanDto>('GET', '/plan'),
+  gravarPlano: (b: PlanBatch) => chamar<void>('POST', '/plan/batch', b),
 
   tarefas: () => chamar<TaskList>('GET', '/tasks'),
   criar: (t: CreateTask) => chamar<TaskList>('POST', '/tasks', t),
