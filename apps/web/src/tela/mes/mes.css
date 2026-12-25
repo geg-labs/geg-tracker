@@ -2706,9 +2706,6 @@
 /* o período no topo: setas e nome num controle só; o nome abre a escolha */
 .nm {
   margin-top: 2px;
-  padding: 0 3px;
-  border: 1px solid var(--geg-contorno);
-  border-radius: 12px;
 }
 .mn .nm-nome {
   display: inline-flex;
@@ -2726,6 +2723,7 @@
   padding-bottom: 12px;
 }
 .nm-nome > small {
+  text-align: center;
   position: absolute;
   bottom: 4px;
   left: 0;
