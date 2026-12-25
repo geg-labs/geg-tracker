@@ -720,3 +720,42 @@
 .mn[data-larg='desktop'] .in-topo > .geg-abas {
   margin-top: 3px;
 }
+
+/* linhas de como se planeja: ícone da área, nome e o número à direita */
+.pl-lin {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pl-lin > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  font-size: 14px;
+}
+.pl-lin > li + li {
+  border-top: 1px solid var(--geg-contorno);
+}
+.pl-lin > li > span:not([class]) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-lin b {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pl-lin small {
+  color: var(--geg-texto-2);
+  white-space: nowrap;
+}
+.rv[data-larg='celular'] .pl-lin > li {
+  padding: 6px 0;
+}
+.rv[data-larg='celular'] .pl-lin > li > span:not([class]) {
+  white-space: normal;
+}

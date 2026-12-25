@@ -62,6 +62,8 @@ export const api = {
   gravarPlano: (b: PlanBatch) => chamar<void>('POST', '/plan/batch', b),
 
   tarefas: () => chamar<TaskList>('GET', '/tasks'),
+  historico: (from: string, to: string) =>
+    chamar<TaskList>('GET', `/tasks/history?from=${from}&to=${to}`),
   criar: (t: CreateTask) => chamar<TaskList>('POST', '/tasks', t),
   mudar: (id: string, p: UpdateTask) => chamar<TaskList>('PATCH', `/tasks/${id}`, p),
   lote: (ids: string[], patch: UpdateTask | { delete: true }) =>

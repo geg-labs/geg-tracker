@@ -354,6 +354,16 @@ export class Workset {
     );
   }
 
+  /** O plano mudou de dia ou de semana: fica o antes e o depois (DOMAIN.md §5.10). Virar série não conta. */
+  private logPlan(r: TaskRow) {
+    const was = JSON.parse(this.original.get(r.id)!) as unknown[];
+    const before = (k: (typeof MUTABLE)[number]) => (was[MUTABLE.indexOf(k)] ?? null) as never;
+    const from = { date: before('plannedDate'), week: before('plannedWeek') };
+    const to = { date: r.plannedDate, week: r.plannedWeek };
+    if (r.recurrence != null || (from.date === to.date && from.week === to.week)) return;
+    this.log(r.id, 'plan', { from, to });
+  }
+
   statements(db: Db): Statement[] {
     const { userId, now } = this.ctx;
     const out: Statement[] = [];
@@ -362,6 +372,7 @@ export class Workset {
         out.push(db.insert(tasks).values({ ...r, updatedAt: now }));
         continue;
       }
+      this.logPlan(r);
       r.updatedAt = now;
       const set = Object.fromEntries(MUTABLE.map((k) => [k, r[k]])) as Partial<TaskRow>;
       out.push(

@@ -63,6 +63,7 @@ Fronteiras:
   - `plano.ts` (puro) e `conta.ts`: Hábitos, Objetivos e Revisão (ADR 26). `ver` monta a tela a partir das linhas e das tarefas;
     `fonteDe` calcula os meses e anos passados; `mudancas` traduz o que mudou de volta em linhas. `Conta` guarda a fila, junta as
     mudanças por 400 ms, tenta de novo sem internet e recarrega quando o servidor recusa.
+    `lerAntigas` traz, depois da tela, o que fechou há mais de 30 dias (`/tasks/history`), para os meses fechados ficarem completos.
 - **Telas do plano** (`src/tela/mes/`): Objetivos, Hábitos e Revisão. O passado chega por `definirFonte` (`historico.ts`): no app,
   os registros da conta; na demonstração, a amostra de `prototipos/demos/mes/src/amostra.ts`.
 - **Dev**: `pnpm --filter @geg/web dev` (Vite) com proxy de `/api` para o `wrangler dev` em :8787.
@@ -103,7 +104,7 @@ Fronteiras:
 | `PUT /tasks/:id/occurrences/:day` | marca a vez da série como feita (`completedDay`, padrão hoje) ou pulada; `409 not_recurring` se a tarefa não repete |
 | `DELETE /tasks/:id/occurrences/:day` | desfaz o registro: a vez volta a ficar pendente (ou atrasada) |
 | `POST /tasks/occurrences/batch` | `{ items: [{ taskId, day, status \| null }] }`, até 200, tudo ou nada |
-| `GET /plan` | tudo o que está vivo em hábitos, metas, registros, objetivos, itens, etapas e revisões (`PlanDto`) |
+| `GET /plan` | tudo o que está vivo em hábitos, metas, registros, objetivos, itens, etapas e revisões, mais as mudanças de plano das tarefas (`PlanDto`) |
 | `POST /plan/batch` | grava até 200 linhas inteiras (upsert pelo id do cliente; excluir é `deleted: true`), tudo ou nada |
 
 **Escrita de tarefas** (`src/tasks/workset.ts`): carrega a árvore inteira das tarefas envolvidas

@@ -185,4 +185,22 @@ describe('plano: hábitos, objetivos e revisão', () => {
     const { env } = await import('cloudflare:workers');
     expect((await app.request('/api/v1/plan', {}, env)).status).toBe(401);
   });
+
+  it('mudar o plano de uma tarefa deixa o antes e o depois, só para quem é dono', async () => {
+    const b = await newClient('b');
+    const t = uuidv7();
+    const dia = (day: string) => ({ plan: { type: 'day', day } });
+    await a.json('POST', '/tasks', { id: t, title: 'Imposto', ...dia('2026-12-14') });
+    await a.json('PATCH', `/tasks/${t}`, { title: 'Declarar imposto' });
+    expect((await load(a)).planChanges).toEqual([]);
+    await a.json('PATCH', `/tasks/${t}`, dia('2026-12-16'));
+    await a.json('PATCH', `/tasks/${t}`, dia('2026-12-16'));
+    await a.json('POST', '/tasks/batch', { ids: [t], patch: { plan: { type: 'clear' } } });
+    const em = (date: string | null) => ({ date, week: null });
+    expect((await load(a)).planChanges).toMatchObject([
+      { taskId: t, from: em('2026-12-14'), to: em('2026-12-16') },
+      { taskId: t, from: em('2026-12-16'), to: em(null) },
+    ]);
+    expect((await load(b)).planChanges).toEqual([]);
+  });
 });

@@ -37,6 +37,10 @@ async function passear(b, k) {
   await ir('Tarefas'); await aqui('Tarefas'); await foto('tela_tarefas'); await B('Revisão das tarefas').click(); assert.equal(await aba('Tarefas').getAttribute('aria-selected'), 'true'); await ex.getByText('tarefas · até hoje').waitFor(); await cabe('tarefas'); await foto('tarefas');
   for (const m of ['Dias até concluir', 'Horas', 'Prazo cumprido', 'Data alvo cumprida']) { await ex.getByRole('button', { name: m, exact: true }).click(); await cabe(m); }
   await ex.getByRole('button', { name: 'Dias até concluir' }).click(); await linhaEx(/^Casa/).click(); await linhaEx(/^Estudos/).click(); if (k) await ex.locator('.ln-alvos button').nth(3).hover(); await foto('espera'); await linhaEx(/^Todas/).click(); assert.equal(await linhaEx(/^Casa/).getAttribute('aria-pressed'), 'false');
+  // como se planeja: entra e sai da lista, o plano do dia, o que foi para depois e o que passa de mês
+  await aba('Tarefas').click(); for (const n of ['Criadas e concluídas', 'Planejado e feito no dia', 'Tarefas adiadas']) await sec(n).waitFor(); await sec('Tarefas adiadas').getByText('4 vezes').waitFor(); await sec('Criadas e concluídas').scrollIntoViewIfNeeded(); await cabe('planejar'); await foto('planejar');
+  await sec('Tarefas adiadas').scrollIntoViewIfNeeded(); await foto('planejar2'); await topo();
+  await aba('Objetivos').click(); await sec('Passam de mês').getByText('3 meses').waitFor(); await sec('Passam de mês').scrollIntoViewIfNeeded(); await foto('passam'); await topo();
   await ir('Objetivos'); await cabe('mês'); await foto('mes'); await revisar('dos objetivos'); assert.equal(await aba('Objetivos').getAttribute('aria-selected'), 'true'); await cabe('trajetórias'); await foto('objetivos');
   await aba('Áreas').click(); await cabe('áreas'); await foto('areas');
   { const im = sec('O que mudou com os objetivos'), abre = im.getByRole('button', { name: /^Carreira:/ }); await im.scrollIntoViewIfNeeded(); await cabe('impacto'); await foto('im');

@@ -124,6 +124,14 @@ export const PlanBatch = z
   .strict()
   .refine((b) => Object.values(b).reduce((s, xs) => s + xs.length, 0) <= 200, 'até 200 linhas');
 
+/** O plano de uma tarefa mudou: o de antes e o de depois. Só leitura; quem grava é a rota das tarefas. */
+export interface PlanChangeRow {
+  taskId: string;
+  at: number;
+  from: { date: string | null; week: string | null };
+  to: { date: string | null; week: string | null };
+}
+
 /** Tudo o que está vivo (sem as linhas excluídas). */
 export interface PlanDto {
   trackers: TrackerRow[];
@@ -133,6 +141,7 @@ export interface PlanDto {
   items: GoalItemRow[];
   steps: GoalStepRow[];
   reviews: ReviewRow[];
+  planChanges?: PlanChangeRow[];
 }
 
 export type TrackerRow = z.infer<typeof TrackerRow>;

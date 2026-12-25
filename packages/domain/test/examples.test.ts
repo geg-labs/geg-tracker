@@ -45,6 +45,10 @@ import {
   type SubtaskStatusFacts,
   type TaskFacts,
   type TrackerTargetFacts,
+  dailyPlanChanges,
+  plannedDays,
+  postponements,
+  type PlanSpot,
 } from '../src';
 import { binaryTask, series, subtask, value } from './helpers';
 
@@ -687,5 +691,47 @@ describe('E28 — Sugestão de dia ao replanejar (4 h por dia)', () => {
   });
   it('não coube em nenhum dia → último', () => {
     expect(suggestDays([300], [200, 0, 0])).toEqual([2]);
+  });
+});
+
+describe('E31 — Adiada e planejada no dia', () => {
+  const em = (date: string) => ({ date, week: null });
+  const naSemana = (week: string) => ({ date: null, week });
+  const muda = (day: string, from: PlanSpot, to: PlanSpot) => ({ day, from, to });
+  const nada = { date: null, week: null };
+  it('14 → 16 no dia 14 e 16 → 20 no dia 18: adiada 2 vezes, esteve no plano de 14, 16 e 20', () => {
+    const cs = [
+      muda('2026-12-14', em('2026-12-14'), em('2026-12-16')),
+      muda('2026-12-18', em('2026-12-16'), em('2026-12-20')),
+    ];
+    expect(postponements(cs)).toHaveLength(2);
+    expect(plannedDays('2026-12-20', cs)).toEqual(['2026-12-14', '2026-12-16', '2026-12-20']);
+  });
+  it('mudar antes de o dia chegar adia, mas não conta no plano daquele dia', () => {
+    const cs = [muda('2026-12-12', em('2026-12-14'), em('2026-12-16'))];
+    expect(postponements(cs)).toHaveLength(1);
+    expect(plannedDays('2026-12-16', cs)).toEqual(['2026-12-16']);
+  });
+  it('várias mudanças no mesmo dia valem uma; ida e volta, nenhuma', () => {
+    const ida = muda('2026-12-14', em('2026-12-14'), em('2026-12-15'));
+    expect(
+      postponements([ida, muda('2026-12-14', em('2026-12-15'), em('2026-12-18'))]),
+    ).toHaveLength(1);
+    expect(dailyPlanChanges([ida, muda('2026-12-14', em('2026-12-15'), em('2026-12-14'))])).toEqual(
+      [],
+    );
+  });
+  it('não é adiar: antecipar, tirar a data, planejar pela primeira vez, trocar pela mesma semana', () => {
+    for (const [from, to] of [
+      [em('2026-12-16'), em('2026-12-15')],
+      [em('2026-12-16'), nada],
+      [nada, em('2026-12-16')],
+      [em('2026-12-16'), naSemana('2026-12-13')],
+      [naSemana('2026-12-13'), em('2026-12-19')],
+    ] as const)
+      expect(postponements([muda('2026-12-14', from, to)])).toEqual([]);
+    expect(
+      postponements([muda('2026-12-14', naSemana('2026-12-13'), naSemana('2026-12-20'))]),
+    ).toHaveLength(1);
   });
 });

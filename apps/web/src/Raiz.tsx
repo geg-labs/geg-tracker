@@ -10,7 +10,7 @@ import { GrupoAreas } from './Areas';
 import { Login } from './Login';
 import { areaDe, tarefasDe, type Hoje } from './dados/adaptar';
 import { api, ErroApi, quandoSair } from './dados/api';
-import { Conta } from './dados/conta';
+import { Conta, lerAntigas } from './dados/conta';
 import { configDe, patchPreferencias, principaisDe } from './dados/preferencias';
 import { Sincronizador } from './dados/sincronizar';
 import { perfilCom } from './marca/cores';
@@ -140,6 +140,15 @@ export function Raiz() {
             avisar: setAviso,
           },
         );
+        const esta = conta.current;
+        // O histórico não segura a tela: só a Revisão e os meses fechados precisam dele.
+        void (async () => {
+          for (let k = 0; k < 3 && conta.current === esta; k++) {
+            const ts = await lerAntigas(hoje).catch(() => null);
+            if (ts) return void (conta.current === esta && ts.length && esta.comAntigas(ts));
+            await new Promise((r) => setTimeout(r, 8000));
+          }
+        })();
         const c = configDe(eu.preferences);
         const p = principaisDe(eu.preferences);
         salvas.current = { cfg: c, principais: p };
@@ -217,6 +226,7 @@ export function Raiz() {
     dados: conta.current!.dados(),
     rev,
     mudar: mudarRev,
+    chegou: () => void conta.current?.atualizar(2000),
     ir,
     abrir: (aba, ver) => {
       setRev((r) => ({ ...r, aba, ver: ver ? { ...r.ver, [aba]: ver } : r.ver }));

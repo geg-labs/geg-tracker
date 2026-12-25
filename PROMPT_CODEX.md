@@ -61,7 +61,7 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 |---|---|---|---|
 | Tarefas (recorrência) | `apps/web/src/tela` | — (aprovada) | <https://claude.ai/artifact/9axmRP6tkQMPhmajGRRF72> |
 | Hábitos (no ar) | `apps/web/src/tela/mes/habitos.tsx`, `ano.tsx` | — | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
-| Revisão (no ar) | `apps/web/src/tela/mes/revisao.tsx`, `explorar.tsx`, `insights.ts` | métricas novas (ANALISE_USUARIO, Fila) | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
+| Revisão (no ar) | `apps/web/src/tela/mes/revisao.tsx`, `explorar.tsx`, `insights.ts` | estimado × real, adiado (ANALISE_USUARIO, Fila) | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | Início (no ar, decidido) | `tela/inicio/` (regras: `packages/domain/src/dayplan.ts` e `grupos.ts`) | — (decidido: proposta Z; eventos e hábitos entram quando houver dados) | <https://claude.ai/artifact/Aob3vBFrgo8E8saqFUKAGx> |
 | Objetivos (no ar) | `apps/web/src/tela/mes/` (`mes.tsx`, `pagina-ano.tsx`, `periodo.tsx`; dados em `src/dados/plano.ts` e `conta.ts`) | se o mensal conta na porcentagem do anual | <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> |
 | Navegação e cor (rodada 1 da análise) | `tela/app-shell.tsx` + `nav.css`, `marca/cores.ts`, `marca/logo.tsx` | decidido: destaque só pela cor, troca suave (cobrinha como preferência), logo segue a cor; cor e fundo como preferência de acessibilidade | <https://claude.ai/artifact/FAuuG85wN7QLZLb69vUrhu> |

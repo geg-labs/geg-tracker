@@ -3,7 +3,14 @@
  * visão inteira; daqui saem só as linhas que mudaram. Nada de progresso é guardado: tudo sai dos registros e das datas
  * de conclusão. Puro: sem React e sem rede.
  */
-import { addDays, diffDays } from '@geg/domain';
+import {
+  addDays,
+  diffDays,
+  pendingOccurrences,
+  plannedDays,
+  postponements,
+  type PlanChange,
+} from '@geg/domain';
 import {
   uuidv7,
   type EntryRow,
@@ -19,7 +26,7 @@ import type { NomeIconeArea } from '../tela/icones';
 import type { Plano } from '../tela/mes/agenda';
 import type { Anos, ObjAno } from '../tela/mes/anual';
 import { ate, comLog, emMesInteiro, type Item, type Obj, type Registro } from '../tela/mes/dados';
-import type { Feita, Fonte, Passado } from '../tela/mes/historico';
+import type { Adiada, Criada, Feita, Fonte, NoPlano, Passado, Segue } from '../tela/mes/historico';
 import type { Notas } from '../tela/mes/impacto';
 
 export interface Ctx {
@@ -40,7 +47,7 @@ export interface Visao {
   fora: string[];
   decidido: boolean;
 }
-export type Linhas = PlanDto;
+export type Linhas = Omit<PlanDto, 'planChanges'>;
 export const semLinhas = (): Linhas => ({
   trackers: [],
   targets: [],
@@ -371,6 +378,12 @@ export function ver(dto: PlanDto, tarefas: Tarefa[], ctx: Ctx): Visao {
 }
 
 /* ------------------------------------------------------------------ o que já passou */
+/** Primeiro dia inteiro com as mudanças de plano registradas. Antes dele não dá para saber o que estava no plano. */
+export const PLANO_DESDE = '2026-12-26';
+const guardar = <T>(f: () => T) => {
+  let r: { v: T } | null = null;
+  return () => (r ??= { v: f() }).v;
+};
 const HORAS: Partial<Record<string, number>> = { min: 1 / 60, h: 1 };
 
 /** O que a Revisão e os meses anteriores leem: hábitos, objetivos fechados e tarefas concluídas. */
@@ -425,6 +438,7 @@ export function fonteDe(dto: PlanDto, tarefas: Tarefa[], ctx: Ctx): Fonte {
         horas: t.tempo ? t.tempo.n * (HORAS[t.tempo.un] ?? 0) : 0,
         prazo: ok(t.prazo),
         alvo: ok(t.alvo),
+        ...(t.repete ? { serie: true } : {}),
       };
     };
     return tarefas.flatMap((raiz) =>
@@ -443,6 +457,89 @@ export function fonteDe(dto: PlanDto, tarefas: Tarefa[], ctx: Ctx): Fonte {
       }),
     );
   };
+  const quando = (dia: string) => ({ mes: distancia(x.mes, mesDe(dia)), dia: noMes(dia) });
+  /** Todas as tarefas, de todos os níveis, com a área da primeira mãe. Canceladas e séries inclusive. */
+  const todas = (ts: Tarefa[], area?: string): { t: Tarefa; area: string }[] =>
+    ts.flatMap((t) => [{ t, area: area ?? t.area }, ...todas(t.filhos ?? [], area ?? t.area)]);
+  const fechou = (t: Tarefa) => (t.fechada == null ? null : addDays(ctx.dia, -t.fechada));
+  /** O que entrou na lista e, se saiu, quando. Série fica fora: nasce uma vez e é feita muitas. */
+  const criadas = (): Criada[] =>
+    tarefas.flatMap((raiz) =>
+      folhasDe(raiz)
+        .filter((t) => !t.repete)
+        .map((t): Criada => {
+          const fim = fechou(t);
+          return {
+            area: raiz.area,
+            ...quando(addDays(ctx.dia, -(t.criada ?? 0))),
+            ...(t.status === 'cancelled' && fim ? { cancelada: quando(fim) } : {}),
+          };
+        }),
+    );
+  const mudou = agrupar(
+    (dto.planChanges ?? []).map((c): PlanChange & { taskId: string } => ({
+      taskId: c.taskId,
+      day: ctx.diaDe(c.at),
+      from: c.from,
+      to: c.to,
+    })),
+    (c) => c.taskId,
+  );
+  const adiadas = (): Adiada[] =>
+    todas(tarefas).flatMap(({ t, area }) =>
+      postponements(mudou.get(t.id) ?? []).map((c) => ({
+        id: t.id,
+        titulo: t.titulo,
+        area,
+        aberta: t.status !== 'done' && t.status !== 'cancelled',
+        ...quando(c.day),
+      })),
+    );
+  /** Cada tarefa em cada dia já fechado em que esteve no plano, e se saiu no próprio dia. */
+  const planejadas = (): NoPlano[] =>
+    todas(tarefas).flatMap(({ t, area }) => {
+      const nasceu = addDays(ctx.dia, -(t.criada ?? 0));
+      const vale = (d: string) => d >= PLANO_DESDE && d >= nasceu && d < ctx.dia;
+      const um = (d: string, feita: boolean): NoPlano => ({ area, ...quando(d), feita });
+      if (t.repete) {
+        const regs = t.registros ?? [];
+        return [
+          ...regs
+            .filter((r) => r.status === 'done' && vale(r.day))
+            .map((r) => um(r.day, (r.completedDay ?? r.day) === r.day)),
+          ...pendingOccurrences(t.repete, regs, ctx.dia)
+            .filter((p) => vale(p.day))
+            .map((p) => um(p.day, false)),
+        ];
+      }
+      const agora = t.plano && 'dia' in t.plano ? addDays(ctx.dia, t.plano.dia) : null;
+      const fim = fechou(t);
+      return plannedDays(agora, mudou.get(t.id) ?? [])
+        .filter((d) => vale(d) && (fim == null || (t.status === 'done' ? fim >= d : fim > d)))
+        .map((d) => um(d, t.status === 'done' && fim === d));
+    });
+  /** Objetivos do mês que já vinham de antes. Ex.: outubro → novembro → dezembro → 3 meses. */
+  const seguem = (desloc: number): Segue[] =>
+    x.objetivos(somaMes(x.mes, desloc)).flatMap((g) => {
+      let meses = 1;
+      let de = g;
+      for (let a = g; a.continuedFromId && meses < 60; meses++) {
+        const antes = x.goals.get(a.continuedFromId);
+        if (!antes) break;
+        a = de = antes;
+      }
+      return meses > 1
+        ? [
+            {
+              id: g.id,
+              titulo: g.title,
+              area: g.categoryId ?? '',
+              meses,
+              desde: distancia(x.mes, de.periodKey),
+            },
+          ]
+        : [];
+    });
   const primeiroAno = [
     ...dto.entries.filter((e) => !e.deleted).map((e) => e.day),
     ...[...x.goals.values()].map((g) => g.periodKey),
@@ -452,6 +549,10 @@ export function fonteDe(dto: PlanDto, tarefas: Tarefa[], ctx: Ctx): Fonte {
     habito,
     objetivos,
     feitas: () => (feitas ??= listar()),
+    criadas: guardar(criadas),
+    adiadas: guardar(adiadas),
+    planejadas: guardar(planejadas),
+    seguem,
     anos: Number(ctx.dia.slice(0, 4)) - primeiroAno,
   };
 }
@@ -462,7 +563,7 @@ export interface Mudanca {
   tarefas: Tarefa[];
   /** As linhas a gravar, inteiras. */ linhas: Linhas;
 }
-type Tabela = keyof PlanDto;
+type Tabela = keyof Linhas;
 
 const mudarTarefa = (ts: Tarefa[], id: string, campo: Partial<Tarefa>): Tarefa[] =>
   ts.map((t) =>
@@ -485,9 +586,11 @@ class Escrita {
     public tarefas: Tarefa[],
     private readonly ctx: Ctx,
     private readonly antes: Visao,
+    /** Fechadas há mais de 30 dias: a tela as lê, mas não as muda. */
+    private readonly antigas: Tarefa[],
   ) {
     this.dto = { ...dto };
-    this.x = new Indice(dto, tarefas, ctx);
+    this.x = new Indice(dto, [...tarefas, ...antigas], ctx);
   }
 
   private achar<T extends Tabela>(tabela: T, id: string): PlanDto[T][number] | undefined {
@@ -594,6 +697,7 @@ class Escrita {
   }
 
   private tarefa(id: string, i: Item, area: string, gi: GoalItemRow, mes: string) {
+    if (achar(this.antigas, id)) return;
     const t = achar(this.tarefas, id);
     const estado = (s: Status, dia: number | null | undefined): Partial<Tarefa> => ({
       status: s,
@@ -903,12 +1007,12 @@ class Escrita {
 
 /** Uma mudança na tela → as linhas novas, já aplicadas. */
 export function mudancas(
-  estado: { dto: PlanDto; tarefas: Tarefa[] },
+  estado: { dto: PlanDto; tarefas: Tarefa[]; antigas?: Tarefa[] },
   ctx: Ctx,
   antes: Visao,
   m: Partial<Omit<Visao, 'arquivados'>> & { tirar?: [Item, 'arquivar' | 'excluir' | 'voltar'] },
 ): Mudanca {
-  const e = new Escrita(estado.dto, estado.tarefas, ctx, antes);
+  const e = new Escrita(estado.dto, estado.tarefas, ctx, antes, estado.antigas ?? []);
   if (m.objs) e.objetivos(m.objs, false);
   if (m.jan) e.objetivos(m.jan, true);
   if (m.soltos) e.soltos(m.soltos);

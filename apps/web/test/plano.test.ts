@@ -1,13 +1,14 @@
 import type { PlanDto } from '@geg/schemas';
 import { PlanBatch } from '@geg/schemas';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Conta, lotes } from '../src/dados/conta';
+import { Conta, lerAntigas, lotes } from '../src/dados/conta';
 import { semLinhas, somaMes, type Linhas } from '../src/dados/plano';
 import { ErroApi } from '../src/dados/api';
 import type { Tarefa } from '../src/tela/dados';
 import { comLog, id, levar, marcarDia, pularDia, type Item, type Obj } from '../src/tela/mes/dados';
 import { FONTE, noMes, sequencia } from '../src/tela/mes/historico';
 import { feitoNoAno, porMes, type ObjAno } from '../src/tela/mes/anual';
+import { fluxo } from '../src/tela/mes/planejar';
 import { progressoObjetivo } from '../src/tela/mes/ritmo';
 import { definirHoje } from '../src/tela/visoes';
 
@@ -502,5 +503,130 @@ describe('fila', () => {
       '2026-12',
       '2025-01',
     ]);
+  });
+});
+
+describe('como se planeja', () => {
+  const tarefa = (x: Partial<Tarefa>): Tarefa => ({
+    id: id(),
+    titulo: 'Declarar imposto',
+    area: AREA,
+    prio: null,
+    status: 'todo',
+    criada: 0,
+    ...x,
+  });
+  const em = (date: string | null) => ({ date, week: null });
+  const mudou = (taskId: string, dia: string, de: string, para: string) => ({
+    taskId,
+    at: new Date(`${dia}T12:00:00`).getTime(),
+    from: em(de),
+    to: em(para),
+  });
+  it('adiada conta por mudança; no plano do dia, só o que já fechou, e feita só no próprio dia', () => {
+    const a = tarefa({ criada: 20, plano: { dia: 0 } });
+    const b = tarefa({ criada: 20, plano: { dia: -3 }, status: 'done', fechada: 3 });
+    const c = tarefa({ criada: 20, plano: { dia: -3 }, status: 'done', fechada: 1 });
+    const dto = {
+      ...semLinhas(),
+      planChanges: [
+        mudou(a.id, '2027-01-05', '2027-01-05', '2027-01-07'),
+        mudou(a.id, '2027-01-08', '2027-01-07', '2027-01-10'),
+      ],
+    };
+    const m = mundo('2027-01-10', dto, [a, b, c]);
+    m.d();
+    expect(FONTE.adiadas().map((x) => [x.dia, x.aberta])).toEqual([
+      [5, true],
+      [8, true],
+    ]);
+    expect(FONTE.planejadas().map((x) => [x.dia, x.feita])).toEqual([
+      [5, false],
+      [7, false],
+      [7, true],
+      [7, false],
+    ]);
+  });
+  it('antes de 26/12/2026 não há como saber o plano do dia', () => {
+    const m = mundo('2026-12-27', semLinhas(), [
+      tarefa({ criada: 9, plano: { dia: -2 } }),
+      tarefa({ criada: 9, plano: { dia: -1 } }),
+    ]);
+    m.d();
+    expect(FONTE.planejadas().map((x) => x.dia)).toEqual([26]);
+  });
+  it('criadas menos concluídas e canceladas; a série fica fora', () => {
+    const m = mundo('2026-12-20', semLinhas(), [
+      tarefa({ criada: 1 }),
+      tarefa({ criada: 1 }),
+      tarefa({ criada: 40, status: 'done', fechada: 2 }),
+      tarefa({ criada: 1, status: 'cancelled', fechada: 0 }),
+      tarefa({
+        criada: 5,
+        repete: {
+          mode: 'calendar',
+          freq: 'day',
+          interval: 1,
+          start: '2026-12-15',
+          dateRole: 'planned',
+        } as unknown as Tarefa['repete'],
+        registros: [{ day: '2026-12-18', status: 'done', completedDay: '2026-12-18' }],
+      }),
+    ]);
+    m.d();
+    expect(fluxo(0, [])).toEqual({ criadas: 3, concluidas: 1, canceladas: 1, saldo: 1 });
+  });
+  it('objetivo que passa de mês: outubro, novembro e dezembro são 3 meses', () => {
+    const g = (periodKey: string, continuedFromId: string | null) => ({
+      id: id(),
+      title: 'Inglês',
+      motivation: null,
+      periodType: 'month' as const,
+      periodKey,
+      categoryId: AREA,
+      priority: null,
+      parentGoalId: null,
+      continuedFromId,
+      trackMode: null,
+      createdAt: 1,
+      deleted: false,
+    });
+    const o = g('2026-10', null);
+    const n = g('2026-11', o.id);
+    const m = mundo('2026-12-20', { ...semLinhas(), goals: [o, n, g('2026-12', n.id)] });
+    m.d();
+    expect(FONTE.seguem(0)).toMatchObject([{ meses: 3, desde: -2 }]);
+    expect(FONTE.seguem(-1)).toMatchObject([{ meses: 2, desde: -2 }]);
+    expect(FONTE.seguem(-2)).toEqual([]);
+  });
+  it('o que fechou há mais de 30 dias conta na Revisão, e mudar o plano não cria de novo', () => {
+    const velha = tarefa({ criada: 60, status: 'done', fechada: 40 });
+    const m = mundo('2026-12-20');
+    m.conta.comAntigas([velha]);
+    m.d();
+    expect(FONTE.feitas().map((f) => f.mes)).toEqual([-1]);
+    m.d().setObjs([
+      objetivo([
+        {
+          id: id(),
+          ref: velha.id,
+          titulo: velha.titulo,
+          tipo: 'tarefa',
+          compromisso: 1,
+          feito: 0,
+          log: [],
+        },
+      ]),
+    ]);
+    expect(m.tarefas).toEqual([]);
+  });
+  it('lê o histórico de ano em ano e para no primeiro vazio', async () => {
+    const pedidos: string[][] = [];
+    const vazio = { tasks: [], notes: [], occurrences: [] };
+    const ts = await lerAntigas({ dia: '2026-12-31', weekStart: 0 }, (de, ate) => {
+      pedidos.push([de, ate]);
+      return Promise.resolve(vazio);
+    });
+    expect([ts, pedidos]).toEqual([[], [['2025-11-30', '2026-11-30']]]);
   });
 });

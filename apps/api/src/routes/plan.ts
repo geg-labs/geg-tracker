@@ -9,6 +9,7 @@ import {
   type GoalItemRow,
   type GoalRow,
   type GoalStepRow,
+  type PlanChangeRow,
   type PlanDto,
   type TargetRow,
   type TrackerRow,
@@ -20,6 +21,7 @@ import type { z } from 'zod';
 import { requireAuth } from '../auth/middleware';
 import { getDb, type Db } from '../db/client';
 import {
+  activityLog,
   categories,
   entries,
   goalItems,
@@ -45,7 +47,7 @@ planRoutes.onError((err, c) => {
 planRoutes.get('/', async (c) => {
   const db = getDb(c.env.DB);
   const u = c.get('user').id;
-  const [ts, gs, es, os, is, ss, rs] = await db.batch([
+  const [ts, gs, es, os, is, ss, rs, ps] = await db.batch([
     db
       .select()
       .from(trackers)
@@ -72,6 +74,17 @@ planRoutes.get('/', async (c) => {
       .where(and(eq(goalSteps.userId, u), isNull(goalSteps.deletedAt)))
       .orderBy(goalSteps.sortOrder, goalSteps.id),
     db.select().from(periodReviews).where(eq(periodReviews.userId, u)),
+    db
+      .select({ taskId: activityLog.entityId, at: activityLog.at, changes: activityLog.changes })
+      .from(activityLog)
+      .where(
+        and(
+          eq(activityLog.userId, u),
+          eq(activityLog.entity, 'task'),
+          eq(activityLog.action, 'plan'),
+        ),
+      )
+      .orderBy(activityLog.at, activityLog.id),
   ]);
   const dto: PlanDto = {
     trackers: ts.map((t): TrackerRow => ({
@@ -135,6 +148,11 @@ planRoutes.get('/', async (c) => {
       sortOrder: s.sortOrder,
       doneDay: s.doneDay,
       deleted: false,
+    })),
+    planChanges: ps.map((p): PlanChangeRow => ({
+      taskId: p.taskId,
+      at: p.at,
+      ...(p.changes as Pick<PlanChangeRow, 'from' | 'to'>),
     })),
     reviews: rs.map((r) => ({
       id: r.id,

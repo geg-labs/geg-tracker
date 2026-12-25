@@ -1,10 +1,10 @@
 /* Revisão, rodada 3: compara meses, áreas e hábitos entre si. O que é de um hábito ou de um dia só fica na página dele. */
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Abas, Icone } from '@geg-labs/react';
 import { IcArea } from '../controles';
 import { AREAS } from '../dados';
 import { IconeDeArea, type NomeIconeArea } from '../icones';
-import { DIAS, HOJE, INICIO_SEMANA } from '../visoes';
+import { DIAS, HOJE } from '../visoes';
 import { media, pct } from './contas';
 import { metaDia, noDiaD } from './dados';
 import {
@@ -31,6 +31,8 @@ import type { Destino } from '../app-shell';
 import { anual, janelasDeAno } from './anos';
 import { rotuloAba, Trilho, useTom, type IconeAba } from './pecas';
 import { TopoPeriodo, type Alcance } from './periodo';
+import { Adiadas, Fluxo, PassamDeMes, PlanoDoDia } from './planejar';
+import { Semana } from './semana';
 import './revisao.css';
 
 export type { AbaRevisao };
@@ -56,38 +58,9 @@ export interface Ligar {
   mudar: (r: Partial<Rev>) => void;
   /** Abre uma parte, já com a medida e o filtro. */ abrir: (aba: AbaRevisao, ver?: Ver) => void;
   /** Vai a outra tela. */ ir: (d: Destino) => void;
+  /** A Revisão abriu: traz o que mudou no servidor. */ chegou?: () => void;
 }
 
-/** Sete colunas, uma por dia da semana; a mais alta tem cor. */
-function Semana({
-  vs,
-  texto,
-  rotulo,
-}: {
-  vs: number[];
-  texto: (n: number) => string;
-  rotulo: string;
-}) {
-  const topo = Math.max(...vs),
-    ds = Array.from({ length: 7 }, (_, k) => (k + INICIO_SEMANA) % 7);
-  return (
-    <div className="rv-cols rv-sem" role="group" aria-label={rotulo}>
-      {ds.map((d) => (
-        <span
-          key={d}
-          data-foco={topo > 0 && vs[d] === topo ? '' : undefined}
-          aria-label={`${DIAS[d]}: ${texto(vs[d]!)}`}
-        >
-          <span className="rv-col">
-            <b style={{ bottom: `${topo ? (vs[d]! / topo) * 100 : 0}%` }}>{texto(vs[d]!)}</b>
-            <i style={{ height: `${topo ? (vs[d]! / topo) * 100 : 0}%` }} />
-          </span>
-          <small>{DIAS[d]}</small>
-        </span>
-      ))}
-    </div>
-  );
-}
 /** Em cada dia da semana, a parte dos hábitos cumprida. Pulado e hábito que não existia ficam fora.
 Ex.: 5 hábitos em 3 segundas, 9 feitos e 1 pulado → 9 de 14 → 64%. */
 function porDiaDaSemana(habs: Hab[], mes: number) {
@@ -363,6 +336,8 @@ function Parte({
               'alcanca',
               'perto',
               'prazo',
+              'adiada',
+              'cheio',
               'sobe',
               'longe',
               'lenta',
@@ -431,6 +406,9 @@ function Parte({
               rotulo="Tarefas concluídas em cada dia da semana"
             />
           </section>
+          <Fluxo mes={mes} areas={filtro} js={js} foco={foco} ir={setMes} />
+          <PlanoDoDia mes={mes} areas={filtro} />
+          <Adiadas mes={mes} areas={filtro} ir={() => ir('tarefas')} />
         </>
       );
     }
@@ -485,6 +463,7 @@ function Parte({
           <h3>Progresso médio</h3>
           {linha(mObj, 'Progresso médio')}
         </section>
+        <PassamDeMes mes={mes} />
         <section aria-label="Cumpridos por área">
           <h3>Cumpridos por área{mes > -MESES && <small>desde {mesMin(-MESES)}</small>}</h3>
           <ul className="rv-lin rv-tempo">
@@ -521,6 +500,7 @@ export function Revisao({ larg, ...l }: Ligar & { larg: 'celular' | 'desktop' })
     { aba } = rev,
     anual = rev.anual,
     celular = larg === 'celular';
+  useEffect(() => l.chegou?.(), []);
   const alcance: Alcance = {
     anual,
     mes: rev.mes,

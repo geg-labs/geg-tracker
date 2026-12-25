@@ -195,6 +195,7 @@ reaberto e revisado de novo.
 - mudanças de status;
 - alterações de meta e de compromisso;
 - datas retroativas;
+- plano da tarefa (dia ou semana, antes e depois), base de §5.10;
 - decisões de fechamento.
 
 ### Sessões e segurança
@@ -354,6 +355,17 @@ primeiro que casar:
   4 h; os sete dias seguintes só até a metade, 2 h, para sobrar espaço. Não coube em nenhum: o último. Sem estimativa
   conta 15 min; rápida, 5; dias, semanas e meses contam 2 h.
 
+### 5.10 Como se planeja (Revisão)
+Tudo sai das datas e do `ActivityLog` (ação `plan`: o dia ou a semana de antes e o de depois). Nenhum contador é salvo.
+- **Adiada**: o plano foi para depois do dia que tinha, ou do fim da semana que tinha. Várias mudanças no mesmo dia valem uma, do plano que o
+  dia encontrou ao que ele deixou. Não é adiar: antecipar, tirar a data, planejar pela primeira vez, trocar o dia pela mesma semana.
+- **No plano do dia**: a tarefa planejada para o dia, mais a que saiu dele no próprio dia ou depois. Mudar antes de o dia chegar não conta. A vez
+  de uma série conta no dia dela. Canceladas, puladas e as feitas antes ficam fora. **Feita** é só a que saiu no próprio dia. Hoje não entra.
+- As mudanças são guardadas desde 26/12/2026; o plano dos dias anteriores não é conhecido.
+- **Saldo da lista** no mês = criadas − concluídas − canceladas, contando as folhas (subtarefas, ou a tarefa sem elas) e sem as séries.
+  Ex.: 40 criadas, 32 concluídas, 2 canceladas → +6.
+- **Passa de mês**: a cadeia `continued_from_id`. Ex.: outubro → novembro → dezembro = 3 meses.
+
 ## 6. Exemplos de referência (viram testes)
 
 **E1 — Continuação com tarefas.** Objetivo de dez com 4 tarefas binárias. Em dez, concluo "Selecionar
@@ -489,6 +501,11 @@ Hotel (`todo`), Carro (`cancelled`).
 
 **E30 — Hábito sem total num objetivo.** Objetivo com "10 aulas" (5 feitas) e o hábito "Caminhar", só anotar: sem total, 50%. Com total de
 300 min e 150 anotados → (50% + 50%) ÷ 2 = 50%; com 300 anotados → 75%.
+
+**E31 — Adiada e planejada no dia.** Planejada para 14/dez; no dia 14 vai para 16; no dia 18 vai para 20.
+- Adiada **2 vezes**. Esteve no plano de 14, 16 e 20.
+- Se a primeira mudança fosse no dia 12, também adiaria, mas ela não estaria no plano do dia 14.
+- 21 tarefas em 3 dias, 12 feitas no próprio dia → 7 por dia no plano, 4 feitas, **57%**.
 
 ## 7. Fluxo de fechamento (dados)
 

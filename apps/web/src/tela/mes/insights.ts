@@ -8,6 +8,7 @@ import type { Hab } from './habitos';
 import { diasDoMes, FONTE, MESES, mesMin, noHab, noMes, nomeMes } from './historico';
 import { objetivosDe } from './objetivos-resumo';
 import { iconeDe } from './pecas';
+import { maisAdiadas, planoPorDia } from './planejar';
 
 export type AbaRevisao = 'geral' | 'objetivos' | 'tarefas' | 'habitos' | 'areas';
 export interface Dica {
@@ -108,6 +109,27 @@ export function insights(habs: Hab[], objs: Obj[], mes: number): Dica[] {
       detalhe: `Sai 1 em cada ${Math.round(fs.length / porDia[topo]!)} tarefas. Bom dia para deixar as mais difíceis.`,
       met: 'feitas',
       sel: [],
+    });
+  const recente = (x: { mes: number }) => x.mes <= mes && x.mes > mes - 3,
+    adiada = maisAdiadas(FONTE.adiadas().filter((x) => x.aberta && recente(x)))[0];
+  if (adiada && adiada.n >= 3)
+    ds.push({
+      id: 'adiada',
+      de: 'tarefas',
+      area: adiada.area,
+      icone: '',
+      titulo: `${adiada.titulo} já foi para depois ${adiada.n} vezes`,
+      detalhe: 'Divida em partes menores, peça ajuda ou tire da lista.',
+      tela: 'tarefas',
+    });
+  const plano = planoPorDia(FONTE.planejadas().filter(recente));
+  if (plano && plano.dias >= 7 && plano.fez >= 1 && plano.tinha > plano.fez * 1.4)
+    ds.push({
+      id: 'cheio',
+      de: 'tarefas',
+      icone: 'cal',
+      titulo: 'Seu dia costuma ter mais do que cabe',
+      detalhe: `Você planeja ${um(plano.tinha)} tarefas e faz ${um(plano.fez)}. Experimente parar em ${Math.ceil(plano.fez)}.`,
     });
   // hábitos
   const subindo = habs

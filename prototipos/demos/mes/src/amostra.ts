@@ -1,6 +1,6 @@
 /* Os dados de exemplo desta demonstração: dezembro de 2026, o rascunho de janeiro, os meses fechados e os anos anteriores.
 No app, tudo isto sai dos registros da conta (apps/web/src/dados/plano.ts). */
-import { diasDoMes, type Fonte } from '../../src/tela/mes/historico';
+import { diasDoMes, type Adiada, type Criada, type Fonte, type NoPlano, type Segue } from '../../src/tela/mes/historico';
 import { comLog, metaDia, porPrio, type Item, type Obj, type Registro } from '../../src/tela/mes/dados';
 import type { Plano } from '../../src/tela/mes/agenda';
 import type { Anos, ObjAno } from '../../src/tela/mes/anual';
@@ -93,4 +93,16 @@ const objetivos = (mes: number) => { const { dias } = diasDoMes(mes); return OBJ
 const parte = (m: string, id: string, a: number) => { const g = 0.06 + 0.2 * sorte(`${id}/${m}`), t = 0.9 + 0.2 * sorte(`${a}${id}${m}`); return m === 'espera' ? (1 - a * g) * t : Math.max(0.15, 1 + a * g) * t; };
 /** Hábito criado em 2026 não tem anos anteriores. */
 const havia = (id: string, a: number) => sorte(`desde${id}`) > (-a - 1) * 0.35;
-export const AMOSTRA: Fonte = { habito, objetivos, feitas: feitasAno, anos: 3, parteDoAnoAnterior: (m, id, a, comTeto) => (comTeto && m !== 'objetivos' && !havia(id, a) ? null : parte(m, id, a)) };
+/** Quem termina foi criado `espera` dias antes; mais as que ainda estão abertas e umas poucas canceladas. */
+const doDia = (mes: number, dia: number, menos: number) => { const d = new Date(2026, 11 + mes, dia - menos); return { mes: (d.getFullYear() - 2026) * 12 + d.getMonth() - 11, dia: d.getDate() }; };
+const criadas = (): Criada[] => [
+  ...feitasAno().map((f) => ({ area: f.area, ...doDia(f.mes, f.dia, f.espera) })),
+  ...Array.from({ length: 26 }, (_, k): Criada => ({ area: ['casa', 'carreira', 'estudos', 'pessoas'][k % 4]!, mes: -(k % 4), dia: 1 + ((k * 5) % 15), ...(k % 9 ? {} : { cancelada: { mes: -(k % 4), dia: 16 } }) })),
+];
+const FOI: [string, string, number[]][] = [['Trocar a resistência do chuveiro', 'casa', [3, 6, 10, 14]], ['Marcar o dentista', 'saude', [5, 9, 12]], ['Rever o contrato do seguro', 'financas', [4, 11]], ['Atualizar o currículo', 'carreira', [8, 15]], ['Devolver os livros', 'estudos', [7]], ['Escolher o presente da avó', 'pessoas', [13]]];
+const adiadas = (): Adiada[] => [0, -1, -2].flatMap((mes) => FOI.slice(-mes).flatMap(([titulo, area, ds]) => ds.map((dia) => ({ id: titulo, titulo, area, aberta: true, mes, dia }))));
+/** Umas sete por dia, e quatro saem; no fim de semana, menos. */
+const planejadas = (): NoPlano[] => [0, -1, -2].flatMap((mes) => { const { dia, dias } = diasDoMes(mes); return Array.from({ length: mes ? dias : dia - 1 }, (_, k) => k + 1).flatMap((d) => { const w = new Date(2026, 11 + mes, d).getDay(), fds = !w || w === 6; return Array.from({ length: fds ? 3 : 6 + (d % 3) }, (_, k): NoPlano => ({ area: ['casa', 'carreira', 'estudos', 'pessoas', 'saude', 'financas'][(k + d) % 6]!, mes, dia: d, feita: sorte(`p${mes}/${d}/${k}`) < (fds ? 0.45 : 0.62 - 0.05 * Math.abs(w - 2)) })); }); });
+/** Mesmo nome em meses seguidos. */
+const seguem = (mes: number): Segue[] => (mes ? OBJETIVOS[mes]! : DEZEMBRO).flatMap((o) => { if (!mes) { const x = ({ 'Desenvolver conversação em inglês': 3, 'Montar a reserva de emergência': 2 } as Record<string, number>)[o.titulo]; return x ? [{ id: o.titulo, titulo: o.titulo, area: o.area, meses: x, desde: 1 - x }] : []; } let m = mes; while (OBJETIVOS[m - 1]?.some((y) => y.titulo === o.titulo)) m--; return m < mes ? [{ id: o.titulo, titulo: o.titulo, area: o.area, meses: mes - m + 1, desde: m }] : []; });
+export const AMOSTRA: Fonte = { habito, objetivos, feitas: feitasAno, criadas, adiadas, planejadas, seguem, anos: 3, parteDoAnoAnterior: (m, id, a, comTeto) => (comTeto && m !== 'objetivos' && !havia(id, a) ? null : parte(m, id, a)) };

@@ -3,11 +3,13 @@
  * versão de cada uma vale) e seguem juntas um instante depois. Sem rede, a fila espera e tenta de novo; se o servidor
  * recusar, a tela volta ao que está salvo.
  */
-import type { PlanDto } from '@geg/schemas';
+import { addDays } from '@geg/domain';
+import type { PlanDto, TaskList } from '@geg/schemas';
 import type { Tarefa } from '../tela/dados';
 import type { Dados } from '../tela/mes/habitos';
 import { definirFonte } from '../tela/mes/historico';
 import { porPrio } from '../tela/mes/dados';
+import { tarefasDe, type Hoje } from './adaptar';
 import { api, ErroApi } from './api';
 import { fonteDe, mudancas, semLinhas, ver, type Ctx, type Linhas, type Visao } from './plano';
 
@@ -50,7 +52,27 @@ export function lotes(l: Linhas, tamanho = LOTE): Linhas[] {
   return r;
 }
 
+/** Tudo o que fechou há mais de 30 dias (`GET /tasks` só traz os últimos 30), de ano em ano, até quatro anos. */
+export async function lerAntigas(
+  hoje: Hoje,
+  ler: (de: string, ate: string) => Promise<TaskList> = api.historico,
+): Promise<Tarefa[]> {
+  const listas: TaskList[] = [];
+  let ate = addDays(hoje.dia, -31);
+  for (let k = 0; k < 4; k++) {
+    const l = await ler(addDays(ate, -365), ate);
+    if (!l.tasks.length) break;
+    listas.push(l);
+    ate = addDays(ate, -366);
+  }
+  const vistas = new Set<string>();
+  return listas
+    .flatMap((l) => tarefasDe(hoje, l))
+    .filter((t) => !vistas.has(t.id) && vistas.add(t.id));
+}
+
 export class Conta {
+  private antigas: Tarefa[] = [];
   private fila = new Map<string, [Tabela, unknown]>();
   private relogio: ReturnType<typeof setTimeout> | null = null;
   private enviando = false;
@@ -75,8 +97,10 @@ export class Conta {
     const g = this.guardada;
     if (g && g.dto === this.dto && g.tarefas === tarefas) return g.v;
     const ctx = this.ctx();
-    definirFonte(fonteDe(this.dto, tarefas, ctx));
-    const v = ver(this.dto, tarefas, ctx);
+    const ids = new Set(tarefas.map((t) => t.id));
+    const todas = [...tarefas, ...this.antigas.filter((t) => !ids.has(t.id))];
+    definirFonte(fonteDe(this.dto, todas, ctx));
+    const v = ver(this.dto, todas, ctx);
     for (const k of ['objs', 'jan'] as const) {
       const pos = new Map((this.ordem[k] ?? []).map((id, n) => [id, n]));
       v[k] = porPrio(v[k]).sort((a, b) => (pos.get(a.id) ?? 1e6) - (pos.get(b.id) ?? 1e6));
@@ -91,7 +115,7 @@ export class Conta {
     if (m.objs) this.ordem.objs = m.objs.map((o) => o.id);
     if (m.jan) this.ordem.jan = m.jan.map((o) => o.id);
     const tarefas = this.l.tarefas();
-    const r = mudancas({ dto: this.dto, tarefas }, this.ctx(), antes, m);
+    const r = mudancas({ dto: this.dto, tarefas, antigas: this.antigas }, this.ctx(), antes, m);
     this.dto = r.dto;
     this.guardada = null;
     if (r.tarefas !== tarefas) this.l.setTarefas(() => r.tarefas);
@@ -167,6 +191,13 @@ export class Conta {
     }
   }
 
+  /** O histórico chega depois da tela: os meses fechados se completam. */
+  comAntigas(ts: Tarefa[]) {
+    this.antigas = ts;
+    this.guardada = null;
+    this.l.mudou();
+  }
+
   private trocar(dto: PlanDto) {
     this.dto = dto;
     this.lida = Date.now();
@@ -175,6 +206,7 @@ export class Conta {
   }
   /** De volta ao app depois de um tempo: traz o que mudou em outro aparelho. */
   async atualizar(aPartirDe = 60_000) {
+    for (let k = 0; k < 40 && this.l.ocupado(); k++) await dormir(150);
     if (this.ocupado || Date.now() - this.lida < aPartirDe) return;
     const base = this.dto;
     const dto = await this.rede.ler().catch(() => null);

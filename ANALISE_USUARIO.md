@@ -910,7 +910,9 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
 
 ## Fila (2026-12-25)
 
-1. Métricas novas: tarefas adiadas, estimado × real, planejado × feito no dia, criadas × concluídas, objetivos que passam de mês; confirmar se o mensal conta na porcentagem do anual.
+1. ~~Métricas novas~~ (2026-12-25): criadas e concluídas, planejado e feito no dia, tarefas adiadas (Revisão › Tarefas) e objetivos que passam de
+   mês (Revisão › Objetivos). Regras em DOMAIN §5.10. **Estimado × real** ficou para depois: exige anotar o tempo ao concluir. Falta
+   confirmar se o mensal conta na porcentagem do anual.
 2. Ajustes e detalhes finais, com o usuário.
 3. ~~Terminar a passada no celular, tela por tela.~~ Feita.
 4. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).

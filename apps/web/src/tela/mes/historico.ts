@@ -18,7 +18,37 @@ export interface Feita {
   /** Dias entre criar e concluir. */ espera: number;
   horas: number;
   /** Prazo obrigatório cumprido; `null` se não tinha. */ prazo: boolean | null;
+  /** Vez de uma tarefa que repete. */ serie?: boolean;
   /** Data alvo cumprida; é estimativa, por isso não se soma ao prazo. */ alvo: boolean | null;
+}
+/** Uma tarefa que entrou na lista; `cancelada`: quando saiu sem ser feita. */
+export interface Criada extends Quando {
+  area: string;
+  cancelada?: Quando;
+}
+/** Uma vez em que a tarefa foi para depois (DOMAIN §5.10). */
+export interface Adiada extends Quando {
+  id: string;
+  titulo: string;
+  area: string;
+  aberta: boolean;
+}
+/** Uma tarefa no plano de um dia que já fechou. */
+export interface NoPlano extends Quando {
+  area: string;
+  /** Saiu no próprio dia. */ feita: boolean;
+}
+interface Quando {
+  mes: number;
+  dia: number;
+}
+/** Um objetivo que veio de outros meses; `desde` é a distância do primeiro. */
+export interface Segue {
+  id: string;
+  titulo: string;
+  area: string;
+  meses: number;
+  desde: number;
 }
 /** Um objetivo de um mês que passou. `ys`: o progresso no fim de cada dia. */
 export interface Passado {
@@ -35,6 +65,10 @@ export interface Fonte {
   ) => Item | null;
   objetivos: (mes: number) => Passado[];
   feitas: () => Feita[];
+  criadas: () => Criada[];
+  adiadas: () => Adiada[];
+  planejadas: () => NoPlano[];
+  seguem: (mes: number) => Segue[];
   /** Quantos anos antes do atual têm registro. */ anos: number;
   /** Só nas demonstrações: quanto o ano `a` foi do atual, para ter o que comparar. */ parteDoAnoAnterior?: (
     medida: string,
@@ -43,7 +77,16 @@ export interface Fonte {
     comTeto: boolean,
   ) => number | null;
 }
-export let FONTE: Fonte = { habito: () => null, objetivos: () => [], feitas: () => [], anos: 0 };
+export let FONTE: Fonte = {
+  habito: () => null,
+  objetivos: () => [],
+  feitas: () => [],
+  criadas: () => [],
+  adiadas: () => [],
+  planejadas: () => [],
+  seguem: () => [],
+  anos: 0,
+};
 /** Troca a fonte e acerta as datas pelo hoje de `visoes`. */
 export function definirFonte(f: Fonte) {
   FONTE = f;
