@@ -27,7 +27,7 @@ async function passear(b, k) {
   if (k) await f.locator('.mn-ln .mn-tr').nth(1).hover();
   await foto('progresso');
   // cada linha do objetivo aberto fica numa altura só: nome, régua ou barra e conta
-  const linhas = await f.locator('.mn-reg').evaluateAll((xs) => xs.map((x) => { const c = x.querySelector('.mn-conta').getBoundingClientRect(), t = x.querySelector('.mn-tit').getBoundingClientRect(), r = x.children[3].getBoundingClientRect(); return { junto: c.top < t.bottom + 12 && c.left > t.left, larga: r.width }; }));
+  const linhas = await f.locator('.mn-reg:not(.da-ano)').evaluateAll((xs) => xs.map((x) => { const c = x.querySelector('.mn-conta').getBoundingClientRect(), t = x.querySelector('.mn-tit').getBoundingClientRect(), r = x.children[3].getBoundingClientRect(); return { junto: c.top < t.bottom + 12 && c.left > t.left, larga: r.width }; }));
   assert.ok(linhas.length === 3 && linhas.every((x) => x.junto && x.larga > 150), `${s}: linhas inteiras ${JSON.stringify(linhas)}`);
   // registrar no objetivo aberto: o dia de um hábito e a situação igual à barra
   await B('Abrir todos').click(); const hoje = B('Treinos hoje'); await hoje.click(); await f.getByText('5 de 12 dias').waitFor(); assert.equal(await hoje.getAttribute('title'), 'Desmarcar hoje'); await foto('marcado'); await hoje.click(); await f.getByText('4 de 12 dias').waitFor();
@@ -85,13 +85,17 @@ async function passear(b, k) {
   const lugar = () => f.locator('.mn-titulo h2, .ab-lin, .ab-lin .geg-abas, .ab-fim > :last-child, .ex-per').evaluateAll((xs) => xs.map((x) => { const r = x.getBoundingClientRect(), m = x.closest('.moldura').getBoundingClientRect(); return [r.left - m.left, r.top - m.top, r.height].map(Math.round); }));
   await f.getByRole('tab', { name: 'Progresso' }).click(); const antesR = await lugar();
   await f.getByRole('tab', { name: /Mês seguinte/ }).click(); await f.locator('.nm').getByText(/^Jan/).waitFor(); await f.getByText('rascunho', { exact: true }).waitFor();
-  for (const [o, n] of [[/^Sob o nome/, 'mes'], [/^Junto de Decidir/, 'acao'], [/^No número/, 'aba'], [/^Linha tracejada/, 'tracejado']]) { await opcao(o); assert.deepEqual(await lugar(), antesR, `${s}: ${n} não mexe no resto`); await cabe(n); await foto(`r_${n}`); } await opcao(/^Sob o nome/);
+  
   await f.getByLabel('Anotar objetivo para janeiro').fill('Montar um álbum de fotos'); await p.keyboard.press('Enter'); await f.getByLabel('Nome de Montar um álbum de fotos').waitFor(); await cabe('rascunho'); await foto('rascunho');
   await B(/^Decidir/).click(); await cabe('fechar'); await foto('seg_1');
   await B(/^Levar Correr 10 km/).click(); await f.getByRole('menuitemradio', { name: 'Continuar o que falta' }).click();
   await B('Acertar as metas').click(); await B('Abrir Correr 10 km').click(); await f.getByLabel('Nome de Correr 28 km').waitFor(); await cabe('metas'); await foto('seg_2'); await f.getByLabel('Nome de Correr 28 km').focus(); await foto('campo');
   await B(/^Usar/).first().click(); await B('Agendar a semana').click(); await cabe('semana'); await foto('seg_3');
   await B('Agendar e concluir').click(); await B('Rever janeiro').waitFor(); assert.equal(await f.getByText('rascunho', { exact: true }).count(), 0); await foto('decidido');
+  await f.getByRole('tab', { name: 'Progresso' }).click(); await B('Abrir todos').click(); await cabe('ano na lista'); await foto('da_barra');
+  await opcao(/^Sob o nome/); await cabe('ano sob o nome'); await foto('da_nome'); await opcao(/^Fecha a lista/);
+  for (const [o, n] of [[/^Cobrinha dentro/, 'cobrinha'], [/^Quadradinho/, 'quadrado'], [/^Pizza/, 'pizza'], [/^Dá a volta/, 'volta']]) { await opcao(o); await cabe(n); await foto(`st_${n}`); }
+  await B('Fechar todos').click();
   await opcao(/^Escuro/);
   await f.getByRole('tab', { name: 'Análise' }).click(); await foto('esc_cenarios'); await B('Preencher Treinos').click(); await foto('esc_menu'); await p.keyboard.press('Escape');
   await f.getByRole('tab', { name: 'Progresso' }).click(); await B('Abrir Correr 10 km').click(); await foto('esc_progresso');

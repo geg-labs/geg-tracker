@@ -487,6 +487,8 @@ Hotel (`todo`), Carro (`cancelled`).
    conclusão. Destinos já aplicados **não** são desfeitos automaticamente.
 
 ## 8. Questões em aberto
+- **Impacto de um objetivo na área**: nota mensal da pessoa (1 a 5), resposta ao fechar o objetivo ou comparação dos registros? As três
+  estão no protótipo (ANALISE_USUARIO, "Impacto"); nota e resposta seriam dados novos.
 - **Mudar o dia de uma vez só** de uma tarefa que repete: hoje só dá para fazer ou pular; mudar o dia muda a série.
 - Progresso de objetivos anuais: agregar os mensais ou só os itens próprios (§5.5)? *No protótipo: o mensal pode
   apontar para um anual, e só entra na conta o que tem a mesma unidade (311 km + 32 km = 343 de 400).*

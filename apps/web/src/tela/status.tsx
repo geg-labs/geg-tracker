@@ -1,5 +1,14 @@
 /* Componente 1 — Status (aprovado: A · Pílula; o círculo compacto fica só como ícone no menu). E o seletor genérico em menu, usado também pela prioridade. */
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Dica } from '@geg-labs/react';
 import { observarEncaixe } from './encaixe';
 import type { Status } from './dados';
@@ -21,8 +30,12 @@ export const STATUS_VEZ: { v: Status; rotulo: string }[] = [
 export const rotuloVez = (s: Status) => (s === 'cancelled' ? 'Pulada' : rotuloStatus(s));
 export const pendente = (s: Status) => s === 'todo' || s === 'doing' || s === 'paused';
 
+/** Outro desenho para o círculo compacto; só as demonstrações usam, para comparar. */
+export const DesenhoStatus = createContext<((s: Status) => ReactNode) | null>(null);
+
 /** Círculo compacto: pontilhado, meio, meio neutro, cheio com check, cheio neutro com X. */
 export function GlifoStatus({ s, tam = 16 }: { s: Status; tam?: number }) {
+  const desenho = useContext(DesenhoStatus);
   return (
     <svg
       className="st-glifo"
@@ -32,7 +45,9 @@ export function GlifoStatus({ s, tam = 16 }: { s: Status; tam?: number }) {
       height={tam}
       aria-hidden="true"
     >
-      {s === 'done' ? (
+      {desenho ? (
+        desenho(s)
+      ) : s === 'done' ? (
         <>
           <circle cx="8" cy="8" r="7" className="st-cheio" />
           <path d="M4.9 8.1l2 2 4.2-4.2" className="st-marca" />

@@ -9,7 +9,7 @@ import { janelaDe, type Item, type Obj } from './dados';
 import { detalhe, esperado, fmt, media, pct, um } from './contas';
 import type { FormaMedida } from './medida';
 import { LinhaRegistro, type MudarItem } from './registrar';
-import { DoAnoLinha } from './do-ano';
+import { DoAnoBarra, DoAnoEscolha, DoAnoNome } from './do-ano';
 import { areaDe, Campo, Chev, conta, Extras, MaisAcoes, Marca, NOME, Par, Prio, SeletorArea, Trilho, useTom } from './pecas';
 
 export type Por = (f: (x: Obj[]) => Obj[]) => void;
@@ -83,15 +83,16 @@ export function Lista({ objs, por, modo, forma, celular, novos, rotulo, item, tu
             <div className="mn-ln" onClick={(e) => !(e.target as HTMLElement).closest('button, input, .painel, .geg-menu, .mn-dica, [role=listbox], [role=menu]') && abrir()}>
               <button type="button" className="mn-seta" aria-expanded={ab} aria-label={`${ab ? 'Fechar' : 'Abrir'} ${o.titulo}`} onClick={abrir}><Chev /></button>
               {edita ? <SeletorArea area={o.area} celular={celular} titulo={o.titulo} mudar={(area) => mudarO(o.id, (x) => ({ ...x, area }))} /> : <IcArea a={areaDe(o)} tam={17} />}
-              <span className="mn-tit">{edita ? <Campo valor={o.titulo} rotulo={`Nome de ${o.titulo}`} mudar={(titulo) => mudarO(o.id, (x) => ({ ...x, titulo }))} /> : o.titulo}{plano && !celular && o.continua && <small>continua</small>}</span>
+              <span className="mn-tit">{edita ? <Campo valor={o.titulo} rotulo={`Nome de ${o.titulo}`} mudar={(titulo) => mudarO(o.id, (x) => ({ ...x, titulo }))} /> : o.titulo}{plano && !celular && o.continua && <small>continua</small>}{!edita && <DoAnoNome o={o} />}</span>
               {plano ? <span className="mn-qtd">{o.itens.length === 1 ? '1 item' : o.itens.length ? `${o.itens.length} itens` : 'sem itens'}</span> : <Trilho v={v} esp={o.itens.length ? idealDe(o) : undefined} rotulo={`${pct(v)}, ${NOME[sit].toLowerCase()}`} dica={o.itens.length > 0 && <Conta o={o} />} />}
               <span className="mn-pct">{!plano && (sit === 'cumprido' ? <Icone nome="check" tamanho={16} /> : pct(v))}{edita && <Prio p={o.prio} titulo={o.titulo} mudar={(prio) => mudarO(o.id, (x) => ({ ...x, prio }))} />}{edita && <MaisAcoes nome={o.titulo} acoes={[{ rotulo: 'Excluir', icone: 'trash', perigo: true, aoPressionar: () => por((xs) => xs.filter((x) => x.id !== o.id)) }]} />}</span>
             </div>
             {ab && (
               <div className="mn-dentro">
                 {edita ? <p><Campo valor={o.motivacao ?? ''} dica="Por que isso importa?" rotulo={`Motivo de ${o.titulo}`} mudar={(motivacao) => mudarO(o.id, (x) => ({ ...x, motivacao }))} /></p> : o.motivacao && <p>{o.motivacao}</p>}
-                <DoAnoLinha o={o} edita={edita} celular={celular} mudar={(anual) => mudarO(o.id, (x) => ({ ...x, anual }))} />
+                {edita && <DoAnoEscolha o={o} celular={celular} mudar={(anual) => mudarO(o.id, (x) => ({ ...x, anual }))} />}
                 <ul data-reg={item && !edita ? '' : undefined}>{o.itens.map((i) => item && !edita ? <LinhaRegistro key={i.id} i={i} o={o} celular={celular} item={item} /> : <LinhaItem key={i.id} i={i} edita={edita} plano={plano} mudar={(f) => mudarI(i.id, f)} tirar={() => mudarO(o.id, (x) => ({ ...x, itens: x.itens.filter((y) => y.id !== i.id) }))} />)}</ul>
+                {!edita && <DoAnoBarra o={o} />}
                 {edita && <div className="mn-pe">
                   <Adicionar area={o.area} celular={celular} forma={forma} criar={(i) => mudarO(o.id, (x) => ({ ...x, itens: [...x.itens, plano ? { ...i, desde: undefined } : i] }))} />
                 </div>}

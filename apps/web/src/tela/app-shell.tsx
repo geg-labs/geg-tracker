@@ -67,6 +67,7 @@ const DESTINOS: DestinoNav[] = [
   { valor: 'inicio', rotulo: 'Início', icone: 'home' },
   { valor: 'tarefas', rotulo: 'Tarefas', icone: 'check' },
   { valor: 'habitos', rotulo: 'Hábitos', icone: 'refresh' },
+  // O alvo não está no conjunto do DS: o nav.css desenha no lugar deste (proposta no DESIGN_FEEDBACK).
   { valor: 'mes', rotulo: 'Objetivos', icone: 'cal' },
   { valor: 'revisao', rotulo: 'Revisão', icone: 'chart' },
 ];

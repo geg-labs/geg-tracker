@@ -7,7 +7,7 @@ import { Adicionar, Props, tarefaVazia } from './criador';
 import { fmt } from './contas';
 import { id, type Item, type Obj } from './dados';
 import { DoAno } from './anual';
-import { DoAnoLinha } from './do-ano';
+import { DoAnoEscolha } from './do-ano';
 import type { FormaMedida } from './medida';
 import { Marca } from './pecas';
 
@@ -25,7 +25,7 @@ export function NovoObjetivo({ celular, forma, criar }: { celular: boolean; form
             <input className="ob-tit" autoFocus aria-label="Nome do objetivo" placeholder="O que você quer alcançar?" value={r.titulo} onChange={(e) => por({ titulo: e.target.value })} />
             <textarea className="ob-mot" rows={1} aria-label="Motivo" placeholder="Por que isso importa? (opcional)" value={r.motivacao ?? ''} onChange={(e) => por({ motivacao: e.target.value })} />
             <Props t={{ ...tarefaVazia(r.area), prio: r.prio }} celular={false} ids={['area', 'prio']} mudar={(c) => por({ ...(c.area != null && { area: c.area }), ...('prio' in c && { prio: c.prio! }) })} />
-            <DoAnoLinha o={r} edita celular={false} mudar={(anual) => por({ anual, ...(!r.area && anual && { area: lista.find((x) => x.id === anual)!.area }) })} />
+            <DoAnoEscolha o={r} celular={false} mudar={(anual) => por({ anual, ...(!r.area && anual && { area: lista.find((x) => x.id === anual)!.area }) })} />
             <h4>O que faz parte</h4>
             <div className="ob-itens">
               <ul>{r.itens.map((i) => <li key={i.id} style={{ '--cor': 'var(--geg-texto-2)' } as CSSProperties}><Marca i={i} /><span>{i.titulo}</span><small>{resumo(i)}</small><button type="button" className="nb" aria-label={`Tirar ${i.titulo}`} onClick={() => por({ itens: r.itens.filter((x) => x.id !== i.id) })}><Icone nome="x" tamanho={14} /></button></li>)}</ul>

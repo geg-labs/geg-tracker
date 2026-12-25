@@ -30,7 +30,6 @@ async function passear(b, k) {
   await B('Abrir Estar mais com a família').click(); await cabe('direção'); await foto('direcao');
   // linha do tempo
   await vista('Linha do tempo'); await cabe('linha do tempo'); await foto('tempo'); await f.getByRole('button', { name: /^Atualizar o portfólio, setembro a outubro/ }).click(); await f.getByText('Do ano', { exact: true }).waitFor(); await foto('tempo_ficha'); await p.keyboard.press('Escape');
-  await opcao(/^Um mês em foco/); await cabe('foco'); await foto('foco'); await B('Focar setembro').click(); await p.waitForTimeout(350); await cabe('foco set'); await foto('foco_set'); await opcao(/^De cima para/); await cabe('lista'); await foto('lista'); await opcao(/^Pelos objetivos/);
   await vista('Estatísticas'); await cabe('estatísticas'); await foto('numeros'); await vista('Progresso');
   // criar com número e registrar
   await B('Novo objetivo do ano').click(); assert.ok(await B('Criar objetivo').isDisabled()); await f.getByLabel('Nome do objetivo').fill('Fazer 20 trilhas'); await f.getByLabel('Meta do ano').fill('20'); await f.getByLabel('Unidade', { exact: true }).fill('trilhas'); await cabe('criar'); await foto('criar'); await B('Criar objetivo').click();
@@ -40,7 +39,7 @@ async function passear(b, k) {
   await B('Próximo ano').click(); await anoE('2027'); await cabe('2027'); await foto('prox'); await B('Levar Correr 400 km para 2027').click(); await B('Abrir Correr 400 km').click(); await B('Criar em janeiro').click(); await f.getByText(/entrou no rascunho de janeiro/).waitFor(); await cabe('2027 aberto'); await foto('prox2');
   await vista('Linha do tempo'); await f.getByRole('button', { name: /^Correr 34 km, janeiro/ }).waitFor(); await foto('prox_tempo'); await B('Ano anterior').click();
   await opcao(/^Escuro/); await foto('esc_objetivos'); await vista('Linha do tempo'); await foto('esc_tempo'); await vista('Estatísticas'); await foto('esc_numeros');
-  if (!k) { await p.addStyleTag({ content: '.moldura--celular{width:320px!important}' }); await p.waitForTimeout(150); for (const v of ['Progresso', 'Linha do tempo', 'Estatísticas']) { await vista(v); await cabe(`320 ${v}`); } await vista('Linha do tempo'); for (const o of [/^Um mês em foco/, /^De cima para/]) { await opcao(o); await cabe(`320 ${o}`); } await foto('w320'); }
+  if (!k) { await p.addStyleTag({ content: '.moldura--celular{width:320px!important}' }); await p.waitForTimeout(150); for (const v of ['Progresso', 'Linha do tempo', 'Estatísticas']) { await vista(v); await cabe(`320 ${v}`); } await foto('w320'); }
   assert.deepEqual(erros, []);
 }
 (async () => {

@@ -487,20 +487,19 @@
 /* Objetivos: Mensais/Anuais, rascunho e caminho para a Revisão */
 .ab-fim { display: inline-flex; flex: none; align-items: center; gap: 18px; margin-left: auto; }
 .mn .ab-fim .in-txt { min-height: 40px; margin: 0; padding: 0; font-size: 13.5px; font-weight: 600; }
-.ir-fim { margin: 26px 0 0; }
-.ob-acao { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; } .ob-acao > small { padding-top: 8px; font-size: 13px; color: var(--geg-texto-2); } .ob-acao + .rv-topo { margin-left: 22px; }
+.ob-acao { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; } .ob-acao + .rv-topo { margin-left: 22px; }
 .nm-fixo > b { position: relative; min-width: 0; text-align: right; min-width: 74px; line-height: 36px; }
 .nm-fixo small { position: absolute; top: 25px; right: 0; font-size: 11.5px; font-weight: 500; line-height: 1.2; color: var(--geg-texto-2); }
-.nm-fixo[data-tracejado] > b { text-decoration: underline dashed 1.25px color-mix(in srgb, var(--geg-texto) 45%, transparent); text-underline-offset: 6px; }
-.in-topo:has(.nm-fixo[data-tracejado]) .ab-lin { border-bottom-style: dashed; border-bottom-color: var(--geg-contorno-forte); }
-.in-aba [data-aberto] { background: none !important; box-shadow: none; outline: 1.25px dashed var(--geg-contorno-forte); outline-offset: -1px; }
-.mn .da { display: flex; align-items: center; gap: 10px; min-height: 34px; margin: 0; font-size: 13.5px; } .da > span:first-child { flex: none; color: var(--geg-texto-2); }
-.mn .da > button, .da-gat { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; border: 0; background: none; color: var(--geg-texto); font: inherit; font-weight: 600; text-align: left; cursor: pointer; } .da > button:hover, .da-gat:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mn .da { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 34px; margin: 0; padding-left: 9px; font-size: 13.5px; color: var(--geg-texto-2); } .da > svg { flex: none; } .da > :last-child { min-width: 0; }
+.mn .da-gat, .da-gat { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 34px; padding: 0; border: 0; background: none; color: var(--geg-texto); font: inherit; font-weight: 600; text-align: left; cursor: pointer; } .da-gat > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .da-gat[data-vazio] { color: var(--geg-texto-2); } .da-gat:hover { color: var(--geg-primaria-texto); } .ob-form .da { padding-left: 0; }
+/* o objetivo do ano fecha a lista do mês, na mesma grade dos itens */
+.mn .da-ano { margin-top: 4px; border-top: 1px solid color-mix(in srgb, var(--geg-contorno) 70%, transparent); border-radius: 0; } .da-ic { display: grid; place-items: center; width: 34px; color: var(--geg-texto-2); }
+.mn .da-ano > .mn-nome { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .da-ano .mn-nome > .mn-tit { display: flex; align-items: center; gap: 5px; } .da-ano .mn-nome svg { flex: none; transition: translate 0.15s; } .da-ano .mn-nome:hover .mn-tit { color: var(--geg-primaria-texto); } .da-ano .mn-nome:hover svg { translate: 3px; } .da-ano small { font-size: 12px; font-weight: 400; color: var(--geg-texto-2); }
+.mn .mn-tit:has(> .da-nome) { display: grid; justify-items: start; gap: 1px; padding-block: 6px; white-space: normal; } .mn .da-nome { display: flex; align-items: center; gap: 5px; max-width: 100%; min-height: 20px; padding: 0; font-size: 12px; font-weight: 400; color: var(--geg-texto-2); } .da-nome > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .da-nome:hover { color: var(--geg-primaria-texto) !important; }
+[data-larg='celular'] .mn-tit:has(> .da-nome) { padding-bottom: 8px !important; }
 .da-nada { margin: 0; padding: 8px 10px; font-size: 13px; color: var(--geg-texto-2); }
 [data-larg='celular'] .ab-fim { gap: 12px; } [data-larg='celular'] .ob-acao + .rv-topo { margin-left: 0; }
 .ab-fim > :has(> button.geg-botao-icone), .ab-fim .geg-botao-icone { margin-block: -4px; }
-.mn .ab-fim[data-v='icones'] { gap: 4px; padding-left: 10px; border-left: 1px solid var(--geg-contorno); } .mn .ab-fim[data-v='icones'] > button { display: grid; place-items: center; width: 38px; height: 36px; border-radius: 9px; color: var(--geg-texto-2); }
-.mn .ir-fim { display: flex; gap: 22px; } .mn .ir-fim button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13.5px; font-weight: 600; color: var(--geg-texto-2); }
 @media (hover: hover) { .mn :is(.ex-per, .ex-mets) button:not([aria-pressed='true']):hover, .mn .ir-rev:hover, .mn .ab-fim .in-txt:hover { color: var(--geg-primaria-texto) !important; } }
 
 /* o topo do celular: título, alcance e período numa linha só, da mesma altura em todas as telas */
@@ -508,7 +507,7 @@
 .mn[data-larg='celular'] .rv-topo[data-v='linha'] .ex-per { gap: 10px; } .mn[data-larg='celular'] .rv-topo[data-v='linha'] :is(.nm > b, .nm-nome) { min-width: 34px; } .mn[data-larg='celular'] .rv-topo[data-v='linha'] .nm-seta { width: 26px; }
 .mn .nm-abre { display: inline-flex; align-items: center; justify-content: center; gap: 4px; } .nm-abre > small { top: 27px; }
 .per-dentro { margin: -4px 0 8px; } .mn .per-dentro button { min-height: 36px; font-size: 13.5px; font-weight: 600; color: var(--geg-texto-2); } .mn .per-dentro [aria-pressed='true'] { font-weight: 800; color: var(--geg-texto); }
-.ob-decidir { display: flex; justify-content: flex-end; margin: -8px 0 2px; } .ob-decidir > .ob-acao { flex: 1; justify-content: flex-end; } .ob-decidir .ob-acao > small { margin-right: auto; }
+.ob-decidir { display: flex; justify-content: flex-end; margin: -8px 0 2px; } .ob-decidir > .ob-acao { flex: 1; justify-content: flex-end; }
 .mn-barra--pe { box-shadow: 0 24px 0 var(--geg-superficie); position: sticky; z-index: 12; bottom: 0; justify-content: flex-end; margin: 10px -10px 0; padding: 8px 10px; border-top: 1px solid var(--geg-contorno); background: var(--geg-superficie); } .mn-barra--pe:empty { display: none; }
 
 /* análise: a data mora em cada quadrado */
@@ -525,7 +524,6 @@
 .mn[data-larg='celular'] .mn-item:has(> .mn-tr) > :first-child { grid-row: 1 / span 2; }
 .mn[data-larg='celular'] .mn-it-nome > small { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 14px; } .mn[data-larg='celular'] .mn-it-nome > small > span { white-space: nowrap; } .mn[data-larg='celular'] .mn-it-nome > small > span + span::before { content: none; }
 .mn[data-larg='celular'] .ag-ls > :first-child { grid-area: 1 / 1 / span 2; align-self: center; }
-.mn .da > button { min-width: 0; } .da > *:last-child { min-width: 0; } .da .da-gat { max-width: 100%; } .da button > span { min-width: 0; } [data-larg='celular'] .da button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* no celular, a Revisão é um ícone, como os outros do topo */
 .ir-rev > svg:first-child { display: none; } .tela:has(.ctl--celular) .ir-rev { justify-content: center; min-width: 40px; margin-right: -9px; } .tela:has(.ctl--celular) .ir-rev > svg:first-child { display: block; } .tela:has(.ctl--celular) .ir-rev > :not(:first-child) { display: none; }
 .ag-dias button[aria-pressed='false']:hover i > em { opacity: 0; }

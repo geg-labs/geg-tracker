@@ -241,3 +241,13 @@
 .aparelho[data-config-geral] [aria-current='page'] i {
   color: inherit !important;
 }
+
+/* Objetivos é um alvo, que o conjunto do DS ainda não tem: máscara no lugar do ícone do quarto destino */
+.aparelho :is(.geg-lateral, .geg-nav) button:nth-of-type(4) > i > svg {
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 12h.01'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.aparelho :is(.geg-lateral, .geg-nav) button:nth-of-type(4) > i > svg > * {
+  display: none;
+}

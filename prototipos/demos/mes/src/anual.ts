@@ -31,7 +31,7 @@ export const donoDe = (lista: ObjAno[], anual?: string) => (anual ? lista.find((
 /** Na amostra, liga os objetivos do mês aos do ano pelo nome. */
 export const comAnual = (xs: Obj[]): Obj[] => xs.map((o) => ({ ...o, anual: ANOS[0].find((a) => a.mensais.some((t) => t === o.titulo || t === o.continua))?.id }));
 /** Os objetivos do ano à escolha na página (do ano do mês que está aberto) e como ir até um deles. */
-export const DoAno = createContext<{ ano: number; lista: ObjAno[]; abrir: (id: string) => void }>({ ano: 0, lista: [], abrir: () => {} });
+export const DoAno = createContext<{ ano: number; lista: ObjAno[]; objs: Obj[]; abrir: (id: string) => void }>({ ano: 0, lista: [], objs: [], abrir: () => {} });
 
 /** Do mês aberto, o que está ligado ao objetivo e se conta na mesma unidade: é isso que soma no ano. */
 export const vivos = (o: ObjAno, objs: Obj[]) => (o.como === 'numero' ? objs.filter((x) => x.anual === o.id).flatMap((x) => x.itens).filter((i) => i.tipo !== 'tarefa' && i.unidade === o.un) : []);

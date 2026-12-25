@@ -46,7 +46,7 @@ async function passear(b, k) {
   // outro mês é só leitura
   const mesE = (n) => f.locator('.nm').getByText(n, { exact: true }).waitFor(), volta = B('Voltar para o mês atual');
   assert.equal(await volta.count(), 0); await B('Mês anterior').click(); await mesE('Novembro'); assert.equal(await B('Escrever no diário hoje').count(), 0); await cabe('novembro'); await foto('novembro'); await volta.click(); await mesE('Dezembro'); await (k ? B('Editar', { exact: true }) : B('Mais ações da página')).waitFor();
-  for (const [o, n] of [[/^Dois ícones/, 'icones'], [/^No fim/, 'fim'], [/^Num menu/, 'menu']]) { await opcao(o); await cabe(n); await foto(`ac_${n}`); } await lin('Escrever no diário').getByRole('img', { name: /da meta de 31 dias/ }).waitFor();
+  await lin('Escrever no diário').getByRole('img', { name: /da meta de 31 dias/ }).waitFor();
   // o ano: dias e meses, e tocar leva ao mês
   await f.getByRole('tab', { name: 'Ano' }).click(); const an = f.locator('.an > li').filter({ hasText: 'Ler' }); assert.ok(await an.locator('rect').count() === 365); await cabe('ano'); if (k) await an.locator('rect').nth(312).hover(); await foto('ano'); await an.scrollIntoViewIfNeeded(); if (k) await an.locator('rect').nth(312).hover(); await foto('ano2');
   await an.getByRole('button', { name: 'Abrir março' }).click(); await mesE('Março'); await foto('marco'); await volta.click();
@@ -61,7 +61,7 @@ async function passear(b, k) {
   await f.locator('.geg-nav, .geg-lateral').getByRole('button', { name: 'Objetivos' }).locator('visible=true').click(); await B('Abrir todos').click(); await f.locator('.mn-reg', { hasText: 'Ler' }).getByText('182 de 200 páginas').waitFor(); await foto('no_mes');
   await f.locator('.geg-nav, .geg-lateral').getByRole('button', { name: 'Hábitos' }).locator('visible=true').click();
   await opcao(/^Escuro/); await B('Abrir Escrever no diário').click(); await foto('esc_aberto'); await f.getByRole('tab', { name: 'Ano' }).click(); await foto('esc_ano'); await f.getByRole('tab', { name: 'Mês' }).click();
-  if (!k) { await p.addStyleTag({ content: '.moldura--celular{width:320px!important}' }); await p.waitForTimeout(150); await cabe('320 linha'); await f.getByRole('tab', { name: 'Ano' }).click(); await cabe('320 ano'); await f.getByRole('tab', { name: 'Mês' }).click(); await foto('w320'); await editar(); await cabe('320 editar'); await B('Pronto').click(); for (const x of [/^Dois ícones/, /^No fim/, /^Num menu/]) { await opcao(x); await cabe(`320 ${x}`); } await foto('w320_hoje'); }
+  if (!k) { await p.addStyleTag({ content: '.moldura--celular{width:320px!important}' }); await p.waitForTimeout(150); await cabe('320 linha'); await f.getByRole('tab', { name: 'Ano' }).click(); await cabe('320 ano'); await f.getByRole('tab', { name: 'Mês' }).click(); await foto('w320'); await editar(); await cabe('320 editar'); await B('Pronto').click(); await foto('w320_hoje'); }
   assert.deepEqual(erros, []);
 }
 (async () => {

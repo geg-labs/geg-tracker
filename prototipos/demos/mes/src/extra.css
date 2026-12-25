@@ -18,3 +18,6 @@
 
 .pagina .controles { display: grid; justify-items: start; gap: 10px; }
 .controles .escolha { display: grid; grid-template-columns: 190px max-content; align-items: center; gap: 4px; font-size: 13px; }
+
+.amostra { display: grid; gap: 2px; font-size: 12.5px; } .amostra > div { display: grid; grid-template-columns: 130px repeat(5, 74px); align-items: center; min-height: 32px; } .amostra > div > span { display: grid; place-items: center; text-align: center; color: var(--geg-texto-2); } .amostra b { font-weight: 600; }
+@media (max-width: 560px) { .amostra > div { grid-template-columns: 104px repeat(5, minmax(0, 1fr)); } .amostra [role='columnheader'] { font-size: 10.5px; } }

@@ -2,10 +2,10 @@
 import { createContext } from 'react';
 
 export interface Versoes {
-  /** Como a página diz que janeiro ainda é rascunho, sem mexer no resto. */ rascunho: 'mes' | 'acao' | 'aba' | 'tracejado';
-  /** Editar e Revisão, no celular. No computador ficam lado a lado no fim das abas. */ acoes: 'menu' | 'icones' | 'fim';
+  /** O desenho do status da tarefa. */ bolinha: 'volta' | 'cobrinha' | 'quadrado' | 'pizza' | 'atual';
+  /** Como o objetivo do ano aparece no mensal. */ vinculo: 'barra' | 'nome';
+  /** De onde vem a ideia de impacto, em Revisão › Áreas. */ impacto: 'nota' | 'resposta' | 'registros';
   /** Mensal ou Anual, no celular, sem uma linha a mais no topo. */ topo: 'linha' | 'periodo' | 'dentro';
-  /** Linha do tempo: pelos objetivos do ano, com um mês em foco, ou de cima para baixo. */ tempo: 'anual' | 'foco' | 'lista';
 }
-export const PADRAO: Versoes = { rascunho: 'mes', acoes: 'menu', topo: 'linha', tempo: 'anual' };
+export const PADRAO: Versoes = { bolinha: 'volta', vinculo: 'barra', impacto: 'nota', topo: 'linha' };
 export const Versao = createContext<Versoes>(PADRAO);

@@ -14,7 +14,7 @@ import { detalhe, esperado, fmt, pct, um, unidade } from './contas';
 import { ANO, diasDoMes, MESES, noMes, sequencia, textoSeq } from './historico';
 import { Ano } from './ano';
 import type { FormaMedida } from './medida';
-import { Andamento, AnelItem, areaDe, Calendario, Campo, Chev, doMes, FimAcoes, Gat, iconeDe, LinhaAbas, rotuloAba, SeletorArea, Topo, useTom } from './pecas';
+import { Andamento, AnelItem, areaDe, Calendario, Campo, Chev, doMes, Gat, iconeDe, LinhaAbas, rotuloAba, SeletorArea, Topo, useTom } from './pecas';
 import { Dia, ReguaDias } from './registrar';
 import type { Ligar } from './revisao';
 import './habitos.css';
@@ -202,7 +202,6 @@ export function Habitos({ larg, medida, ligar }: { larg: 'celular' | 'desktop'; 
               <ul className="mn-lista" aria-label="Hábitos">{lista.map((h) => <EmLinha key={h.i.id} h={h} mes={mes} celular={celular} mudar={mudar(h.i.id)} verAno={verAno(h.i.id)} aberto={aberto === h.i.id} abrir={() => setAberto(aberto === h.i.id ? null : h.i.id)} />)}</ul>
             </>
           )}
-          {!editando && <FimAcoes de="dos hábitos" ir={revisar} celular={celular} editar={() => setEditando(true)} />}
         </div>
       </div>
       {aviso && ancora && createPortal(<div key={aviso.n} className="aviso-acao" role="status"><span>{aviso.txt}</span><Botao variante="fantasma" tamanho="pequeno" aoPressionar={() => { aviso.desfazer(); setAviso(null); }}>Desfazer</Botao></div>, ancora)}

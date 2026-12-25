@@ -849,10 +849,26 @@ topo**; Hábitos Ano, Estatísticas e a tela Revisão aprovados. As outras vers�
   dias · Remarcar"). Ex.: Treinos nos dias 11 e 15 e Correr no dia 15 → 3. No celular, Salvar agenda fica preso embaixo.
 - **Linhas**: o sinal fica no meio da linha inteira; o calendário do hábito diminuiu; sequência, melhor e meta têm uma linha clara.
 
+## Impacto, status e objetivo do ano no mensal, no protótipo (2026-12-25)
+
+Escolhido: rascunho **sob o nome do mês**, linha do tempo **pelos objetivos do ano**, Editar e Revisão **num menu** no celular. As
+outras versões saíram. Continua aberto só onde ficam Mensal e Anual no celular.
+
+- **Ícone de Objetivos**: o alvo, na navegação (também no app) e nas abas; as abas da Revisão usam os ícones das páginas.
+- **Objetivo do ano no mensal**, duas versões: fecha a lista de itens, com barra e quanto o mês somou (recomendado; ex.: 10.400 de
+  12.000, 1.800 neste mês), ou uma linha pequena sob o nome.
+- **Impacto** (Revisão › Áreas, "O que mudou com os objetivos"), três versões:
+  - **sua nota** do mês para cada área, de 1 a 5 (recomendado). Ex.: Carreira, com objetivo 3, 3, 3, 4, 4, 4 → 3,5; sem objetivo 2,
+    2, 2, 2, 3 → 2,2 → **+1,3**;
+  - **pergunta ao fechar** cada objetivo: mudou, um pouco ou nada. Ex.: 2 de 4;
+  - **só pelos registros**: hábitos cumpridos, ou horas quando a área quase não tem hábito.
+  - Nas três, abrir a área mostra cada objetivo; na nota e nos registros, antes e depois. Menos de dois meses com ou sem objetivo → "–". O
+    mês em andamento só entra quando a pessoa dá a nota. É pista, não prova: outras coisas também mudam uma área.
+- **Status da tarefa**, quatro desenhos novos: dá a volta (recomendado), cobrinha dentro, quadradinho e pizza.
+
 ## Fila (2026-12-25)
 
-1. Escolher as versões acima e as métricas; confirmar se o mensal conta na porcentagem do anual.
-2. Versões novas da bolinha de andamento.
-3. Ajustes e detalhes finais, com o usuário.
-4. Terminar a passada no celular, tela por tela (ex.: em Hábitos, o nome do objetivo cortado na linha estreita).
-5. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).
+1. Escolher as versões acima e as métricas; confirmar se o mensal conta na porcentagem do anual e como medir o impacto.
+2. Ajustes e detalhes finais, com o usuário.
+3. Terminar a passada no celular, tela por tela (ex.: em Hábitos, o nome do objetivo cortado na linha estreita).
+4. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).

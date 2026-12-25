@@ -7,6 +7,7 @@ import { Caixa, Icone } from '@geg-labs/react';
 import { COLUNAS, type Coluna, type LadoFolhas, type PosControles } from './controles';
 import type { FormaAdd } from './criar';
 import type { FormaDetalhe } from './detalhe';
+import { Ic } from './icones';
 import { CORES, type CorPrincipal } from '../marca/cores';
 
 export type Tema = 'claro' | 'escuro';
@@ -191,9 +192,9 @@ function EsqCel({
 function EsqNav({ fundo, troca }: { fundo?: boolean; troca?: 'suave' | 'cobrinha' }) {
   return (
     <span className="esq-nv" data-fundo={fundo ? '' : undefined} data-troca={troca}>
-      {(['home', 'check', 'cal'] as const).map((i, k) => (
+      {(['home', 'check', 'alvo'] as const).map((i, k) => (
         <span key={i} className="esq-nv-item">
-          <Icone nome={i} tamanho={13} />
+          <Ic nome={i} tamanho={13} />
           {['Início', 'Tarefas', 'Objetivos'][k]}
         </span>
       ))}

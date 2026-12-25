@@ -10,6 +10,7 @@ import { metaDia, noDiaD } from './dados';
 import { Explorar, janelas, L_AREAS, linhasHab, M_TAREFAS, medidoresArea, medidoresHab, PRINCIPAL, serieDe, type Medidor, type Per, type Ver } from './explorar';
 import { habitosDe, type Dados, type Hab } from './habitos';
 import { diasDoMes, MESES, noMes, nomeMes } from './historico';
+import { Impacto, SENTIDO, type Sentido } from './impacto';
 import { insights, type AbaRevisao, type Dica } from './insights';
 import { Fio, Linhas } from './linhas';
 import { objetivosDe, Trajetorias } from './objetivos-resumo';
@@ -21,8 +22,8 @@ import { feitas } from './revisao-dados';
 import './revisao.css';
 
 export type { AbaRevisao };
-export interface Rev { aba: AbaRevisao; mes: number; per: Per; /** A tela toda por ano, e o ano visto: 0 é o atual. */ anual: boolean; ano: number; /** Medida e filtro de cada aba. */ ver: Partial<Record<AbaRevisao, Ver>> }
-export const REV: Rev = { aba: 'geral', mes: 0, per: 'mes', anual: false, ano: 0, ver: {} };
+export interface Rev { aba: AbaRevisao; mes: number; per: Per; /** A tela toda por ano, e o ano visto: 0 é o atual. */ anual: boolean; ano: number; /** Medida e filtro de cada aba. */ ver: Partial<Record<AbaRevisao, Ver>>; /** O que a pessoa disse sobre cada área e objetivo. */ sentido: Sentido }
+export const REV: Rev = { aba: 'geral', mes: 0, per: 'mes', anual: false, ano: 0, ver: {}, sentido: SENTIDO };
 const ABAS: [AbaRevisao, string, IconeAba][] = [['geral', 'Geral', 'partes'], ['objetivos', 'Objetivos', 'alvo'], ['tarefas', 'Tarefas', 'check'], ['habitos', 'Hábitos', 'refresh'], ['areas', 'Áreas', 'folder']];
 export interface Ligar { dados: Dados; rev: Rev; mudar: (r: Partial<Rev>) => void; /** Abre uma parte, já com a medida e o filtro. */ abrir: (aba: AbaRevisao, ver?: Ver) => void; /** Vai a outra tela. */ ir: (d: Destino) => void }
 
@@ -106,7 +107,7 @@ function Parte({ aba, larg, dados, rev, mudar, abrir, ir }: Ligar & { aba: AbaRe
     );
     if (aba === 'tarefas') { const fs = feitas().filter((f) => f.mes === mes && (!filtro.length || filtro.includes(f.area))); return <>{explorar(M_TAREFAS, lArea, 'Todas as áreas')}<Insights ds={so} abrir={abrir} ir={ir} aqui={aba} /><section aria-label="Tarefas por dia da semana"><h3>Por dia da semana<small>tarefas concluídas</small></h3><Semana vs={DIAS.map((_, w) => fs.filter((f) => f.dow === w).length)} texto={String} rotulo="Tarefas concluídas em cada dia da semana" /></section></>; }
     if (aba === 'habitos') return <>{explorar(mHab, lHab, 'Todos os hábitos')}<Insights ds={so} abrir={abrir} ir={ir} aqui={aba} /><section aria-label="Hábitos por dia da semana"><h3>Por dia da semana<small>parte dos hábitos feita</small></h3><Semana vs={porDiaDaSemana(filtro.length ? habs.filter((h) => filtro.includes(h.i.id)) : habs, mes)} texto={pct} rotulo="Parte dos hábitos cumprida em cada dia da semana" /></section></>;
-    if (aba === 'areas') return <>{explorar(mArea, lArea, 'Todas as áreas')}<Insights ds={ds.filter((d) => d.area && d.de !== 'habitos' && d.id !== 'longe')} abrir={abrir} ir={ir} aqui={aba} /></>;
+    if (aba === 'areas') return <>{explorar(mArea, lArea, 'Todas as áreas')}<Impacto objs={objs} habs={habs} mes={mes} est={rev.sentido} mudar={(sentido) => mudar({ sentido })} /><Insights ds={ds.filter((d) => d.area && d.de !== 'habitos' && d.id !== 'longe')} abrir={abrir} ir={ir} aqui={aba} /></>;
     const porArea = AREAS.flatMap((a) => { const ys = js.slice(0, foco + 1).flatMap((j) => objetivosDe(objs, j.mes).filter((o) => o.area === a.id)); return ys.length ? [{ a, n: ys.filter((o) => o.v >= 1).length, de: ys.length }] : []; }).sort((x, y) => y.n / y.de - x.n / x.de);
     return (
       <>

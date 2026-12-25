@@ -33,10 +33,9 @@
 
 /* linha do tempo: um ano na horizontal, com as colunas em --cols; ou os meses de cima para baixo */
 .tl-dentro { position: relative; }
-.tl-cols { display: grid; grid-template-columns: var(--cols); transition: grid-template-columns 0.28s ease; }
+.tl-cols { display: grid; grid-template-columns: var(--cols); }
 .tl-meses { padding-bottom: 4px; border-bottom: 1px solid var(--geg-contorno); font-size: 12.5px; color: var(--geg-texto-2); } .tl-meses > * { min-width: 0; padding-left: 6px; } .tl-meses [data-hoje] { font-weight: 700; color: var(--geg-texto); }
-.mn .tl-meses button { min-height: 34px; padding: 0; overflow: hidden; border-radius: 7px; font-size: 12.5px; color: inherit; text-align: center; white-space: nowrap; } .mn .tl-meses button:hover { background: color-mix(in srgb, var(--geg-texto) 6%, transparent); } .mn .tl-meses button[aria-pressed='true'] { font-weight: 800; color: var(--geg-texto); }
-.tl-hoje { position: absolute; z-index: 0; top: 26px; bottom: 0; width: 1.5px; background: var(--geg-primaria); opacity: 0.5; transition: left 0.28s ease; pointer-events: none; }
+.tl-hoje { position: absolute; z-index: 0; top: 26px; bottom: 0; width: 1.5px; background: var(--geg-primaria); opacity: 0.5; pointer-events: none; }
 .tl section { padding: 13px 0 15px; } .tl section + section { border-top: 1px solid var(--geg-contorno); }
 .tl h4 { position: sticky; left: 0; z-index: 1; display: flex; align-items: center; gap: 7px; width: max-content; max-width: 100%; margin-bottom: 8px; padding-right: 8px; background: var(--geg-superficie); font-size: 13.5px; } .tl h4 small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--geg-texto-2); } .tl h4 > .ic-area { flex: none; }
 .mn .tl-ir:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -44,19 +43,10 @@
 .mn .tl-faixa { position: relative; display: flex; align-items: center; min-height: 36px; padding: 4px 7px; overflow: hidden; border-radius: 8px; background: color-mix(in srgb, var(--cor) 13%, var(--geg-superficie)); font-size: 11.5px; font-weight: 600; line-height: 1.2; }
 .tl-faixa > i { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--cor) 26%, transparent); } .tl-faixa > span { position: relative; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .tl-faixa:hover { box-shadow: inset 0 0 0 1.5px var(--cor); }
-.mn .tl-faixa[data-mudo] { min-height: 36px; padding: 0; }
 /* o que cada mês somou, ou os passos feitos, sob o nome do objetivo do ano */
 .tl-somas { align-items: end; height: 26px; margin-bottom: 5px; } .tl-somas > span { display: flex; align-items: flex-end; height: 100%; padding: 0 2px 0 3px; } .tl-somas i { flex: 1; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--cor); }
 .tl-passos { min-height: 22px; margin-bottom: 5px; } .tl-passos > span { display: flex; align-items: center; justify-content: center; color: var(--cor); }
 .tl-ficha { display: grid; gap: 7px; padding: 8px 10px; font-size: 13px; color: var(--geg-texto-2); } .tl-ficha > b { color: var(--geg-texto); font-size: 14px; } .tl-ficha .mn-par b { flex: 0 1 auto; min-width: 0; text-align: right; } .tl-ficha .mn-par > span { flex: none; }
 .tl-ficha button { display: inline-flex; align-items: center; justify-self: start; gap: 4px; min-height: 34px; padding: 0; border: 0; background: none; color: var(--geg-texto); font: inherit; font-weight: 700; cursor: pointer; }
 /* de cima para baixo */
-.tv { margin: 0; padding: 0; list-style: none; }
-.tv > li { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); padding: 4px 0 22px; }
-.tv > li::before { content: ''; position: absolute; top: 14px; bottom: -14px; left: 4px; width: 1.5px; background: var(--geg-contorno); } .tv > li:last-child::before { display: none; }
-.tv > li > b { position: relative; padding-left: 20px; font-size: 13.5px; line-height: 34px; text-transform: capitalize; } .tv > li > b::before { content: ''; position: absolute; top: 12.5px; left: 0; box-sizing: border-box; width: 10px; height: 10px; border: 2px solid var(--geg-contorno-forte); border-radius: 50%; background: var(--geg-superficie); } .tv > li[data-hoje] > b::before { border-color: var(--geg-primaria); background: var(--geg-primaria); }
-.tv-itens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; } .tv-itens > * { display: grid; min-width: 0; }
-.mn .tv-item { display: grid; grid-template-columns: 17px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 34px; padding: 4px 8px; margin-inline: -8px; border-radius: 8px; font-size: 14px; } .tv-item:hover { background: color-mix(in srgb, var(--geg-texto) 5%, transparent); } .tv-item small { font-size: 12.5px; color: var(--geg-texto-2); } .tv-item > span > small { display: block; } .tv-item > small svg { color: var(--geg-sucesso); }
 [data-larg='celular'] .tl[data-rola] { margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; } [data-larg='celular'] .tl[data-rola] .tl-dentro { width: 1080px; } [data-larg='celular'] .tl[data-rola] h4 { max-width: 320px; }
-[data-larg='celular'] .tv > li { grid-template-columns: 58px minmax(0, 1fr); } [data-larg='celular'] .tv-itens { grid-template-columns: minmax(0, 1fr); } [data-larg='celular'] .tv-item { min-height: 42px; }
-@media (prefers-reduced-motion: reduce) { .tl-cols, .tl-hoje { transition: none; } }
