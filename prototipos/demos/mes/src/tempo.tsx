@@ -2,10 +2,10 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Icone } from '@geg-labs/react';
 import { IcArea, Painel } from '../../src/tela/controles';
-import { ANO_ATUAL, filas, hojeEmMeses, mesPorExtenso, NOMES_MES, porMes, progressoAno, type Faixa, type ObjAno } from './anual';
+import { ANO_ATUAL, filas, hojeEmMeses, mesPorExtenso, NOMES_MES, porMes, progressoAno, quando, type Faixa, type ObjAno } from './anual';
 import { fmt, pct, unidade } from './contas';
 import { ANO } from './historico';
-import { quando, type Props } from './pagina-ano';
+import type { Props } from './pagina-ano';
 import { areaDe, Gat, Par, useTom } from './pecas';
 
 const doze = Array.from({ length: 12 }, (_, m) => m);

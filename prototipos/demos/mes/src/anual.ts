@@ -24,7 +24,7 @@ export const ANOS: Anos = [[
   base({ titulo: 'Arrumar a casa toda', area: 'casa', como: 'passos', passos: [passo('Trocar a mesa da cozinha', 2), passo('Trocar os armários', 4), passo('Pintar o quarto', 9), passo('Iluminação da sala')], mensais: ['Trocar a mesa da cozinha', 'Trocar os armários', 'Pintar o quarto'] }),
   base({ titulo: 'Mudar de área na empresa', area: 'carreira', como: 'passos', passos: [passo('Terminar o curso de planilhas', 7), passo('Portfólio atualizado', 9), passo('Conversar com a liderança'), passo('Candidatura enviada')], mensais: ['Conversar sobre a mudança de área', 'Curso de planilhas', 'Atualizar o portfólio'] }),
   base({ titulo: 'Conversar em inglês sem travar', area: 'estudos', como: 'direcao', motivo: 'Viajar e trabalhar sem depender de tradução.', mensais: ['Rever inglês básico', 'Inglês: começar as aulas', 'Inglês: conversar 5 vezes', 'Desenvolver conversação em inglês'] }),
-  base({ titulo: 'Estar mais com a família', area: 'pessoas', como: 'direcao', mensais: ['Aniversário da mãe', 'Viagem de feriado', 'Visitar os avós', 'Jantar em família toda semana', 'Mais presença com a família'] }),
+  base({ titulo: 'Estar mais com a família', area: 'pessoas', como: 'direcao', motivo: 'Ver quem eu gosto mais do que nas festas.', mensais: ['Aniversário da mãe', 'Viagem de feriado', 'Visitar os avós', 'Jantar em família toda semana', 'Mais presença com a família'] }),
 ], []];
 
 export const donoDe = (lista: ObjAno[], anual?: string) => (anual ? lista.find((o) => o.id === anual || o.de === anual) : undefined);
@@ -70,3 +70,4 @@ export const NOMES_MES = Array.from({ length: 12 }, (_, m) => new Date(ANO_ATUAL
 export const mesPorExtenso = (m: number) => new Date(ANO_ATUAL, m, 1).toLocaleDateString('pt-BR', { month: 'long' });
 /** Hoje, medido em meses desde janeiro. Ex.: 16 de dezembro → 11,5. */
 export const hojeEmMeses = () => ANO + (diasDoMes(0).dia - 0.5) / diasDoMes(0).dias;
+export const quando = (f: Faixa, curto = false) => { const n = curto ? (m: number) => NOMES_MES[m]! : mesPorExtenso; return f.de === f.ate ? n(f.de) : `${n(f.de)} a ${n(f.ate)}`; };

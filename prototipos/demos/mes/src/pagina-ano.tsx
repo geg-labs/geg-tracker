@@ -4,7 +4,7 @@ import { Botao, Icone } from '@geg-labs/react';
 import { IcArea, Janela, Painel } from '../../src/tela/controles';
 import { AREAS } from '../../src/tela/dados';
 import { GlifoStatus } from '../../src/tela/status';
-import { ANO_ATUAL, faixasDe, faixasDeJaneiro, feitoNoAno, hojeEmMeses, mesPorExtenso, NOMES_MES, novoPasso, parteDoAno, porMes, previsto, progressoAno, vazio, vivos, type Anos, type Como, type Faixa, type ObjAno } from './anual';
+import { ANO_ATUAL, faixasDe, faixasDeJaneiro, feitoNoAno, hojeEmMeses, mesPorExtenso, NOMES_MES, novoPasso, parteDoAno, porMes, previsto, progressoAno, quando, vazio, vivos, type Anos, type Como, type Faixa, type ObjAno } from './anual';
 import { fmt, pct, unidade } from './contas';
 import { id, type Item, type Obj } from './dados';
 import { Explorar, L_AREAS, medidoresArea, mesesDoAno, type Ver } from './explorar';
@@ -82,7 +82,6 @@ function Linha({ o, fs, aberto, abrir, edita, mudar, tirar, p }: { o: ObjAno; fs
     </li>
   );
 }
-export const quando = (f: Faixa, curto = false) => { const n = curto ? (m: number) => NOMES_MES[m]! : mesPorExtenso; return f.de === f.ate ? n(f.de) : `${n(f.de)} a ${n(f.ate)}`; };
 
 const COMO: [Como, string, string][] = [['numero', 'Um número', 'Ex.: ler 12 livros. Os meses vão somando.'], ['passos', 'Passos', 'Uma lista curta do que precisa acontecer.'], ['direcao', 'Só a direção', 'Sem porcentagem: os objetivos dos meses contam a história.']];
 function Novo({ ano, celular, criar }: { ano: number; celular: boolean; criar: (o: ObjAno) => void }) {
