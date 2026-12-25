@@ -13,7 +13,6 @@ import { Habitos, type Dados } from './habitos';
 import { IrRevisao } from './pecas';
 import { REV, Revisao, type Ligar, type Rev } from './revisao';
 import { ANOS, comAnual, type Anos } from './anual';
-import { PADRAO, Versao, type Troca, type Versoes } from './versoes';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area, type Tarefa } from '../../src/tela/dados';
 import perfil from '../../src/tela/perfil.json';
@@ -76,23 +75,13 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
   );
 }
 
-const TROCAS: [Troca, string, string][] = [
-  ['A', 'Segmentado', 'Mensal e Anual ao lado do período, com um fundo bem leve no que está à vista.'],
-  ['B', 'Abas', 'Mensais e Anuais logo abaixo do título; o período continua à direita.'],
-  ['C', 'Título', 'O título diz o que está à vista. Tocar nele troca direto, sem abrir menu.'],
-  ['D', 'Período único', 'Tocar no período abre a escolha: por mês ou por ano, qual ano e qual mês.'],
-  ['E', 'Junto ao período', 'A palavra antes do período faz parte dele. Tocar nela troca.'],
-  ['F', 'Ano e meses', 'O ano leva aos anuais, e cada mês aos mensais. Os dois ficam sempre à vista.'],
-];
-
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'claro' }));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
-  const [v, setV] = useState<Versoes>(PADRAO);
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · Hábitos (rodada 7), Objetivos (rodada 14), Revisão (rodada 8)</p>
+        <p className="sobre">GEG Tracker · Hábitos (rodada 7), Objetivos (rodada 15), Revisão (rodada 8)</p>
         <h1>Hábitos, Objetivos e Revisão, com os mesmos dados</h1>
         <p>
           Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Troque de tela
@@ -100,8 +89,6 @@ function Pagina() {
         </p>
       </header>
       <div className="controles">
-        <div className="escolha"><span>Trocar entre mês e ano</span><Segmentado rotulo="Trocar entre mês e ano" valor={v.troca} aoMudar={(x) => setV({ troca: x as Troca })} opcoes={TROCAS.map(([valor, rotulo]) => ({ valor, rotulo: `${valor} · ${rotulo}` }))} /></div>
-        <p className="sobre-troca">{TROCAS.find(([x]) => x === v.troca)![2]}</p>
         <Segmentado
           rotulo="Tema"
           valor={cfg.tema}
@@ -114,11 +101,11 @@ function Pagina() {
       </div>
       <section className="variante">
         <div className="variante-texto">
-          <h2>O que comparar</h2>
-          <p><b>Mês e ano</b>: em Objetivos e na Revisão, no topo. Troque nas duas telas, no celular e no computador.</p>
+          <h2>Onde olhar</h2>
+          <p><b>Mês e ano</b>: em Objetivos e na Revisão, à direita do título.</p>
           <p><b>Como foi o mês</b>: em Objetivos, aba Mês seguinte, botão Decidir janeiro. A resposta aparece em Revisão › Áreas, ao abrir uma área.</p>
         </div>
-        <Versao value={v}><div className="molduras">
+        <div className="molduras">
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
             <Aparelho larg="celular" cfg={cfg} mudar={mudar} />
@@ -127,7 +114,7 @@ function Pagina() {
             <figcaption>Computador</figcaption>
             <Aparelho larg="desktop" cfg={cfg} mudar={mudar} />
           </figure>
-        </div></Versao>
+        </div>
       </section>
     </GegProvider>
   );

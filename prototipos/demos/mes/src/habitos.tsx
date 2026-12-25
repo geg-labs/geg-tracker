@@ -75,10 +75,12 @@ function Hoje({ h: { i, area }, celular, mudar }: Pick<Linha, 'h' | 'mudar' | 'c
     ? <button type="button" className="mn-ctl" aria-label={`Mais ${fmt(passo)} em ${i.titulo}`} title={`Mais ${fmt(passo)} ${i.porDia!.un}`} onClick={() => mudar((x) => comLog({ ...x, pulos: x.pulos?.filter((y) => y !== dia) }, [...x.log, [dia, passo]]), `${i.titulo}: ${fmt(q + passo)} de ${fmt(metaDia(i))} ${i.porDia!.un} hoje`)}><AnelItem i={i} acao /></button>
     : <button type="button" className="mn-ctl" aria-pressed={feito} aria-label={`${i.titulo} hoje`} title={feito ? 'Desmarcar hoje' : 'Marcar hoje'} onClick={() => mudar((x) => marcarDia(x, dia))}><AnelItem i={i} acao /></button>;
 }
-function Resto({ h: { i, o, area }, mes }: { h: Hab; mes: number }) {
+/** Sob o nome: o objetivo, o que foi feito hoje e a sequência. No celular, quando não cabe tudo, o objetivo dá lugar ao resto. */
+function Resto({ h: { i, o, area }, mes, celular }: { h: Hab; mes: number; celular: boolean }) {
   const { dia } = janelaMes(), s = sequencia(i);
   const partes = mes ? [] : [i.pulos?.includes(dia) ? 'pulado hoje' : i.livre ? (noDiaD(i, dia) ? `${fmt(noDiaD(i, dia))} ${unidade(noDiaD(i, dia), i.porDia!.un)} hoje` : '') : i.porDia ? `${fmt(noDiaD(i, dia))} de ${fmt(i.porDia.meta)} ${i.porDia.un}` : '', s.atual > 1 && !i.livre ? `${textoSeq(s.atual, s.un)} ${s.un === 'dia' ? 'seguidos' : 'seguidas'}` : ''].filter(Boolean);
-  return <small><IcArea a={areaDe({ area })} tam={12} /><span data-o="">{o?.titulo ?? areaDe({ area }).nome}</span>{partes.map((x) => <span key={x}>· {x}</span>)}</small>;
+  const nome = o?.titulo ?? areaDe({ area }).nome, some = celular && partes.length > 0 && [nome, ...partes].join(' · ').length > 34;
+  return <small><IcArea a={areaDe({ area })} tam={12} />{some ? <span className="geg-oculto">{nome}</span> : <span data-o="">{nome}</span>}{partes.map((x, k) => <span key={x}>{some && !k ? '' : '· '}{x}</span>)}</small>;
 }
 /** Ex.: 9 de 20 no dia 16 de 31 → o ideal é 10,3 → "1 abaixo do ideal". */
 function andar(i: Item) {
@@ -102,7 +104,7 @@ function EmLinha({ h, mes, celular, mudar, verAno, aberto, abrir }: Linha & { ab
     <li style={tom({ area: h.area })}>
       <div className="mn-reg hb-lin" data-fechado={mes ? '' : undefined} onClick={(e) => !(e.target as HTMLElement).closest('button:not(.hb-nome), .rg-caixa, .geg-menu, .painel, .folha, .folha-veu') && abrir()}>
         {mes ? <span className="mn-ctl"><span className="mn-ic"><IconeDeArea nome={iconeDe(i)} tamanho={18} estilo="contorno" /></span></span> : <Hoje h={h} celular={celular} mudar={mudar} />}
-        <button type="button" className="mn-nome hb-nome" aria-expanded={aberto} aria-label={`${aberto ? 'Fechar' : 'Abrir'} ${i.titulo}`}><span className="mn-tit">{i.titulo}<Chev /></span><Resto h={h} mes={mes} /></button>
+        <button type="button" className="mn-nome hb-nome" aria-expanded={aberto} aria-label={`${aberto ? 'Fechar' : 'Abrir'} ${i.titulo}`}><span className="mn-tit">{i.titulo}<Chev /></span><Resto h={h} mes={mes} celular={celular} /></button>
         <span className="hb-dias"><ReguaDias i={i} mes={mes} mudar={celular || mes ? undefined : mudar} /></span>
         <Conta i={i} mes={mes} />
         {!mes && <Menu gatilho={<BotaoIcone className="mn-mais" icone="more" rotulo={`Mais ações de ${i.titulo}`} tamanhoIcone={17} />} itens={[...(i.livre ? [] : [{ rotulo: i.pulos?.includes(dia) ? 'Não pular hoje' : 'Pular hoje', icone: 'chev' as const, aoPressionar: () => mudar((x) => pularDia(x, dia)) }]), { rotulo: 'Ver o ano', icone: 'chart', aoPressionar: verAno }]} />}

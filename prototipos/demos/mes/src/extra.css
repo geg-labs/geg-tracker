@@ -19,5 +19,4 @@
 .pagina .controles { display: grid; justify-items: start; gap: 10px; }
 .controles .escolha { display: grid; grid-template-columns: 190px max-content; align-items: center; gap: 4px; font-size: 13px; }
 
-.sobre-troca { margin: -2px 0 4px; font-size: 13px; color: var(--geg-texto-2); }
 @media (max-width: 760px) { .controles .escolha { grid-template-columns: minmax(0, 1fr); max-width: 100%; } .controles .escolha > :last-child { overflow-x: auto; max-width: calc(100vw - 32px); } }

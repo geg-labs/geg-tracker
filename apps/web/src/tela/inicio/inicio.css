@@ -319,6 +319,15 @@
   overflow-wrap: break-word;
   white-space: normal;
 }
+/* a bolinha tem 16px; a área de toque, 34 */
+.in-dias li > button:first-child {
+  position: relative;
+}
+.in-dias li > button:first-child::after {
+  content: '';
+  position: absolute;
+  inset: -9px -7px -9px -8px;
+}
 .in-dias li .ic-area {
   display: inline-grid;
   vertical-align: -2px;

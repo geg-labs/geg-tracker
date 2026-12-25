@@ -7,7 +7,7 @@ import { janelaMes, progressoObjetivo, type Situacao } from '../../src/tela/mes/
 import { DEZEMBRO, JANEIRO, porPrio, type Obj } from './dados';
 import { media, pct } from './contas';
 import { LinhaAbas, NOME, Par, rotuloAba, Trilho } from './pecas';
-import { SobTitulo, Titulo, TopoPeriodo, type Alcance } from './periodo';
+import { TopoPeriodo, type Alcance } from './periodo';
 import { ANO_ATUAL, comAnual, DoAno, type Anos } from './anual';
 import { PaginaAno, type Vista } from './pagina-ano';
 import type { Ligar } from './revisao';
@@ -78,7 +78,7 @@ export function MesNovo({ larg, medida, objs, setObjs, ligar, anos, setAnos }: {
       <div className="tela-princ">
         <header className="in-topo">
           <div className="mn-titulo">
-            {editando || decidindo ? <h2>{editando ? `Editar ${anual ? ANO_ATUAL + ano : 'dezembro'}` : 'Decidir janeiro'}</h2> : <Titulo a={alcance} nome="Objetivos" />}
+            {editando || decidindo ? <h2>{editando ? `Editar ${anual ? ANO_ATUAL + ano : 'dezembro'}` : 'Decidir janeiro'}</h2> : <h2>Objetivos</h2>}
             {editando ? <Botao tamanho="pequeno" aoPressionar={() => { arrumar(); setEditando(false); }}>Pronto</Botao>
               : decidindo ? <button type="button" className="in-txt" onClick={() => { arrumar(); setDecidindo(false); }}>Voltar ao rascunho</button> : (
                 <>
@@ -87,7 +87,6 @@ export function MesNovo({ larg, medida, objs, setObjs, ligar, anos, setAnos }: {
                 </>
               )}
           </div>
-          {!editando && !decidindo && <SobTitulo a={alcance} celular={celular} />}
           {editando ? !anual && <p className="mn-aviso">O mês já começou: se você mudar uma meta, vale a nova, e a antiga fica guardada.</p>
             : decidindo ? null : <LinhaAbas de="dos objetivos" ir={revisar} celular={celular} editar={editar}>
               {anual ? <Abas key="ano" rotulo="Partes do ano" valor={vista} aoMudar={(v) => setVista(v as Vista)} abas={DO_ANO.filter(([v]) => !ano || v !== 'numeros').map((x) => ({ valor: x[0], rotulo: rotulo(x, vista) }))} />

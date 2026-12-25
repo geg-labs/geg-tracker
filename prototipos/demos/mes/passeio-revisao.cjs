@@ -49,25 +49,16 @@ async function passear(b, k) {
   await sec('Tarefas').getByRole('button', { name: 'Novembro: 47' }).click(); await mesE('Novembro'); await sec('Tarefas').getByText('+3 contra outubro').waitFor(); await topo(); await foto('novembro');
   for (let n = 0; n < 4; n++) await B('Mês anterior').click(); assert.ok(await B('Mês anterior').isDisabled()); for (const a of tabs) { await aba(a).click(); await cabe(`julho ${a}`); }
   for (let n = 0; n < 5; n++) await B('Próximo mês').click();
-  // as seis formas de trocar entre mês e ano: ida e volta nas duas telas
-  for (const L of 'ABCDEFA') {
-    await opcao(new RegExp(`^${L} · `));
-    for (const d of ['Objetivos', 'Revisão']) {
-      const ts = d === 'Objetivos' ? ['Mensais', 'Anuais'] : ['Mensal', 'Anual']; await ir(d); await topo(); await cabe(`${L} ${d}`); await foto(`t${L}_${d}`);
-      if (L === 'D') { await B(/Escolher o período$/).click(); await foto(`tD_${d}_abre`); await f.locator('.tp-quando').getByText(ts[1]).click(); await foto(`tD_${d}_anos`); await f.locator('.tp-grade').getByText('2026').click(); }
-      else if (L === 'F') await B('Ver 2026 inteiro').click(); else if (L === 'C') await B(/\. Ver anua/).click(); else if (L === 'E') await B(/Trocar para Anua/).click(); else await B(ts[1], { exact: true }).click();
-      await cabe(`${L} ${d} ano`); await foto(`t${L}_${d}_ano`);
-      if (L === 'D') { await B(/Escolher o período$/).click(); await f.locator('.tp-quando').getByText(ts[0]).click(); await f.locator('.tp-grade').getByText('dez').click(); }
-      else if (L === 'F') await B('Dezembro', { exact: true }).click(); else if (L === 'C') await B(/\. Ver mensa/).click(); else if (L === 'E') await B(/Trocar para Mensa/).click(); else await B(ts[0], { exact: true }).click();
-      if (L !== 'F') await f.locator('.nm-cheio').getByText('Dezembro').waitFor({ state: 'attached' }); else assert.equal(await B('Dezembro', { exact: true }).getAttribute('aria-pressed'), 'true');
-    }
-  }
+  // Mensal e Anual: ida e volta nas duas telas, e o topo com a mesma altura em todas
+  { const hs = []; for (const d of ['Hábitos', 'Objetivos', 'Revisão']) { await ir(d); await topo(); hs.push(await f.locator('.in-topo').evaluate((x) => Math.round(x.getBoundingClientRect().height))); if (d === 'Hábitos') continue;
+    const ts = d === 'Objetivos' ? ['Mensais', 'Anuais'] : ['Mensal', 'Anual']; await cabe(`topo ${d}`); await foto(`t_${d}`); await B(ts[1], { exact: true }).click(); await f.locator('.nm-cheio').getByText('2026', { exact: true }).waitFor(); await cabe(`topo ${d} ano`); await foto(`t_${d}_ano`); await B(ts[0], { exact: true }).click(); await mesE('Dezembro');
+  } assert.ok(Math.max(...hs) - Math.min(...hs) <= 1, `alturas ${hs}`); }
   // comparar anos: a tela toda, mês a mês
   await B('Anual', { exact: true }).click(); await aba('Geral').click(); await topo(); await cabe('anual geral'); await foto('anual_geral'); await sec('Tarefas concluídas').getByRole('button', { name: /^2025: / }).click(); await f.locator('.nm-cheio').getByText('2025', { exact: true }).waitFor(); await sec('Tarefas concluídas').getByText(/contra 2024/).waitFor();
   await B('Próximo ano').click(); for (const a of tabs.slice(1)) { await aba(a).click(); await ex.getByRole('group', { name: /mês a mês, em cada ano/ }).waitFor(); await cabe(`anual ${a}`); await topo(); await foto(`anual_${a}`); }
   await linhaEx(/^Casa/).click(); await cabe('anual Casa'); await foto('anual_casa'); await linhaEx(/^Todas/).click(); await B('Mensal', { exact: true }).click();
   await opcao(/^Escuro/); await ir('Revisão'); await aba('Geral').click(); await topo(); await foto('esc_geral'); await aba('Objetivos').click(); await foto('esc_obj'); await aba('Áreas').click(); await foto('esc_areas');
-  if (!k) { await p.addStyleTag({ content: '.moldura--celular{width:320px!important}' }); await p.waitForTimeout(150); for (const a of tabs) { await aba(a).click(); await cabe(`320 ${a}`); } await foto('w320'); for (const L of 'BCDEFA') { await opcao(new RegExp(`^${L} · `)); for (const d of ['Objetivos', 'Revisão']) { await ir(d); await cabe(`320 ${L} ${d}`); } } for (const d of ['Objetivos', 'Hábitos', 'Tarefas']) { await ir(d); await cabe(`320 ${d}`); } await ir('Revisão'); await B('Anual', { exact: true }).click(); for (const a of tabs) { await aba(a).click(); await cabe(`320 anual ${a}`); } await foto('w320_anual'); }
+  if (!k) { await p.addStyleTag({ content: '.moldura--celular{width:320px!important}' }); await p.waitForTimeout(150); for (const a of tabs) { await aba(a).click(); await cabe(`320 ${a}`); } await foto('w320'); for (const d of ['Objetivos', 'Hábitos', 'Tarefas']) { await ir(d); await cabe(`320 ${d}`); } await ir('Revisão'); await B('Anual', { exact: true }).click(); for (const a of tabs) { await aba(a).click(); await cabe(`320 anual ${a}`); } await foto('w320_anual'); }
   assert.deepEqual(erros, []);
 }
 (async () => {

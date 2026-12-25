@@ -890,9 +890,17 @@ registros**, mais uma **pergunta ao fechar o mês**. As outras versões saíram.
 - **Como foi o mês**: primeira etapa de "Decidir janeiro". Cada área: mal, normal ou bem; dá para pular. Em Revisão › Áreas, ao abrir uma
   área: "Meses que foram bem", com e sem objetivo. Ex.: Carreira, 3 de 6 com e 0 de 5 sem.
 
+## Mês e ano escolhido e passada no celular (2026-12-25)
+
+Escolhida a **A** (Mensal e Anual ao lado do período; no celular, Mês e Ano). As outras cinco saíram do protótipo.
+
+Passada em todas as telas a 375 e 320 px. Corrigido: nome de objetivo cortado (agora vai a duas linhas); em Hábitos, quando não cabe tudo,
+o nome do objetivo dá lugar ao feito de hoje e à sequência; áreas de toque pequenas ("…", meses do ano, títulos da Revisão e, no app, a
+bolinha da Semana no Início).
+
 ## Fila (2026-12-25)
 
-1. Escolher como trocar entre mês e ano e as métricas; confirmar se o mensal conta na porcentagem do anual.
+1. Escolher as métricas; confirmar se o mensal conta na porcentagem do anual.
 2. Ajustes e detalhes finais, com o usuário.
-3. Terminar a passada no celular, tela por tela (ex.: em Hábitos, o nome do objetivo cortado na linha estreita).
+3. ~~Terminar a passada no celular, tela por tela.~~ Feita.
 4. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).

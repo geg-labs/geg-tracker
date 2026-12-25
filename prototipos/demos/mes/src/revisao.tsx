@@ -17,7 +17,7 @@ import { objetivosDe, Trajetorias } from './objetivos-resumo';
 import type { Destino } from '../../src/tela/app-shell';
 import { ANTES, anual, janelasDeAno } from './anos';
 import { rotuloAba, Trilho, useTom, type IconeAba } from './pecas';
-import { SobTitulo, Titulo, TopoPeriodo, type Alcance } from './periodo';
+import { TopoPeriodo, type Alcance } from './periodo';
 import { feitas } from './revisao-dados';
 import './revisao.css';
 
@@ -128,8 +128,7 @@ export function Revisao({ larg, ...l }: Ligar & { larg: 'celular' | 'desktop' })
     <div className="tela in mn hb" data-larg={larg}>
       <div className="tela-princ">
         <header className="in-topo">
-          <div className="mn-titulo"><Titulo a={alcance} nome="Revisão" /><TopoPeriodo a={alcance} celular={celular} /></div>
-          <SobTitulo a={alcance} celular={celular} />
+          <div className="mn-titulo"><h2>Revisão</h2><TopoPeriodo a={alcance} celular={celular} /></div>
           <Abas rotulo="Partes da revisão" valor={aba} aoMudar={(v) => mudar({ aba: v as AbaRevisao })} abas={ABAS.map(([valor, nome, icone]) => ({ valor, rotulo: rotuloAba({ celular, ativa: valor === aba, nome, icone }) }))} />
         </header>
         <div className="tela-lista in-corpo" key={aba}><Parte {...l} aba={aba} larg={larg} /></div>
