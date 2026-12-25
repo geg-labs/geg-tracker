@@ -12,7 +12,6 @@ import { Habitos, type Dados } from '../../src/tela/mes/habitos';
 import { definirFonte } from '../../src/tela/mes/historico';
 import type { Item, Obj } from '../../src/tela/mes/dados';
 import { IrRevisao } from '../../src/tela/mes/pecas';
-import { Jeito, type JeitoGrafico } from '../../src/tela/mes/explorar';
 import { REV, Revisao, type Ligar, type Rev } from '../../src/tela/mes/revisao';
 import type { Anos } from '../../src/tela/mes/anual';
 import type { Plano } from '../../src/tela/mes/agenda';
@@ -90,7 +89,6 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
 
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'claro' }));
-  const [jeito, setJeito] = useState<JeitoGrafico>('numeros');
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
@@ -112,23 +110,11 @@ function Pagina() {
             { valor: 'escuro', rotulo: 'Escuro' },
           ]}
         />
-        <Segmentado
-          rotulo="Controles do gráfico da Revisão"
-          valor={jeito}
-          aoMudar={(x) => setJeito(x as JeitoGrafico)}
-          opcoes={[
-            { valor: 'numeros', rotulo: 'A · Nos números' },
-            { valor: 'dentro', rotulo: 'B · Dentro do gráfico' },
-            { valor: 'fundo', rotulo: 'C · Com fundo' },
-            { valor: 'pagina', rotulo: 'Como está' },
-          ]}
-        />
       </div>
-      <Jeito.Provider value={jeito}>
       <section className="variante">
         <div className="variante-texto">
           <h2>Onde olhar</h2>
-          <p><b>Controles do gráfico</b>: em Revisão, abas Tarefas, Hábitos e Áreas. Em todas as versões, a lista de áreas muda só o gráfico.</p>
+          <p><b>Controles do gráfico</b>: em Revisão, toque em um número para trocar o gráfico. A lista de áreas muda só o gráfico.</p>
           <p><b>Mês e ano</b>: à direita do título; toque no nome para escolher Mensal ou Anual e ir direto a um período.</p>
           <p><b>Como foi o mês</b>: em Objetivos, aba Mês seguinte, botão Decidir janeiro. A resposta aparece em Revisão › Áreas, ao abrir uma área.</p>
         </div>
@@ -143,7 +129,6 @@ function Pagina() {
           </figure>
         </div>
       </section>
-      </Jeito.Provider>
     </GegProvider>
   );
 }

@@ -275,13 +275,6 @@
 .rv-corpo > :is(.ex, .is) {
   grid-column: 1 / -1;
 }
-.ex-filtros {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 16px;
-}
 .ex-mets,
 .ex-per {
   display: flex;
@@ -291,21 +284,6 @@
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
-}
-.mn .ex-filtros button {
-  flex: none;
-  min-height: 36px;
-  white-space: nowrap;
-  font-weight: 600;
-  font-size: 13.5px;
-  color: var(--geg-texto-2);
-}
-.mn .ex-filtros button:hover,
-.mn .ex-filtros [aria-pressed='true'] {
-  color: var(--geg-texto);
-}
-.mn .ex-filtros [aria-pressed='true'] {
-  font-weight: 800;
 }
 .ex-per {
   flex: none;
@@ -533,12 +511,6 @@
   margin-top: 4px;
 }
 
-.rv[data-larg='celular'] .ex-filtros {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  margin-bottom: 10px;
-}
 .rv[data-larg='celular'] .ex-mets {
   margin-inline: -14px;
   padding-inline: 14px 34px;
@@ -760,12 +732,17 @@
   white-space: normal;
 }
 
-/* os controles presos ao gráfico: três jeitos em escolha */
-.ex:not([data-jeito='pagina'], [data-jeito='fundo']) .ex-leg {
+/* as medidas do gráfico são os próprios números; meses e semanas ficam no pé dele */
+.ex-leg {
   align-items: center;
 }
-.mn .ex-graf .ex-per {
+.ex-per {
   margin-left: auto;
+}
+.ex-mets {
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 8px;
 }
 .mn .ex-graf :is(.ex-per, .ex-mets) button {
   flex: none;
@@ -781,53 +758,27 @@
 .mn .ex-graf :is(.ex-per, .ex-mets) [aria-pressed='true'] {
   font-weight: 700;
 }
-[data-jeito='numeros'] .ex-mets {
-  justify-content: space-between;
-  gap: 18px;
-}
-.mn [data-jeito='numeros'] .ex-mets button {
+.mn .ex-graf .ex-mets button {
   display: grid;
+  align-content: end;
   gap: 1px;
   text-align: left;
 }
-[data-jeito='numeros'] .ex-mets b {
+.ex-mets b {
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
-.mn [data-jeito='numeros'] .ex-mets [aria-pressed='true'] b {
+.mn .ex-mets [aria-pressed='true'] b {
   font-size: 30px;
   line-height: 26px;
   letter-spacing: -0.03em;
   color: var(--cor, var(--geg-primaria-texto));
 }
-[data-jeito='numeros'] .ex-mets button {
-  align-content: end;
+.ex-graf .rv-num {
+  margin: 10px 0 12px;
 }
-[data-jeito='numeros'] .rv-num {
-  margin: 6px 0 12px;
-}
-[data-jeito='dentro'] .rv-num {
-  margin-bottom: 2px;
-}
-[data-jeito='dentro'] .ex-mets {
-  margin: 0 0 8px;
-}
-.mn [data-jeito='dentro'] .ex-mets [aria-pressed='true'] {
-  color: var(--cor, var(--geg-primaria-texto));
-}
-[data-jeito='fundo'] {
-  padding: 10px 20px 18px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--geg-texto) 3.5%, transparent);
-}
-.rv[data-larg='celular'] [data-jeito='fundo'] {
-  margin-inline: -8px;
-  padding: 6px 14px 12px;
-}
-[data-jeito='numeros'] .ex-mets {
-  padding-top: 8px;
-}
-[data-jeito='numeros'] .rv-num {
-  margin-top: 10px;
+.ex-mets:not(:has(> :nth-child(3))) {
+  justify-content: flex-start;
+  gap: 36px;
 }

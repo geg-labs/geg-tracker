@@ -153,7 +153,7 @@ export function insights(habs: Hab[], objs: Obj[], mes: number): Dica[] {
       area: subindo.h.area,
       icone: iconeDe(subindo.h.i),
       titulo: `${subindo.h.i.titulo} está virando costume`,
-      detalhe: `Subiu ${subindo.n} meses seguidos, de ${pct(subindo.de)} para ${pct(subindo.ate)} da meta.`,
+      detalhe: `Subiu ${subindo.n} meses seguidos, de ${pct(subindo.de)} para ${pct(subindo.ate)} do que você combinou.`,
       met: 'meta',
       sel: [subindo.h.i.id],
     });

@@ -12,6 +12,7 @@ import {
   janelas,
   L_AREAS,
   linhasHab,
+  notaDe,
   M_TAREFAS,
   medidoresArea,
   medidoresHab,
@@ -182,7 +183,7 @@ function Parte({
       </button>
     </h3>
   );
-  const numero = (m: Medidor, nota = m.nota) => {
+  const numero = (m: Medidor, nota = notaDe(m, 'mes')) => {
     const v = m.valor([], js[foco]!),
       a = mes > -MESES && mes ? m.valor([], js[foco - 1]!) : null,
       d =
@@ -223,14 +224,14 @@ function Parte({
       <b>
         {os.filter((o) => o.v >= 1).length} de {os.length}
       </b>
-      <span>cumpridos · {pct(media(os.map((o) => o.v)))} de progresso médio</span>
+      <span>cumpridos · {pct(media(os.map((o) => o.v)))} de progresso, em média</span>
     </p>
   );
   const mCumpridos: Medidor = {
     ...mArea.find((m) => m.id === 'objetivos')!,
     id: 'cumpridos',
     nome: 'Cumpridos',
-    nota: 'dos objetivos cumpridos',
+    nota: 'dos objetivos chegaram a 100%',
     soma: false,
     valor: (ids, j) => {
       const xs = [...new Set(j.dias.map(([m]) => m))]
@@ -287,7 +288,7 @@ function Parte({
         <p className="rv-num">
           <b>{x == null ? '–' : m.texto(x)}</b>
           <span>
-            {m.nota}
+            {notaDe(m, 'ano')}
             {d == null
               ? ''
               : ` · ${d === 0 ? 'igual a' : `${d > 0 ? '+' : '−'}${Math.abs(d)}${m.max ? ' pontos' : '%'} contra`} ${as[k - 1]!.rot}`}
@@ -416,7 +417,7 @@ function Parte({
           <Insights ds={so} abrir={abrir} ir={ir} aqui={aba} />
           <section aria-label="Hábitos por dia da semana">
             <h3>
-              Por dia da semana<small>parte dos hábitos feita</small>
+              Por dia da semana<small>quanto dos hábitos você fez</small>
             </h3>
             <Semana
               vs={porDiaDaSemana(habs, mes)}

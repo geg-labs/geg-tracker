@@ -1,6 +1,6 @@
 /* O explorador da Revisão: escolhe-se o que ver (medida e período), e a lista embaixo é a legenda e o filtro. Sem ninguém marcado,
 a linha é de todos juntos; marcados, cada um ganha a sua, na cor da área. */
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { IcArea } from '../controles';
 import { AREAS } from '../dados';
 import { IconeDeArea } from '../icones';
@@ -83,11 +83,18 @@ export function janelas(per: Per, mes: number): Janela[] {
     });
 }
 
+export const notaDe = (m: Medidor, p: Per) => (typeof m.nota === 'string' ? m.nota : m.nota(p));
+const PARA: Record<Per, string> = {
+  semana: 'para a semana',
+  mes: 'para o mês',
+  ano: 'para cada mês, em média',
+};
 /** O que se pode ver. `ids` vazio é tudo junto. `soma`: o período em andamento ainda cresce, então ganha previsão. */
 export interface Medidor {
   id: string;
   nome: string;
-  /** Ao lado do número. */ nota: string;
+  /** Diz do que é o número, sozinho; muda com o período quando a conta é feita sobre ele. */
+  nota: string | ((p: Per) => string);
   texto: (n: number) => string;
   max?: number;
   soma?: boolean;
@@ -125,7 +132,7 @@ export const M_TAREFAS: Medidor[] = [
   {
     id: 'feitas',
     nome: 'Concluídas',
-    nota: 'tarefas',
+    nota: 'tarefas concluídas',
     texto: (n) => fmt(Math.round(n)),
     soma: true,
     valor: dasTarefas((xs) => xs.length),
@@ -133,14 +140,14 @@ export const M_TAREFAS: Medidor[] = [
   {
     id: 'espera',
     nome: 'Dias até concluir',
-    nota: 'dias, em média, desde criar',
+    nota: 'dias, em média, entre criar e concluir a tarefa',
     texto: um,
     valor: dasTarefas((xs) => (xs.length ? media(xs.map((x) => x.espera)) : null)),
   },
   {
     id: 'horas',
     nome: 'Horas',
-    nota: 'em tarefas concluídas',
+    nota: 'estimadas nas tarefas que você concluiu',
     texto: horasT,
     soma: true,
     valor: dasTarefas((xs) => xs.reduce((s, x) => s + x.horas, 0)),
@@ -148,7 +155,7 @@ export const M_TAREFAS: Medidor[] = [
   {
     id: 'prazo',
     nome: 'Prazo cumprido',
-    nota: 'dos prazos obrigatórios',
+    nota: 'das tarefas com prazo foram concluídas a tempo',
     texto: pct,
     max: 1,
     valor: dasTarefas((xs) => parte(xs.map((x) => x.prazo))),
@@ -156,7 +163,7 @@ export const M_TAREFAS: Medidor[] = [
   {
     id: 'alvo',
     nome: 'Data alvo cumprida',
-    nota: 'das datas alvo',
+    nota: 'das tarefas com data alvo foram concluídas até ela',
     texto: pct,
     max: 1,
     valor: dasTarefas((xs) => parte(xs.map((x) => x.alvo))),
@@ -195,8 +202,8 @@ export function medidoresHab(habs: Hab[]): Medidor[] {
   return [
     {
       id: 'meta',
-      nome: 'Parte da meta',
-      nota: 'da meta, em média',
+      nome: 'Cumprido',
+      nota: (p) => `do que você combinou nos hábitos ${PARA[p]}`,
       texto: pct,
       max: 1,
       soma: true,
@@ -215,7 +222,7 @@ export function medidoresHab(habs: Hab[]): Medidor[] {
     {
       id: 'dias',
       nome: 'Dias feitos',
-      nota: 'dias por hábito',
+      nota: 'dias feitos por hábito, em média',
       texto: um,
       soma: true,
       valor: (ids, j) =>
@@ -250,7 +257,6 @@ export function medidoresArea(habs: Hab[], objs: Obj[]): Medidor[] {
       ...meta,
       id: 'habitos',
       nome: 'Hábitos',
-      nota: 'da meta dos hábitos',
       fim: (ids, j) =>
         meta.fim!(
           habs.filter((h) => !ids.length || ids.includes(h.area)).map((h) => h.i.id),
@@ -269,7 +275,7 @@ export function medidoresArea(habs: Hab[], objs: Obj[]): Medidor[] {
     {
       id: 'objetivos',
       nome: 'Objetivos',
-      nota: 'de progresso médio',
+      nota: 'de progresso nos objetivos, em média',
       texto: pct,
       max: 1,
       soma: true,
@@ -386,9 +392,6 @@ export function doAno(m: Medidor, ids: string[], js: Janela[]): number | null {
   const vs = js.map((j) => m.valor(ids, j)).filter((v) => v != null);
   return vs.length ? media(vs) : null;
 }
-/** Como os controles se prendem ao gráfico, em escolha: na página (hoje no site), nos números, dentro do gráfico ou com fundo. */
-export type JeitoGrafico = 'pagina' | 'numeros' | 'dentro' | 'fundo';
-export const Jeito = createContext<JeitoGrafico>('pagina');
 export function Explorar({
   ano,
   anual: soAnos,
@@ -415,7 +418,6 @@ export function Explorar({
   ir: (m: number) => void;
 }) {
   const tom = useTom(),
-    jeito = useContext(Jeito),
     emAnos = !!soAnos;
   const medidores = useMemo(
     () =>
@@ -463,11 +465,10 @@ export function Explorar({
   const series = marcados.length
     ? marcados.map(({ l }) => serieDe(m, js, [l.id], l.nome, cor(l.area), l.id))
     : [serieDe(m, js, [], todos, PRINCIPAL)];
-  const total = num(marcados.map((x) => x.l.id)),
-    texto = (v: number | null) => (v == null ? '–' : m.texto(v));
+  const texto = (v: number | null) => (v == null ? '–' : m.texto(v));
   const trocar = (id: string) =>
     mudar({ sel: sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id] });
-  const texto2 = (x: Medidor) => {
+  const valorDe = (x: Medidor) => {
     const js2 = x.soMes && p !== 'mes' && !ano && p !== 'ano' ? janelas('mes', mes) : js,
       v = ano
         ? doAno(
@@ -488,13 +489,14 @@ export function Explorar({
           key={x.id}
           type="button"
           aria-label={x.nome}
+          aria-description={valorDe(x)}
           aria-pressed={x === m}
           onClick={(e) => {
             e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             mudar({ met: x.id });
           }}
         >
-          {jeito === 'numeros' && <b>{texto2(x)}</b>}
+          <b>{valorDe(x)}</b>
           <span>{x.nome}</span>
         </button>
       ))}
@@ -513,31 +515,21 @@ export function Explorar({
       )}
     </>
   );
-  const emCima = jeito === 'pagina' || jeito === 'fundo';
   return (
     <section
       className="ex"
       aria-label="Explorar"
-      data-jeito={jeito}
       style={marcados.length === 1 ? tom(marcados[0]!.l) : undefined}
     >
-      {emCima && (
-        <div className="ex-filtros">
-          {medidas}
-          {periodos}
-        </div>
-      )}
       <div className="ex-corpo">
         <div className="ex-graf">
-          {jeito === 'numeros' && medidas}
+          {medidas}
           <p className="rv-num">
-            {jeito !== 'numeros' && <b>{texto(total)}</b>}
             <span>
-              {m.nota}
+              {notaDe(m, ano ? 'ano' : p)}
               {ano ? ' · no ano' : js[foco]!.corre ? ' · até hoje' : ''}
             </span>
           </p>
-          {jeito === 'dentro' && medidas}
           <Linhas
             series={series}
             xs={js.map((j) => ({
@@ -566,7 +558,7 @@ export function Explorar({
                 se continuar assim
               </span>
             )}
-            {!emCima && periodos}
+            {periodos}
           </p>
         </div>
         <ul className="ex-lin" aria-label="Filtrar">

@@ -106,7 +106,7 @@ export function PlanoDoDia({ mes }: { mes: number }) {
       <p className="rv-num">
         <b>{pct(p.parte)}</b>
         <span>
-          do plano saiu no dia · {n(p.fez)} de {n(p.tinha)} por dia, em média
+          do planejado foi feito no dia · {n(p.fez)} de {n(p.tinha)}, em média
         </span>
       </p>
       {p.dias >= 7 && (
@@ -143,8 +143,8 @@ export function Adiadas({ mes, ir }: { mes: number; ir: () => void }) {
       <p className="rv-num">
         <b>{ts.length}</b>
         <span>
-          {ts.length === 1 ? 'tarefa' : 'tarefas'}, {pct(ts.length / Math.max(todas, ts.length))}{' '}
-          das planejadas · {vezes(xs.length)} para depois
+          {ts.length === 1 ? 'tarefa' : 'tarefas'} · {pct(ts.length / Math.max(todas, ts.length))}{' '}
+          das que tinham data
         </span>
       </p>
       <ul className="pl-lin">
