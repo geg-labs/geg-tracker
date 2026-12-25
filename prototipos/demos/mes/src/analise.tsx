@@ -1,15 +1,15 @@
 /* Análise: só o mês em andamento (como veio, aonde chega se continuar assim). Comparar meses fechados é da Revisão. */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Botao } from '@geg-labs/react';
-import { IcArea } from '../../src/tela/controles';
+import { Botao, Icone } from '@geg-labs/react';
+import { IcArea, Op, Painel } from '../../src/tela/controles';
 import { janelaMes, progressoObjetivo } from '../../src/tela/mes/ritmo';
 import { DIAS, HOJE } from '../../src/tela/visoes';
 import type { Item, Obj } from './dados';
 import { curva, curvaCom, media, pct, seguindo } from './contas';
-import { Cabeca, colunasDoMes, daqui, diasDe, dividir, faltas, Grade, sugerirMes, textoFaltas, type Plano } from './agenda';
+import { colunasDoMes, daqui, diasDe, dividir, faltas, Grade, sugerirMes, textoFaltas, type Plano } from './agenda';
 import { situacao } from './lista';
-import { areaDe, Par, Trilho, useTom } from './pecas';
+import { areaDe, Gat, Par, Trilho, useTom } from './pecas';
 
 export function Grafico({ objs, celular, nome, cen }: { objs: Obj[]; celular: boolean; nome: string; /** Curva do cenário, para comparar. */ cen?: number[] }) {
   const caixa = useRef<HTMLDivElement>(null);
@@ -71,10 +71,10 @@ export function Grafico({ objs, celular, nome, cen }: { objs: Obj[]; celular: bo
 const dicaFim = (v: number, c: number) => <><Par a="Hoje" b={pct(v)} tom="feito" /><Par a="No fim do mês" b={pct(c)} tom="ate" /></>;
 /* ------------------------------------------------------------------ agenda e previsão */
 const PRONTOS: [string, (o: Obj, n: number) => boolean][] = [
-  ['Abaixo do ideal', (o) => situacao(o) === 'abaixo'],
-  ['Todos', () => true],
-  ['3 primeiros', (_, n) => n < 3],
-  ['Limpar', () => false],
+  ['Para os abaixo do ideal', (o) => situacao(o) === 'abaixo'],
+  ['Para todos', () => true],
+  ['Para os 3 primeiros', (_, n) => n < 3],
+  ['Limpar a agenda', () => false],
 ];
 const limpo = (p: Plano) => JSON.stringify(Object.entries(p).filter(([, ds]) => Object.keys(ds).length).sort(([a], [b]) => a.localeCompare(b)));
 export function Analise({ objs, celular, barra, plano, agendar }: { objs: Obj[]; celular: boolean; /** Onde ficam os botões, no cabeçalho. */ barra: HTMLElement | null; plano: Plano | null; agendar: (p: Plano) => void }) {
@@ -93,6 +93,8 @@ export function Analise({ objs, celular, barra, plano, agendar }: { objs: Obj[];
   };
   const igual = (i: Item) => JSON.stringify(rasc[i.id] ?? {}) === JSON.stringify(salvo[i.id] ?? {});
   const devendo = plano ? linhas.map((l) => ({ l, ds: igual(l.i) ? faltas(l.i, plano) : [] })).filter((x) => x.ds.length) : [];
+  /** Ex.: Treinos nos dias 11 e 15, Correr no dia 15 → faltaram 3 dias. */
+  const atras = devendo.reduce((t, x) => t + x.ds.length, 0);
   /** Leva os dias que faltaram aos mais vazios que restam e redivide a quantidade. */
   const remarcar = () => {
     const p = { ...rasc };
@@ -109,15 +111,18 @@ export function Analise({ objs, celular, barra, plano, agendar }: { objs: Obj[];
   return (
     <>
       {barra && limpo(rasc) !== limpo(salvo) && createPortal(<><button type="button" className="in-txt" onClick={() => setRasc(salvo)}>Descartar</button><Botao tamanho="pequeno" aoPressionar={confirmar}>Salvar agenda</Botao></>, barra)}
-      <div className="mn-prontos" role="group" aria-label="Sugerir dias para"><span>Sugerir dias para</span>{PRONTOS.map(([nome, f]) => { const p = sugerirMes(objs.filter(f).flatMap(linhasDe), colunas); return <button key={nome} type="button" className="cr-chip" aria-pressed={nome !== 'Limpar' && limpo(p) === limpo(rasc)} onClick={() => setRasc(p)}>{nome}</button>; })}</div>
-      {devendo.length > 0 && <p className="ag-aviso" role="status"><i /><span>{devendo.map(({ l, ds }) => `${l.i.titulo} ${textoFaltas(ds)}`).join(' · ')}</span><button type="button" className="in-txt" onClick={remarcar}>Remarcar</button></p>}
+      <div className="ag-topo">
+        <Painel rotulo="Sugerir dias" titulo="Sugerir dias" largura={230} alinhar="esquerda" folha={celular} gatilho={<Gat className="ag-sug">Sugerir dias<Icone nome="chevd" tamanho={13} /></Gat>}>
+          {(fechar) => PRONTOS.map(([nome, f]) => { const p = sugerirMes(objs.filter(f).flatMap(linhasDe), colunas), limpar = nome === 'Limpar a agenda'; return <Op key={nome} rotulo={nome} radio marcado={!limpar && limpo(p) === limpo(rasc)} aoPressionar={() => { setRasc(p); fechar(); }} />; })}
+        </Painel>
+        {atras > 0 && <p className="ag-aviso" role="status" title={devendo.map(({ l, ds }) => `${l.i.titulo} ${textoFaltas(ds)}`).join(' · ')}><i /><span>{atras === 1 ? 'Faltou 1 dia' : `Faltaram ${atras} dias`}</span><button type="button" className="in-txt" onClick={remarcar}>Remarcar</button></p>}
+      </div>
       <div className="mn-fixo" style={o && tom(o)}>
         <div className="mn-gcab">
           <h3>{o ? <><IcArea a={areaDe(o)} tam={16} />{o.titulo}</> : 'Todos os objetivos'}</h3>
           {o && <button type="button" className="in-txt" onClick={() => setFoco(null)}>Ver todos</button>}
         </div>
         <Grafico objs={o ? [o] : objs} celular={celular} nome={o?.titulo ?? 'Todos os objetivos'} cen={curvaCom(o ? [o] : objs, quanto)} />
-        <Cabeca colunas={colunas} />
       </div>
       <Grade objs={objs} linhas={linhas} colunas={colunas} plano={rasc} mudar={setRasc} celular={celular} foco={foco} focar={setFoco} previsao={previsao} />
     </>

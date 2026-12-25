@@ -179,14 +179,11 @@ function Dias({ l, c, a }: { l: LinhaAgenda; c: Comum; a: ReturnType<typeof useA
   const conta = somaValor(l.i), p = c.plano[l.i.id] ?? {}, ns = c.colunas.findIndex((x) => x.k === sel);
   return (
     <span className="ag-dias" role="group" aria-label={`Dias de ${l.i.titulo}`}>
-      {c.colunas.map((x) => { const q = p[x.k]; return <button key={x.k} type="button" data-semana={x.semana ? '' : undefined} aria-pressed={q != null} aria-label={`${l.i.titulo}, ${x.nome}${conta && q ? `: ${fmt(q)} ${l.i.unidade}` : ''}`} data-dica={sel === x.k ? undefined : `${x.nome}${conta && q ? `: ${fmt(q)} ${unidade(q, l.i.unidade)}` : ''}`} onClick={() => { if (conta && q != null) setSel(sel === x.k ? null : x.k); else { a.tocar(l, x.k); setSel(conta ? x.k : null); } }}><i>{conta && q && !c.celular ? curto(q) : ''}</i></button>; })}
+      {c.colunas.map((x) => { const q = p[x.k]; return <button key={x.k} type="button" data-semana={x.semana ? '' : undefined} aria-pressed={q != null} aria-label={`${l.i.titulo}, ${x.nome}${conta && q ? `: ${fmt(q)} ${l.i.unidade}` : ''}`} data-dica={sel === x.k ? undefined : `${x.nome}${conta && q ? `: ${fmt(q)} ${unidade(q, l.i.unidade)}` : ''}`} onClick={() => { if (conta && q != null) setSel(sel === x.k ? null : x.k); else { a.tocar(l, x.k); setSel(conta ? x.k : null); } }}><i><em aria-hidden="true">{x.n}</em>{conta && q && !c.celular ? curto(q) : ''}</i></button>; })}
       {sel != null && p[sel] != null && ns >= 0 && <Balao painel key={sel} em={(ns + 0.5) / c.colunas.length} rotulo={`${l.i.titulo}, ${c.colunas[ns]!.nome}`} fechar={() => setSel(null)}><Quanto l={l} d={sel} nome={c.colunas[ns]!.nome} c={c} a={a} fechar={() => setSel(null)} /></Balao>}
     </span>
   );
 }
-/** As datas, presas embaixo do gráfico: valem para todas as linhas. */
-export const Cabeca = ({ colunas }: Pick<Comum, 'colunas'>) => <div className="ag-lin ag-cab"><span className="ag-dica">Toque num dia para agendar</span><span className="ag-dias" aria-hidden="true">{colunas.map((c) => <span key={c.k} data-semana={c.semana ? '' : undefined}><small>{DIAS[c.dow]!.slice(0, 1)}</small>{c.n}</span>)}</span><span className="ag-qt">agendado</span></div>;
-
 /** A semana: um toque em "sex" vale para todas as sextas. */
 function PorSemana(c: Comum) {
   const a = useAcoes(c), tom = useTom();
@@ -223,6 +220,7 @@ function Carga({ linhas, colunas, plano }: Comum) {
           <span key={y.k} tabIndex={0} role="img" data-semana={y.semana ? '' : undefined} data-cheio={ls.length > 1 && ls.length === cheio.ls.length ? '' : undefined} aria-label={`${y.nome}: ${ls.length ? ls.map((l) => l.i.titulo).join(', ') : 'nada agendado'}`}>
             <b>{ls.length || ''}</b>
             {ls.map((l) => <s key={l.i.id} style={tom(l.o)} />)}
+            <em aria-hidden="true">{y.n}</em>
             <span className="mn-dica" style={{ translate: `${(-(k + 0.5) / n) * 100}%` }}><b>{y.nome}</b>{ls.length ? ls.map((l) => { const q = plano[l.i.id]![y.k]!; return <span key={l.i.id} className="ag-carga-it" style={tom(l.o)}><Par a={<><i />{l.i.titulo}</>} b={somaValor(l.i) ? `${fmt(q)} ${unidade(q, l.i.unidade)}` : ''} /></span>; }) : 'Nada agendado'}</span>
           </span>
         ))}

@@ -93,7 +93,8 @@ function Pagina() {
       </header>
       <div className="controles">
         {escolha('rascunho', 'Rascunho de janeiro', [['mes', 'Sob o nome do mês'], ['acao', 'Junto de Decidir'], ['aba', 'No número da aba'], ['tracejado', 'Linha tracejada']])}
-        {escolha('revisao', 'Caminho para a Revisão', [['juntos', 'Ao lado de Editar'], ['menu', 'Num menu com Editar'], ['fim', 'No fim da página']])}
+        {escolha('topo', 'Mensal ou Anual, no celular', [['linha', 'Na linha do título'], ['periodo', 'Tocando no mês'], ['dentro', 'Abrindo a página']])}
+        {escolha('acoes', 'Editar e Revisão, no celular', [['menu', 'Num menu'], ['icones', 'Dois ícones'], ['fim', 'No fim da página']])}
         {escolha('tempo', 'Linha do tempo', [['anual', 'Pelos objetivos do ano'], ['foco', 'Um mês em foco'], ['lista', 'De cima para baixo']])}
         <Segmentado
           rotulo="Tema"
@@ -110,7 +111,7 @@ function Pagina() {
           <h2>O que comparar</h2>
           <p><b>Objetivos, Mensais</b>: abra "Mês seguinte" para ver as formas de dizer que é rascunho. Ao abrir um objetivo, dá para ver de qual objetivo do ano ele faz parte; em Editar, escolher qual.</p>
           <p><b>Objetivos, Anuais</b>: compare as três linhas do tempo.</p>
-          <p><b>Caminho para a Revisão</b>: a mesma escolha vale em Objetivos e em Hábitos.</p>
+          <p><b>Topo do celular</b>: as escolhas valem em Hábitos, Objetivos e Revisão, para as três ficarem com a mesma altura.</p>
         </div>
         <Versao value={v}><div className="molduras">
           <figure>

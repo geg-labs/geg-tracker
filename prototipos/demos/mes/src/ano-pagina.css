@@ -52,7 +52,7 @@
 .tl-ficha button { display: inline-flex; align-items: center; justify-self: start; gap: 4px; min-height: 34px; padding: 0; border: 0; background: none; color: var(--geg-texto); font: inherit; font-weight: 700; cursor: pointer; }
 /* de cima para baixo */
 .tv { margin: 0; padding: 0; list-style: none; }
-.tv > li { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); padding: 4px 0 22px; }
+.tv > li { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); padding: 4px 0 22px; }
 .tv > li::before { content: ''; position: absolute; top: 14px; bottom: -14px; left: 4px; width: 1.5px; background: var(--geg-contorno); } .tv > li:last-child::before { display: none; }
 .tv > li > b { position: relative; padding-left: 20px; font-size: 13.5px; line-height: 34px; text-transform: capitalize; } .tv > li > b::before { content: ''; position: absolute; top: 12.5px; left: 0; box-sizing: border-box; width: 10px; height: 10px; border: 2px solid var(--geg-contorno-forte); border-radius: 50%; background: var(--geg-superficie); } .tv > li[data-hoje] > b::before { border-color: var(--geg-primaria); background: var(--geg-primaria); }
 .tv-itens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; } .tv-itens > * { display: grid; min-width: 0; }

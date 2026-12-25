@@ -42,7 +42,7 @@ function LinhaItem({ i, edita, plano, mudar, tirar }: { i: Item; edita: boolean;
   else if (!edita && r.situacao === 'abaixo') partes.push(d.cabe ? `pede ${um(d.semana)} por semana` : 'não cabe mais no mês');
   if (plano && i.base && contavel) {
     const b = i.base, sug = Math.max(1, Math.round(detalhe(b).previsto));
-    partes.push(<span key="b">em dezembro, {fmt(b.feito)} de {fmt(b.compromisso)}{i.tipo === 'habito' && b.feito > 0 && sug < i.compromisso * 0.85 && <> <button type="button" className="nb mn-volta" onClick={() => meta(String(sug))}>Usar {fmt(sug)}</button></>}</span>);
+    partes.push(<span key="b">{fmt(b.feito)} de {fmt(b.compromisso)} em dezembro{i.tipo === 'habito' && b.feito > 0 && sug < i.compromisso * 0.85 && <> <button type="button" className="nb mn-volta" onClick={() => meta(String(sug))}>Usar {fmt(sug)}</button></>}</span>);
   }
   const devendo = plano || edita ? [] : faltas(i, agenda);
   if (devendo.length) partes.push(<span key="d" className="mn-atras">{textoFaltas(devendo)}</span>);

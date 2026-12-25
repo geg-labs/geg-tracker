@@ -18,22 +18,24 @@ async function passear(b, k) {
     const n = await f.locator('.moldura').evaluate((m) => { const l = m.getBoundingClientRect(); return [...m.querySelectorAll('.mn *, .tela-nome *, .janela *')].filter((x) => !x.closest('.mn-dica, .mn-balao, .ex-mets, .nm-faixa') && x.getBoundingClientRect().right > l.right + 1).map((x) => String(x.className.baseVal ?? x.className) || x.tagName); });
     assert.deepEqual(n, [], `${s}: nada passa da largura em ${onde}`);
   };
+  const naPagina = async (item) => { await B('Mais ações da página').click(); await f.getByRole('menuitem', { name: item }).click(); };
+  const editar = () => (k ? B('Editar', { exact: true }).click() : naPagina('Editar')), revisar = (de) => (k ? B(`Revisão ${de}`).click() : naPagina('Ver na Revisão'));
   const opcao = (name) => p.getByRole('radio', { name }).click();
   const ir = (name) => f.locator('.geg-nav, .geg-lateral').getByRole('button', { name }).locator('visible=true').click();
   const sec = (name) => f.getByRole('region', { name });
   const aba = (name) => f.getByRole('tab', { name }), topo = () => f.locator('.tela-lista').evaluate((e) => { for (let x = e; x; x = x.parentElement) x.scrollTop = 0; });
   const ex = sec('Explorar'), linhaEx = (name) => ex.getByRole('list', { name: 'Filtrar' }).getByRole('button', { name });
   const aqui = (nome) => f.getByRole('heading', { name: nome, exact: true, level: 2 }).waitFor(), tabs = ['Geral', 'Objetivos', 'Tarefas', 'Hábitos', 'Áreas'];
-  const mesE = (n) => f.locator('.nm').getByText(n, { exact: true }).waitFor();
+  const mesE = (n) => f.locator('.nm').getByText(k ? n : new RegExp(`^${n.slice(0, 3)}`)).waitFor();
   await ir('Hábitos');
   // cada página leva à sua parte, no mês em que se está
-  await foto('hab'); await B('Mês anterior').click(); await B('Revisão dos hábitos').click(); await aqui('Revisão'); assert.equal(await aba('Hábitos').getAttribute('aria-selected'), 'true'); await mesE('Novembro'); await cabe('hábitos'); await foto('habitos');
+  await foto('hab'); await B('Mês anterior').click(); await revisar('dos hábitos'); await aqui('Revisão'); assert.equal(await aba('Hábitos').getAttribute('aria-selected'), 'true'); await mesE('Novembro'); await cabe('hábitos'); await foto('habitos');
   await linhaEx(/^Ler/).click(); await linhaEx(/^Treinos/).click(); assert.equal(await linhaEx(/^Ler/).getAttribute('aria-pressed'), 'true'); await ex.getByRole('button', { name: /^Novembro: .*Treinos/ }).waitFor(); await cabe('dois hábitos'); await foto('hab_dois');
   await ex.getByRole('button', { name: 'Semanas' }).click(); await cabe('semanas'); await foto('hab_sem'); await ex.getByRole('button', { name: 'Meses' }).click(); await B('Próximo mês').click();
   await ir('Tarefas'); await aqui('Tarefas'); await foto('tela_tarefas'); await B('Revisão das tarefas').click(); assert.equal(await aba('Tarefas').getAttribute('aria-selected'), 'true'); await ex.getByText('tarefas · até hoje').waitFor(); await cabe('tarefas'); await foto('tarefas');
   for (const m of ['Dias até concluir', 'Horas', 'Prazo cumprido', 'Data alvo cumprida']) { await ex.getByRole('button', { name: m, exact: true }).click(); await cabe(m); }
   await ex.getByRole('button', { name: 'Dias até concluir' }).click(); await linhaEx(/^Casa/).click(); await linhaEx(/^Estudos/).click(); if (k) await ex.locator('.ln-alvos button').nth(3).hover(); await foto('espera'); await linhaEx(/^Todas/).click(); assert.equal(await linhaEx(/^Casa/).getAttribute('aria-pressed'), 'false');
-  await ir('Objetivos'); await cabe('mês'); await foto('mes'); await B('Revisão dos objetivos').click(); assert.equal(await aba('Objetivos').getAttribute('aria-selected'), 'true'); await cabe('trajetórias'); await foto('objetivos');
+  await ir('Objetivos'); await cabe('mês'); await foto('mes'); await revisar('dos objetivos'); assert.equal(await aba('Objetivos').getAttribute('aria-selected'), 'true'); await cabe('trajetórias'); await foto('objetivos');
   await aba('Áreas').click(); await cabe('áreas'); await foto('areas'); await ex.getByRole('button', { name: 'Objetivos' }).click(); assert.equal(await ex.getByRole('button', { name: 'Semanas' }).count(), 0); await cabe('áreas objetivos');
   // geral: títulos e insights levam à parte certa, com a medida e o filtro
   await aba('Geral').click(); await cabe('geral'); await foto('geral'); if (!k) { await sec('Hábitos').scrollIntoViewIfNeeded(); await foto('geral2'); } await (await sec('Insights').getByRole('button', { name: /^Mais \d/ }).click(), await foto('insights'), sec('Insights').getByRole('button', { name: /ficar paradas/ }).click()); assert.equal(await ex.getByRole('button', { name: 'Dias até concluir' }).getAttribute('aria-pressed'), 'true'); assert.equal(await ex.locator('.ex-lin [aria-pressed=true]').count(), 1);
@@ -42,6 +44,11 @@ async function passear(b, k) {
   await sec('Tarefas').getByRole('button', { name: 'Novembro: 47' }).click(); await mesE('Novembro'); await sec('Tarefas').getByText('+3 contra outubro').waitFor(); await topo(); await foto('novembro');
   for (let n = 0; n < 4; n++) await B('Mês anterior').click(); assert.ok(await B('Mês anterior').isDisabled()); for (const a of tabs) { await aba(a).click(); await cabe(`julho ${a}`); }
   for (let n = 0; n < 5; n++) await B('Próximo mês').click();
+  // o topo tem a mesma altura em todas as telas, nas três versões
+  if (!k) for (const [o, n] of [[/^Tocando no mês/, 'periodo'], [/^Abrindo a página/, 'dentro'], [/^Na linha/, 'linha']]) {
+    await opcao(o); const hs = []; for (const d of ['Hábitos', 'Objetivos', 'Revisão']) { await ir(d); await topo(); hs.push(await f.locator('.in-topo').evaluate((x) => Math.round(x.getBoundingClientRect().height))); await cabe(`${n} ${d}`); if (d !== 'Hábitos') await foto(`topo_${n}_${d}`); } assert.ok(Math.max(...hs) - Math.min(...hs) <= 1, `${n}: alturas ${hs}`);
+    if (n === 'periodo') { await B(/^Dezembro\. Comparar/).click(); await foto('topo_folha'); await f.locator('.folha').getByText('Anual', { exact: true }).click(); await B(/^2026\. Comparar/).click(); await f.locator('.folha').getByText('Mensal', { exact: true }).click(); }
+  }
   // comparar anos: a tela toda, mês a mês
   await B('Anual', { exact: true }).click(); await aba('Geral').click(); await topo(); await cabe('anual geral'); await foto('anual_geral'); await sec('Tarefas concluídas').getByRole('button', { name: /^2025: / }).click(); await f.locator('.nm').getByText('2025', { exact: true }).waitFor(); await sec('Tarefas concluídas').getByText(/contra 2024/).waitFor();
   await B('Próximo ano').click(); for (const a of tabs.slice(1)) { await aba(a).click(); await ex.getByRole('group', { name: /mês a mês, em cada ano/ }).waitFor(); await cabe(`anual ${a}`); await topo(); await foto(`anual_${a}`); }

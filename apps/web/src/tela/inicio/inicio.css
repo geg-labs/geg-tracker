@@ -377,7 +377,7 @@
   background: var(--geg-superficie);
 }
 .in[data-larg='celular'] .in-topo h2 {
-  padding-top: 10px;
+  padding-block: 13px 12px;
 }
 .in[data-larg='celular'] .geg-abas {
   justify-content: space-between;
@@ -404,9 +404,18 @@
   line-height: 15px;
   text-align: center;
 }
-.in .in-nome {
-  margin-bottom: 10px;
-  font-size: 16px;
+/* no celular, a aba ativa mostra o nome ao lado do ícone */
+.in-aba-nome {
+  animation: in-aba-nome 0.2s;
+}
+@keyframes in-aba-nome {
+  from {
+    opacity: 0;
+  }
+}
+.in-aba:has(.in-aba-nome) > small {
+  position: static;
+  order: 1;
 }
 .in[data-larg='celular'] .in-prog > span {
   width: 74px;

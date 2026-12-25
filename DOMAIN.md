@@ -488,7 +488,8 @@ Hotel (`todo`), Carro (`cancelled`).
 
 ## 8. Questões em aberto
 - **Mudar o dia de uma vez só** de uma tarefa que repete: hoje só dá para fazer ou pular; mudar o dia muda a série.
-- Progresso de objetivos anuais: agregar os mensais ou só os itens próprios (§5.5)?
+- Progresso de objetivos anuais: agregar os mensais ou só os itens próprios (§5.5)? *No protótipo: o mensal pode
+  apontar para um anual, e só entra na conta o que tem a mesma unidade (311 km + 32 km = 343 de 400).*
 - Previsão para tarefas de conclusão: mantida fora do MVP.
 - Períodos personalizados: modelo previsto (`custom`), sem interface no MVP.
 - Recorrência de tarefas com subtarefas (checklists repetidas): fora do MVP.

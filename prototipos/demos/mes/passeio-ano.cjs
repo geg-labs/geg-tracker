@@ -18,6 +18,8 @@ async function passear(b, k) {
     const n = await f.locator('.moldura').evaluate((m) => { const l = m.getBoundingClientRect(); return [...m.querySelectorAll('.mn *, .tela-nome *, .janela *')].filter((x) => !x.closest('.mn-dica, .mn-balao, .ex-mets, .tl') && x.getBoundingClientRect().right > l.right + 1).map((x) => String(x.className.baseVal ?? x.className) || x.tagName); });
     assert.deepEqual(n, [], `${s}: nada passa da largura em ${onde}`);
   };
+  const naPagina = async (item) => { await B('Mais ações da página').click(); await f.getByRole('menuitem', { name: item }).click(); };
+  const editar = () => (k ? B('Editar', { exact: true }).click() : naPagina('Editar')), revisar = (de) => (k ? B(`Revisão ${de}`).click() : naPagina('Ver na Revisão'));
   const opcao = (name) => p.getByRole('radio', { name }).click(), vista = (name) => f.getByRole('tab', { name }).click(), anoE = (n) => f.locator('.nm').getByText(n, { exact: true }).waitFor();
   await f.locator('.geg-nav, .geg-lateral').getByRole('button', { name: 'Objetivos' }).locator('visible=true').click();
   // o mensal leva ao objetivo do ano dele
@@ -33,7 +35,7 @@ async function passear(b, k) {
   // criar com número e registrar
   await B('Novo objetivo do ano').click(); assert.ok(await B('Criar objetivo').isDisabled()); await f.getByLabel('Nome do objetivo').fill('Fazer 20 trilhas'); await f.getByLabel('Meta do ano').fill('20'); await f.getByLabel('Unidade', { exact: true }).fill('trilhas'); await cabe('criar'); await foto('criar'); await B('Criar objetivo').click();
   await B('Registrar', { exact: true }).click(); await f.getByLabel('Quanto registrar em trilhas').fill('5'); await p.keyboard.press('Enter'); await f.getByText(/^Faltam 15 trilhas/).waitFor(); await cabe('registrado');
-  await B('Editar', { exact: true }).click(); await f.getByLabel('Nome de Fazer 20 trilhas').waitFor(); await cabe('editar'); await foto('editar'); await B('Mais ações de Fazer 20 trilhas').click(); await f.getByRole('menuitem', { name: 'Excluir' }).click(); await B('Pronto').click(); assert.equal(await B('Fechar Fazer 20 trilhas').count(), 0);
+  await editar(); await f.getByLabel('Nome de Fazer 20 trilhas').waitFor(); await cabe('editar'); await foto('editar'); await B('Mais ações de Fazer 20 trilhas').click(); await f.getByRole('menuitem', { name: 'Excluir' }).click(); await B('Pronto').click(); assert.equal(await B('Fechar Fazer 20 trilhas').count(), 0);
   // o ano que vem: levar, detalhar e mandar para janeiro
   await B('Próximo ano').click(); await anoE('2027'); await cabe('2027'); await foto('prox'); await B('Levar Correr 400 km para 2027').click(); await B('Abrir Correr 400 km').click(); await B('Criar em janeiro').click(); await f.getByText(/entrou no rascunho de janeiro/).waitFor(); await cabe('2027 aberto'); await foto('prox2');
   await vista('Linha do tempo'); await f.getByRole('button', { name: /^Correr 34 km, janeiro/ }).waitFor(); await foto('prox_tempo'); await B('Ano anterior').click();

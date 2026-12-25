@@ -16,14 +16,14 @@ import { objetivosDe, Trajetorias } from './objetivos-resumo';
 import type { Destino } from '../../src/tela/app-shell';
 import { ANTES, anual, janelasDeAno } from './anos';
 import { ANO_ATUAL } from './anual';
-import { NavMes, Seta, Trilho, useTom } from './pecas';
+import { doMes, rotuloAba, Topo, Trilho, TrocaDentro, useTom, type Alcance, type IconeAba } from './pecas';
 import { feitas } from './revisao-dados';
 import './revisao.css';
 
 export type { AbaRevisao };
 export interface Rev { aba: AbaRevisao; mes: number; per: Per; /** A tela toda por ano, e o ano visto: 0 é o atual. */ anual: boolean; ano: number; /** Medida e filtro de cada aba. */ ver: Partial<Record<AbaRevisao, Ver>> }
 export const REV: Rev = { aba: 'geral', mes: 0, per: 'mes', anual: false, ano: 0, ver: {} };
-const ABAS: [AbaRevisao, string][] = [['geral', 'Geral'], ['objetivos', 'Objetivos'], ['tarefas', 'Tarefas'], ['habitos', 'Hábitos'], ['areas', 'Áreas']];
+const ABAS: [AbaRevisao, string, IconeAba][] = [['geral', 'Geral', 'partes'], ['objetivos', 'Objetivos', 'alvo'], ['tarefas', 'Tarefas', 'check'], ['habitos', 'Hábitos', 'refresh'], ['areas', 'Áreas', 'folder']];
 export interface Ligar { dados: Dados; rev: Rev; mudar: (r: Partial<Rev>) => void; /** Abre uma parte, já com a medida e o filtro. */ abrir: (aba: AbaRevisao, ver?: Ver) => void; /** Vai a outra tela. */ ir: (d: Destino) => void }
 
 /** Sete colunas, uma por dia da semana; a mais alta tem cor. */
@@ -121,16 +121,16 @@ function Parte({ aba, larg, dados, rev, mudar, abrir, ir }: Ligar & { aba: AbaRe
 }
 
 export function Revisao({ larg, ...l }: Ligar & { larg: 'celular' | 'desktop' }) {
-  const { rev, mudar } = l, { aba } = rev, anual = rev.anual;
+  const { rev, mudar } = l, { aba } = rev, anual = rev.anual, celular = larg === 'celular';
+  const alcance: Alcance = { rotulo: 'Comparar', nomes: ['Mensal', 'Anual'], anual, mudar: (x) => mudar({ anual: x }) };
   return (
     <div className="tela in mn hb" data-larg={larg}>
       <div className="tela-princ">
         <header className="in-topo">
-          <div className="mn-titulo"><h2>Revisão</h2><span className="mn-acoes rv-topo"><span className="ex-per" role="group" aria-label="Comparar">{[false, true].map((x) => <button key={String(x)} type="button" aria-pressed={rev.anual === x} onClick={() => mudar({ anual: x })}>{x ? 'Anual' : 'Mensal'}</button>)}</span>
-            {anual ? <span className="nm"><Seta d={-1} rotulo="Ano anterior" para={rev.ano <= -ANTES} aoPressionar={() => mudar({ ano: rev.ano - 1 })} /><b aria-live="polite">{ANO_ATUAL + rev.ano}</b><Seta d={1} rotulo="Próximo ano" para={!rev.ano} aoPressionar={() => mudar({ ano: rev.ano + 1 })} /></span> : <NavMes mes={rev.mes} mudar={(mes) => mudar({ mes })} />}</span></div>
-          <Abas rotulo="Partes da revisão" valor={aba} aoMudar={(v) => mudar({ aba: v as AbaRevisao })} abas={ABAS.map(([valor, rotulo]) => ({ valor, rotulo }))} />
+          <div className="mn-titulo"><h2>Revisão</h2><Topo a={alcance} celular={celular} {...(anual ? { nome: String(ANO_ATUAL + rev.ano), andar: [rev.ano > -ANTES ? () => mudar({ ano: rev.ano - 1 }) : null, rev.ano ? () => mudar({ ano: rev.ano + 1 }) : null] as [(() => void) | null, (() => void) | null], voltar: rev.ano ? () => mudar({ ano: 0 }) : undefined } : doMes(rev.mes, (mes) => mudar({ mes })))} /></div>
+          <Abas rotulo="Partes da revisão" valor={aba} aoMudar={(v) => mudar({ aba: v as AbaRevisao })} abas={ABAS.map(([valor, nome, icone]) => ({ valor, rotulo: rotuloAba({ celular, ativa: valor === aba, nome, icone }) }))} />
         </header>
-        <div className="tela-lista in-corpo" key={aba}><Parte {...l} aba={aba} larg={larg} /></div>
+        <div className="tela-lista in-corpo" key={aba}><TrocaDentro a={alcance} celular={celular} /><Parte {...l} aba={aba} larg={larg} /></div>
       </div>
     </div>
   );

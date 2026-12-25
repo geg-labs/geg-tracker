@@ -612,7 +612,7 @@ export function Inicio({ larg, linhas, acoes, extras, forma, prefs }: PropsInici
       <span className="in-aba">
         <Icone nome={icone} tamanho={18} />
         {conta && <small>{conta}</small>}
-        <span className="geg-oculto">{nome}</span>
+        <span className={v === parte ? 'in-aba-nome' : 'geg-oculto'}>{nome}</span>
       </span>
     ) : (
       <span className="in-aba">
@@ -642,9 +642,6 @@ export function Inicio({ larg, linhas, acoes, extras, forma, prefs }: PropsInici
           />
         </header>
         <div className="tela-lista in-corpo" key={parte}>
-          {celular && parte !== 'hoje' && (
-            <h3 className="in-nome">{PARTES.find((x) => x[0] === parte)![1]}</h3>
-          )}
           {parte === 'hoje' && <Hoje p={p} />}
           {parte === 'semana' && <Semana p={p} />}
           {parte === 'replanejar' && <Replanejar p={p} />}

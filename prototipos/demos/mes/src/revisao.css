@@ -88,7 +88,6 @@
 
 .ex-anos { margin-top: 34px; } .ex-anos .ln-graf { margin-top: 8px; }
 .mn .rv-topo .ex-per button { min-height: 36px; margin-top: 6px; font-size: 13.5px; font-weight: 600; color: var(--geg-texto-2); } .mn .rv-topo .ex-per button:is(:hover, [aria-pressed='true']) { color: var(--geg-texto); } .mn .rv-topo .ex-per [aria-pressed='true'] { font-weight: 800; }
-[data-larg='celular'] .mn-titulo:has(.rv-topo) { flex-wrap: wrap; } [data-larg='celular'] .rv-topo:has(.ex-per) { justify-content: space-between; width: 100%; }
 
 /* insights */
 .is ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 40px; margin-top: 4px; }
@@ -120,7 +119,7 @@
 .tj-lista small { display: block; margin-top: 4px; }
 
 .rv[data-larg='celular'] .ex-filtros { flex-direction: column; align-items: stretch; gap: 0; margin-bottom: 10px; }
-.rv[data-larg='celular'] .ex-mets { margin-inline: -14px; padding-inline: 14px; }
+.rv[data-larg='celular'] .ex-mets { margin-inline: -14px; padding-inline: 14px 34px; mask-image: linear-gradient(90deg, #000 calc(100% - 38px), transparent); }
 .rv[data-larg='celular'] :is(.ex-corpo, .tj-lista) { grid-template-columns: minmax(0, 1fr); }
 .rv[data-larg='celular'] .tj-lista { gap: 26px; }
 .mn[data-larg='celular'] .ex-lin button { min-height: 46px; }

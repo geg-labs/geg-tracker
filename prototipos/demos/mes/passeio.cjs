@@ -18,6 +18,8 @@ async function passear(b, k) {
     const n = await f.locator('.moldura').evaluate((m) => { const l = m.getBoundingClientRect(); return [...m.querySelectorAll('.mn *, .janela *')].filter((x) => !x.closest('.mn-dica, .login-botao-fundo') && x.getBoundingClientRect().right > l.right + 1).map((x) => String(x.className.baseVal ?? x.className) || x.tagName); });
     assert.deepEqual(n, [], `${s}: nada passa da largura em ${onde}`);
   };
+  const naPagina = async (item) => { await B('Mais ações da página').click(); await f.getByRole('menuitem', { name: item }).click(); };
+  const editar = () => (k ? B('Editar', { exact: true }).click() : naPagina('Editar')), revisar = (de) => (k ? B(`Revisão ${de}`).click() : naPagina('Ver na Revisão'));
   const opcao = (name) => p.getByRole('radio', { name }).click();
   await f.locator('.geg-nav, .geg-lateral').getByRole('button', { name: 'Objetivos' }).locator('visible=true').click();
   await B('Abrir Correr 10 km').click();
@@ -34,7 +36,7 @@ async function passear(b, k) {
   await B(/^Abaixo( do ideal)? \d/).click(); for (const r of await f.locator('.mn-ln [aria-label*="%"]').evaluateAll((xs) => xs.map((x) => x.getAttribute('aria-label')))) assert.match(r, /abaixo do ideal/); await B(/^Abaixo( do ideal)? \d/).click();
 
   assert.equal(await f.getByRole('button', { name: /^(Tarefa|Hábito|Novo objetivo)$/ }).count(), 0, 'Progresso é só leitura');
-  await B('Editar', { exact: true }).click();
+  await editar();
   await B('Abrir Correr 10 km').click();
   await B('Objetivo de 2026: Correr 400 km').click(); await cabe('escolher do ano'); await foto('do_ano'); await f.locator('.painel, .folha').getByText('Nenhum', { exact: true }).click(); await B('Objetivo de 2026: nenhum').click(); await f.locator('.painel, .folha').getByText('Correr 400 km').click(); await B('Objetivo de 2026: Correr 400 km').waitFor();
   // tarefa com progresso, três aparências
@@ -65,9 +67,9 @@ async function passear(b, k) {
 
   // análise: cada toque na grade muda o gráfico
   await f.getByRole('tab', { name: 'Análise' }).click(); await cabe('análise'); await foto('analise');
-  const cen = () => f.locator('.mn-cen').getAttribute('d'), dias = (i) => f.getByRole('group', { name: `Dias de ${i}` }), chip = (n) => f.getByRole('group', { name: 'Sugerir dias para' }).getByRole('button', { name: n, exact: true });
-  await f.getByText(/Treinos faltou dia 11 e 15/).waitFor(); await B('Remarcar').click(); assert.equal(await f.getByText(/faltou dia/).count(), 0); assert.equal(await dias('Treinos').locator('[aria-pressed=true]').count(), 8);
-  await chip('Todos').click(); const antes = await cen(); await B('Preencher Guardar').click(); await f.getByRole('button', { name: 'Tirar da agenda' }).click(); assert.notEqual(await cen(), antes, 'o gráfico acompanha');
+  const cen = () => f.locator('.mn-cen').getAttribute('d'), dias = (i) => f.getByRole('group', { name: `Dias de ${i}` }), sugerir = async (n) => { await B('Sugerir dias').click(); await foto('sugerir'); await f.locator('.painel, .folha').getByText(n, { exact: true }).click(); };
+  await f.getByText('Faltaram 3 dias').waitFor(); await B('Remarcar').click(); assert.equal(await f.getByText(/^Falta(ram|u)/).count(), 0); assert.equal(await dias('Treinos').locator('[aria-pressed=true]').count(), 8);
+  await sugerir('Para todos'); const antes = await cen(); await B('Preencher Guardar').click(); await f.getByRole('button', { name: 'Tirar da agenda' }).click(); assert.notEqual(await cen(), antes, 'o gráfico acompanha');
   const g = dias('Guardar').locator('button'); await g.nth(1).click(); await f.getByLabel(/^Quanto em/).waitFor(); assert.equal(await f.getByLabel(/^Quanto em/).inputValue(), '1200'); await cabe('valor do dia'); await foto('ag_valor'); await p.keyboard.press('Enter'); assert.equal(await f.getByLabel(/^Quanto em/).count(), 0);
   // o que se conta nunca passa do que falta
   await B('Preencher Aulas com professor').click(); assert.equal(await f.getByRole('button', { name: /^Todo dia/ }).count(), 0); await cabe('preencher'); await foto('ag_menu'); await f.getByRole('button', { name: /^Dias úteis/ }).click(); await f.getByText('4 de 4 aulas').waitFor();
@@ -80,9 +82,9 @@ async function passear(b, k) {
 
   // mês seguinte: rascunho e decisão
   // rascunho: quatro jeitos, e nada muda de lugar ao trocar de aba ou de versão
-  const lugar = () => f.locator('.mn-titulo h2, .ab-lin, .ab-lin .geg-abas, .ab-lin .ir-rev, .ex-per').evaluateAll((xs) => xs.map((x) => { const r = x.getBoundingClientRect(), m = x.closest('.moldura').getBoundingClientRect(); return [r.left - m.left, r.top - m.top, r.height].map(Math.round); }));
+  const lugar = () => f.locator('.mn-titulo h2, .ab-lin, .ab-lin .geg-abas, .ab-fim > :last-child, .ex-per').evaluateAll((xs) => xs.map((x) => { const r = x.getBoundingClientRect(), m = x.closest('.moldura').getBoundingClientRect(); return [r.left - m.left, r.top - m.top, r.height].map(Math.round); }));
   await f.getByRole('tab', { name: 'Progresso' }).click(); const antesR = await lugar();
-  await f.getByRole('tab', { name: /Mês seguinte/ }).click(); await f.locator('.nm').getByText('Janeiro').waitFor(); await f.getByText('rascunho', { exact: true }).waitFor();
+  await f.getByRole('tab', { name: /Mês seguinte/ }).click(); await f.locator('.nm').getByText(/^Jan/).waitFor(); await f.getByText('rascunho', { exact: true }).waitFor();
   for (const [o, n] of [[/^Sob o nome/, 'mes'], [/^Junto de Decidir/, 'acao'], [/^No número/, 'aba'], [/^Linha tracejada/, 'tracejado']]) { await opcao(o); assert.deepEqual(await lugar(), antesR, `${s}: ${n} não mexe no resto`); await cabe(n); await foto(`r_${n}`); } await opcao(/^Sob o nome/);
   await f.getByLabel('Anotar objetivo para janeiro').fill('Montar um álbum de fotos'); await p.keyboard.press('Enter'); await f.getByLabel('Nome de Montar um álbum de fotos').waitFor(); await cabe('rascunho'); await foto('rascunho');
   await B(/^Decidir/).click(); await cabe('fechar'); await foto('seg_1');

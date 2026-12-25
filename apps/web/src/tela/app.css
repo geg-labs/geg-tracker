@@ -945,6 +945,12 @@ details.prefs[open] {
   gap: 8px;
   min-height: 40px;
 }
+/* abas: ao apontar, o texto vai para a cor principal */
+@media (hover: hover) {
+  .geg-app .geg-abas button:not([aria-selected='true']):hover {
+    color: var(--geg-primaria-texto);
+  }
+}
 .ctl-linha--abas {
   align-items: flex-end;
   border-bottom: 1px solid var(--geg-contorno);

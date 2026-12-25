@@ -829,10 +829,30 @@ Escolhido: "Revisão ›" no fim das abas e o resumo dos objetivos em trajetóri
 - **Insights**: linguagem de conversa, e cada um diz o que dá para fazer. Ex.: Treinos com 4 de 12 no dia 16 → faltam 8 em 16 dias →
   "um dia sim, outro não". Quatro à vista, o resto em "Mais 6".
 
-## Fila (2026-12-24)
+## Objetivos (Mensais e Anuais) e passada no celular, no protótipo (2026-12-25)
 
-1. Escolher as versões acima e as métricas; confirmar a conta do objetivo do ano.
+Escolhido: andamento em **pizza**; volta ao mês atual tocando no **nome do mês** (só ao apontar, sem ponto); **Mensal ou Anual no
+topo**; Hábitos Ano, Estatísticas e a tela Revisão aprovados. As outras versões saíram.
+
+- **Objetivos** é o nome novo do destino "Mês", com Mensais e Anuais. O mensal, ligado às tarefas, pode fazer parte de um anual.
+  Ex.: 311 km até novembro e 32 em dezembro → 343 de 400. Só soma o que tem a mesma unidade.
+- **Linha do tempo**, três versões: por objetivo do ano (recomendado), um mês em foco, ou de cima para baixo.
+- **Rascunho**, quatro versões que não mudam nada de lugar: sob o mês (recomendado), junto de "Decidir janeiro", no número da aba, ou
+  tracejado.
+- **Abas**: no celular são ícones e a ativa mostra o nome, em todas as telas (no app, também no Início). No computador, a cor
+  principal aparece ao apontar.
+- **Topo do celular**: título, alcance e período numa linha só, com a mesma altura em Hábitos, Objetivos e Revisão. Mensal ou Anual,
+  três versões: na linha do título (recomendado), tocando no mês, ou abrindo a página.
+- **Editar e Revisão no celular**, três versões: num menu (recomendado), dois ícones, ou no fim da página. No computador ficam lado
+  a lado no fim das abas.
+- **Análise**: o dia fica dentro de cada quadrado e a faixa de dias saiu; "Sugerir dias" é um seletor; o aviso é curto ("Faltaram 3
+  dias · Remarcar"). Ex.: Treinos nos dias 11 e 15 e Correr no dia 15 → 3. No celular, Salvar agenda fica preso embaixo.
+- **Linhas**: o sinal fica no meio da linha inteira; o calendário do hábito diminuiu; sequência, melhor e meta têm uma linha clara.
+
+## Fila (2026-12-25)
+
+1. Escolher as versões acima e as métricas; confirmar se o mensal conta na porcentagem do anual.
 2. Versões novas da bolinha de andamento.
 3. Ajustes e detalhes finais, com o usuário.
-4. Uma passada só para o celular, tela por tela (ex.: em Hábitos, o nome do objetivo cortado na linha estreita).
+4. Terminar a passada no celular, tela por tela (ex.: em Hábitos, o nome do objetivo cortado na linha estreita).
 5. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).
