@@ -1137,7 +1137,16 @@ export function Detalhe({
   const fechavel = forma !== 'pagina';
 
   return (
-    <div className="dt" data-cor={cor} style={{ '--dt-tom': ta.suave } as CSSProperties}>
+    <div
+      className="dt"
+      data-cor={cor}
+      style={
+        {
+          '--dt-tom': ta.suave,
+          '--ln-forte': area.id ? ta.forte : undefined,
+        } as CSSProperties
+      }
+    >
       <div className="dt-barra">
         {mae ? (
           <button type="button" className="dt-mae" onClick={() => abrir(mae.id)} title={mae.titulo}>

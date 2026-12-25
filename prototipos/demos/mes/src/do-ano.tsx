@@ -7,7 +7,6 @@ import { ANO_ATUAL, donoDe, DoAno, feitoNoAno, parteDoAno, progressoAno, vivos }
 import { fmt, pct, unidade } from './contas';
 import type { Obj } from './dados';
 import { areaDe, Gat, Par, Trilho } from './pecas';
-import { Versao } from './versoes';
 
 /** O anual de um mensal, com os números já prontos. */
 function useDoAno(o: Obj) {
@@ -19,23 +18,13 @@ function useDoAno(o: Obj) {
 }
 /** Um alvo ao lado do nome; tocar mostra o objetivo do ano. */
 export function DoAnoIcone({ o, celular }: { o: Obj; celular: boolean }) {
-  const { vinculo } = useContext(Versao), d = useDoAno(o);
-  if (!d || vinculo !== 'icone') return null;
+  const d = useDoAno(o);
+  if (!d) return null;
   return (
     <Painel rotulo={`Objetivo de ${d.ano}`} titulo={celular ? `Objetivo de ${d.ano}` : undefined} largura={270} alinhar="esquerda" folha={celular} gatilho={<Gat className="da-alvo" aria-label={`Objetivo de ${d.ano}: ${d.dono.titulo}`} title={d.dono.titulo}><Ic nome="alvo" tamanho={15} /></Gat>}>
       <div className="da-ficha"><b>{d.dono.titulo}</b>{d.v != null && <Trilho v={d.v} esp={parteDoAno()} rotulo={`${pct(d.v)} do ano`} />}{d.conta && <Par a="Feito no ano" b={d.conta} />}{d.mes > 0 && <Par a="Neste mês" b={`+${fmt(d.mes)}`} />}<button type="button" onClick={d.abrir}>Ver o objetivo<Icone nome="chev" tamanho={13} /></button></div>
     </Painel>
   );
-}
-/** Quanto do ano já foi, para o fio embaixo da barra do mês. */
-export function useFioDoAno(o: Obj) {
-  const { vinculo } = useContext(Versao), d = useDoAno(o);
-  return vinculo === 'trilho' && d?.v != null ? { v: d.v, titulo: d.dono.titulo } : null;
-}
-/** Ao abrir: o motivo e, no fim da mesma linha, o objetivo do ano. */
-export function Motivo({ o }: { o: Obj }) {
-  const { vinculo } = useContext(Versao), d = useDoAno(o), leva = d && vinculo !== 'icone';
-  return o.motivacao || leva ? <div className="da-mot">{o.motivacao && <p>{o.motivacao}</p>}{leva && <button type="button" aria-label={`Ver ${d.dono.titulo}, objetivo de ${d.ano}`} onClick={d.abrir}><Ic nome="alvo" tamanho={14} /><span>{d.dono.titulo}</span></button>}</div> : null;
 }
 /** Ao editar ou criar. */
 export function DoAnoEscolha({ o, celular, mudar }: { o: Obj; celular: boolean; mudar: (anual?: string) => void }) {

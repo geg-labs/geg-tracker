@@ -13,7 +13,7 @@ import { Habitos, type Dados } from './habitos';
 import { IrRevisao } from './pecas';
 import { REV, Revisao, type Ligar, type Rev } from './revisao';
 import { ANOS, comAnual, type Anos } from './anual';
-import { PADRAO, Versao, type Versoes } from './versoes';
+import { PADRAO, Versao, type Troca, type Versoes } from './versoes';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area, type Tarefa } from '../../src/tela/dados';
 import perfil from '../../src/tela/perfil.json';
@@ -76,15 +76,23 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
   );
 }
 
+const TROCAS: [Troca, string, string][] = [
+  ['A', 'Segmentado', 'Mensal e Anual ao lado do período, com um fundo bem leve no que está à vista.'],
+  ['B', 'Abas', 'Mensais e Anuais logo abaixo do título; o período continua à direita.'],
+  ['C', 'Título', 'O título diz o que está à vista. Tocar nele troca direto, sem abrir menu.'],
+  ['D', 'Período único', 'Tocar no período abre a escolha: por mês ou por ano, qual ano e qual mês.'],
+  ['E', 'Junto ao período', 'A palavra antes do período faz parte dele. Tocar nela troca.'],
+  ['F', 'Ano e meses', 'O ano leva aos anuais, e cada mês aos mensais. Os dois ficam sempre à vista.'],
+];
+
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'claro' }));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
   const [v, setV] = useState<Versoes>(PADRAO);
-  const escolha = <K extends keyof Versoes>(k: K, nome: string, ops: [Versoes[K], string][]) => <div className="escolha"><span>{nome}</span><Segmentado rotulo={nome} valor={v[k]} aoMudar={(x) => setV((y) => ({ ...y, [k]: x }))} opcoes={ops.map(([valor, rotulo], n) => ({ valor, rotulo: n ? rotulo : `${rotulo} (recomendo)` }))} /></div>;
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · Hábitos (rodada 7), Objetivos (rodada 13), Revisão (rodada 7)</p>
+        <p className="sobre">GEG Tracker · Hábitos (rodada 7), Objetivos (rodada 14), Revisão (rodada 8)</p>
         <h1>Hábitos, Objetivos e Revisão, com os mesmos dados</h1>
         <p>
           Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Troque de tela
@@ -92,10 +100,8 @@ function Pagina() {
         </p>
       </header>
       <div className="controles">
-        {escolha('topo', 'Trocar entre mês e ano', [['nomes', 'Nos próprios nomes'], ['icone', 'Um ícone'], ['letras', 'M e A']])}
-        {escolha('vinculo', 'Objetivo do ano, no mensal', [['icone', 'Alvo ao lado do nome'], ['trilho', 'Fio embaixo da barra'], ['motivo', 'Na linha do motivo']])}
-        {escolha('cor', 'Cor do status', [['padrao', 'Como está hoje'], ['area', 'Cor da área']])}
-        {escolha('impacto', 'Impacto, em Revisão › Áreas', [['nota', 'Sua nota do mês'], ['resposta', 'Pergunta ao fechar'], ['registros', 'Só pelos registros']])}
+        <div className="escolha"><span>Trocar entre mês e ano</span><Segmentado rotulo="Trocar entre mês e ano" valor={v.troca} aoMudar={(x) => setV({ troca: x as Troca })} opcoes={TROCAS.map(([valor, rotulo]) => ({ valor, rotulo: `${valor} · ${rotulo}` }))} /></div>
+        <p className="sobre-troca">{TROCAS.find(([x]) => x === v.troca)![2]}</p>
         <Segmentado
           rotulo="Tema"
           valor={cfg.tema}
@@ -109,12 +115,10 @@ function Pagina() {
       <section className="variante">
         <div className="variante-texto">
           <h2>O que comparar</h2>
-          <p><b>Mês e ano</b>: em Objetivos e na Revisão, à direita do título. Na primeira versão, toque no ano para ver o ano e no mês para voltar.</p>
-          <p><b>Objetivo do ano</b>: em Objetivos, no nome de cada mensal, na barra ou ao abrir, conforme a versão.</p>
-          <p><b>Cor do status</b>: em Tarefas, no Início e dentro dos objetivos.</p>
-          <p><b>Impacto</b>: em Revisão, na aba Áreas, abaixo do gráfico. Toque numa área para dar a nota ou responder.</p>
+          <p><b>Mês e ano</b>: em Objetivos e na Revisão, no topo. Troque nas duas telas, no celular e no computador.</p>
+          <p><b>Como foi o mês</b>: em Objetivos, aba Mês seguinte, botão Decidir janeiro. A resposta aparece em Revisão › Áreas, ao abrir uma área.</p>
         </div>
-        <Versao value={v}><div className="molduras" data-status={v.cor}>
+        <Versao value={v}><div className="molduras">
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
             <Aparelho larg="celular" cfg={cfg} mudar={mudar} />

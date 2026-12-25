@@ -878,9 +878,21 @@ duas versões do objetivo do ano no mensal, achou "Mensais / Anuais" verboso e n
 - **Cor do status**: como está hoje ou na **cor da área** (andamento e concluída; pausada e cancelada seguem neutras).
 - **Nota do mês**: a tela agora pergunta "Como esteve Saúde em dezembro?", de 1 a 5. A forma de medir continua em aberto.
 
+## Seis formas de trocar entre mês e ano, e como foi o mês (2026-12-25)
+
+Escolhido: status **na cor da área** (já no código do app, no branch), objetivo do ano num **alvo ao lado do nome**, impacto **pelos
+registros**, mais uma **pergunta ao fechar o mês**. As outras versões saíram.
+
+- **Trocar entre mês e ano**, pedido pelo usuário, em Objetivos e na Revisão: **A** segmentado discreto; **B** abas abaixo do título; **C** título que
+  troca ao tocar (sem menu, para não pedir um clique a mais); **D** período único, com por mês ou por ano, ano e mês (recomendado);
+  **E** a palavra "mensal" antes do período; **F** o ano leva aos anuais e cada mês aos mensais. As setas valem em todas. Mês sem dados
+  fica apagado.
+- **Como foi o mês**: primeira etapa de "Decidir janeiro". Cada área: mal, normal ou bem; dá para pular. Em Revisão › Áreas, ao abrir uma
+  área: "Meses que foram bem", com e sem objetivo. Ex.: Carreira, 3 de 6 com e 0 de 5 sem.
+
 ## Fila (2026-12-25)
 
-1. Escolher as versões acima e as métricas; confirmar se o mensal conta na porcentagem do anual e como medir o impacto.
+1. Escolher como trocar entre mês e ano e as métricas; confirmar se o mensal conta na porcentagem do anual.
 2. Ajustes e detalhes finais, com o usuário.
 3. Terminar a passada no celular, tela por tela (ex.: em Hábitos, o nome do objetivo cortado na linha estreita).
 4. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).

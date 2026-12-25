@@ -232,7 +232,9 @@ export function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
   const { larg, prefs, mudar, abertos, alternar } = c;
   const area = areaPorId(t.area);
   const { modo, tema } = useGeg();
-  const tons = area ? tonsDaArea(area.cor, modo, tema.cores.superficie) : undefined;
+  // Uma subtarefa sem área própria usa a cor da área da mãe.
+  const daCor = area ?? areaPorId(mae?.area);
+  const tons = daCor ? tonsDaArea(daCor.cor, modo, tema.cores.superficie) : undefined;
   const prog = progDe(t);
   const temFilhos = !!t.filhos?.length;
   const aberto = temFilhos && abertos.has(t.id) !== !!contexto;

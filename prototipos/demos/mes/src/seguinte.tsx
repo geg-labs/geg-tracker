@@ -1,4 +1,4 @@
-/* Mês seguinte: ao longo do mês, um rascunho. Na hora de decidir, três etapas: trazer do atual (que fecha sozinho quando termina), acertar as metas e agendar. */
+/* Mês seguinte: ao longo do mês, um rascunho. Na hora de decidir, quatro etapas: dizer como foi o atual, trazer dele (que fecha sozinho quando termina), acertar as metas e agendar. */
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Botao, Icone } from '@geg-labs/react';
 import { IcArea } from '../../src/tela/controles';
@@ -8,6 +8,7 @@ import { SeletorMenu, type Opcao } from '../../src/tela/status';
 import { AgendaSemana, SEMANAS, vezes, type Plano } from './agenda';
 import { pct, um } from './contas';
 import { id, levar, type Leva, type Obj } from './dados';
+import { ComoFoi, type Notas } from './impacto';
 import { Lista } from './lista';
 import type { FormaMedida } from './medida';
 import { NovoObjetivo } from './objetivo';
@@ -36,9 +37,9 @@ function Anotar({ criar }: { criar: (t: string) => void }) {
   return <label className="mn-anotar"><Icone nome="plus" tamanho={16} /><input aria-label="Anotar objetivo para janeiro" placeholder="Anotar um objetivo para janeiro" value={t} onChange={(e) => setT(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && t.trim()) { criar(t.trim()); setT(''); } }} onBlur={() => { if (t.trim()) { criar(t.trim()); setT(''); } }} /></label>;
 }
 
-export function Seguinte({ objs, jan, setJan, medida, decidindo, celular, novos, criar, plano, agendar, pronto }: {
+export function Seguinte({ objs, jan, setJan, medida, decidindo, celular, novos, criar, plano, agendar, pronto, notas, anotar }: {
   objs: Obj[]; jan: Obj[]; setJan: Dispatch<SetStateAction<Obj[]>>; medida: FormaMedida; decidindo: boolean; celular: boolean; novos: Set<string>;
-  criar: (o: Obj) => void; plano: Plano | null; agendar: (p: Plano) => void; pronto: () => void;
+  criar: (o: Obj) => void; plano: Plano | null; agendar: (p: Plano) => void; pronto: () => void; /** Como foi cada área no mês que fecha. */ notas: Notas; anotar: (n: Notas) => void;
 }) {
   const tom = useTom();
   const [n, setN] = useState(0);
@@ -71,13 +72,13 @@ export function Seguinte({ objs, jan, setJan, medida, decidindo, celular, novos,
   );
   const chave = itens.map(({ i }) => `${i.id}:${i.compromisso}`).join();
   const semana = <AgendaSemana key={chave} linhas={itens} celular={celular} inicial={plano && itens.every(({ i }) => plano[i.id]) ? plano : undefined} agendar={(p) => { agendar(p); pronto(); }} />;
-  const PASSOS = ['Trazer de dezembro', 'Metas', 'Agendar'];
+  const PASSOS = ['Dezembro', 'Trazer', 'Metas', 'Agendar'];
   return (
     <>
       <nav className="sg-passos" aria-label="Etapas">{PASSOS.map((p, k) => <button key={p} type="button" aria-current={k === n ? 'step' : undefined} onClick={() => setN(k)}><b>{k + 1}</b>{p}</button>)}</nav>
-      <div key={n} className="sg-corpo">{[fechar, metas, semana][n]}</div>
-      {n < 2 && <div className="sg-pe"><Botao tamanho="pequeno" aoPressionar={() => setN(n + 1)}>{n ? 'Agendar a semana' : 'Acertar as metas'}</Botao></div>}
-      {n === 2 && <div className="sg-pe"><button type="button" className="in-txt" onClick={pronto}>Concluir sem agendar</button></div>}
+      <div key={n} className="sg-corpo">{[<ComoFoi key="foi" notas={notas} anotar={anotar} />, fechar, metas, semana][n]}</div>
+      {n < 3 && <div className="sg-pe"><Botao tamanho="pequeno" aoPressionar={() => setN(n + 1)}>{['Trazer de dezembro', 'Acertar as metas', 'Agendar a semana'][n]}</Botao></div>}
+      {n === 3 && <div className="sg-pe"><button type="button" className="in-txt" onClick={pronto}>Concluir sem agendar</button></div>}
     </>
   );
 }

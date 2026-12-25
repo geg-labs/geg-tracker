@@ -10,7 +10,7 @@ import {
   type DragEvent,
   type ReactNode,
 } from 'react';
-import { Abas, Icone } from '@geg-labs/react';
+import { Abas, Icone, useGeg } from '@geg-labs/react';
 import { useAcoesLinha, useTeclaNova, type AcoesTela } from '../acoes-linha';
 import { COLUNAS_PADRAO, IcArea, Painel } from '../controles';
 import { Criar } from '../criar';
@@ -23,6 +23,7 @@ import {
   type FormaDetalhe,
   type FormaDetalheCel,
 } from '../detalhe';
+import { tonsDaArea } from '../areas';
 import { No, type Ctx, type Largura, type Mudar, type Prefs } from '../linhas';
 import { OpcoesPlano } from '../menu-linha';
 import { GlifoStatus, pendente } from '../status';
@@ -350,6 +351,7 @@ function Replanejar({ p }: { p: P }) {
 
 /* ------------------------------------------------------------------ Semana */
 function Semana({ p }: { p: P }) {
+  const { modo, tema } = useGeg();
   const [de, setDe] = useState(0);
   const [alvo, setAlvo] = useState<number | null>(null);
   const levando = useRef<Tarefa | null>(null);
@@ -434,6 +436,12 @@ function Semana({ p }: { p: P }) {
                         key={t.id}
                         data-id={t.id}
                         data-saindo={p.saindo.has(t.id) ? '' : undefined}
+                        style={
+                          area &&
+                          ({
+                            '--ln-forte': tonsDaArea(area.cor, modo, tema.cores.superficie).forte,
+                          } as CSSProperties)
+                        }
                         {...pegar(t)}
                       >
                         {t.filhos?.length ? (

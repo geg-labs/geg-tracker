@@ -19,7 +19,5 @@
 .pagina .controles { display: grid; justify-items: start; gap: 10px; }
 .controles .escolha { display: grid; grid-template-columns: 190px max-content; align-items: center; gap: 4px; font-size: 13px; }
 
-/* status na cor da área: só o que anda e o que está feito; parada e cancelada seguem neutras */
-.molduras[data-status='area'] .moldura .st-glifo[data-s='doing'] .st-aro { stroke: var(--ln-forte, var(--cor, var(--geg-info))); }
-.molduras[data-status='area'] .moldura .st-glifo[data-s='doing'] .st-preenche, .molduras[data-status='area'] .moldura .st-glifo[data-s='done'] .st-cheio { fill: var(--ln-forte, var(--cor, var(--geg-primaria))); }
-.molduras[data-status='area'] .moldura .st-glifo[data-s='done'] .st-marca { stroke: var(--geg-superficie); }
+.sobre-troca { margin: -2px 0 4px; font-size: 13px; color: var(--geg-texto-2); }
+@media (max-width: 760px) { .controles .escolha { grid-template-columns: minmax(0, 1fr); max-width: 100%; } .controles .escolha > :last-child { overflow-x: auto; max-width: calc(100vw - 32px); } }

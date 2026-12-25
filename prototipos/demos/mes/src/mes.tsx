@@ -6,7 +6,8 @@ import { Ic, type NomeIconeApp } from '../../src/tela/icones';
 import { janelaMes, progressoObjetivo, type Situacao } from '../../src/tela/mes/ritmo';
 import { DEZEMBRO, JANEIRO, porPrio, type Obj } from './dados';
 import { media, pct } from './contas';
-import { LinhaAbas, NOME, Par, rotuloAba, Topo, Trilho, type Alcance } from './pecas';
+import { LinhaAbas, NOME, Par, rotuloAba, Trilho } from './pecas';
+import { SobTitulo, Titulo, TopoPeriodo, type Alcance } from './periodo';
 import { ANO_ATUAL, comAnual, DoAno, type Anos } from './anual';
 import { PaginaAno, type Vista } from './pagina-ano';
 import type { Ligar } from './revisao';
@@ -67,7 +68,8 @@ export function MesNovo({ larg, medida, objs, setObjs, ligar, anos, setAnos }: {
   /** No app: cria uma tarefa planejada por dia, que aparece no Início e em Tarefas. */
   const agendar = (p: Plano) => { const n = Object.values(p).filter((x) => Object.keys(x).length).length; setPlano(p); setAviso((a) => ({ txt: `${n} ${n === 1 ? 'item agendado' : 'itens agendados'} até o dia 31`, desfazer: () => setPlano(plano), n: (a?.n ?? 0) + 1 })); };
   const rascunhoVivo = seguinte && !decidido, editar = (anual ? vista === 'objetivos' : parte === 'progresso') ? () => { arrumar(); setEditando(true); } : undefined;
-  const alcance: Alcance = { rotulo: 'Ver objetivos', nomes: [(anual ? ano : seguinte) ? 'Janeiro' : 'Dezembro', String(ANO_ATUAL + (anual ? ano : seguinte ? 1 : 0))], anual, mudar: (x) => { arrumar(); if (x) setAno(seguinte ? 1 : 0); else if (!!ano !== (parte === 'seguinte')) setParte(ano ? 'seguinte' : 'progresso'); setAnual(x); } };
+  const irMes = (m: number) => { arrumar(); setParte(m ? 'seguinte' : parte === 'seguinte' ? 'progresso' : parte); setAnual(false); }, irAno = (a: number) => { arrumar(); setAno(a); setAnual(true); };
+  const alcance: Alcance = { rotulo: 'Ver objetivos', termos: ['Mensais', 'Anuais'], anual, mudar: (x) => (x ? irAno(seguinte ? 1 : 0) : irMes(ano)), mes: anual ? ano : seguinte ? 1 : 0, ano, meses: [0, 1], anos: [0, 1], irMes, irAno };
   const rotulo = ([v, nome, icone]: [string, string, NomeIconeApp], ativa: string) => rotuloAba({ celular, ativa: v === ativa, nome, icone, n: v === 'seguinte' ? jan.length : 0 });
   const decidir = seguinte && !decidindo && <span className="ob-acao"><button type="button" className="mn-decidir" onClick={() => { arrumar(); setDecidindo(true); }}>{decidido ? 'Rever janeiro' : 'Decidir janeiro'}<Ic nome="seta" tamanho={16} /></button></span>;
   const diasNovos = seguinte ? 31 : janelaMes().dias - janelaMes().dia + 1;
@@ -76,15 +78,16 @@ export function MesNovo({ larg, medida, objs, setObjs, ligar, anos, setAnos }: {
       <div className="tela-princ">
         <header className="in-topo">
           <div className="mn-titulo">
-            <h2>{editando ? `Editar ${anual ? ANO_ATUAL + ano : 'dezembro'}` : decidindo ? 'Decidir janeiro' : 'Objetivos'}</h2>
+            {editando || decidindo ? <h2>{editando ? `Editar ${anual ? ANO_ATUAL + ano : 'dezembro'}` : 'Decidir janeiro'}</h2> : <Titulo a={alcance} nome="Objetivos" />}
             {editando ? <Botao tamanho="pequeno" aoPressionar={() => { arrumar(); setEditando(false); }}>Pronto</Botao>
               : decidindo ? <button type="button" className="in-txt" onClick={() => { arrumar(); setDecidindo(false); }}>Voltar ao rascunho</button> : (
                 <>
                   {!celular && (decidir || (!anual && parte === 'analise' && <span ref={setBarra} className="ob-acao mn-barra" />))}
-                  <Topo a={alcance} {...(anual ? { nome: String(ANO_ATUAL + ano), andar: [ano ? () => setAno(0) : null, ano ? null : () => setAno(1)] as [(() => void) | null, (() => void) | null] } : { nome: seguinte ? 'Janeiro' : 'Dezembro', nota: rascunhoVivo ? 'rascunho' : undefined })} />
+                  <TopoPeriodo a={alcance} celular={celular} nota={rascunhoVivo ? 'rascunho' : undefined} />
                 </>
               )}
           </div>
+          {!editando && !decidindo && <SobTitulo a={alcance} celular={celular} />}
           {editando ? !anual && <p className="mn-aviso">O mês já começou: se você mudar uma meta, vale a nova, e a antiga fica guardada.</p>
             : decidindo ? null : <LinhaAbas de="dos objetivos" ir={revisar} celular={celular} editar={editar}>
               {anual ? <Abas key="ano" rotulo="Partes do ano" valor={vista} aoMudar={(v) => setVista(v as Vista)} abas={DO_ANO.filter(([v]) => !ano || v !== 'numeros').map((x) => ({ valor: x[0], rotulo: rotulo(x, vista) }))} />
@@ -111,7 +114,7 @@ export function MesNovo({ larg, medida, objs, setObjs, ligar, anos, setAnos }: {
           )}
           {anual && <PaginaAno key={ano} vista={vista} aberto={doAno} setAberto={setDoAno} ano={ano} objs={objs} jan={jan} soltos={ligar.dados.soltos} anos={anos} setAnos={setAnos} editando={editando} celular={celular} larg={larg} verMes={() => { setAnual(false); setParte('progresso'); }} avisar={(txt, desfazer) => setAviso((a) => ({ txt, desfazer, n: (a?.n ?? 0) + 1 }))} emJaneiro={(o) => { const antes = jan; setJan((x) => [...x, o]); setAviso((a) => ({ txt: `${o.titulo} entrou no rascunho de janeiro`, desfazer: () => setJan(antes), n: (a?.n ?? 0) + 1 })); }} />}
           {!anual && parte === 'analise' && <Analise objs={objs} celular={celular} barra={barra} plano={plano} agendar={agendar} />}
-          {seguinte && <Seguinte objs={objs} jan={jan} setJan={setJan} medida={medida} decidindo={decidindo} celular={celular} novos={novos} criar={criar(setJan)} plano={planoJan} agendar={setPlanoJan} pronto={() => { setDecidindo(false); setDecidido(true); setAviso((a) => ({ txt: 'Janeiro decidido. Começa no dia 1º', desfazer: () => setDecidido(false), n: (a?.n ?? 0) + 1 })); }} />}
+          {seguinte && <Seguinte objs={objs} jan={jan} setJan={setJan} medida={medida} decidindo={decidindo} notas={ligar.rev.notas} anotar={(notas) => ligar.mudar({ notas })} celular={celular} novos={novos} criar={criar(setJan)} plano={planoJan} agendar={setPlanoJan} pronto={() => { setDecidindo(false); setDecidido(true); setAviso((a) => ({ txt: 'Janeiro decidido. Começa no dia 1º', desfazer: () => setDecidido(false), n: (a?.n ?? 0) + 1 })); }} />}
           {celular && !anual && parte === 'analise' && <div ref={setBarra} className="mn-barra mn-barra--pe" />}
          </DoAno>
         </div>

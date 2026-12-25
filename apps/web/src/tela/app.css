@@ -316,10 +316,11 @@ body {
   stroke-linecap: round;
 }
 .st-preenche {
-  fill: var(--geg-info);
+  fill: var(--ln-forte, var(--geg-info));
 }
+/* Em andamento e concluída usam a cor da área (`--ln-forte`); pausada e cancelada são sempre neutras. */
 .st-glifo[data-s='doing'] .st-aro {
-  stroke: var(--geg-info);
+  stroke: var(--ln-forte, var(--geg-info));
 }
 .st-glifo[data-s='paused'] .st-aro {
   stroke: var(--geg-texto-2);
@@ -328,20 +329,17 @@ body {
   fill: var(--geg-texto-2);
 }
 .st-cheio {
-  fill: var(--geg-primaria);
+  fill: var(--ln-forte, var(--geg-primaria));
 }
 .st-cheio-neutro {
   fill: var(--geg-texto-2);
 }
 .st-marca {
   fill: none;
-  stroke: var(--geg-sobre-primaria);
+  stroke: var(--geg-superficie);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.st-glifo[data-s='cancelled'] .st-marca {
-  stroke: var(--geg-superficie);
 }
 
 /* ---------------------------------------------------------------- prioridade (aprovado: número; pílula como preferência) */
@@ -474,19 +472,16 @@ body {
   background: var(--fz-ponto);
 }
 :is(.lista, .dt) .st-glifo[data-s='doing'] .st-aro {
-  stroke: var(--fz-ponto);
+  stroke: var(--ln-forte, var(--fz-ponto));
 }
 :is(.lista, .dt) .st-glifo[data-s='doing'] .st-preenche {
-  fill: var(--fz-ponto);
+  fill: var(--ln-forte, var(--fz-ponto));
 }
 .lista .st-pilula[data-s='done'] {
   color: var(--ok-cor);
 }
 :is(.lista, .dt)[data-cor='marca'] .st-glifo[data-s='done'] .st-cheio {
-  fill: var(--geg-texto-2);
-}
-:is(.lista, .dt)[data-cor='marca'] .st-glifo[data-s='done'] .st-marca {
-  stroke: var(--geg-superficie);
+  fill: var(--ln-forte, var(--geg-texto-2));
 }
 .lista[data-destaque='fundo'] .ln[data-s='doing'] {
   --pad: 6px;
@@ -1538,7 +1533,8 @@ details.prefs[open] {
 :is(.painel, .folha, .ativos) .st-glifo[data-s='doing'] .st-aro {
   stroke: var(--geg-primaria);
 }
-:is(.painel, .folha, .ativos) .st-glifo[data-s='doing'] .st-preenche {
+:is(.painel, .folha, .ativos) .st-glifo[data-s='doing'] .st-preenche,
+:is(.painel, .folha, .ativos) .st-glifo[data-s='done'] .st-cheio {
   fill: var(--geg-primaria);
 }
 .pilha {

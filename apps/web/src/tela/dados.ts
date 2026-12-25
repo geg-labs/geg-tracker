@@ -80,6 +80,7 @@ export const maeDe = (t: Tarefa, acima?: Tarefa): Tarefa =>
   acima
     ? {
         ...t,
+        area: t.area || acima.area,
         prio: t.prio ?? acima.prio,
         prazo: t.prazo ?? acima.prazo,
         objetivo: t.objetivo ?? acima.objetivo,

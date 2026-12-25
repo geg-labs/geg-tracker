@@ -165,6 +165,8 @@ O usuário escolhe, nas configurações do app, como a lista mostra:
   Parada usa um cinza mais claro no tema claro.
   Desenho do compacto (2026-12-25): a cobrinha **dá a volta** no círculo. Vazio = pendente; quase fechado, com a cabeça = em andamento;
   meia volta com o sinal de pausa = pausada; cheio com check = concluída; cheio neutro com X = cancelada.
+  Em andamento e concluída usam a **cor da área** (a subtarefa sem área usa a da mãe); sem área, a cor de antes. Pausada e cancelada são
+  sempre neutras.
 - **Dois cliques no status** (2026-12-24): concluem sem passar pelo menu; numa tarefa concluída, reabrem. A mãe com subtarefas
   continua derivada delas.
 - **Atalhos da linha** (computador, 2026-12-22): ao apontar ou focar aparecem **Começar** (ou **Parar**, se já está em
