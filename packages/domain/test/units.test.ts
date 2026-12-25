@@ -7,6 +7,7 @@ import {
   dailyRecords,
   defaultTrackerCommitment,
   diffDays,
+  fulfilledDays,
   itemProgress,
   logicalDay,
   nextPeriodKey,
@@ -15,6 +16,7 @@ import {
   periodWindow,
   quantityCompletionDay,
   subtaskCounts,
+  trackerMeasure,
   weekday,
   type TrackerTargetFacts,
 } from '../src';
@@ -151,6 +153,22 @@ describe('trackers', () => {
       fulfilled: 1,
       eligible: 1,
     });
+  });
+
+  it('period_days conta dias cumpridos, em qualquer dia do mês', () => {
+    const t: TrackerTargetFacts[] = [
+      { effectiveFrom: '2026-01-01', frequency: { type: 'period_days', count: 20 }, dailyGoal: 2 },
+    ];
+    const jan = periodWindow('month', '2026-01');
+    const r = dailyRecords({ aggregation: 'sum' }, [
+      { day: '2026-01-02', state: 'value', value: 2 },
+      { day: '2026-01-03', state: 'value', value: 1.5 },
+      { day: '2026-01-04', state: 'skipped' },
+    ]);
+    expect(fulfilledDays(r, t, jan)).toBe(1);
+    expect(defaultTrackerCommitment(t, jan)).toBe(20);
+    expect(trackerMeasure(t, jan)).toBe('days');
+    expect(adherence(r, t, jan).rate).toBeNull();
   });
 
   it('period_total soma valores e define o compromisso padrão', () => {

@@ -58,6 +58,7 @@ export type TrackerFrequency =
   | { type: 'daily' }
   | { type: 'weekdays'; days: number[] } // 0 = domingo … 6 = sábado
   | { type: 'weekly_count'; count: number }
+  | { type: 'period_days'; count: number } // dias cumpridos no mês, em qualquer dia
   | { type: 'period_total'; total: number };
 
 export interface TrackerTargetFacts {

@@ -88,7 +88,7 @@ function weekStart(day: Day): Day {
  * - `weekly_count`: unidade = semana (seg–dom) ∩ janela; meta proporcional
  *   `ceil(N × dias não pulados da semana na janela / 7)`; a semana é elegível quando
  *   termina dentro da janela ou já foi cumprida.
- * - `period_total`: não tem aderência diária (use `periodTotal`).
+ * - `period_days` e `period_total`: não têm aderência diária (use `fulfilledDays` e `periodTotal`).
  */
 export function adherence(
   records: Map<Day, DayRecord>,
@@ -104,7 +104,7 @@ export function adherence(
     if (!target) continue;
     const rec = records.get(day);
     const f = target.frequency;
-    if (f.type === 'period_total') continue;
+    if (f.type === 'period_total' || f.type === 'period_days') continue;
     if (f.type === 'weekly_count') {
       const ws = weekStart(day);
       const list = weeks.get(ws);
@@ -190,6 +190,8 @@ export function defaultTrackerCommitment(targets: TrackerTargetFacts[], w: Windo
       return days.filter((d) => f.days.includes(weekday(d))).length;
     case 'weekly_count':
       return Math.round((f.count * days.length) / 7);
+    case 'period_days':
+      return Math.min(f.count, days.length);
     case 'period_total':
       return f.total;
   }

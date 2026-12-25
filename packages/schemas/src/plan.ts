@@ -1,0 +1,144 @@
+import { z } from 'zod';
+import { Day, Id, Instant, PeriodKey, PeriodType, Priority } from './primitives';
+
+/**
+ * Hábitos, objetivos e revisão. A tela muda na hora e manda as linhas inteiras que mudaram
+ * (`POST /plan/batch`); gravar de novo a mesma linha não muda nada. Excluir é `deleted: true`.
+ */
+const Title = z.string().trim().max(200);
+const Quantity = z.number().finite().nonnegative();
+
+export const TrackerRow = z.object({
+  id: Id,
+  categoryId: Id.nullable(),
+  name: Title,
+  unit: z.string().trim().max(40).nullable(),
+  valueType: z.enum(['boolean', 'number']),
+  kind: z.enum(['habit', 'progress']),
+  icon: z.string().trim().max(40).nullable(),
+  step: Quantity.nullable(),
+  /** Dia em que nasceu: antes dele não há o que cobrar. */
+  createdAt: Instant,
+  archivedAt: Instant.nullable(),
+  deleted: z.boolean(),
+});
+
+/** Meta mensal do hábito: dias cumpridos ou total somado. */
+export const HabitFrequency = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('period_days'), count: Quantity }),
+  z.object({ type: z.literal('period_total'), total: Quantity }),
+]);
+
+export const TargetRow = z.object({
+  id: Id,
+  trackerId: Id,
+  effectiveFrom: Day,
+  frequency: HabitFrequency,
+  dailyGoal: Quantity.nullable(),
+});
+
+export const EntryRow = z
+  .object({
+    id: Id,
+    trackerId: Id,
+    day: Day,
+    state: z.enum(['value', 'zero', 'skipped']),
+    value: Quantity.nullable(),
+    createdAt: Instant,
+    deleted: z.boolean(),
+  })
+  .refine((e) => (e.state === 'value') === (e.value != null), 'value só com state "value"');
+
+export const GoalRow = z
+  .object({
+    id: Id,
+    title: Title,
+    motivation: z.string().trim().max(2000).nullable(),
+    periodType: PeriodType,
+    periodKey: PeriodKey,
+    categoryId: Id.nullable(),
+    priority: Priority.nullable(),
+    parentGoalId: Id.nullable(),
+    continuedFromId: Id.nullable(),
+    /** Só no anual. */
+    trackMode: z.enum(['number', 'steps', 'direction']).nullable(),
+    createdAt: Instant,
+    deleted: z.boolean(),
+  })
+  .refine((g) => (g.periodType === 'year') === (g.periodKey.length === 4), 'período incoerente')
+  .refine((g) => (g.periodType === 'year') === (g.trackMode != null), 'trackMode só no anual');
+
+export const GoalItemRow = z
+  .object({
+    id: Id,
+    goalId: Id,
+    taskId: Id.nullable(),
+    trackerId: Id.nullable(),
+    commitment: Quantity.nullable(),
+    originalCommitment: Quantity.nullable(),
+    plan: z.record(Day, Quantity).nullable(),
+    linkedAt: Instant,
+    removed: z.boolean(),
+  })
+  .refine((i) => (i.taskId == null) !== (i.trackerId == null), 'tarefa ou tracker, um só');
+
+export const GoalStepRow = z.object({
+  id: Id,
+  goalId: Id,
+  title: Title,
+  sortOrder: z.number().int(),
+  doneDay: Day.nullable(),
+  deleted: z.boolean(),
+});
+
+/** O que a pessoa decidiu ao fechar o mês. */
+export const ReviewData = z.object({
+  /** Como foi cada área: 1 mal, 2 normal, 3 bem. */
+  areas: z.record(Id, z.union([z.literal(1), z.literal(2), z.literal(3)])).default({}),
+  /** Objetivos que não seguem para o mês seguinte. */
+  ended: z.array(Id).max(200).default([]),
+  /** O mês seguinte já foi decidido. */
+  decided: z.boolean().default(false),
+});
+
+export const ReviewRow = z.object({
+  id: Id,
+  periodType: PeriodType,
+  periodKey: PeriodKey,
+  data: ReviewData,
+});
+
+/** Linhas a gravar, no máximo 200 por vez, num único batch atômico. */
+export const PlanBatch = z
+  .object({
+    trackers: z.array(TrackerRow).default([]),
+    targets: z.array(TargetRow).default([]),
+    entries: z.array(EntryRow).default([]),
+    goals: z.array(GoalRow).default([]),
+    items: z.array(GoalItemRow).default([]),
+    steps: z.array(GoalStepRow).default([]),
+    reviews: z.array(ReviewRow).default([]),
+  })
+  .strict()
+  .refine((b) => Object.values(b).reduce((s, xs) => s + xs.length, 0) <= 200, 'até 200 linhas');
+
+/** Tudo o que está vivo (sem as linhas excluídas). */
+export interface PlanDto {
+  trackers: TrackerRow[];
+  targets: TargetRow[];
+  entries: EntryRow[];
+  goals: GoalRow[];
+  items: GoalItemRow[];
+  steps: GoalStepRow[];
+  reviews: ReviewRow[];
+}
+
+export type TrackerRow = z.infer<typeof TrackerRow>;
+export type TargetRow = z.infer<typeof TargetRow>;
+export type EntryRow = z.infer<typeof EntryRow>;
+export type GoalRow = z.infer<typeof GoalRow>;
+export type GoalItemRow = z.infer<typeof GoalItemRow>;
+export type GoalStepRow = z.infer<typeof GoalStepRow>;
+export type ReviewData = z.infer<typeof ReviewData>;
+export type ReviewRow = z.infer<typeof ReviewRow>;
+export type PlanBatch = z.input<typeof PlanBatch>;

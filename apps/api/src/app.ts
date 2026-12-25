@@ -4,6 +4,7 @@ import type { AppBindings } from './env';
 import { authRoutes } from './routes/auth';
 import { categoryRoutes } from './routes/categories';
 import { meRoutes } from './routes/me';
+import { planRoutes } from './routes/plan';
 import { taskRoutes } from './routes/tasks';
 
 export const app = new Hono<AppBindings>().basePath('/api/v1');
@@ -17,6 +18,7 @@ app.route('/auth', authRoutes);
 app.route('/me', meRoutes);
 app.route('/categories', categoryRoutes);
 app.route('/tasks', taskRoutes);
+app.route('/plan', planRoutes);
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404));
 app.onError((err, c) => {

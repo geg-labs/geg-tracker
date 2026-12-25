@@ -10,6 +10,14 @@ import { sessions, users } from '../src/db/schema';
 export async function resetDb() {
   for (const t of [
     'activity_log',
+    'goal_snapshots',
+    'period_reviews',
+    'goal_steps',
+    'goal_items',
+    'goals',
+    'entries',
+    'tracker_targets',
+    'trackers',
     'task_notes',
     'task_occurrences',
     'tasks',

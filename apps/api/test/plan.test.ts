@@ -1,0 +1,188 @@
+import { uuidv7, type PlanDto } from '@geg/schemas';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { newClient, resetDb, type Client } from './helpers';
+
+let a: Client;
+beforeEach(async () => {
+  await resetDb();
+  a = await newClient('a');
+});
+
+const at = 1_700_000_000_000;
+const tracker = (p: object = {}) => ({
+  id: uuidv7(),
+  categoryId: null,
+  name: 'Ler',
+  unit: null,
+  valueType: 'boolean',
+  kind: 'habit',
+  icon: 'book',
+  step: null,
+  createdAt: at,
+  archivedAt: null,
+  deleted: false,
+  ...p,
+});
+const goal = (p: object = {}) => ({
+  id: uuidv7(),
+  title: 'Correr 60 km',
+  motivation: null,
+  periodType: 'month',
+  periodKey: '2026-12',
+  categoryId: null,
+  priority: 1,
+  parentGoalId: null,
+  continuedFromId: null,
+  trackMode: null,
+  createdAt: at,
+  deleted: false,
+  ...p,
+});
+const entry = (trackerId: string, p: object = {}) => ({
+  id: uuidv7(),
+  trackerId,
+  day: '2026-12-10',
+  state: 'value',
+  value: 1,
+  createdAt: at,
+  deleted: false,
+  ...p,
+});
+const item = (goalId: string, p: object) => ({
+  id: uuidv7(),
+  goalId,
+  taskId: null,
+  trackerId: null,
+  commitment: 60,
+  originalCommitment: null,
+  plan: null,
+  linkedAt: at,
+  removed: false,
+  ...p,
+});
+const save = async (c: Client, body: object) => (await c.json('POST', '/plan/batch', body)).status;
+const load = async (c: Client) => (await c.json<PlanDto>('GET', '/plan')).body;
+
+describe('plano: hábitos, objetivos e revisão', () => {
+  it('grava e devolve um objetivo com tudo o que é dele, num lote só', async () => {
+    const t = tracker({ kind: 'progress', valueType: 'number', unit: 'km' });
+    const year = goal({ periodType: 'year', periodKey: '2026', trackMode: 'steps' });
+    // O mensal vem antes do anual que ele cita: a API põe na ordem.
+    const month = goal({ parentGoalId: year.id });
+    const target = {
+      id: uuidv7(),
+      trackerId: t.id,
+      effectiveFrom: '2026-12-01',
+      frequency: { type: 'period_days', count: 20 },
+      dailyGoal: null,
+    };
+    const step = {
+      id: uuidv7(),
+      goalId: year.id,
+      title: 'Passo',
+      sortOrder: 0,
+      doneDay: '2026-12-02',
+      deleted: false,
+    };
+    const review = {
+      id: uuidv7(),
+      periodType: 'month',
+      periodKey: '2026-12',
+      data: { areas: {}, ended: [month.id], decided: true },
+    };
+    const i = item(month.id, {
+      trackerId: t.id,
+      originalCommitment: 80,
+      plan: { '2026-12-20': 5 },
+    });
+    const e = entry(t.id, { value: 8 });
+    const lote = {
+      trackers: [t],
+      goals: [month, year],
+      targets: [target],
+      items: [i],
+      steps: [step],
+      entries: [e],
+      reviews: [review],
+    };
+    expect(await save(a, lote)).toBe(204);
+    // De novo: idempotente.
+    expect(await save(a, lote)).toBe(204);
+    const p = await load(a);
+    expect(p.trackers).toEqual([t]);
+    expect(p.goals.map((g) => g.id).sort()).toEqual([month.id, year.id].sort());
+    expect(p.targets).toEqual([target]);
+    expect(p.items).toEqual([i]);
+    expect(p.steps).toEqual([step]);
+    expect(p.entries).toEqual([e]);
+    expect(p.reviews).toEqual([review]);
+  });
+
+  it('excluir tira da leitura e restaurar traz de volta', async () => {
+    const t = tracker();
+    const e = entry(t.id);
+    await save(a, { trackers: [t], entries: [e] });
+    await save(a, { trackers: [{ ...t, deleted: true }], entries: [{ ...e, deleted: true }] });
+    expect(await load(a)).toMatchObject({ trackers: [], entries: [] });
+    await save(a, { trackers: [t], entries: [e] });
+    expect(await load(a)).toMatchObject({ trackers: [{ id: t.id }], entries: [{ id: e.id }] });
+  });
+
+  it('uma meta por hábito e dia de início, e uma revisão por período', async () => {
+    const t = tracker();
+    const meta = (count: number) => ({
+      id: uuidv7(),
+      trackerId: t.id,
+      effectiveFrom: '2026-12-01',
+      frequency: { type: 'period_days', count },
+      dailyGoal: null,
+    });
+    const rev = (decided: boolean) => ({
+      id: uuidv7(),
+      periodType: 'month',
+      periodKey: '2026-12',
+      data: { areas: {}, ended: [], decided },
+    });
+    expect(await save(a, { trackers: [t], targets: [meta(20)], reviews: [rev(false)] })).toBe(204);
+    expect(await save(a, { targets: [meta(12)], reviews: [rev(true)] })).toBe(204);
+    const p = await load(a);
+    expect(p.targets).toHaveLength(1);
+    expect(p.targets[0]!.frequency).toEqual({ type: 'period_days', count: 12 });
+    expect(p.reviews).toHaveLength(1);
+    expect(p.reviews[0]!.data.decided).toBe(true);
+  });
+
+  it('não lê, não grava e não cita o que é de outra pessoa', async () => {
+    const b = await newClient('b');
+    const t = tracker();
+    const g = goal();
+    await save(a, { trackers: [t], goals: [g] });
+    expect(await load(b)).toMatchObject({ trackers: [], goals: [] });
+    expect(await save(b, { trackers: [{ ...t, name: 'meu' }] })).toBe(409);
+    expect(await save(b, { entries: [entry(t.id)] })).toBe(409);
+    expect(await save(b, { goals: [goal({ parentGoalId: g.id })] })).toBe(409);
+    expect(await save(b, { goals: [goal({ categoryId: uuidv7() })] })).toBe(409);
+    const taskId = uuidv7();
+    await a.json('POST', '/tasks', { id: taskId, title: 'x' });
+    const mine = goal();
+    expect(await save(b, { goals: [mine], items: [item(mine.id, { taskId })] })).toBe(409);
+    expect((await load(a)).trackers[0]!.name).toBe('Ler');
+    expect((await load(b)).goals).toEqual([]);
+  });
+
+  it('recusa linhas incoerentes', async () => {
+    const t = tracker();
+    const g = goal();
+    expect(await save(a, { trackers: [t], entries: [entry(t.id, { value: null })] })).toBe(400);
+    expect(await save(a, { goals: [goal({ periodKey: '2026' })] })).toBe(400);
+    expect(await save(a, { goals: [goal({ trackMode: 'number' })] })).toBe(400);
+    expect(await save(a, { goals: [g], items: [item(g.id, {})] })).toBe(400);
+    expect(await save(a, { entries: Array.from({ length: 201 }, () => entry(t.id)) })).toBe(400);
+  });
+
+  it('exige sessão', async () => {
+    const { app } = await import('../src/app');
+    const { env } = await import('cloudflare:workers');
+    expect((await app.request('/api/v1/plan', {}, env)).status).toBe(401);
+  });
+});

@@ -168,6 +168,13 @@ export const trackers = sqliteTable(
     aggregation: text('aggregation', { enum: ['sum', 'last'] })
       .notNull()
       .default('sum'),
+    /** `habit`: registrado por dia, vive entre os meses. `progress`: número que um objetivo soma. */
+    kind: text('kind', { enum: ['habit', 'progress'] })
+      .notNull()
+      .default('habit'),
+    icon: text('icon'),
+    /** Quanto vale um toque no "+"; nulo = a tela pergunta. */
+    step: real('step'),
     archivedAt: integer('archived_at'),
     deletedAt: integer('deleted_at'),
     ...timestamps,
@@ -184,7 +191,7 @@ export const trackerTargets = sqliteTable(
       .notNull()
       .references(() => trackers.id),
     effectiveFrom: text('effective_from').notNull(),
-    /** JSON: { type: 'daily' } | { type: 'weekdays', days } | { type: 'weekly_count', count } | { type: 'period_total', total } */
+    /** JSON: { type: 'daily' } | { type: 'weekdays', days } | { type: 'weekly_count', count } | { type: 'period_days', count } | { type: 'period_total', total } */
     frequency: text('frequency', { mode: 'json' }).notNull(),
     dailyGoal: real('daily_goal'),
     ...timestamps,
@@ -235,6 +242,8 @@ export const goals = sqliteTable(
       .default('planned'),
     outcome: text('outcome', { enum: ['achieved', 'partial', 'not_achieved', 'abandoned'] }),
     outcomeNote: text('outcome_note'),
+    /** Só no anual: como ele anda. `number` tem um GoalItem próprio; `steps`, as linhas de `goal_steps`. */
+    trackMode: text('track_mode', { enum: ['number', 'steps', 'direction'] }),
     deletedAt: integer('deleted_at'),
     ...timestamps,
   },
@@ -257,6 +266,10 @@ export const goalItems = sqliteTable(
     taskId: text('task_id').references(() => tasks.id),
     trackerId: text('tracker_id').references(() => trackers.id),
     commitment: real('commitment'),
+    /** Compromisso antes da primeira mudança no período: vale o novo, o antigo fica guardado. */
+    originalCommitment: real('original_commitment'),
+    /** JSON { 'YYYY-MM-DD': quantidade }: dias agendados. É plano, nunca conta como feito. */
+    plan: text('plan', { mode: 'json' }).$type<Record<string, number>>(),
     weight: real('weight').notNull().default(1),
     linkedAt: integer('linked_at').notNull(),
     removedAt: integer('removed_at'),
@@ -268,6 +281,24 @@ export const goalItems = sqliteTable(
     index('goal_items_tracker_idx').on(t.trackerId),
     check('goal_items_one_target_check', sql`(${t.taskId} is null) <> (${t.trackerId} is null)`),
   ],
+);
+
+/** Passos de um objetivo anual. `done_day` é a data de conclusão; o progresso deriva dela. */
+export const goalSteps = sqliteTable(
+  'goal_steps',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    goalId: text('goal_id')
+      .notNull()
+      .references(() => goals.id),
+    title: text('title').notNull(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    doneDay: text('done_day'),
+    deletedAt: integer('deleted_at'),
+    ...timestamps,
+  },
+  (t) => [index('goal_steps_goal_idx').on(t.goalId, t.sortOrder)],
 );
 
 export const periodReviews = sqliteTable(

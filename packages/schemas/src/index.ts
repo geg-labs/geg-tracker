@@ -4,4 +4,5 @@ export * from './backup';
 export * from './preferences';
 export * from './categories';
 export * from './tasks';
+export * from './plan';
 export { uuidv7 } from './uuid';
