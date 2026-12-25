@@ -184,7 +184,7 @@ export function Habitos({ larg, medida, ligar }: { larg: 'celular' | 'desktop'; 
             <h2>{editando ? 'Editar hábitos' : 'Hábitos'}</h2>
             {editando ? <Botao tamanho="pequeno" aoPressionar={() => { setEditando(false); setCriando(false); setAviso(null); }}>Pronto</Botao> : (
               <>
-                {parte === 'ano' ? <b className="nm-ano">{HOJE.getFullYear()}</b> : <Topo celular={celular} {...doMes(mes, (m) => { setMes(m); setAviso(null); }, -ANO)} />}
+                {parte === 'ano' ? <b className="nm-ano">{HOJE.getFullYear()}</b> : <Topo {...doMes(mes, (m) => { setMes(m); setAviso(null); }, -ANO)} />}
               </>
             )}
           </div>

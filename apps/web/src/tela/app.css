@@ -295,10 +295,25 @@ body {
   display: block;
   overflow: visible;
 }
+.st-trilha {
+  fill: none;
+  stroke: var(--geg-contorno-forte);
+  stroke-width: 1.5;
+}
+.st-glifo[data-s='todo'] .st-trilha {
+  stroke: var(--geg-borda-controle);
+}
 .st-aro {
   fill: none;
   stroke: var(--geg-borda-controle);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.st-pausa {
+  fill: none;
+  stroke: var(--geg-texto-2);
   stroke-width: 1.5;
+  stroke-linecap: round;
 }
 .st-preenche {
   fill: var(--geg-info);

@@ -20,10 +20,10 @@ async function passear(b, k) {
   };
   const naPagina = async (item) => { await B('Mais ações da página').click(); await f.getByRole('menuitem', { name: item }).click(); };
   const editar = () => (k ? B('Editar', { exact: true }).click() : naPagina('Editar')), revisar = (de) => (k ? B(`Revisão ${de}`).click() : naPagina('Ver na Revisão'));
-  const opcao = (name) => p.getByRole('radio', { name }).click(), vista = (name) => f.getByRole('tab', { name }).click(), anoE = (n) => f.locator('.nm').getByText(n, { exact: true }).waitFor();
+  const opcao = (name) => p.getByRole('radio', { name }).click(), vista = (name) => f.getByRole('tab', { name }).click(), anoE = (n) => f.locator('.nm [aria-pressed=true]').getByText(n, { exact: true }).waitFor();
   await f.locator('.geg-nav, .geg-lateral').getByRole('button', { name: 'Objetivos' }).locator('visible=true').click();
   // o mensal leva ao objetivo do ano dele
-  await B('Abrir Correr 10 km').click(); await foto('mensal'); await B('Correr 400 km').click(); await anoE('2026'); await B('Fechar Correr 400 km').click(); await cabe('ano'); await foto('objetivos');
+  await B('Abrir Correr 10 km').click(); await foto('mensal'); await B('Objetivo de 2026: Correr 400 km').click(); await B('Ver o objetivo').click(); await anoE('2026'); await B('Fechar Correr 400 km').click(); await cabe('ano'); await foto('objetivos');
   // número, passos e direção
   await B('Abrir Correr 400 km').click(); await f.getByText(/^Faltam 57 km/).waitFor(); await cabe('número'); await foto('numero');
   await B('Abrir Mudar de área na empresa').click(); await f.getByRole('list', { name: /^Passos de Mudar/ }).getByRole('button', { name: 'Conversar com a liderança' }).click(); await f.getByRole('img', { name: '75% do objetivo' }).first().waitFor(); await cabe('passos'); await foto('passos');

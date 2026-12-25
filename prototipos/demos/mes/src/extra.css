@@ -19,5 +19,7 @@
 .pagina .controles { display: grid; justify-items: start; gap: 10px; }
 .controles .escolha { display: grid; grid-template-columns: 190px max-content; align-items: center; gap: 4px; font-size: 13px; }
 
-.amostra { display: grid; gap: 2px; font-size: 12.5px; } .amostra > div { display: grid; grid-template-columns: 130px repeat(5, 74px); align-items: center; min-height: 32px; } .amostra > div > span { display: grid; place-items: center; text-align: center; color: var(--geg-texto-2); } .amostra b { font-weight: 600; }
-@media (max-width: 560px) { .amostra > div { grid-template-columns: 104px repeat(5, minmax(0, 1fr)); } .amostra [role='columnheader'] { font-size: 10.5px; } }
+/* status na cor da área: só o que anda e o que está feito; parada e cancelada seguem neutras */
+.molduras[data-status='area'] .moldura .st-glifo[data-s='doing'] .st-aro { stroke: var(--ln-forte, var(--cor, var(--geg-info))); }
+.molduras[data-status='area'] .moldura .st-glifo[data-s='doing'] .st-preenche, .molduras[data-status='area'] .moldura .st-glifo[data-s='done'] .st-cheio { fill: var(--ln-forte, var(--cor, var(--geg-primaria))); }
+.molduras[data-status='area'] .moldura .st-glifo[data-s='done'] .st-marca { stroke: var(--geg-superficie); }

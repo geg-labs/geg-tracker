@@ -17,7 +17,7 @@ import { objetivosDe, Trajetorias } from './objetivos-resumo';
 import type { Destino } from '../../src/tela/app-shell';
 import { ANTES, anual, janelasDeAno } from './anos';
 import { ANO_ATUAL } from './anual';
-import { doMes, rotuloAba, Topo, Trilho, TrocaDentro, useTom, type Alcance, type IconeAba } from './pecas';
+import { doMes, rotuloAba, Topo, Trilho, useTom, type Alcance, type IconeAba } from './pecas';
 import { feitas } from './revisao-dados';
 import './revisao.css';
 
@@ -123,15 +123,15 @@ function Parte({ aba, larg, dados, rev, mudar, abrir, ir }: Ligar & { aba: AbaRe
 
 export function Revisao({ larg, ...l }: Ligar & { larg: 'celular' | 'desktop' }) {
   const { rev, mudar } = l, { aba } = rev, anual = rev.anual, celular = larg === 'celular';
-  const alcance: Alcance = { rotulo: 'Comparar', nomes: ['Mensal', 'Anual'], anual, mudar: (x) => mudar({ anual: x }) };
+  const alcance: Alcance = { rotulo: 'Comparar', nomes: [nomeMes(rev.mes), String(ANO_ATUAL + rev.ano)], anual, mudar: (x) => mudar({ anual: x }) };
   return (
     <div className="tela in mn hb" data-larg={larg}>
       <div className="tela-princ">
         <header className="in-topo">
-          <div className="mn-titulo"><h2>Revisão</h2><Topo a={alcance} celular={celular} {...(anual ? { nome: String(ANO_ATUAL + rev.ano), andar: [rev.ano > -ANTES ? () => mudar({ ano: rev.ano - 1 }) : null, rev.ano ? () => mudar({ ano: rev.ano + 1 }) : null] as [(() => void) | null, (() => void) | null], voltar: rev.ano ? () => mudar({ ano: 0 }) : undefined } : doMes(rev.mes, (mes) => mudar({ mes })))} /></div>
+          <div className="mn-titulo"><h2>Revisão</h2><Topo a={alcance} {...(anual ? { nome: String(ANO_ATUAL + rev.ano), andar: [rev.ano > -ANTES ? () => mudar({ ano: rev.ano - 1 }) : null, rev.ano ? () => mudar({ ano: rev.ano + 1 }) : null] as [(() => void) | null, (() => void) | null], voltar: rev.ano ? () => mudar({ ano: 0 }) : undefined } : doMes(rev.mes, (mes) => mudar({ mes })))} /></div>
           <Abas rotulo="Partes da revisão" valor={aba} aoMudar={(v) => mudar({ aba: v as AbaRevisao })} abas={ABAS.map(([valor, nome, icone]) => ({ valor, rotulo: rotuloAba({ celular, ativa: valor === aba, nome, icone }) }))} />
         </header>
-        <div className="tela-lista in-corpo" key={aba}><TrocaDentro a={alcance} celular={celular} /><Parte {...l} aba={aba} larg={larg} /></div>
+        <div className="tela-lista in-corpo" key={aba}><Parte {...l} aba={aba} larg={larg} /></div>
       </div>
     </div>
   );

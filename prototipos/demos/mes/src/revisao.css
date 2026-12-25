@@ -87,7 +87,6 @@
 .ex-lin b { flex: none; min-width: 42px; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
 
 .ex-anos { margin-top: 34px; } .ex-anos .ln-graf { margin-top: 8px; }
-.mn .rv-topo .ex-per button { min-height: 36px; margin-top: 6px; font-size: 13.5px; font-weight: 600; color: var(--geg-texto-2); } .mn .rv-topo .ex-per button:is(:hover, [aria-pressed='true']) { color: var(--geg-texto); } .mn .rv-topo .ex-per [aria-pressed='true'] { font-weight: 800; }
 
 /* insights */
 .is ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 40px; margin-top: 4px; }
@@ -140,3 +139,4 @@
 .im-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; font-size: 12px; color: var(--geg-texto-2); } .im-leg > span { display: inline-flex; align-items: center; gap: 6px; } .im-leg i { width: 10px; height: 10px; border-radius: 3px; }
 [data-larg='celular'] .im-lin { grid-template-columns: 14px 17px 74px minmax(0, 1fr) auto; min-height: 52px; } [data-larg='celular'] .im-cols { gap: 2px; } [data-larg='celular'][data-larg] .im[data-v='resposta'] .im-objs > li { flex-wrap: wrap; gap: 0 14px; padding-top: 8px; } [data-larg='celular'] .im-nota button { width: 38px; height: 38px; }
 [data-larg='celular'] .im h3 > small { display: block; margin: 2px 0 0; }
+.mn[data-larg='desktop'] .in-topo > .geg-abas { margin-top: 3px; }

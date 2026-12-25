@@ -6,7 +6,7 @@ import { Ic, type NomeIconeApp } from '../../src/tela/icones';
 import { janelaMes, progressoObjetivo, type Situacao } from '../../src/tela/mes/ritmo';
 import { DEZEMBRO, JANEIRO, porPrio, type Obj } from './dados';
 import { media, pct } from './contas';
-import { LinhaAbas, NOME, Par, rotuloAba, Topo, Trilho, TrocaDentro, type Alcance } from './pecas';
+import { LinhaAbas, NOME, Par, rotuloAba, Topo, Trilho, type Alcance } from './pecas';
 import { ANO_ATUAL, comAnual, DoAno, type Anos } from './anual';
 import { PaginaAno, type Vista } from './pagina-ano';
 import type { Ligar } from './revisao';
@@ -67,7 +67,7 @@ export function MesNovo({ larg, medida, objs, setObjs, ligar, anos, setAnos }: {
   /** No app: cria uma tarefa planejada por dia, que aparece no Início e em Tarefas. */
   const agendar = (p: Plano) => { const n = Object.values(p).filter((x) => Object.keys(x).length).length; setPlano(p); setAviso((a) => ({ txt: `${n} ${n === 1 ? 'item agendado' : 'itens agendados'} até o dia 31`, desfazer: () => setPlano(plano), n: (a?.n ?? 0) + 1 })); };
   const rascunhoVivo = seguinte && !decidido, editar = (anual ? vista === 'objetivos' : parte === 'progresso') ? () => { arrumar(); setEditando(true); } : undefined;
-  const alcance: Alcance = { rotulo: 'Ver objetivos', nomes: ['Mensais', 'Anuais'], anual, mudar: (x) => { arrumar(); setAnual(x); } };
+  const alcance: Alcance = { rotulo: 'Ver objetivos', nomes: [(anual ? ano : seguinte) ? 'Janeiro' : 'Dezembro', String(ANO_ATUAL + (anual ? ano : seguinte ? 1 : 0))], anual, mudar: (x) => { arrumar(); if (x) setAno(seguinte ? 1 : 0); else if (!!ano !== (parte === 'seguinte')) setParte(ano ? 'seguinte' : 'progresso'); setAnual(x); } };
   const rotulo = ([v, nome, icone]: [string, string, NomeIconeApp], ativa: string) => rotuloAba({ celular, ativa: v === ativa, nome, icone, n: v === 'seguinte' ? jan.length : 0 });
   const decidir = seguinte && !decidindo && <span className="ob-acao"><button type="button" className="mn-decidir" onClick={() => { arrumar(); setDecidindo(true); }}>{decidido ? 'Rever janeiro' : 'Decidir janeiro'}<Ic nome="seta" tamanho={16} /></button></span>;
   const diasNovos = seguinte ? 31 : janelaMes().dias - janelaMes().dia + 1;
@@ -81,7 +81,7 @@ export function MesNovo({ larg, medida, objs, setObjs, ligar, anos, setAnos }: {
               : decidindo ? <button type="button" className="in-txt" onClick={() => { arrumar(); setDecidindo(false); }}>Voltar ao rascunho</button> : (
                 <>
                   {!celular && (decidir || (!anual && parte === 'analise' && <span ref={setBarra} className="ob-acao mn-barra" />))}
-                  <Topo a={alcance} celular={celular} {...(anual ? { nome: String(ANO_ATUAL + ano), andar: [ano ? () => setAno(0) : null, ano ? null : () => setAno(1)] as [(() => void) | null, (() => void) | null] } : { nome: seguinte ? 'Janeiro' : 'Dezembro', nota: rascunhoVivo ? 'rascunho' : undefined })} />
+                  <Topo a={alcance} {...(anual ? { nome: String(ANO_ATUAL + ano), andar: [ano ? () => setAno(0) : null, ano ? null : () => setAno(1)] as [(() => void) | null, (() => void) | null] } : { nome: seguinte ? 'Janeiro' : 'Dezembro', nota: rascunhoVivo ? 'rascunho' : undefined })} />
                 </>
               )}
           </div>
@@ -93,7 +93,6 @@ export function MesNovo({ larg, medida, objs, setObjs, ligar, anos, setAnos }: {
         </header>
         <div className="tela-lista in-corpo" key={editando ? 'ed' : decidindo ? 'dec' : anual ? `ano${vista}` : parte}>
          <DoAno value={{ ano: seguinte ? 1 : 0, lista: anos[seguinte ? 1 : 0], objs, abrir: (x) => { arrumar(); setAno(seguinte ? 1 : 0); setVista('objetivos'); setDoAno(x); setAnual(true); } }}>
-          {!editando && !decidindo && <TrocaDentro a={alcance} celular={celular} />}
           {celular && decidir && <div className="ob-decidir">{decidir}</div>}
           {!anual && parte === 'progresso' && (
             <>

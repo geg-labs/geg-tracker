@@ -13,8 +13,6 @@ import { Habitos, type Dados } from './habitos';
 import { IrRevisao } from './pecas';
 import { REV, Revisao, type Ligar, type Rev } from './revisao';
 import { ANOS, comAnual, type Anos } from './anual';
-import { DesenhoStatus, GlifoStatus, STATUS } from '../../src/tela/status';
-import { BOLINHAS } from './bolinhas';
 import { PADRAO, Versao, type Versoes } from './versoes';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area, type Tarefa } from '../../src/tela/dados';
@@ -78,10 +76,6 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
   );
 }
 
-const DESENHOS = [['volta', 'Dá a volta'], ['cobrinha', 'Cobrinha dentro'], ['quadrado', 'Quadradinho'], ['pizza', 'Pizza'], ['atual', 'Como está hoje']] as const;
-/** Os cinco estados em cada versão, no tamanho real. */
-const Amostra = () => <div className="amostra" role="table" aria-label="Status em cada versão"><div role="row"><span />{STATUS.map((s) => <span key={s.v} role="columnheader">{s.rotulo}</span>)}</div>{DESENHOS.map(([k, nome]) => <div key={k} role="row"><b role="rowheader">{nome}</b>{STATUS.map((s) => <span key={s.v} role="cell"><DesenhoStatus value={k === 'atual' ? null : BOLINHAS[k]}><GlifoStatus s={s.v} tam={20} /></DesenhoStatus></span>)}</div>)}</div>;
-
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'claro' }));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
@@ -90,7 +84,7 @@ function Pagina() {
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · Hábitos (rodada 7), Objetivos (rodada 12), Revisão (rodada 6)</p>
+        <p className="sobre">GEG Tracker · Hábitos (rodada 7), Objetivos (rodada 13), Revisão (rodada 7)</p>
         <h1>Hábitos, Objetivos e Revisão, com os mesmos dados</h1>
         <p>
           Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Troque de tela
@@ -98,11 +92,10 @@ function Pagina() {
         </p>
       </header>
       <div className="controles">
-        {escolha('bolinha', 'Status da tarefa', [['volta', 'Dá a volta'], ['cobrinha', 'Cobrinha dentro'], ['quadrado', 'Quadradinho'], ['pizza', 'Pizza'], ['atual', 'Como está hoje']])}
-        <Amostra />
-        {escolha('vinculo', 'Objetivo do ano, no mensal', [['barra', 'Fecha a lista, com barra'], ['nome', 'Sob o nome']])}
+        {escolha('topo', 'Trocar entre mês e ano', [['nomes', 'Nos próprios nomes'], ['icone', 'Um ícone'], ['letras', 'M e A']])}
+        {escolha('vinculo', 'Objetivo do ano, no mensal', [['icone', 'Alvo ao lado do nome'], ['trilho', 'Fio embaixo da barra'], ['motivo', 'Na linha do motivo']])}
+        {escolha('cor', 'Cor do status', [['padrao', 'Como está hoje'], ['area', 'Cor da área']])}
         {escolha('impacto', 'Impacto, em Revisão › Áreas', [['nota', 'Sua nota do mês'], ['resposta', 'Pergunta ao fechar'], ['registros', 'Só pelos registros']])}
-        {escolha('topo', 'Mensal ou Anual, no celular', [['linha', 'Na linha do título'], ['periodo', 'Tocando no mês'], ['dentro', 'Abrindo a página']])}
         <Segmentado
           rotulo="Tema"
           valor={cfg.tema}
@@ -116,11 +109,12 @@ function Pagina() {
       <section className="variante">
         <div className="variante-texto">
           <h2>O que comparar</h2>
-          <p><b>Status da tarefa</b>: aparece em Tarefas, no Início e dentro dos objetivos. Para comparar os cinco estados, use a tabela acima.</p>
-          <p><b>Objetivo do ano</b>: em Objetivos, abra um mensal. Em Editar dá para trocar a qual ele se liga.</p>
+          <p><b>Mês e ano</b>: em Objetivos e na Revisão, à direita do título. Na primeira versão, toque no ano para ver o ano e no mês para voltar.</p>
+          <p><b>Objetivo do ano</b>: em Objetivos, no nome de cada mensal, na barra ou ao abrir, conforme a versão.</p>
+          <p><b>Cor do status</b>: em Tarefas, no Início e dentro dos objetivos.</p>
           <p><b>Impacto</b>: em Revisão, na aba Áreas, abaixo do gráfico. Toque numa área para dar a nota ou responder.</p>
         </div>
-        <Versao value={v}><DesenhoStatus value={v.bolinha === 'atual' ? null : BOLINHAS[v.bolinha]}><div className="molduras">
+        <Versao value={v}><div className="molduras" data-status={v.cor}>
           <figure>
             <figcaption>Celular · 375 × 720</figcaption>
             <Aparelho larg="celular" cfg={cfg} mudar={mudar} />
@@ -129,7 +123,7 @@ function Pagina() {
             <figcaption>Computador</figcaption>
             <Aparelho larg="desktop" cfg={cfg} mudar={mudar} />
           </figure>
-        </div></DesenhoStatus></Versao>
+        </div></Versao>
       </section>
     </GegProvider>
   );

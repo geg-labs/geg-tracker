@@ -866,6 +866,18 @@ outras versões saíram. Continua aberto só onde ficam Mensal e Anual no celula
     mês em andamento só entra quando a pessoa dá a nota. É pista, não prova: outras coisas também mudam uma área.
 - **Status da tarefa**, quatro desenhos novos: dá a volta (recomendado), cobrinha dentro, quadradinho e pizza.
 
+## Mês e ano, objetivo do ano e cor do status, no protótipo (2026-12-25)
+
+Escolhido: status **dá a volta** (já no código do app, no branch); mês e ano **na linha do título** no celular. O usuário não gostou das
+duas versões do objetivo do ano no mensal, achou "Mensais / Anuais" verboso e não entendeu a "nota do mês".
+
+- **Trocar entre mês e ano** (computador e celular), três versões: **nos próprios nomes** ("Dezembro 2026": o que está à vista fica forte,
+  tocar no outro troca; recomendado), **um ícone**, ou **M e A**.
+- **Objetivo do ano no mensal**, três versões: um **alvo ao lado do nome**, que abre uma ficha com o andamento do ano (recomendado); um
+  **fio embaixo da barra**, com o progresso do ano; ou só o nome dele **na linha do motivo**, ao abrir.
+- **Cor do status**: como está hoje ou na **cor da área** (andamento e concluída; pausada e cancelada seguem neutras).
+- **Nota do mês**: a tela agora pergunta "Como esteve Saúde em dezembro?", de 1 a 5. A forma de medir continua em aberto.
+
 ## Fila (2026-12-25)
 
 1. Escolher as versões acima e as métricas; confirmar se o mensal conta na porcentagem do anual e como medir o impacto.

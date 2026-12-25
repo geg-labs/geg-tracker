@@ -54,7 +54,7 @@ export function Impacto({ objs, habs, mes, est, mudar }: { objs: Obj[]; habs: Ha
               <b>{valor}</b>
             </button>
             {ab && <div className="im-dentro">
-              {v === 'nota' && <div className="im-nota"><span>{nomeMes(mes)}</span><span role="group" aria-label={`Nota de ${a.nome} em ${nomeMes(mes).toLowerCase()}`}>{[1, 2, 3, 4, 5].map((n) => { const x = est.notas[a.id]![agora]; return <button key={n} type="button" aria-pressed={x === n} onClick={() => mudar({ ...est, notas: { ...est.notas, [a.id]: est.notas[a.id]!.map((y, m) => (m === agora ? (x === n ? null : n) : y)) } })}>{n}</button>; })}</span></div>}
+              {v === 'nota' && <div className="im-nota"><span>Como esteve {a.nome} em {nomeMes(mes).toLowerCase()}?</span><span role="group" aria-label={`Nota de ${a.nome} em ${nomeMes(mes).toLowerCase()}`}>{[1, 2, 3, 4, 5].map((n) => { const x = est.notas[a.id]![agora]; return <button key={n} type="button" aria-pressed={x === n} onClick={() => mudar({ ...est, notas: { ...est.notas, [a.id]: est.notas[a.id]!.map((y, m) => (m === agora ? (x === n ? null : n) : y)) } })}>{n}</button>; })}</span></div>}
               {v !== 'resposta' && <dl>{d ? <><div><dt>Meses com objetivo</dt><dd>{texto(d.com)}</dd></div><div><dt>Meses sem</dt><dd>{texto(d.sem)}</dd></div></> : <div><dt>Faltam meses {com.filter((x, m) => !x && vs[m] != null).length < 2 ? 'sem' : 'com'} objetivo para comparar</dt></div>}</dl>}
               {xs.length > 0 && <h4>{v === 'resposta' ? 'Mudou alguma coisa?' : 'Antes e depois de cada um'}</h4>}
               <ul className="im-objs">{(v === 'resposta' ? fechados : xs.filter((f) => vs[f.ate] != null && f.de > 0)).map((f) => {

@@ -29,13 +29,14 @@ export function useTom() {
 export const Gat = ({ aoPressionar, ...r }: ComponentProps<'button'> & { aoPressionar?: () => void }) => <button type="button" {...r} onClick={aoPressionar} />;
 
 /** `esp`: onde devia estar hoje (risco). `ate`: aonde chega se continuar assim (parte clara). `dica` aparece ao apontar. */
-export function Trilho({ v, esp, ate, rotulo, dica }: { v: number; esp?: number; ate?: number; rotulo: string; dica?: ReactNode }) {
+export function Trilho({ v, esp, ate, ano, rotulo, dica }: { v: number; esp?: number; ate?: number; /** O objetivo do ano, num fio embaixo. */ ano?: number | null; rotulo: string; dica?: ReactNode }) {
   return (
     <span className="mn-tr">
       <span className="mn-trilho" role="img" aria-label={rotulo}>
         {ate != null && <s style={{ width: pct(ate) }} />}
         <i style={{ width: pct(v) }} />
         {esp != null && v < 1 && <em style={{ left: pct(esp) }} />}
+        {ano != null && <span className="mn-fio-ano"><i style={{ width: pct(ano) }} /></span>}
       </span>
       {dica && <span className="mn-dica" role="tooltip">{dica}</span>}
     </span>
@@ -159,6 +160,7 @@ export function LinhaAbas({ children, de, ir, editar, celular }: Acoes & { child
 }
 /* Ícones de aba que o conjunto ainda não tem: quatro partes (Geral) e o mapa de dias (Ano). */
 const DE_ABA = { partes: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', mapa: 'M4 5h.01M9.300 5h.01M14.700 5h.01M20 5h.01M4 12h.01M9.300 12h.01M14.700 12h.01M20 12h.01M4 19h.01M9.300 19h.01M14.700 19h.01M20 19h.01' };
+const Mapa = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={3.6} strokeLinecap="round" aria-hidden="true"><path d={DE_ABA.mapa} /></svg>;
 export type IconeAba = NomeIconeApp | keyof typeof DE_ABA;
 /** Aba do topo. No celular é só o ícone, e a ativa mostra o nome; no computador, sempre o nome. */
 export function rotuloAba({ celular, ativa, nome, icone, n }: { celular: boolean; ativa: boolean; nome: string; icone: IconeAba; n?: number }) {
@@ -171,24 +173,21 @@ export function rotuloAba({ celular, ativa, nome, icone, n }: { celular: boolean
 /** Uma seta de cada lado do nome; vale para mês e ano. */
 export const Seta = ({ d, rotulo, para, aoPressionar }: { d: -1 | 1; rotulo: string; para: boolean; aoPressionar: () => void }) => <button type="button" className="nm-seta" data-d={d} aria-label={rotulo} disabled={para} onClick={aoPressionar}><Icone nome="chev" tamanho={16} /></button>;
 
-/** Mensal ou Anual. */
-export interface Alcance { rotulo: string; nomes: [string, string]; anual: boolean; mudar: (anual: boolean) => void }
-const Troca = ({ a, curto }: { a: Alcance; curto?: boolean }) => <span className="ex-per" role="group" aria-label={a.rotulo}>{a.nomes.map((nome, k) => <button key={nome} type="button" aria-label={nome} aria-pressed={a.anual === !!k} onClick={() => a.mudar(!!k)}>{curto ? ['Mês', 'Ano'][k] : nome}</button>)}</span>;
-/** Na versão "dentro da página", a troca abre o conteúdo em vez de ocupar o topo. */
-export function TrocaDentro({ a, celular }: { a: Alcance; celular: boolean }) { return useContext(Versao).topo === 'dentro' && celular ? <div className="per-dentro"><Troca a={a} /></div> : null; }
-
-interface Periodo { nome: string; /** Um passo para trás e para a frente; `null` no fim do caminho. Sem setas quando falta. */ andar?: [(() => void) | null, (() => void) | null]; /** Volta ao mês atual tocando no nome. */ voltar?: () => void; nota?: string }
-/** O período da página, à direita do título: o alcance, as setas e o nome, que volta para o mês atual. */
-export function Topo({ a, celular, nome, andar, voltar, nota }: Periodo & { a?: Alcance; celular: boolean }) {
-  const { topo } = useContext(Versao), v = celular && a ? topo : null, un = a?.anual ? 'ano' : 'mês', volta = `Voltar para o ${un} atual`;
-  const texto = <span aria-live="polite">{v === 'linha' && !a!.anual ? nome.slice(0, 3) : nome}</span>, embaixo = nota && <small>{nota}</small>;
+/** Por mês ou por ano. */
+export interface Alcance { rotulo: string; /** O mês e o ano que as duas visões mostram. */ nomes: [mes: string, ano: string]; anual: boolean; mudar: (anual: boolean) => void }
+interface Periodo { nome: string; /** Um passo para trás e para a frente; `null` no fim do caminho. Sem setas quando falta. */ andar?: [(() => void) | null, (() => void) | null]; /** Volta ao período atual tocando no nome. */ voltar?: () => void; nota?: string }
+const VER = ['Ver por mês', 'Ver por ano'] as const;
+/** O período da página, à direita do título. Tocar no nome volta ao atual; o mesmo lugar troca entre mês e ano. */
+export function Topo({ a, nome, andar, voltar, nota }: Periodo & { a?: Alcance }) {
+  const { topo } = useContext(Versao), un = a?.anual ? 'ano' : 'mês', volta = `Voltar para o ${un} atual`, texto = <span aria-live="polite">{nome}</span>, embaixo = nota && <small>{nota}</small>;
   return (
-    <span className="mn-acoes rv-topo" data-v={v ?? undefined}>
-      {a && (!v || v === 'linha') && <Troca a={a} curto={v === 'linha'} />}
+    <span className="mn-acoes rv-topo">
+      {a && topo === 'icone' && <button type="button" className="nm-troca" aria-label={VER[a.anual ? 0 : 1]} title={VER[a.anual ? 0 : 1]} onClick={() => a.mudar(!a.anual)}>{a.anual ? <Icone nome="cal" tamanho={18} /> : <Mapa />}</button>}
+      {a && topo === 'letras' && <span className="nm-letras" role="group" aria-label={a.rotulo}>{VER.map((x, k) => <button key={x} type="button" aria-label={x} title={x} aria-pressed={a.anual === !!k} onClick={() => a.mudar(!!k)}>{'MA'[k]}</button>)}</span>}
       <span className={andar ? 'nm' : 'nm nm-fixo'}>
         {andar && <Seta d={-1} rotulo={a?.anual ? 'Ano anterior' : 'Mês anterior'} para={!andar[0]} aoPressionar={() => andar[0]?.()} />}
-        {v === 'periodo'
-          ? <Painel rotulo={a!.rotulo} titulo={a!.rotulo} largura={220} alinhar="direita" folha gatilho={<Gat className="nm-nome nm-abre" aria-label={`${nome}. ${a!.rotulo}`}>{texto}<Icone nome="chevd" tamanho={13} />{embaixo}</Gat>}>{(fechar) => <>{a!.nomes.map((x, k) => <Op key={x} rotulo={x} radio marcado={a!.anual === !!k} aoPressionar={() => { a!.mudar(!!k); fechar(); }} />)}{voltar && <Op rotulo={volta} aoPressionar={() => { voltar(); fechar(); }} />}</>}</Painel>
+        {a && topo === 'nomes'
+          ? <span className="nm-dois" role="group" aria-label={a.rotulo}>{a.nomes.map((x, k) => { const ativo = a.anual === !!k; return <button key={k} type="button" aria-pressed={ativo} aria-label={ativo && voltar ? volta : `${VER[k]}: ${x}`} title={ativo ? (voltar ? volta : undefined) : VER[k]} onClick={() => (ativo ? voltar?.() : a.mudar(!!k))}>{x}</button>; })}{embaixo}</span>
           : voltar ? <button type="button" className="nm-nome" aria-label={volta} title={volta} onClick={voltar}>{texto}</button> : <b>{texto}{embaixo}</b>}
         {andar && <Seta d={1} rotulo={a?.anual ? 'Próximo ano' : 'Próximo mês'} para={!andar[1]} aoPressionar={() => andar[1]?.()} />}
       </span>

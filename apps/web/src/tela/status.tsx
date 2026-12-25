@@ -1,14 +1,5 @@
 /* Componente 1 — Status (aprovado: A · Pílula; o círculo compacto fica só como ícone no menu). E o seletor genérico em menu, usado também pela prioridade. */
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Dica } from '@geg-labs/react';
 import { observarEncaixe } from './encaixe';
 import type { Status } from './dados';
@@ -30,12 +21,9 @@ export const STATUS_VEZ: { v: Status; rotulo: string }[] = [
 export const rotuloVez = (s: Status) => (s === 'cancelled' ? 'Pulada' : rotuloStatus(s));
 export const pendente = (s: Status) => s === 'todo' || s === 'doing' || s === 'paused';
 
-/** Outro desenho para o círculo compacto; só as demonstrações usam, para comparar. */
-export const DesenhoStatus = createContext<((s: Status) => ReactNode) | null>(null);
-
-/** Círculo compacto: pontilhado, meio, meio neutro, cheio com check, cheio neutro com X. */
+/** Círculo compacto: a cobrinha dá a volta e, quando fecha, a tarefa está feita. Vazio, em volta, parado (com pausa),
+cheio com check, cheio neutro com X. */
 export function GlifoStatus({ s, tam = 16 }: { s: Status; tam?: number }) {
-  const desenho = useContext(DesenhoStatus);
   return (
     <svg
       className="st-glifo"
@@ -45,9 +33,7 @@ export function GlifoStatus({ s, tam = 16 }: { s: Status; tam?: number }) {
       height={tam}
       aria-hidden="true"
     >
-      {desenho ? (
-        desenho(s)
-      ) : s === 'done' ? (
+      {s === 'done' ? (
         <>
           <circle cx="8" cy="8" r="7" className="st-cheio" />
           <path d="M4.9 8.1l2 2 4.2-4.2" className="st-marca" />
@@ -59,14 +45,20 @@ export function GlifoStatus({ s, tam = 16 }: { s: Status; tam?: number }) {
         </>
       ) : (
         <>
-          <circle
-            cx="8"
-            cy="8"
-            r="6.4"
-            className="st-aro"
-            strokeDasharray={s === 'todo' ? '2.2 1.8' : undefined}
-          />
-          {s !== 'todo' && <path d="M8 3.6a4.4 4.4 0 0 1 0 8.8z" className="st-preenche" />}
+          <circle cx="8" cy="8" r="6.4" className="st-trilha" />
+          {s === 'doing' && (
+            <>
+              <path d="M8 1.6A6.4 6.4 0 1 1 2.46 11.2" className="st-aro" />
+              <circle cx="2.46" cy="11.2" r="2.1" className="st-preenche" />
+            </>
+          )}
+          {s === 'paused' && (
+            <>
+              <path d="M8 1.6A6.4 6.4 0 0 1 8 14.4" className="st-aro" />
+              <circle cx="8" cy="14.4" r="2.1" className="st-preenche" />
+              <path d="M6.6 6.2v3.6M9.4 6.2v3.6" className="st-pausa" />
+            </>
+          )}
         </>
       )}
     </svg>

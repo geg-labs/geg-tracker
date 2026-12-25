@@ -163,6 +163,8 @@ O usuário escolhe, nas configurações do app, como a lista mostra:
 - **Prioridade**: número no quadrado tingido (padrão) ou pílula com número e nome do nível.
 - **Status**: círculo compacto, sem texto (padrão desde 2026-12-22, a pedido do usuário) ou pílula com texto à direita. No compacto,
   Parada usa um cinza mais claro no tema claro.
+  Desenho do compacto (2026-12-25): a cobrinha **dá a volta** no círculo. Vazio = pendente; quase fechado, com a cabeça = em andamento;
+  meia volta com o sinal de pausa = pausada; cheio com check = concluída; cheio neutro com X = cancelada.
 - **Dois cliques no status** (2026-12-24): concluem sem passar pelo menu; numa tarefa concluída, reabrem. A mãe com subtarefas
   continua derivada delas.
 - **Atalhos da linha** (computador, 2026-12-22): ao apontar ou focar aparecem **Começar** (ou **Parar**, se já está em

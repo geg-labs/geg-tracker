@@ -84,7 +84,7 @@ async function passear(b, k) {
   // rascunho: quatro jeitos, e nada muda de lugar ao trocar de aba ou de versão
   const lugar = () => f.locator('.mn-titulo h2, .ab-lin, .ab-lin .geg-abas, .ab-fim > :last-child, .ex-per').evaluateAll((xs) => xs.map((x) => { const r = x.getBoundingClientRect(), m = x.closest('.moldura').getBoundingClientRect(); return [r.left - m.left, r.top - m.top, r.height].map(Math.round); }));
   await f.getByRole('tab', { name: 'Progresso' }).click(); const antesR = await lugar();
-  await f.getByRole('tab', { name: /Mês seguinte/ }).click(); await f.locator('.nm').getByText(/^Jan/).waitFor(); await f.getByText('rascunho', { exact: true }).waitFor();
+  await f.getByRole('tab', { name: /Mês seguinte/ }).click(); await f.locator('.nm').getByText(/^Janeiro/).waitFor(); await f.getByText('rascunho', { exact: true }).waitFor();
   
   await f.getByLabel('Anotar objetivo para janeiro').fill('Montar um álbum de fotos'); await p.keyboard.press('Enter'); await f.getByLabel('Nome de Montar um álbum de fotos').waitFor(); await cabe('rascunho'); await foto('rascunho');
   await B(/^Decidir/).click(); await cabe('fechar'); await foto('seg_1');
@@ -92,9 +92,10 @@ async function passear(b, k) {
   await B('Acertar as metas').click(); await B('Abrir Correr 10 km').click(); await f.getByLabel('Nome de Correr 28 km').waitFor(); await cabe('metas'); await foto('seg_2'); await f.getByLabel('Nome de Correr 28 km').focus(); await foto('campo');
   await B(/^Usar/).first().click(); await B('Agendar a semana').click(); await cabe('semana'); await foto('seg_3');
   await B('Agendar e concluir').click(); await B('Rever janeiro').waitFor(); assert.equal(await f.getByText('rascunho', { exact: true }).count(), 0); await foto('decidido');
-  await f.getByRole('tab', { name: 'Progresso' }).click(); await B('Abrir todos').click(); await cabe('ano na lista'); await foto('da_barra');
-  await opcao(/^Sob o nome/); await cabe('ano sob o nome'); await foto('da_nome'); await opcao(/^Fecha a lista/);
-  for (const [o, n] of [[/^Cobrinha dentro/, 'cobrinha'], [/^Quadradinho/, 'quadrado'], [/^Pizza/, 'pizza'], [/^Dá a volta/, 'volta']]) { await opcao(o); await cabe(n); await foto(`st_${n}`); }
+  await f.getByRole('tab', { name: 'Progresso' }).click(); await B('Abrir todos').click(); await cabe('ano ao lado do nome'); await foto('da_icone');
+  await B('Objetivo de 2026: Guardar 12 mil reais').click(); await f.getByText('10.400 de 12.000 reais').waitFor(); await cabe('ficha do ano'); await foto('da_ficha'); await p.keyboard.press('Escape');
+  await opcao(/^Fio embaixo/); await cabe('fio'); await foto('da_fio'); await opcao(/^Na linha do motivo/); await cabe('motivo'); await foto('da_motivo'); await opcao(/^Alvo ao lado/);
+  await opcao(/^Cor da área/); await foto('st_area'); await opcao(/^Como está hoje/);
   await B('Fechar todos').click();
   await opcao(/^Escuro/);
   await f.getByRole('tab', { name: 'Análise' }).click(); await foto('esc_cenarios'); await B('Preencher Treinos').click(); await foto('esc_menu'); await p.keyboard.press('Escape');

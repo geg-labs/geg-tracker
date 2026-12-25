@@ -4,29 +4,38 @@ import { Icone } from '@geg-labs/react';
 import { IcArea, Op, Painel } from '../../src/tela/controles';
 import { Ic } from '../../src/tela/icones';
 import { ANO_ATUAL, donoDe, DoAno, feitoNoAno, parteDoAno, progressoAno, vivos } from './anual';
-import { fmt, pct } from './contas';
+import { fmt, pct, unidade } from './contas';
 import type { Obj } from './dados';
 import { areaDe, Gat, Par, Trilho } from './pecas';
 import { Versao } from './versoes';
 
-/** Fecha o objetivo aberto, na mesma grade dos itens: para onde vai o que se fez no mês. */
-export function DoAnoBarra({ o }: { o: Obj }) {
-  const { ano, lista, objs, abrir } = useContext(DoAno), { vinculo } = useContext(Versao), dono = donoDe(lista, o.anual);
-  if (!dono || vinculo !== 'barra') return null;
-  const v = ano ? null : progressoAno(dono, objs), total = feitoNoAno(dono, objs), mes = vivos(dono, [o]).reduce((s, i) => s + i.feito, 0), conta = dono.como === 'numero' ? `${fmt(total)} de ${fmt(dono.meta)}` : `${dono.passos.filter((x) => x.mes != null).length} de ${dono.passos.length} passos`;
+/** O anual de um mensal, com os números já prontos. */
+function useDoAno(o: Obj) {
+  const { ano, lista, objs, abrir } = useContext(DoAno), dono = donoDe(lista, o.anual);
+  if (!dono) return null;
+  const v = ano ? null : progressoAno(dono, objs), mes = ano ? 0 : vivos(dono, [o]).reduce((s, i) => s + i.feito, 0);
+  const conta = v == null ? null : dono.como === 'numero' ? `${fmt(feitoNoAno(dono, objs))} de ${fmt(dono.meta)} ${unidade(dono.meta, dono.un)}` : `${dono.passos.filter((x) => x.mes != null).length} de ${dono.passos.length} passos`;
+  return { dono, v, mes, conta, ano: ANO_ATUAL + ano, abrir: () => abrir(dono.id) };
+}
+/** Um alvo ao lado do nome; tocar mostra o objetivo do ano. */
+export function DoAnoIcone({ o, celular }: { o: Obj; celular: boolean }) {
+  const { vinculo } = useContext(Versao), d = useDoAno(o);
+  if (!d || vinculo !== 'icone') return null;
   return (
-    <div className="mn-reg da-ano" data-dentro="">
-      <span /><span className="da-ic"><Ic nome="alvo" tamanho={18} /></span>
-      <button type="button" className="mn-nome" aria-label={`Ver ${dono.titulo}, objetivo de ${ANO_ATUAL + ano}`} onClick={() => abrir(dono.id)}><span className="mn-tit">{dono.titulo}<Icone nome="chev" tamanho={13} /></span><small>{`objetivo de ${ANO_ATUAL + ano}`}</small></button>
-      {v == null ? <span className="mn-sem" /> : <Trilho v={v} esp={parteDoAno()} rotulo={`${pct(v)} do ano`} dica={<><Par a="Feito no ano" b={pct(v)} tom="feito" /><Par a="Ideal hoje" b={pct(parteDoAno())} tom="risco" /></>} />}
-      <span className="mn-conta">{v == null ? null : mes > 0 ? <><b>{conta}</b><small>{fmt(mes)} neste mês</small></> : conta}</span>
-    </div>
+    <Painel rotulo={`Objetivo de ${d.ano}`} titulo={celular ? `Objetivo de ${d.ano}` : undefined} largura={270} alinhar="esquerda" folha={celular} gatilho={<Gat className="da-alvo" aria-label={`Objetivo de ${d.ano}: ${d.dono.titulo}`} title={d.dono.titulo}><Ic nome="alvo" tamanho={15} /></Gat>}>
+      <div className="da-ficha"><b>{d.dono.titulo}</b>{d.v != null && <Trilho v={d.v} esp={parteDoAno()} rotulo={`${pct(d.v)} do ano`} />}{d.conta && <Par a="Feito no ano" b={d.conta} />}{d.mes > 0 && <Par a="Neste mês" b={`+${fmt(d.mes)}`} />}<button type="button" onClick={d.abrir}>Ver o objetivo<Icone nome="chev" tamanho={13} /></button></div>
+    </Painel>
   );
 }
-/** Sob o nome do mensal, como o objetivo aparece sob o nome do hábito. */
-export function DoAnoNome({ o }: { o: Obj }) {
-  const { ano, lista, abrir } = useContext(DoAno), { vinculo } = useContext(Versao), dono = donoDe(lista, o.anual);
-  return dono && vinculo === 'nome' ? <button type="button" className="da-nome" aria-label={`Ver ${dono.titulo}, objetivo de ${ANO_ATUAL + ano}`} onClick={() => abrir(dono.id)}><Ic nome="alvo" tamanho={12} /><span>{dono.titulo}</span></button> : null;
+/** Quanto do ano já foi, para o fio embaixo da barra do mês. */
+export function useFioDoAno(o: Obj) {
+  const { vinculo } = useContext(Versao), d = useDoAno(o);
+  return vinculo === 'trilho' && d?.v != null ? { v: d.v, titulo: d.dono.titulo } : null;
+}
+/** Ao abrir: o motivo e, no fim da mesma linha, o objetivo do ano. */
+export function Motivo({ o }: { o: Obj }) {
+  const { vinculo } = useContext(Versao), d = useDoAno(o), leva = d && vinculo !== 'icone';
+  return o.motivacao || leva ? <div className="da-mot">{o.motivacao && <p>{o.motivacao}</p>}{leva && <button type="button" aria-label={`Ver ${d.dono.titulo}, objetivo de ${d.ano}`} onClick={d.abrir}><Ic nome="alvo" tamanho={14} /><span>{d.dono.titulo}</span></button>}</div> : null;
 }
 /** Ao editar ou criar. */
 export function DoAnoEscolha({ o, celular, mudar }: { o: Obj; celular: boolean; mudar: (anual?: string) => void }) {
