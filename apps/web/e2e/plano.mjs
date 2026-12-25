@@ -115,6 +115,15 @@ async function abrir(tela, { dia, vazio } = {}) {
     for (let k = 0; k < n; k++) {
       await p.locator('.in-topo').getByRole('tab').nth(k).click();
       await ver(`${onde} ${k}`);
+      // Revisão › Áreas: a lista abre uma área, mesmo sem nada nela.
+      if (await p.getByRole('region', { name: 'Áreas', exact: true }).count()) {
+        const areas = p.getByRole('region', { name: 'Áreas', exact: true }).getByRole('button');
+        await areas.last().click();
+        await p.getByRole('region', { name: 'Explorar' }).waitFor();
+        await ver(`${onde} ${k} uma área`);
+        await p.getByRole('button', { name: 'Todas as áreas' }).click();
+        await areas.last().waitFor();
+      }
     }
   };
   /** Todas as abas das três telas, por mês e por ano. */

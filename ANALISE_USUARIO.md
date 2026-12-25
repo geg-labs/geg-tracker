@@ -915,6 +915,8 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
    confirmar se o mensal conta na porcentagem do anual.
 2. ~~Controles do gráfico da Revisão~~ (escolha do usuário, 2026-12-25): as medidas são os próprios números, tocar em um troca o
    gráfico; meses e semanas ficam no pé dele. A lista de áreas muda só o gráfico.
-3. Ajustes e detalhes finais, com o usuário.
-4. ~~Terminar a passada no celular, tela por tela.~~ Feita.
-5. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).
+3. ~~Aba Áreas~~ (pedido, 2026-12-25): abre na lista de áreas, com tarefas, horas, hábitos e objetivos do mês ou do ano. Tocar em uma
+   abre os números com o gráfico, os objetivos e hábitos dela e "O que mudou com os objetivos", que antes ficava solto na aba.
+4. Ajustes e detalhes finais, com o usuário.
+5. ~~Terminar a passada no celular, tela por tela.~~ Feita.
+6. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).

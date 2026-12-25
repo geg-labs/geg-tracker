@@ -30,6 +30,7 @@ import { Fio, Linhas } from './linhas';
 import { objetivosDe, Trajetorias } from './objetivos-resumo';
 import type { Destino } from '../app-shell';
 import { anual, janelasDeAno } from './anos';
+import { DentroDaArea, ListaAreas, TopoArea } from './areas';
 import { rotuloAba, Trilho, useTom, type IconeAba } from './pecas';
 import { TopoPeriodo, type Alcance } from './periodo';
 import { Adiadas, Fluxo, PassamDeMes, PlanoDoDia } from './planejar';
@@ -256,6 +257,49 @@ function Parte({
     />
   );
   const emAnos = rev.anual;
+  // Em Áreas, uma área escolhida abre os detalhes dela; sem escolha, a lista.
+  const area = aba === 'areas' ? lArea.find((l) => l.id === ver.sel?.[0]) : undefined;
+  const listaAreas = () => {
+    const as = janelasDeAno(),
+      ids = lArea.map((l) => l.id);
+    return (
+      <ListaAreas
+        medidores={emAnos ? mArea.map((m) => anual(m, ids)) : mArea}
+        j={emAnos ? as[as.length - 1 + rev.ano]! : js[foco]!}
+        abrir={(id) => mudarVer({ sel: [id] })}
+      />
+    );
+  };
+  const umaArea = (l: (typeof lArea)[number]) => (
+    <>
+      <TopoArea id={l.id} voltar={() => mudarVer({ sel: [] })} />
+      <Explorar
+        anual={emAnos}
+        anoVisto={rev.ano}
+        medidores={mArea}
+        linhas={[l]}
+        todos={l.nome}
+        mes={emAnos ? 0 : mes}
+        per={per}
+        ver={ver}
+        mudar={mudarVer}
+        ir={emAnos ? () => {} : setMes}
+        lado={
+          emAnos ? null : (
+            <DentroDaArea
+              id={l.id}
+              objs={objs}
+              habs={habs}
+              mes={mes}
+              j={js[foco]!}
+              cumprido={mHab[0]!}
+              dias={mHab[1]!}
+            />
+          )
+        }
+      />
+    </>
+  );
   const explorarAnos = (medidores: Medidor[], linhas: typeof lHab, todos: string) => (
     <Explorar
       anual
@@ -323,7 +367,9 @@ function Parte({
       : aba === 'habitos'
         ? explorarAnos(mHab, lHab, 'Todos os hábitos')
         : aba === 'areas'
-          ? explorarAnos(mArea, lArea, 'Todas as áreas')
+          ? area
+            ? umaArea(area)
+            : listaAreas()
           : explorarAnos([mCumpridos, mObj], lArea, 'Todas as áreas');
   };
   const corpo = (): ReactNode => {
@@ -430,10 +476,12 @@ function Parte({
     if (aba === 'areas')
       return (
         <>
-          {explorar(mArea, lArea, 'Todas as áreas')}
-          <Impacto objs={objs} habs={habs} mes={mes} notas={dados.notas} />
+          {area ? umaArea(area) : listaAreas()}
+          {area && <Impacto area={area.id} objs={objs} habs={habs} mes={mes} notas={dados.notas} />}
           <Insights
-            ds={ds.filter((d) => d.area && d.de !== 'habitos' && d.id !== 'longe')}
+            ds={ds.filter((d) =>
+              area ? d.area === area.id : d.area && d.de !== 'habitos' && d.id !== 'longe',
+            )}
             abrir={abrir}
             ir={ir}
             aqui={aba}
@@ -516,14 +564,23 @@ export function Revisao({ larg, ...l }: Ligar & { larg: 'celular' | 'desktop' })
           <Abas
             rotulo="Partes da revisão"
             valor={aba}
-            aoMudar={(v) => mudar({ aba: v as AbaRevisao })}
+            aoMudar={(v) =>
+              mudar({
+                aba: v as AbaRevisao,
+                // A aba Áreas sempre começa pela lista.
+                ver: { ...rev.ver, areas: { ...rev.ver.areas, sel: [] } },
+              })
+            }
             abas={ABAS.map(([valor, nome, icone]) => ({
               valor,
               rotulo: rotuloAba({ celular, ativa: valor === aba, nome, icone }),
             }))}
           />
         </header>
-        <div className="tela-lista in-corpo" key={aba}>
+        <div
+          className="tela-lista in-corpo"
+          key={aba === 'areas' ? `areas/${rev.ver.areas?.sel?.[0] ?? ''}` : aba}
+        >
           <Parte {...l} aba={aba} larg={larg} />
         </div>
       </div>

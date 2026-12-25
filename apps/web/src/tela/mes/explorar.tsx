@@ -404,6 +404,7 @@ export function Explorar({
   ver,
   mudar,
   ir,
+  lado,
 }: {
   /** Os meses do ano; o número passa a ser o do ano todo. */ ano?: Janela[];
   /** Um ponto por ano, em vez de meses ou semanas. */ anual?: boolean;
@@ -416,6 +417,7 @@ export function Explorar({
   ver: Ver;
   mudar: (v: Ver & { per?: Per }) => void;
   ir: (m: number) => void;
+  /** Uma linha só, já escolhida: no lugar da lista vem isto. */ lado?: ReactNode;
 }) {
   const tom = useTom(),
     emAnos = !!soAnos;
@@ -457,11 +459,11 @@ export function Explorar({
           const vs = js.map((j) => m.valor([l.id], j));
           return { l, vs, v: num([l.id], vs) };
         })
-        .filter((x) => x.vs.some((v) => v != null))
+        .filter((x) => lado !== undefined || x.vs.some((v) => v != null))
         .sort((a, b) => (b.v ?? -1) - (a.v ?? -1)),
     [linhas, js, m, foco],
   );
-  const marcados = cada.filter((x) => sel.includes(x.l.id));
+  const marcados = lado !== undefined ? cada : cada.filter((x) => sel.includes(x.l.id));
   const series = marcados.length
     ? marcados.map(({ l }) => serieDe(m, js, [l.id], l.nome, cor(l.area), l.id))
     : [serieDe(m, js, [], todos, PRINCIPAL)];
@@ -521,7 +523,7 @@ export function Explorar({
       aria-label="Explorar"
       style={marcados.length === 1 ? tom(marcados[0]!.l) : undefined}
     >
-      <div className="ex-corpo">
+      <div className="ex-corpo" data-so={lado === null ? '' : undefined}>
         <div className="ex-graf">
           {medidas}
           <p className="rv-num">
@@ -561,32 +563,40 @@ export function Explorar({
             {periodos}
           </p>
         </div>
-        <ul className="ex-lin" aria-label="Filtrar">
-          <li>
-            <button
-              type="button"
-              aria-pressed={!marcados.length}
-              onClick={() => mudar({ sel: [] })}
-            >
-              <i />
-              <span className="nome">{todos}</span>
-              <b>{texto(num([]))}</b>
-            </button>
-          </li>
-          {cada.map(({ l, vs, v }) => (
-            <li key={l.id} style={tom(l)}>
-              <button type="button" aria-pressed={sel.includes(l.id)} onClick={() => trocar(l.id)}>
+        {lado !== undefined ? (
+          lado
+        ) : (
+          <ul className="ex-lin" aria-label="Filtrar">
+            <li>
+              <button
+                type="button"
+                aria-pressed={!marcados.length}
+                onClick={() => mudar({ sel: [] })}
+              >
                 <i />
-                {l.icone}
-                <span className="nome" title={l.nome}>
-                  {l.nome}
-                </span>
-                <Fio vs={vs} max={m.max} />
-                <b>{texto(v)}</b>
+                <span className="nome">{todos}</span>
+                <b>{texto(num([]))}</b>
               </button>
             </li>
-          ))}
-        </ul>
+            {cada.map(({ l, vs, v }) => (
+              <li key={l.id} style={tom(l)}>
+                <button
+                  type="button"
+                  aria-pressed={sel.includes(l.id)}
+                  onClick={() => trocar(l.id)}
+                >
+                  <i />
+                  {l.icone}
+                  <span className="nome" title={l.nome}>
+                    {l.nome}
+                  </span>
+                  <Fio vs={vs} max={m.max} />
+                  <b>{texto(v)}</b>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       {emAnos && ANTES > 0 && (
         <Sobrepostos

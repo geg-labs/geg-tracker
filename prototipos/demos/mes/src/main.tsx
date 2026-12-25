@@ -93,7 +93,7 @@ function Pagina() {
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · Hábitos (rodada 8), Objetivos (rodada 16), Revisão (rodada 10)</p>
+        <p className="sobre">GEG Tracker · Hábitos (rodada 8), Objetivos (rodada 16), Revisão (rodada 11)</p>
         <h1>Hábitos, Objetivos e Revisão, com os mesmos dados</h1>
         <p>
           Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Troque de tela
@@ -115,6 +115,7 @@ function Pagina() {
         <div className="variante-texto">
           <h2>Onde olhar</h2>
           <p><b>Controles do gráfico</b>: em Revisão, toque em um número para trocar o gráfico. A lista de áreas muda só o gráfico.</p>
+          <p><b>Áreas</b>: em Revisão, a lista mostra os números de cada área; toque em uma para ver o que há dentro.</p>
           <p><b>Mês e ano</b>: à direita do título; toque no nome para escolher Mensal ou Anual e ir direto a um período.</p>
           <p><b>Como foi o mês</b>: em Objetivos, aba Mês seguinte, botão Decidir janeiro. A resposta aparece em Revisão › Áreas, ao abrir uma área.</p>
         </div>

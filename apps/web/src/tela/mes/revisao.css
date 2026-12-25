@@ -272,7 +272,7 @@
 }
 
 /* explorar */
-.rv-corpo > :is(.ex, .is) {
+.rv-corpo > :is(.ex, .is, .ar, .ar-topo) {
   grid-column: 1 / -1;
 }
 .ex-mets,
@@ -538,54 +538,41 @@
 }
 
 /* o que mudou com os objetivos */
-.im > ul,
 .im-objs {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.im > ul > li {
-  border-bottom: 1px solid color-mix(in srgb, var(--geg-contorno) 60%, transparent);
-}
-.mn .im-lin {
-  display: grid;
-  grid-template-columns: 14px 17px minmax(70px, 110px) minmax(0, 1fr) 78px;
+.im-lin {
+  display: flex;
   align-items: center;
-  gap: 9px;
-  width: 100%;
-  min-height: 48px;
-  padding: 0;
-  text-align: left;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 56px;
 }
-.im-lin > .geg-icone:first-child,
-.im-lin > svg:first-child {
-  transition: rotate 0.15s;
+.im-lin > p {
+  display: grid;
+  flex: none;
+  margin: 0;
+  text-align: right;
 }
-.im-lin[aria-expanded='true'] > svg:first-child {
-  rotate: 90deg;
+.im-lin small {
+  font-size: 12px;
+  color: var(--geg-texto-2);
 }
-.im-lin .nome {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 550;
-}
-.im-lin > b {
-  justify-self: end;
+.im-lin b {
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-.im-lin:hover .nome {
-  color: var(--geg-primaria-texto);
 }
 .im-cols {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: end;
   gap: 3px;
+  flex: 1;
   max-width: 420px;
-  height: 28px;
+  height: 40px;
 }
 .im-cols > i {
   height: max(var(--h), 3px);
@@ -610,8 +597,7 @@
   background: var(--cor, var(--geg-primaria));
 }
 .im-dentro {
-  padding: 2px 0 14px 23px;
-  animation: mn-abre 0.2s;
+  padding-top: 4px;
 }
 .im-dentro dl {
   margin: 0;
@@ -677,10 +663,6 @@
   width: 10px;
   height: 10px;
   border-radius: 3px;
-}
-[data-larg='celular'] .im-lin {
-  grid-template-columns: 14px 17px 74px minmax(0, 1fr) auto;
-  min-height: 52px;
 }
 [data-larg='celular'] .im-cols {
   gap: 2px;
@@ -781,4 +763,123 @@
 .ex-mets:not(:has(> :nth-child(3))) {
   justify-content: flex-start;
   gap: 36px;
+}
+
+/* áreas: a lista com os quatro números e o topo de uma área */
+.ar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ar-cab,
+.mn .ar button {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)) 14px;
+  align-items: center;
+  gap: 12px;
+}
+.ar-cab {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--geg-texto-2);
+}
+.ar-cab > :first-child {
+  grid-column: 3;
+}
+.ar :is(.ar-cab > span, b) {
+  text-align: right;
+}
+.ar li + li {
+  border-top: 1px solid color-mix(in srgb, var(--geg-contorno) 60%, transparent);
+}
+.mn .ar button {
+  width: 100%;
+  min-height: 60px;
+  padding: 0;
+  text-align: left;
+}
+.ar li button > :first-child {
+  color: var(--cor);
+}
+.ar li button > :last-child {
+  color: var(--geg-texto-2);
+}
+.ar .nome {
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ar button:hover .nome {
+  color: var(--geg-primaria-texto);
+}
+.ar b {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ar b[data-nada] {
+  font-weight: 500;
+  color: var(--geg-texto-2);
+}
+.rv[data-larg='celular'] :is(.ar-cab, .ar button) {
+  grid-template-columns: 18px minmax(0, 1fr) 46px 40px 46px 54px;
+  gap: 6px;
+}
+.rv[data-larg='celular'] .ar-cab {
+  font-size: 11.5px;
+}
+.rv[data-larg='celular'] .ar button > :last-child {
+  display: none;
+}
+.rv[data-larg='celular'] .ar .nome {
+  font-size: 14px;
+}
+.rv[data-larg='celular'] .ar b {
+  font-size: 15px;
+}
+.mn .ar-topo button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--geg-texto-2);
+}
+.mn .ar-topo button:hover {
+  color: var(--geg-texto);
+}
+.ar-topo button > :first-child {
+  rotate: 180deg;
+}
+.rv .ar-topo h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 2px 0 0;
+  font-size: 20px;
+}
+.ar-topo h3 > :first-child {
+  color: var(--cor);
+}
+.rv-corpo > .ar-topo + .ex {
+  margin-top: -20px;
+}
+.ar-lado {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+}
+.ar-lado h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.ex-corpo[data-so] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ar-and[data-sem] {
+  visibility: hidden;
 }

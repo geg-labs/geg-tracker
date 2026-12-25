@@ -42,15 +42,16 @@ async function passear(b, k) {
   await sec('Tarefas adiadas').scrollIntoViewIfNeeded(); await foto('planejar2'); await topo();
   await aba('Objetivos').click(); await sec('Passam de mês').getByText('3 meses').waitFor(); await sec('Passam de mês').scrollIntoViewIfNeeded(); await foto('passam'); await topo();
   await ir('Objetivos'); await cabe('mês'); await foto('mes'); await revisar('dos objetivos'); assert.equal(await aba('Objetivos').getAttribute('aria-selected'), 'true'); await cabe('trajetórias'); await foto('objetivos');
-  await aba('Áreas').click(); await cabe('áreas'); await foto('areas');
-  { const im = sec('O que mudou com os objetivos'), abre = im.getByRole('button', { name: /^Carreira:/ }); await im.scrollIntoViewIfNeeded(); await cabe('impacto'); await foto('im');
-    assert.match(await abre.getAttribute('aria-label'), /com objetivo .+, sem /); await abre.click(); await im.getByText('3 de 6').waitFor(); await im.getByText('0 de 5').waitFor(); await cabe('impacto aberto'); await foto('im_ab');
+  await aba('Áreas').click(); await cabe('áreas'); await foto('areas'); const naArea = (n) => sec('Áreas').getByRole('button', { name: new RegExp(`^${n}:`) }).click();
+  await naArea('Casa'); await sec('Objetivos da área').waitFor(); await cabe('uma área'); await foto('area'); await B('Todas as áreas').click(); await naArea('Carreira'); await foto('area2');
+  { const im = sec('O que mudou com os objetivos'); await im.scrollIntoViewIfNeeded(); await cabe('impacto'); await foto('im');
+    await im.getByText('3 de 6').waitFor(); await im.getByText('0 de 5').waitFor(); await cabe('impacto aberto'); await foto('im_ab');
     // a resposta dada ao fechar dezembro entra na conta de Carreira
     await ir('Objetivos'); await f.getByRole('tab', { name: /Mês seguinte/ }).click(); await B('Decidir janeiro').click(); await f.getByRole('group', { name: 'Como foi Carreira' }).getByRole('button', { name: 'Bem' }).click(); await B('Voltar ao rascunho').click(); await f.getByRole('tab', { name: 'Progresso' }).click();
-    await ir('Revisão'); await abre.click(); assert.equal(await im.getByText(/^(4 de 7|1 de 6)$/).count(), 1); await abre.click(); await topo(); } await ex.getByRole('button', { name: 'Objetivos' }).click(); assert.equal(await ex.getByRole('button', { name: 'Semanas' }).count(), 0); await cabe('áreas objetivos');
+    await ir('Revisão'); await im.getByText('Meses que foram bem').waitFor(); assert.equal(await im.getByText(/^(4 de 7|1 de 6)$/).count(), 1); await topo(); } await ex.getByRole('button', { name: 'Objetivos' }).click(); assert.equal(await ex.getByRole('button', { name: 'Semanas' }).count(), 0); await cabe('áreas objetivos'); await B('Todas as áreas').click(); await sec('Áreas').waitFor();
   // geral: títulos e insights levam à parte certa, com a medida e o filtro
   await aba('Geral').click(); await cabe('geral'); await foto('geral'); if (!k) { await sec('Hábitos').scrollIntoViewIfNeeded(); await foto('geral2'); } await (await sec('Insights').getByRole('button', { name: /^Mais \d/ }).click(), await foto('insights'), sec('Insights').getByRole('button', { name: /ficar paradas/ }).click()); assert.equal(await ex.getByRole('button', { name: 'Dias até concluir' }).getAttribute('aria-pressed'), 'true'); assert.equal(await ex.locator('.ex-lin [aria-pressed=true]').count(), 1);
-  await aba('Geral').click(); await sec('Tempo por área').getByRole('button', { name: 'Tempo por área' }).click(); assert.equal(await aba('Áreas').getAttribute('aria-selected'), 'true'); await aba('Geral').click();
+  await aba('Geral').click(); await sec('Tempo por área').getByRole('button', { name: 'Tempo por área' }).click(); assert.equal(await aba('Áreas').getAttribute('aria-selected'), 'true'); await sec('Áreas').waitFor(); await aba('Geral').click(); await sec('Tempo por área').getByRole('button', { name: /^Casa/ }).click(); await f.getByRole('heading', { name: 'Casa', level: 3 }).waitFor(); await aba('Geral').click();
   await sec('Insights').getByRole('button', { name: /Ainda dá para/ }).click(); await aqui('Hábitos'); await ir('Revisão');
   await sec('Tarefas').getByRole('button', { name: 'Novembro: 47' }).click(); await mesE('Novembro'); await sec('Tarefas').getByText('+3 contra outubro').waitFor(); await topo(); await foto('novembro');
   for (let n = 0; n < 4; n++) await B('Mês anterior').click(); assert.ok(await B('Mês anterior').isDisabled()); for (const a of tabs) { await aba(a).click(); await cabe(`julho ${a}`); }
@@ -61,8 +62,8 @@ async function passear(b, k) {
   } assert.ok(Math.max(...hs) - Math.min(...hs) <= 1, `alturas ${hs}`); }
   // comparar anos: a tela toda, mês a mês
   await ver('Anual'); await aba('Geral').click(); await topo(); await cabe('anual geral'); await foto('anual_geral'); await sec('Tarefas concluídas').getByRole('button', { name: /^2025: / }).click(); await f.locator('.nm-cheio').getByText('2025', { exact: true }).waitFor(); await sec('Tarefas concluídas').getByText(/contra 2024/).waitFor();
-  await B('Próximo ano').click(); for (const a of tabs.slice(1)) { await aba(a).click(); await ex.getByRole('group', { name: /mês a mês, em cada ano/ }).waitFor(); await cabe(`anual ${a}`); await topo(); await foto(`anual_${a}`); }
-  await linhaEx(/^Casa/).click(); await cabe('anual Casa'); await foto('anual_casa'); await linhaEx(/^Todas/).click(); await ver('Mensal');
+  await B('Próximo ano').click(); for (const a of tabs.slice(1)) { await aba(a).click(); if (a === 'Áreas') { await cabe('anual lista de áreas'); await foto('anual_areas'); await naArea('Casa'); } await ex.getByRole('group', { name: /mês a mês, em cada ano/ }).waitFor(); await cabe(`anual ${a}`); await topo(); await foto(`anual_${a}`); }
+  await cabe('anual Casa'); await foto('anual_casa'); await B('Todas as áreas').click(); await ver('Mensal');
   await opcao(/^Escuro/); await ir('Revisão'); await aba('Geral').click(); await topo(); await foto('esc_geral'); await aba('Objetivos').click(); await foto('esc_obj'); await aba('Áreas').click(); await foto('esc_areas');
   if (!k) { await p.addStyleTag({ content: '.moldura--celular{width:320px!important}' }); await p.waitForTimeout(150); for (const a of tabs) { await aba(a).click(); await cabe(`320 ${a}`); } await foto('w320'); for (const d of ['Objetivos', 'Hábitos', 'Tarefas']) { await ir(d); await cabe(`320 ${d}`); } await ir('Revisão'); await ver('Anual'); for (const a of tabs) { await aba(a).click(); await cabe(`320 anual ${a}`); } await foto('w320_anual'); }
   assert.deepEqual(erros, []);
