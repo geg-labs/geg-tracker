@@ -540,6 +540,8 @@ describe('como se planeja', () => {
       [5, true],
       [8, true],
     ]);
+    expect(FONTE.comPlano(0).map((x) => x.id)).toEqual([a.id, b.id, c.id]);
+    expect(FONTE.comPlano(1)).toEqual([]);
     expect(FONTE.planejadas().map((x) => [x.dia, x.feita])).toEqual([
       [5, false],
       [7, false],
@@ -574,7 +576,13 @@ describe('como se planeja', () => {
       }),
     ]);
     m.d();
-    expect(fluxo(0, [])).toEqual({ criadas: 3, concluidas: 1, canceladas: 1, saldo: 1 });
+    expect(fluxo(0)).toEqual({
+      criadas: 3,
+      concluidas: 1,
+      canceladas: 1,
+      saldo: 1,
+      parte: 1 / 3,
+    });
   });
   it('objetivo que passa de mês: outubro, novembro e dezembro são 3 meses', () => {
     const g = (periodKey: string, continuedFromId: string | null) => ({

@@ -10,38 +10,41 @@ import { Linhas } from './linhas';
 import { areaDe, useTom } from './pecas';
 import { Semana } from './semana';
 
-const da = (areas: string[]) => (x: { area: string }) => !areas.length || areas.includes(x.area);
 const NEUTRA = 'color-mix(in srgb, var(--geg-texto) 45%, var(--geg-superficie))';
 
-/** Ex.: 40 criadas, 32 concluídas e 2 canceladas → +6 na lista. */
-export function fluxo(mes: number, areas: string[]) {
-  const cs = FONTE.criadas().filter(da(areas)),
+/** Ex.: 40 criadas, 32 concluídas (80%) e 2 canceladas → +6 na lista. */
+export function fluxo(mes: number) {
+  const cs = FONTE.criadas(),
     criadas = cs.filter((c) => c.mes === mes).length,
     canceladas = cs.filter((c) => c.cancelada?.mes === mes).length,
-    concluidas = FONTE.feitas().filter((f) => !f.serie && f.mes === mes && da(areas)(f)).length;
-  return { criadas, concluidas, canceladas, saldo: criadas - concluidas - canceladas };
+    concluidas = FONTE.feitas().filter((f) => !f.serie && f.mes === mes).length;
+  return {
+    criadas,
+    concluidas,
+    canceladas,
+    saldo: criadas - concluidas - canceladas,
+    parte: criadas ? concluidas / criadas : null,
+  };
 }
 export function Fluxo({
   mes,
-  areas,
   js,
   foco,
   ir,
 }: {
   mes: number;
-  areas: string[];
   js: Janela[];
   foco: number;
   ir: (m: number) => void;
 }) {
-  const f = fluxo(mes, areas),
+  const f = fluxo(mes),
     medidor = (id: 'criadas' | 'concluidas', nome: string): Medidor => ({
       id,
       nome,
       nota: '',
       texto: String,
       soma: true,
-      valor: (_, j) => fluxo(j.mes, areas)[id],
+      valor: (_, j) => fluxo(j.mes)[id],
     }),
     inteiro = (n: number) => String(Math.round(n));
   const series = [
@@ -56,6 +59,7 @@ export function Fluxo({
         <span>
           na lista · {f.criadas} {f.criadas === 1 ? 'criada' : 'criadas'}, {f.concluidas}{' '}
           {f.concluidas === 1 ? 'concluída' : 'concluídas'}
+          {f.parte != null && ` (${pct(f.parte)})`}
           {f.canceladas > 0 &&
             `, ${f.canceladas} ${f.canceladas === 1 ? 'cancelada' : 'canceladas'}`}
         </span>
@@ -87,8 +91,8 @@ export function planoPorDia(xs: NoPlano[]) {
     ? { dias, tinha: xs.length / dias, fez: feitas / dias, parte: feitas / xs.length }
     : null;
 }
-export function PlanoDoDia({ mes, areas }: { mes: number; areas: string[] }) {
-  const xs = FONTE.planejadas().filter((x) => x.mes === mes && da(areas)(x)),
+export function PlanoDoDia({ mes }: { mes: number }) {
+  const xs = FONTE.planejadas().filter((x) => x.mes === mes),
     p = planoPorDia(xs);
   if (!p) return null;
   const porDia = DIAS.map((_, w) => {
@@ -122,10 +126,11 @@ export function maisAdiadas(xs: Adiada[]) {
   return [...m.values()].sort((a, b) => b.n - a.n);
 }
 const vezes = (n: number) => (n === 1 ? '1 vez' : `${n} vezes`);
-export function Adiadas({ mes, areas, ir }: { mes: number; areas: string[]; ir: () => void }) {
+export function Adiadas({ mes, ir }: { mes: number; ir: () => void }) {
   const tom = useTom(),
-    xs = FONTE.adiadas().filter((x) => x.mes === mes && da(areas)(x)),
-    ts = maisAdiadas(xs);
+    xs = FONTE.adiadas().filter((x) => x.mes === mes),
+    ts = maisAdiadas(xs),
+    todas = FONTE.comPlano(mes).length;
   if (!ts.length) return null;
   return (
     <section aria-label="Tarefas adiadas">
@@ -138,7 +143,8 @@ export function Adiadas({ mes, areas, ir }: { mes: number; areas: string[]; ir: 
       <p className="rv-num">
         <b>{ts.length}</b>
         <span>
-          {ts.length === 1 ? 'tarefa' : 'tarefas'} · {vezes(xs.length)} para depois
+          {ts.length === 1 ? 'tarefa' : 'tarefas'}, {pct(ts.length / Math.max(todas, ts.length))}{' '}
+          das planejadas · {vezes(xs.length)} para depois
         </span>
       </p>
       <ul className="pl-lin">

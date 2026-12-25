@@ -495,6 +495,7 @@ export function fonteDe(dto: PlanDto, tarefas: Tarefa[], ctx: Ctx): Fonte {
         ...quando(c.day),
       })),
     );
+  const adiadasUmaVez = guardar(adiadas);
   /** Cada tarefa em cada dia já fechado em que esteve no plano, e se saiu no próprio dia. */
   const planejadas = (): NoPlano[] =>
     todas(tarefas).flatMap(({ t, area }) => {
@@ -518,6 +519,32 @@ export function fonteDe(dto: PlanDto, tarefas: Tarefa[], ctx: Ctx): Fonte {
         .filter((d) => vale(d) && (fim == null || (t.status === 'done' ? fim >= d : fim > d)))
         .map((d) => um(d, t.status === 'done' && fim === d));
     });
+  /** Tarefas com dia ou semana no mês: o plano de agora e os que ela já teve, mais as adiadas nele. */
+  const comPlano = (desloc: number) => {
+    const mes = somaMes(x.mes, desloc);
+    const adiadasNele = new Set(
+      adiadasUmaVez()
+        .filter((a) => a.mes === desloc)
+        .map((a) => a.id),
+    );
+    return todas(tarefas)
+      .filter(({ t }) => {
+        if (t.repete) return false;
+        const p = t.plano;
+        const agora = !p
+          ? null
+          : 'dia' in p
+            ? addDays(ctx.dia, p.dia)
+            : addDays(ctx.dia, 7 * p.semana - semanaDe(ctx.dia));
+        return (
+          adiadasNele.has(t.id) ||
+          [agora, ...(mudou.get(t.id) ?? []).map((c) => c.from.date ?? c.from.week)].some(
+            (d) => d != null && mesDe(d) === mes,
+          )
+        );
+      })
+      .map(({ t, area }) => ({ id: t.id, area }));
+  };
   /** Objetivos do mês que já vinham de antes. Ex.: outubro → novembro → dezembro → 3 meses. */
   const seguem = (desloc: number): Segue[] =>
     x.objetivos(somaMes(x.mes, desloc)).flatMap((g) => {
@@ -550,8 +577,9 @@ export function fonteDe(dto: PlanDto, tarefas: Tarefa[], ctx: Ctx): Fonte {
     objetivos,
     feitas: () => (feitas ??= listar()),
     criadas: guardar(criadas),
-    adiadas: guardar(adiadas),
+    adiadas: adiadasUmaVez,
     planejadas: guardar(planejadas),
+    comPlano,
     seguem,
     anos: Number(ctx.dia.slice(0, 4)) - primeiroAno,
   };

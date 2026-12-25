@@ -363,7 +363,8 @@ Tudo sai das datas e do `ActivityLog` (ação `plan`: o dia ou a semana de antes
   de uma série conta no dia dela. Canceladas, puladas e as feitas antes ficam fora. **Feita** é só a que saiu no próprio dia. Hoje não entra.
 - As mudanças são guardadas desde 26/12/2026; o plano dos dias anteriores não é conhecido.
 - **Saldo da lista** no mês = criadas − concluídas − canceladas, contando as folhas (subtarefas, ou a tarefa sem elas) e sem as séries.
-  Ex.: 40 criadas, 32 concluídas, 2 canceladas → +6.
+  Ex.: 40 criadas, 32 concluídas (80%), 2 canceladas → +6.
+- **Parte adiada** = tarefas adiadas no mês ÷ tarefas com dia ou semana nele (o plano de agora ou um anterior), sem as séries. Ex.: 6 de 44 → 14%.
 - **Passa de mês**: a cadeia `continued_from_id`. Ex.: outubro → novembro → dezembro = 3 meses.
 
 ## 6. Exemplos de referência (viram testes)

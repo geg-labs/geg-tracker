@@ -1,6 +1,6 @@
 /* O explorador da Revisão: escolhe-se o que ver (medida e período), e a lista embaixo é a legenda e o filtro. Sem ninguém marcado,
 a linha é de todos juntos; marcados, cada um ganha a sua, na cor da área. */
-import { useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { IcArea } from '../controles';
 import { AREAS } from '../dados';
 import { IconeDeArea } from '../icones';
@@ -386,6 +386,9 @@ export function doAno(m: Medidor, ids: string[], js: Janela[]): number | null {
   const vs = js.map((j) => m.valor(ids, j)).filter((v) => v != null);
   return vs.length ? media(vs) : null;
 }
+/** Como os controles se prendem ao gráfico, em escolha: na página (hoje no site), nos números, dentro do gráfico ou com fundo. */
+export type JeitoGrafico = 'pagina' | 'numeros' | 'dentro' | 'fundo';
+export const Jeito = createContext<JeitoGrafico>('pagina');
 export function Explorar({
   ano,
   anual: soAnos,
@@ -412,6 +415,7 @@ export function Explorar({
   ir: (m: number) => void;
 }) {
   const tom = useTom(),
+    jeito = useContext(Jeito),
     emAnos = !!soAnos;
   const medidores = useMemo(
     () =>
@@ -463,48 +467,77 @@ export function Explorar({
     texto = (v: number | null) => (v == null ? '–' : m.texto(v));
   const trocar = (id: string) =>
     mudar({ sel: sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id] });
-  return (
-    <section className="ex" aria-label="Explorar">
-      <div className="ex-filtros">
-        <div className="ex-mets" role="group" aria-label="O que ver">
-          {medidores.map((x) => (
-            <button
-              key={x.id}
-              type="button"
-              aria-pressed={x === m}
-              onClick={(e) => {
-                e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-                mudar({ met: x.id });
-              }}
-            >
-              {x.nome}
+  const texto2 = (x: Medidor) => {
+    const js2 = x.soMes && p !== 'mes' && !ano && p !== 'ano' ? janelas('mes', mes) : js,
+      v = ano
+        ? doAno(
+            x,
+            marcados.map((y) => y.l.id),
+            js,
+          )
+        : x.valor(
+            marcados.map((y) => y.l.id),
+            js2 === js ? js[foco]! : js2[mes + MESES]!,
+          );
+    return v == null ? '–' : x.texto(v);
+  };
+  const medidas = (
+    <div className="ex-mets" role="group" aria-label="O que ver">
+      {medidores.map((x) => (
+        <button
+          key={x.id}
+          type="button"
+          aria-label={x.nome}
+          aria-pressed={x === m}
+          onClick={(e) => {
+            e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            mudar({ met: x.id });
+          }}
+        >
+          {jeito === 'numeros' && <b>{texto2(x)}</b>}
+          <span>{x.nome}</span>
+        </button>
+      ))}
+    </div>
+  );
+  const periodos = (
+    <>
+      {!ano && !soAnos && pers.length > 1 && (
+        <div className="ex-per" role="group" aria-label="Período">
+          {pers.map(([x, n]) => (
+            <button key={x} type="button" aria-pressed={x === p} onClick={() => mudar({ per: x })}>
+              {n}
             </button>
           ))}
         </div>
-        {!ano && !soAnos && pers.length > 1 && (
-          <div className="ex-per" role="group" aria-label="Período">
-            {pers.map(([x, n]) => (
-              <button
-                key={x}
-                type="button"
-                aria-pressed={x === p}
-                onClick={() => mudar({ per: x })}
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      )}
+    </>
+  );
+  const emCima = jeito === 'pagina' || jeito === 'fundo';
+  return (
+    <section
+      className="ex"
+      aria-label="Explorar"
+      data-jeito={jeito}
+      style={marcados.length === 1 ? tom(marcados[0]!.l) : undefined}
+    >
+      {emCima && (
+        <div className="ex-filtros">
+          {medidas}
+          {periodos}
+        </div>
+      )}
       <div className="ex-corpo">
         <div className="ex-graf">
+          {jeito === 'numeros' && medidas}
           <p className="rv-num">
-            <b>{texto(total)}</b>
+            {jeito !== 'numeros' && <b>{texto(total)}</b>}
             <span>
               {m.nota}
               {ano ? ' · no ano' : js[foco]!.corre ? ' · até hoje' : ''}
             </span>
           </p>
+          {jeito === 'dentro' && medidas}
           <Linhas
             series={series}
             xs={js.map((j) => ({
@@ -533,6 +566,7 @@ export function Explorar({
                 se continuar assim
               </span>
             )}
+            {!emCima && periodos}
           </p>
         </div>
         <ul className="ex-lin" aria-label="Filtrar">

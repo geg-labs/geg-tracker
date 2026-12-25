@@ -241,8 +241,7 @@ function Parte({
   };
   const mObj = mArea.find((m) => m.id === 'objetivos')!,
     horas = mArea[0]!;
-  const so = ds.filter((d) => d.de === aba),
-    filtro = ver.sel ?? [];
+  const so = ds.filter((d) => d.de === aba);
   const explorar = (medidores: Medidor[], linhas: typeof lHab, todos: string) => (
     <Explorar
       medidores={medidores}
@@ -389,9 +388,7 @@ function Parte({
         </>
       );
     if (aba === 'tarefas') {
-      const fs = FONTE.feitas().filter(
-        (f) => f.mes === mes && (!filtro.length || filtro.includes(f.area)),
-      );
+      const fs = FONTE.feitas().filter((f) => f.mes === mes);
       return (
         <>
           {explorar(M_TAREFAS, lArea, 'Todas as áreas')}
@@ -406,9 +403,9 @@ function Parte({
               rotulo="Tarefas concluídas em cada dia da semana"
             />
           </section>
-          <Fluxo mes={mes} areas={filtro} js={js} foco={foco} ir={setMes} />
-          <PlanoDoDia mes={mes} areas={filtro} />
-          <Adiadas mes={mes} areas={filtro} ir={() => ir('tarefas')} />
+          <Fluxo mes={mes} js={js} foco={foco} ir={setMes} />
+          <PlanoDoDia mes={mes} />
+          <Adiadas mes={mes} ir={() => ir('tarefas')} />
         </>
       );
     }
@@ -422,10 +419,7 @@ function Parte({
               Por dia da semana<small>parte dos hábitos feita</small>
             </h3>
             <Semana
-              vs={porDiaDaSemana(
-                filtro.length ? habs.filter((h) => filtro.includes(h.i.id)) : habs,
-                mes,
-              )}
+              vs={porDiaDaSemana(habs, mes)}
               texto={pct}
               rotulo="Parte dos hábitos cumprida em cada dia da semana"
             />

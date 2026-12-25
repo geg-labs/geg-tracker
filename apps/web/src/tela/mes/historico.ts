@@ -68,6 +68,9 @@ export interface Fonte {
   criadas: () => Criada[];
   adiadas: () => Adiada[];
   planejadas: () => NoPlano[];
+  /** As tarefas que tiveram data no mês, inclusive as que saíram dele. */ comPlano: (
+    mes: number,
+  ) => { id: string; area: string }[];
   seguem: (mes: number) => Segue[];
   /** Quantos anos antes do atual têm registro. */ anos: number;
   /** Só nas demonstrações: quanto o ano `a` foi do atual, para ter o que comparar. */ parteDoAnoAnterior?: (
@@ -84,6 +87,7 @@ export let FONTE: Fonte = {
   criadas: () => [],
   adiadas: () => [],
   planejadas: () => [],
+  comPlano: () => [],
   seguem: () => [],
   anos: 0,
 };
