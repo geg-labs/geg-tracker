@@ -14,7 +14,7 @@ import { detalhe, esperado, fmt, pct, um, unidade } from './contas';
 import { ANO, diasDoMes, MESES, noMes, sequencia, textoSeq } from './historico';
 import { Ano } from './ano';
 import type { FormaMedida } from './medida';
-import { Andamento, AnelItem, areaDe, Calendario, Campo, Chev, Gat, iconeDe, LinhaAbas, NavMes, SeletorArea, useTom } from './pecas';
+import { Andamento, AnelItem, areaDe, Calendario, Campo, Chev, FimRevisao, Gat, iconeDe, LinhaAbas, NavMes, SeletorArea, useTom } from './pecas';
 import { Dia, ReguaDias } from './registrar';
 import type { Ligar } from './revisao';
 import './habitos.css';
@@ -185,11 +185,10 @@ export function Habitos({ larg, medida, ligar }: { larg: 'celular' | 'desktop'; 
             {editando ? <Botao tamanho="pequeno" aoPressionar={() => { setEditando(false); setCriando(false); setAviso(null); }}>Pronto</Botao> : (
               <>
                 {parte === 'ano' ? <b className="nm-ano">{HOJE.getFullYear()}</b> : <NavMes mes={mes} min={-ANO} mudar={(m) => { setMes(m); setAviso(null); }} />}
-                <button type="button" className="in-txt" onClick={() => setEditando(true)}>Editar</button>
               </>
             )}
           </div>
-          {!editando && <LinhaAbas de="dos hábitos" ir={revisar}><Abas rotulo="Partes dos hábitos" valor={parte} aoMudar={(v) => { setParte(v as 'mes' | 'ano'); setFoco(null); setAviso(null); }} abas={[{ valor: 'mes', rotulo: 'Mês' }, { valor: 'ano', rotulo: 'Ano' }]} /></LinhaAbas>}
+          {!editando && <LinhaAbas de="dos hábitos" ir={revisar} editar={() => setEditando(true)}><Abas rotulo="Partes dos hábitos" valor={parte} aoMudar={(v) => { setParte(v as 'mes' | 'ano'); setFoco(null); setAviso(null); }} abas={[{ valor: 'mes', rotulo: 'Mês' }, { valor: 'ano', rotulo: 'Ano' }]} /></LinhaAbas>}
         </header>
         <div className="tela-lista in-corpo" key={editando ? 'e' : `${parte}`}>
           {editando ? (
@@ -203,6 +202,7 @@ export function Habitos({ larg, medida, ligar }: { larg: 'celular' | 'desktop'; 
               <ul className="mn-lista" aria-label="Hábitos">{lista.map((h) => <EmLinha key={h.i.id} h={h} mes={mes} celular={celular} mudar={mudar(h.i.id)} verAno={verAno(h.i.id)} aberto={aberto === h.i.id} abrir={() => setAberto(aberto === h.i.id ? null : h.i.id)} />)}</ul>
             </>
           )}
+          {!editando && <FimRevisao de="dos hábitos" ir={revisar} />}
         </div>
       </div>
       {aviso && ancora && createPortal(<div key={aviso.n} className="aviso-acao" role="status"><span>{aviso.txt}</span><Botao variante="fantasma" tamanho="pequeno" aoPressionar={() => { aviso.desfazer(); setAviso(null); }}>Desfazer</Botao></div>, ancora)}

@@ -194,7 +194,7 @@ function EsqNav({ fundo, troca }: { fundo?: boolean; troca?: 'suave' | 'cobrinha
       {(['home', 'check', 'cal'] as const).map((i, k) => (
         <span key={i} className="esq-nv-item">
           <Icone nome={i} tamanho={13} />
-          {['Início', 'Tarefas', 'Mês'][k]}
+          {['Início', 'Tarefas', 'Objetivos'][k]}
         </span>
       ))}
       {troca === 'cobrinha' && (

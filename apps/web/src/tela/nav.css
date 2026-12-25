@@ -33,9 +33,7 @@
   color: var(--geg-texto-2);
   font: var(--geg-peso-navegacao) 11px/1.2 var(--geg-fonte);
   cursor: pointer;
-  transition:
-    color var(--geg-mov-curta, 160ms),
-    background-color var(--geg-mov-curta, 160ms);
+  transition: color 260ms ease;
 }
 @container geg-tela (min-width: 1024px) {
   .nav-config {
@@ -47,10 +45,19 @@
     font-size: 14px;
   }
 }
-.nav-config:hover,
-.nav-config[aria-pressed='true'] {
+/* Igual aos destinos: ao apontar, só o texto escurece; aberta, a cor principal. */
+.nav-config:hover {
   color: var(--geg-texto);
-  background: var(--geg-neutro-tonal);
+}
+.nav-config[aria-pressed='true'] {
+  color: var(--geg-primaria-texto);
+}
+.aparelho[data-destaque='neutro'] .nav-config[aria-pressed='true'] {
+  color: var(--geg-texto);
+  background: color-mix(in srgb, var(--geg-neutro-tonal) 70%, transparent);
+}
+.aparelho[data-destaque='neutro'] .nav-config[aria-pressed='true'] svg {
+  color: var(--geg-primaria-texto);
 }
 .nav-config:focus-visible {
   outline: 2px solid var(--geg-foco);

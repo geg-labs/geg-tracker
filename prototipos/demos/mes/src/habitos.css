@@ -17,8 +17,7 @@
 .hb-dias { display: block; min-width: 0; }
 .hb-and { display: inline-flex; align-items: center; gap: 2px; margin-right: 8px; vertical-align: 1px; }
 .hb-and svg { fill: none; } .hb-and .hb-fundo { fill: color-mix(in srgb, var(--cor) 24%, transparent); }
-.hb-fatia { stroke: var(--cor); stroke-width: 7; } .hb-aro { stroke: var(--fraco); stroke-width: 2; } .hb-arco { stroke: var(--cor); stroke-width: 2; }
-.hb-and i { width: 2.5px; height: 9px; border-radius: 2px; background: color-mix(in srgb, var(--geg-texto) 15%, transparent); } .hb-and i[data-ok] { background: var(--cor); }
+.hb-fatia { stroke: var(--cor); stroke-width: 7; }
 
 /* pulado: traço no meio, sem cor */
 .mn-regua [data-pulado] i { background: linear-gradient(var(--geg-texto-2), var(--geg-texto-2)) center / 55% 2px no-repeat, var(--fraco); }

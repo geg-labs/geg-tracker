@@ -145,34 +145,33 @@ export const NOME: Record<Situacao, string> = { abaixo: 'Abaixo do ideal', 'no-r
 /** O "…" de Áreas e de Tarefas, no fim da linha. */
 export const MaisAcoes = ({ nome, acoes }: { nome: string; acoes: ComponentProps<typeof Menu>['itens'] }) => <Menu gatilho={<BotaoIcone className="mn-mais" icone="more" rotulo={`Mais ações de ${nome}`} tamanhoIcone={17} />} itens={acoes} />;
 
-/** Atalho para a parte da Revisão que fala desta tela, no fim das abas. */
-export const IrRevisao = ({ de, ir }: { de: string; ir: () => void }) => <button type="button" className="ir-rev" aria-label={`Revisão ${de}`} onClick={ir}>Revisão<Icone nome="chev" tamanho={14} /></button>;
-/** As abas da página, com o atalho no fim da linha. */
-export const LinhaAbas = ({ children, de, ir }: { children: ReactNode; de: string; ir: () => void }) => <div className="ab-lin">{children}<IrRevisao de={de} ir={ir} /></div>;
+/** Atalho para a parte da Revisão que fala desta tela. */
+export const IrRevisao = ({ de, ir, longo }: { de: string; ir: () => void; longo?: boolean }) => <button type="button" className="ir-rev" aria-label={`Revisão ${de}`} onClick={ir}>{longo ? 'Ver na Revisão' : 'Revisão'}<Icone nome="chev" tamanho={14} /></button>;
+/** As abas da página, com Editar e o caminho para a Revisão na mesma linha. */
+export function LinhaAbas({ children, de, ir, editar }: { children: ReactNode; de: string; ir: () => void; editar?: () => void }) {
+  const { revisao: v } = useContext(Versao);
+  return (
+    <div className="ab-lin">{children}<span className="ab-fim">
+      {v === 'menu' ? <Menu gatilho={<BotaoIcone icone="more" rotulo="Mais ações da página" tamanhoIcone={18} />} itens={[...(editar ? [{ rotulo: 'Editar', icone: 'edit' as const, aoPressionar: editar }] : []), { rotulo: 'Ver na Revisão', icone: 'chart' as const, aoPressionar: ir }]} />
+        : <>{editar && <button type="button" className="in-txt" onClick={editar}>Editar</button>}{v === 'juntos' && <IrRevisao de={de} ir={ir} />}</>}
+    </span></div>
+  );
+}
+/** Na versão "no fim da página", o caminho vem depois da lista. */
+export const FimRevisao = ({ de, ir }: { de: string; ir: () => void }) => (useContext(Versao).revisao === 'fim' ? <p className="ir-fim"><IrRevisao de={de} ir={ir} longo /></p> : null);
 
 /** Uma seta de cada lado do nome; vale para mês e ano. */
 export const Seta = ({ d, rotulo, para, aoPressionar }: { d: -1 | 1; rotulo: string; para: boolean; aoPressionar: () => void }) => <button type="button" className="nm-seta" data-d={d} aria-label={rotulo} disabled={para} onClick={aoPressionar}><Icone nome="chev" tamanho={16} /></button>;
-/** Trocar de mês. Fora do atual aparece a volta, num lugar já reservado: nada se mexe. */
+/** Trocar de mês. Fora do atual, o próprio nome é o botão de voltar. */
 export function NavMes({ mes, min = -MESES, mudar }: { mes: number; min?: number; mudar: (m: number) => void }) {
-  const { volta } = useContext(Versao), nome = nomeMes(mes), volte = { 'aria-label': 'Voltar para o mês atual', title: 'Voltar para o mês atual', onClick: () => mudar(0) };
+  const nome = <span aria-live="polite">{nomeMes(mes)}</span>;
   return (
     <span className="nm">
-      {volta !== 'nome' && <button type="button" className="nm-volta" data-some={mes ? undefined : ''} tabIndex={mes ? undefined : -1} {...volte}>{volta === 'dia' ? <span>{HOJE.getDate()}</span> : <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.500 3 6.500l3 3M3.200 6.500H9.500a3.250 3.250 0 0 1 0 6.500H6.500" /></svg>}</button>}
       <Seta d={-1} rotulo="Mês anterior" para={mes <= min} aoPressionar={() => mudar(mes - 1)} />
-      {volta === 'nome' && mes ? <button type="button" className="nm-nome" {...volte}><span aria-live="polite">{nome}</span></button> : <b aria-live="polite">{nome}</b>}
+      {mes ? <button type="button" className="nm-nome" aria-label="Voltar para o mês atual" title="Voltar para o mês atual" onClick={() => mudar(0)}>{nome}</button> : <b>{nome}</b>}
       <Seta d={1} rotulo="Próximo mês" para={!mes} aoPressionar={() => mudar(mes + 1)} />
     </span>
   );
 }
-/** Quanto da meta já foi, num sinal do tamanho de uma letra. Ex.: 9 de 20 → 45%: anel e pizza até 45%, 2 de 5 tracinhos. */
-export function Andamento({ v, dica }: { v: number; dica: string }) {
-  const { andamento: a } = useContext(Versao), c = 2 * Math.PI * 5;
-  if (a === 'nada') return null;
-  return (
-    <span className="hb-and" data-v={a} role="img" aria-label={dica} title={dica}>
-      {a === 'tracos' ? [1, 2, 3, 4, 5].map((n) => <i key={n} data-ok={v * 5 >= n - 1e-9 ? '' : undefined} />)
-        : a === 'pizza' ? <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="7" className="hb-fundo" /><circle cx="7" cy="7" r="3.500" className="hb-fatia" strokeDasharray={`${3.5 * 2 * Math.PI * v} 99`} transform="rotate(-90 7 7)" /></svg>
-          : <svg viewBox="0 0 14 14" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="5" className="hb-aro" />{v > 0 && <circle cx="7" cy="7" r="5" className="hb-arco" strokeDasharray={`${c * v} ${c}`} transform="rotate(-90 7 7)" />}</svg>}
-    </span>
-  );
-}
+/** Quanto da meta já foi, numa pizza do tamanho de uma letra. Ex.: 9 de 20 → 45% dela. */
+export const Andamento = ({ v, dica }: { v: number; dica: string }) => <span className="hb-and" role="img" aria-label={dica} title={dica}><svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="7" className="hb-fundo" /><circle cx="7" cy="7" r="3.500" className="hb-fatia" strokeDasharray={`${3.5 * 2 * Math.PI * v} 99`} transform="rotate(-90 7 7)" /></svg></span>;

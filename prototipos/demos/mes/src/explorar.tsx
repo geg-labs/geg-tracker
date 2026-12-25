@@ -106,12 +106,12 @@ export function doAno(m: Medidor, ids: string[], js: Janela[]): number | null {
   const vs = js.map((j) => m.valor(ids, j)).filter((v) => v != null);
   return vs.length ? media(vs) : null;
 }
-export function Explorar({ ano, anual: soAnos, anoVisto = 0, comAnos, medidores: todosM, linhas, todos, mes, per, ver, mudar, ir }: { /** Os meses do ano; o número passa a ser o do ano todo. */ ano?: Janela[]; /** Um ponto por ano, em vez de meses ou semanas. */ anual?: boolean; anoVisto?: number; /** Oferece os anos junto de meses e semanas. */ comAnos?: boolean; medidores: Medidor[]; linhas: LinhaVer[]; /** Nome da linha de todos juntos. */ todos: string; mes: number; per: Per; ver: Ver; mudar: (v: Ver & { per?: Per }) => void; ir: (m: number) => void }) {
-  const tom = useTom(), emAnos = !!soAnos || (!!comAnos && per === 'ano');
+export function Explorar({ ano, anual: soAnos, anoVisto = 0, medidores: todosM, linhas, todos, mes, per, ver, mudar, ir }: { /** Os meses do ano; o número passa a ser o do ano todo. */ ano?: Janela[]; /** Um ponto por ano, em vez de meses ou semanas. */ anual?: boolean; anoVisto?: number; medidores: Medidor[]; linhas: LinhaVer[]; /** Nome da linha de todos juntos. */ todos: string; mes: number; per: Per; ver: Ver; mudar: (v: Ver & { per?: Per }) => void; ir: (m: number) => void }) {
+  const tom = useTom(), emAnos = !!soAnos;
   const medidores = useMemo(() => (emAnos ? todosM.map((x) => anual(x, linhas.map((l) => l.id))) : todosM), [emAnos, todosM, linhas]);
-  const k = Math.max(0, medidores.findIndex((x) => x.id === ver.met)), m = medidores[k]!, p: Per = emAnos ? 'ano' : ano || m.soMes || per === 'ano' ? 'mes' : per, sel = ver.sel ?? [];
-  const pers = ([['mes', 'Meses'], ['semana', 'Semanas'], ['ano', 'Anos']] as const).filter(([x]) => (x === 'ano' ? comAnos : x === 'mes' || !m.soMes));
-  const js = useMemo(() => ano ?? (p === 'ano' ? janelasDeAno() : janelas(p, mes)), [ano, p, mes]), foco = p === 'ano' ? js.length - 1 + (soAnos ? anoVisto : 0) : !ano && p === 'mes' ? mes + MESES : js.length - 1;
+  const k = Math.max(0, medidores.findIndex((x) => x.id === ver.met)), m = medidores[k]!, p: Per = emAnos ? 'ano' : ano || m.soMes ? 'mes' : per, sel = ver.sel ?? [];
+  const pers = ([['mes', 'Meses'], ['semana', 'Semanas']] as const).filter(([x]) => x === 'mes' || !m.soMes);
+  const js = useMemo(() => ano ?? (p === 'ano' ? janelasDeAno() : janelas(p, mes)), [ano, p, mes]), foco = p === 'ano' ? js.length - 1 + anoVisto : !ano && p === 'mes' ? mes + MESES : js.length - 1;
   const num = (ids: string[], vs?: (number | null)[]) => (ano ? doAno(m, ids, js) : vs ? vs[foco]! : m.valor(ids, js[foco]!));
   const cor = (area: string) => (tom({ area }) as Record<string, string>)['--cor']!;
   const cada = useMemo(() => linhas.map((l) => { const vs = js.map((j) => m.valor([l.id], j)); return { l, vs, v: num([l.id], vs) }; }).filter((x) => x.vs.some((v) => v != null)).sort((a, b) => (b.v ?? -1) - (a.v ?? -1)), [linhas, js, m, foco]);

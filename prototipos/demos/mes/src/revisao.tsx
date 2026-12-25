@@ -1,5 +1,5 @@
 /* Revisão, rodada 3: compara meses, áreas e hábitos entre si. O que é de um hábito ou de um dia só fica na página dele. */
-import { useContext, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Abas, Icone } from '@geg-labs/react';
 import { IcArea } from '../../src/tela/controles';
 import { AREAS } from '../../src/tela/dados';
@@ -16,7 +16,6 @@ import { objetivosDe, Trajetorias } from './objetivos-resumo';
 import type { Destino } from '../../src/tela/app-shell';
 import { ANTES, anual, janelasDeAno } from './anos';
 import { ANO_ATUAL } from './anual';
-import { Versao } from './versoes';
 import { NavMes, Seta, Trilho, useTom } from './pecas';
 import { feitas } from './revisao-dados';
 import './revisao.css';
@@ -67,7 +66,7 @@ function Insights({ ds: todos, abrir, ir, aqui }: { ds: Dica[]; abrir: Ligar['ab
 
 /** O conteúdo de uma aba. */
 function Parte({ aba, larg, dados, rev, mudar, abrir, ir }: Ligar & { aba: AbaRevisao; larg: 'celular' | 'desktop' }) {
-  const tom = useTom(), { anos: versao } = useContext(Versao), { mes, per } = rev, { objs, soltos } = dados;
+  const tom = useTom(), { mes, per } = rev, { objs, soltos } = dados;
   const setMes = (m: number) => mudar({ mes: m });
   const habs = useMemo(() => habitosDe({ objs, soltos }), [objs, soltos]), ds = useMemo(() => insights(habs, objs, mes), [habs, objs, mes]);
   const mHab = useMemo(() => medidoresHab(habs), [habs]), mArea = useMemo(() => medidoresArea(habs, objs), [habs, objs]), lHab = useMemo(() => linhasHab(habs), [habs]), lArea = useMemo(L_AREAS, []);
@@ -82,8 +81,8 @@ function Parte({ aba, larg, dados, rev, mudar, abrir, ir }: Ligar & { aba: AbaRe
   const mCumpridos: Medidor = { ...mArea.find((m) => m.id === 'objetivos')!, id: 'cumpridos', nome: 'Cumpridos', nota: 'dos objetivos cumpridos', soma: false, valor: (ids, j) => { const xs = [...new Set(j.dias.map(([m]) => m))].flatMap((m) => objetivosDe(objs, m)).filter((o) => !ids.length || ids.includes(o.area)); return xs.length ? xs.filter((o) => o.v >= 1).length / xs.length : null; } };
   const mObj = mArea.find((m) => m.id === 'objetivos')!, horas = mArea[0]!;
   const so = ds.filter((d) => d.de === aba), filtro = ver.sel ?? [];
-  const explorar = (medidores: Medidor[], linhas: typeof lHab, todos: string) => <Explorar medidores={medidores} linhas={linhas} todos={todos} comAnos={comAnos} mes={mes} per={per} ver={ver} mudar={mudarVer} ir={setMes} />;
-  const comAnos = versao === 'grafico', emAnos = !comAnos && rev.anual;
+  const explorar = (medidores: Medidor[], linhas: typeof lHab, todos: string) => <Explorar medidores={medidores} linhas={linhas} todos={todos} mes={mes} per={per} ver={ver} mudar={mudarVer} ir={setMes} />;
+  const emAnos = rev.anual;
   const explorarAnos = (medidores: Medidor[], linhas: typeof lHab, todos: string) => <Explorar anual anoVisto={rev.ano} medidores={medidores} linhas={linhas} todos={todos} mes={0} per={per} ver={ver} mudar={mudarVer} ir={() => {}} />;
   const porAno = (nome: string, para: AbaRevisao, m: Medidor, ids: string[], v?: Ver) => {
     const am = anual(m, ids), as = janelasDeAno(), k = as.length - 1 + rev.ano, x = am.valor([], as[k]!), y = k ? am.valor([], as[k - 1]!) : null, d = x == null || y == null || !y ? null : m.max ? Math.round((x - y) * 100) : Math.round((x / y - 1) * 100);
@@ -122,12 +121,12 @@ function Parte({ aba, larg, dados, rev, mudar, abrir, ir }: Ligar & { aba: AbaRe
 }
 
 export function Revisao({ larg, ...l }: Ligar & { larg: 'celular' | 'desktop' }) {
-  const { rev, mudar } = l, { aba } = rev, topo = useContext(Versao).anos === 'tela', anual = topo && rev.anual;
+  const { rev, mudar } = l, { aba } = rev, anual = rev.anual;
   return (
     <div className="tela in mn hb" data-larg={larg}>
       <div className="tela-princ">
         <header className="in-topo">
-          <div className="mn-titulo"><h2>Revisão</h2><span className="mn-acoes rv-topo">{topo && <span className="ex-per" role="group" aria-label="Comparar">{[false, true].map((x) => <button key={String(x)} type="button" aria-pressed={rev.anual === x} onClick={() => mudar({ anual: x })}>{x ? 'Anual' : 'Mensal'}</button>)}</span>}
+          <div className="mn-titulo"><h2>Revisão</h2><span className="mn-acoes rv-topo"><span className="ex-per" role="group" aria-label="Comparar">{[false, true].map((x) => <button key={String(x)} type="button" aria-pressed={rev.anual === x} onClick={() => mudar({ anual: x })}>{x ? 'Anual' : 'Mensal'}</button>)}</span>
             {anual ? <span className="nm"><Seta d={-1} rotulo="Ano anterior" para={rev.ano <= -ANTES} aoPressionar={() => mudar({ ano: rev.ano - 1 })} /><b aria-live="polite">{ANO_ATUAL + rev.ano}</b><Seta d={1} rotulo="Próximo ano" para={!rev.ano} aoPressionar={() => mudar({ ano: rev.ano + 1 })} /></span> : <NavMes mes={rev.mes} mudar={(mes) => mudar({ mes })} />}</span></div>
           <Abas rotulo="Partes da revisão" valor={aba} aoMudar={(v) => mudar({ aba: v as AbaRevisao })} abas={ABAS.map(([valor, rotulo]) => ({ valor, rotulo }))} />
         </header>

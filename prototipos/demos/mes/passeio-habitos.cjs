@@ -1,4 +1,4 @@
-// Passeio por Hábitos (rodada 5), celular e computador em paralelo. Antes: LOCAL=1 ../build.sh mes e um servidor em :4610.
+// Passeio por Hábitos (rodada 6), celular e computador em paralelo. Antes: LOCAL=1 ../build.sh mes e um servidor em :4610.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const out = process.argv[2] || '.';
@@ -21,7 +21,7 @@ async function passear(b, k) {
   const opcao = (name) => p.getByRole('radio', { name }).click();
   const lin = (nome) => f.locator('.hb-lin').filter({ hasText: nome }).first();
   const conta = (nome, t) => lin(nome).locator('.hb-conta', { hasText: t });
-  await f.getByRole('heading', { name: 'Hábitos' }).waitFor();
+  await f.locator('.geg-nav, .geg-lateral').getByRole('button', { name: 'Hábitos' }).locator('visible=true').click(); await f.getByRole('heading', { name: 'Hábitos' }).waitFor();
   await lin('Escrever no diário').getByText('9 dias seguidos').waitFor();
   await foto('linha'); await cabe('linha');
   // hoje num toque, com quantidade e desfazer
@@ -44,8 +44,7 @@ async function passear(b, k) {
   // outro mês é só leitura
   const mesE = (n) => f.locator('.nm').getByText(n, { exact: true }).waitFor(), volta = B('Voltar para o mês atual');
   assert.equal(await volta.count(), 0); await B('Mês anterior').click(); await mesE('Novembro'); assert.equal(await B('Escrever no diário hoje').count(), 0); await cabe('novembro'); await foto('novembro'); await volta.click(); await mesE('Dezembro'); await B('Editar', { exact: true }).waitFor();
-  for (const [o, n] of [[/^Uma seta/, 'seta'], [/^O nome do mês/, 'nome']]) { await opcao(o); await B('Mês anterior').click(); await cabe(n); await foto(`volta_${n}`); await volta.click(); await mesE('Dezembro'); } await opcao(/^O dia de hoje/);
-  for (const [o, n] of [[/^Pizza/, 'pizza'], [/^Tracinhos/, 'tracos'], [/^Só ao abrir/, 'nada']]) { await opcao(o); await cabe(n); await foto(`and_${n}`); } assert.equal(await f.locator('.hb-and').count(), 0); await opcao(/^Anelzinho/); await lin('Escrever no diário').getByRole('img', { name: /da meta de 31 dias/ }).waitFor();
+  for (const [o, n] of [[/^Num menu/, 'menu'], [/^No fim/, 'fim'], [/^Ao lado de/, 'juntos']]) { await opcao(o); await cabe(n); await foto(`rev_${n}`); } await lin('Escrever no diário').getByRole('img', { name: /da meta de 31 dias/ }).waitFor();
   // o ano: dias e meses, e tocar leva ao mês
   await f.getByRole('tab', { name: 'Ano' }).click(); const an = f.locator('.an > li').filter({ hasText: 'Ler' }); assert.ok(await an.locator('rect').count() === 365); await cabe('ano'); if (k) await an.locator('rect').nth(312).hover(); await foto('ano'); await an.scrollIntoViewIfNeeded(); if (k) await an.locator('rect').nth(312).hover(); await foto('ano2');
   await an.getByRole('button', { name: 'Abrir março' }).click(); await mesE('Março'); await foto('marco'); await volta.click();
@@ -57,10 +56,10 @@ async function passear(b, k) {
   // um dia com quantidade pede o valor
   if (k) { await lin('Beber água').locator('.mn-regua button').nth(9).click(); await f.getByLabel('Quanto no dia 10').waitFor(); await cabe('dia'); await foto('dia_regua'); await p.keyboard.press('Escape'); }
   // o Mês vê a mesma coisa
-  await f.locator('.geg-nav, .geg-lateral').getByRole('button', { name: 'Mês' }).locator('visible=true').click(); await B('Abrir todos').click(); await f.locator('.mn-reg', { hasText: 'Ler' }).getByText('182 de 200 páginas').waitFor(); await foto('no_mes');
+  await f.locator('.geg-nav, .geg-lateral').getByRole('button', { name: 'Objetivos' }).locator('visible=true').click(); await B('Abrir todos').click(); await f.locator('.mn-reg', { hasText: 'Ler' }).getByText('182 de 200 páginas').waitFor(); await foto('no_mes');
   await f.locator('.geg-nav, .geg-lateral').getByRole('button', { name: 'Hábitos' }).locator('visible=true').click();
   await opcao(/^Escuro/); await B('Abrir Escrever no diário').click(); await foto('esc_aberto'); await f.getByRole('tab', { name: 'Ano' }).click(); await foto('esc_ano'); await f.getByRole('tab', { name: 'Mês' }).click();
-  if (!k) { await p.addStyleTag({ content: '.moldura--celular{width:320px!important}' }); await p.waitForTimeout(150); await cabe('320 linha'); await f.getByRole('tab', { name: 'Ano' }).click(); await cabe('320 ano'); await f.getByRole('tab', { name: 'Mês' }).click(); await foto('w320'); await B('Editar', { exact: true }).click(); await cabe('320 editar'); await B('Pronto').click(); for (const x of [/^Uma seta/, /^O nome do mês/, /^Tracinhos/]) { await opcao(x); await cabe(`320 ${x}`); } await foto('w320_hoje'); }
+  if (!k) { await p.addStyleTag({ content: '.moldura--celular{width:320px!important}' }); await p.waitForTimeout(150); await cabe('320 linha'); await f.getByRole('tab', { name: 'Ano' }).click(); await cabe('320 ano'); await f.getByRole('tab', { name: 'Mês' }).click(); await foto('w320'); await B('Editar', { exact: true }).click(); await cabe('320 editar'); await B('Pronto').click(); for (const x of [/^Num menu/, /^No fim/, /^Ao lado de/]) { await opcao(x); await cabe(`320 ${x}`); } await foto('w320_hoje'); }
   assert.deepEqual(erros, []);
 }
 (async () => {

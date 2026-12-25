@@ -361,7 +361,6 @@
 .mn .mn-it-nome > span > .mn-campo { margin: 0 -5px; padding: 1px 5px; border-radius: 6px; }
 .mn-it-nome:has(> span > .mn-campo) { gap: 4px; }
 /* janeiro: rascunho e decidir */
-.mn-sub { margin: -8px 0 10px; font-size: 13.5px; color: var(--geg-texto-2); }
 .mn .mn-decidir { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding-top: 8px; font-size: 14px; font-weight: 650; color: var(--geg-primaria-texto); white-space: nowrap; }
 .mn-decidir svg { transition: translate 0.18s; }
 .mn-decidir:hover svg { translate: 3px; }
@@ -489,18 +488,26 @@
 .mn .nm-seta { display: grid; place-items: center; width: 32px; height: 36px; border-radius: 9px; color: var(--geg-texto-2); }
 .nm-seta[data-d='-1'] svg { rotate: 180deg; }
 .nm-ano { margin-left: auto; padding: 6px 10px 0; font-size: 14.5px; }
-.mn-titulo:has(.nm) .in-txt { margin-left: 8px; }
 [data-larg='celular'] .mn-titulo:has(.nm) { gap: 6px; }
 .mn[data-larg='celular'] .nm-seta { width: 28px; }
 .in[data-larg='celular'] .ab-lin > .geg-abas { flex: 0 1 auto; min-width: 0; gap: clamp(4px, 4cqw, 20px); justify-content: flex-start; }
 .mn .nm-seta:not(:disabled):hover, .mn .nm-nome:hover { background: color-mix(in srgb, var(--geg-texto) 7%, transparent); color: var(--geg-texto); }
 .nm > b, .mn .nm-nome { min-width: 84px; text-align: center; font-size: 14.5px; font-weight: 700; }
 .mn .nm-nome { position: relative; height: 36px; border-radius: 9px; }
-.nm-nome::after { content: ''; position: absolute; bottom: 4px; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: var(--geg-primaria); }
-.mn .nm-volta { display: grid; place-items: center; width: 32px; height: 36px; color: var(--geg-texto-2); transition: opacity 0.15s, visibility 0.15s; }
-.nm-volta > span { display: grid; place-items: center; box-sizing: border-box; width: 20px; height: 20px; border: 1.25px solid var(--geg-contorno-forte); border-radius: 6px; font-size: 10.5px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-.nm-volta path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.mn .nm-volta:hover { color: var(--geg-texto); } .nm-volta:hover > span { border-color: currentColor; }
-.nm-volta[data-some] { opacity: 0; visibility: hidden; }
-.mn[data-larg='celular'] .nm-volta { width: 26px; }
-@container (max-width: 330px) { .ab-lin { gap: 6px; } .mn[data-larg='celular'] .nm-seta { width: 22px; } .mn[data-larg='celular'] .nm-volta { width: 24px; } .mn .nm > b, .mn .nm-nome { min-width: 74px; font-size: 13.5px; } .ir-rev svg, .in-aba:has(.mn-aba-nome) > svg { display: none; } .ab-lin .in-aba { min-width: 32px; } }
+@container (max-width: 330px) { .ab-lin { gap: 6px; } .mn[data-larg='celular'] .nm-seta { width: 22px; } .mn .nm > b, .mn .nm-nome { min-width: 74px; font-size: 13.5px; } .ir-rev svg, .in-aba:has(.mn-aba-nome) > svg { display: none; } .ab-lin .in-aba { min-width: 32px; } }
+
+/* Objetivos: Mensais/Anuais, rascunho e caminho para a Revisão */
+.ab-fim { display: inline-flex; flex: none; align-items: center; gap: 18px; margin-left: auto; }
+.mn .ab-fim .in-txt { min-height: 40px; margin: 0; padding: 0; font-size: 13.5px; font-weight: 600; }
+.ir-fim { margin: 26px 0 0; }
+.ob-acao { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; } .ob-acao > small { padding-top: 8px; font-size: 13px; color: var(--geg-texto-2); } .ob-acao + .rv-topo { margin-left: 22px; }
+.nm-fixo > b { position: relative; min-width: 0; text-align: right; min-width: 74px; line-height: 36px; }
+.nm-fixo small { position: absolute; top: 25px; right: 0; font-size: 11.5px; font-weight: 500; line-height: 1.2; color: var(--geg-texto-2); }
+.nm-fixo[data-v='tracejado'] > b { text-decoration: underline dashed 1.25px color-mix(in srgb, var(--geg-texto) 45%, transparent); text-underline-offset: 6px; }
+.in-topo:has(.nm-fixo[data-v='tracejado']) .ab-lin { border-bottom-style: dashed; border-bottom-color: var(--geg-contorno-forte); }
+.in-aba [data-aberto] { background: none !important; box-shadow: none; outline: 1.25px dashed var(--geg-contorno-forte); outline-offset: -1px; }
+.mn .da { display: flex; align-items: center; gap: 10px; min-height: 34px; margin: 0; font-size: 13.5px; } .da > span:first-child { flex: none; color: var(--geg-texto-2); }
+.mn .da > button, .da-gat { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; border: 0; background: none; color: var(--geg-texto); font: inherit; font-weight: 600; text-align: left; cursor: pointer; } .da > button:hover, .da-gat:hover { text-decoration: underline; text-underline-offset: 3px; }
+.da-nada { margin: 0; padding: 8px 10px; font-size: 13px; color: var(--geg-texto-2); }
+[data-larg='celular'] .ab-fim { gap: 12px; } [data-larg='celular'] .ob-acao + .rv-topo { margin-left: 0; }
+.ab-fim > :has(> button.geg-botao-icone), .ab-fim .geg-botao-icone { margin-block: -4px; }

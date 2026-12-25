@@ -27,7 +27,7 @@ export interface Item extends ItemObjetivo {
   /** Dia do mês em que entrou: o ritmo conta daí. */ desde?: number;
   /** Meta trocada no meio do mês: vale a nova, guarda a antiga. */ antes?: number;
 }
-export interface Obj extends Omit<Objetivo, 'itens'> { itens: Item[]; /** Como veio do mês anterior. */ leva?: Leva }
+export interface Obj extends Omit<Objetivo, 'itens'> { itens: Item[]; /** O objetivo do ano de que este faz parte. */ anual?: string; /** Como veio do mês anterior. */ leva?: Leva }
 
 const um = (...ds: number[]): Registro[] => ds.map((d) => [d, 1]);
 const MAIS: Record<string, Partial<Item>> = {

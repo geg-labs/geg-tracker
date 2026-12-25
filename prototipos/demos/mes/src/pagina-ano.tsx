@@ -1,10 +1,10 @@
 /* Ano: os objetivos do ano, a linha do tempo dos mensais e as estatísticas. Fala de um ano só; comparar anos é da Revisão. */
-import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { Botao, Icone } from '@geg-labs/react';
 import { IcArea, Janela, Painel } from '../../src/tela/controles';
 import { AREAS } from '../../src/tela/dados';
 import { GlifoStatus } from '../../src/tela/status';
-import { ANO_ATUAL, faixasDe, faixasDeJaneiro, feitoNoAno, filas, hojeEmMeses, mesPorExtenso, NOMES_MES, novoPasso, parteDoAno, porMes, previsto, progressoAno, vazio, type Anos, type Como, type Faixa, type ObjAno } from './anual';
+import { ANO_ATUAL, faixasDe, faixasDeJaneiro, feitoNoAno, hojeEmMeses, mesPorExtenso, NOMES_MES, novoPasso, parteDoAno, porMes, previsto, progressoAno, vazio, vivos, type Anos, type Como, type Faixa, type ObjAno } from './anual';
 import { fmt, pct, unidade } from './contas';
 import { id, type Item, type Obj } from './dados';
 import { Explorar, L_AREAS, medidoresArea, mesesDoAno, type Ver } from './explorar';
@@ -12,11 +12,11 @@ import { habitosDe } from './habitos';
 import { ANO, nomeMes, noMes, sequencia, textoSeq } from './historico';
 import { areaDe, Campo, Chev, Gat, MaisAcoes, Par, Quanto, SeletorArea, Trilho, useTom } from './pecas';
 import { feitasAno } from './revisao-dados';
+import { LinhaDoTempo } from './tempo';
 import './ano-pagina.css';
 
-type Vista = 'objetivos' | 'tempo' | 'numeros';
-const VISTAS: [Vista, string][] = [['objetivos', 'Objetivos'], ['tempo', 'Linha do tempo'], ['numeros', 'Estatísticas']];
-interface Props { ano: number; objs: Obj[]; jan: Obj[]; soltos: Item[]; anos: Anos; setAnos: Dispatch<SetStateAction<Anos>>; editando: boolean; celular: boolean; larg: 'celular' | 'desktop'; verMes: () => void; avisar: (txt: string, desfazer: () => void) => void; emJaneiro: (o: Obj) => void }
+export type Vista = 'objetivos' | 'tempo' | 'numeros';
+export interface Props { vista: Vista; aberto: string | null; setAberto: (id: string | null) => void; ano: number; objs: Obj[]; jan: Obj[]; soltos: Item[]; anos: Anos; setAnos: Dispatch<SetStateAction<Anos>>; editando: boolean; celular: boolean; larg: 'celular' | 'desktop'; verMes: () => void; avisar: (txt: string, desfazer: () => void) => void; emJaneiro: (o: Obj) => void }
 
 /** O ano do objetivo contra o ideal: um ponto por mês, até hoje, e o pontilhado até dezembro. */
 function Trajetoria({ o, objs }: { o: ObjAno; objs: Obj[] }) {
@@ -43,13 +43,13 @@ function situacao(o: ObjAno, objs: Obj[]) {
 }
 
 function Linha({ o, fs, aberto, abrir, edita, mudar, tirar, p }: { o: ObjAno; fs: Faixa[]; aberto: boolean; abrir: () => void; edita: boolean; mudar: (f: (o: ObjAno) => ObjAno, aviso?: string) => void; tirar: () => void; p: Props }) {
-  const tom = useTom(), { ano, objs, celular } = p, v = ano ? 0 : progressoAno(o, objs), ms = fs.filter((f) => o.mensais.includes(f.titulo)), ok = ms.filter((f) => f.v >= 1).length;
+  const tom = useTom(), { ano, objs, celular } = p, v = ano ? 0 : progressoAno(o, objs), ms = fs.filter((f) => f.dono === o.id), ok = ms.filter((f) => f.v >= 1).length;
   const [texto, setTexto] = useState('');
   const feito = feitoNoAno(o, objs), conta = o.como === 'numero' ? `${ano ? '' : `${fmt(feito)} de `}${fmt(o.meta)} ${o.un}` : o.como === 'passos' ? `${ano ? '' : `${o.passos.filter((x) => x.mes != null).length} de `}${o.passos.length} passos` : ms.length ? `${ok} de ${ms.length} mensais cumpridos` : 'sem meta';
   const parteMes = Math.ceil(o.meta / 12), nomeMensal = o.como === 'numero' ? o.titulo.replace(/[\d.,]+( mil)?/, fmt(parteMes)) : o.titulo;
   /** Um doze avos da meta. Ex.: correr 400 km no ano → 34 km em janeiro. */
-  const criarMensal = () => { mudar((x) => ({ ...x, mensais: [...x.mensais, nomeMensal] })); p.emJaneiro({ id: id(), titulo: nomeMensal, area: o.area, prio: null, itens: o.como === 'numero' ? [{ id: id(), titulo: nomeMensal, tipo: 'quantidade', compromisso: parteMes, unidade: o.un, feito: 0, log: [] }] : [] }); };
-  const somar = o.como === 'numero' && !o.item && !ano;
+  const criarMensal = () => { p.emJaneiro({ id: id(), anual: o.id, titulo: nomeMensal, area: o.area, prio: null, itens: o.como === 'numero' ? [{ id: id(), titulo: nomeMensal, tipo: 'quantidade', compromisso: parteMes, unidade: o.un, feito: 0, log: [] }] : [] }); };
+  const vindo = vivos(o, objs), somar = o.como === 'numero' && !vindo.length && !ano;
   return (
     <li style={tom(o)}>
       <div className="mn-ln" onClick={(e) => !(e.target as HTMLElement).closest('button, input, .painel, .geg-menu, .folha, .folha-veu') && abrir()}>
@@ -64,7 +64,7 @@ function Linha({ o, fs, aberto, abrir, edita, mudar, tirar, p }: { o: ObjAno; fs
           {edita ? <p><Campo valor={o.motivo ?? ''} dica="Por que isso importa?" rotulo={`Motivo de ${o.titulo}`} mudar={(motivo) => mudar((x) => ({ ...x, motivo }))} /></p> : o.motivo && <p>{o.motivo}</p>}
           {edita && o.como === 'numero' && <p>Meta: <Campo numero valor={o.meta ? String(o.meta) : ''} rotulo={`Meta de ${o.titulo}`} mudar={(x) => mudar((y) => ({ ...y, meta: Number(x) }))} /> <Campo valor={o.un} rotulo={`Unidade de ${o.titulo}`} mudar={(un) => mudar((y) => ({ ...y, un }))} /></p>}
           <div className="ao-partes">
-            {o.como === 'numero' && !ano && !edita && <div><Trajetoria o={o} objs={objs} /><p className="ao-nota">{situacao(o, objs)}{o.item && ' Dezembro soma sozinho do que você registra no mês.'}</p>
+            {o.como === 'numero' && !ano && !edita && <div><Trajetoria o={o} objs={objs} /><p className="ao-nota">{situacao(o, objs)}{vindo.length > 0 && ` Dezembro soma sozinho o que você registra em ${vindo.map((i) => i.titulo).join(' e ')}.`}</p>
               {somar && <Painel rotulo={`Registrar em ${o.titulo}`} titulo={celular ? o.titulo : undefined} largura={230} alinhar="esquerda" folha={celular} gatilho={<Gat className="nb ao-mais"><Icone nome="plus" tamanho={14} />Registrar</Gat>}>{(fechar) => <Quanto i={{ id: o.id, titulo: o.titulo, tipo: 'quantidade', compromisso: o.meta, unidade: o.un, feito, log: [] }} fechar={fechar} registrar={(n) => mudar((x) => ({ ...x, meses: Array.from({ length: 12 }, (_, m) => (x.meses[m] ?? 0) + (m === ANO ? n : 0)) }), `${fmt(n)} ${unidade(n, o.un)} em ${o.titulo}`)} />}</Painel>}</div>}
             {o.como === 'passos' && <ul className="ao-lista" aria-label={`Passos de ${o.titulo}`}>
               {o.passos.map((x) => <li key={x.id}>
@@ -82,7 +82,7 @@ function Linha({ o, fs, aberto, abrir, edita, mudar, tirar, p }: { o: ObjAno; fs
     </li>
   );
 }
-const quando = (f: Faixa, curto = false) => { const n = curto ? (m: number) => NOMES_MES[m]! : mesPorExtenso; return f.de === f.ate ? n(f.de) : `${n(f.de)} a ${n(f.ate)}`; };
+export const quando = (f: Faixa, curto = false) => { const n = curto ? (m: number) => NOMES_MES[m]! : mesPorExtenso; return f.de === f.ate ? n(f.de) : `${n(f.de)} a ${n(f.ate)}`; };
 
 const COMO: [Como, string, string][] = [['numero', 'Um número', 'Ex.: ler 12 livros. Os meses vão somando.'], ['passos', 'Passos', 'Uma lista curta do que precisa acontecer.'], ['direcao', 'Só a direção', 'Sem porcentagem: os objetivos dos meses contam a história.']];
 function Novo({ ano, celular, criar }: { ano: number; celular: boolean; criar: (o: ObjAno) => void }) {
@@ -107,35 +107,6 @@ function Novo({ ano, celular, criar }: { ano: number; celular: boolean; criar: (
         </Janela>
       )}
     </>
-  );
-}
-
-/** Os objetivos dos meses, por área. No celular rola de lado e abre em hoje. */
-function LinhaDoTempo({ fs, p }: { fs: Faixa[]; p: Props }) {
-  const tom = useTom(), { ano, celular, anos, objs } = p, rolo = useRef<HTMLDivElement>(null);
-  useEffect(() => { const r = rolo.current!; r.scrollLeft = ano ? 0 : r.scrollWidth; }, [ano]);
-  const donos = (f: Faixa) => anos[ano]!.find((o) => o.mensais.includes(f.titulo));
-  const grupos = AREAS.map((a) => ({ a, os: anos[ano]!.filter((o) => o.area === a.id), xs: filas(fs.filter((f) => f.area === a.id)) })).filter((g) => g.os.length || g.xs.length);
-  if (!grupos.length) return <p className="ao-vazio">Nada marcado em {ANO_ATUAL + ano} ainda.</p>;
-  return (
-    <div className="tl" ref={rolo} role="region" aria-label="Linha do tempo" tabIndex={0}>
-      <div className="tl-dentro">
-        <div className="tl-meses">{NOMES_MES.map((n, m) => <span key={n} data-hoje={!ano && m === ANO ? '' : undefined}>{n}</span>)}</div>
-        {!ano && <i className="tl-hoje" style={{ left: `${(hojeEmMeses() / 12) * 100}%` }} />}
-        {grupos.map(({ a, os, xs }) => (
-          <section key={a.id} style={tom({ area: a.id })} aria-label={a.nome}>
-            <h4><IcArea a={a} tam={15} />{a.nome}{os.length > 0 && <small>{os.map((o) => { const v = ano ? null : progressoAno(o, objs); return `${o.titulo}${v == null ? '' : `, ${pct(v)}`}`; }).join(' · ')}</small>}</h4>
-            <div className="tl-filas">{xs.map((f) => (
-              <span key={`${f.titulo}${f.de}`} className="tl-vaga" style={{ gridColumn: `${f.de + 1} / ${f.ate + 2}`, gridRow: f.fila + 1 }}>
-                <Painel rotulo={f.titulo} titulo={celular ? f.titulo : undefined} largura={280} alinhar={f.de > 7 ? 'direita' : 'esquerda'} folha={celular} gatilho={<Gat className="tl-faixa" data-ok={f.v >= 1 ? '' : undefined} aria-label={`${f.titulo}, ${quando(f)}, ${f.v >= 1 ? 'cumprido' : pct(f.v)}`}><i style={{ width: pct(f.v) }} /><span>{f.titulo}</span></Gat>}>
-                  <div className="tl-ficha" style={tom({ area: a.id })}>{!celular && <b>{f.titulo}</b>}<Par a="Quando" b={quando(f)} />{!ano && <Par a="Resultado" b={f.v >= 1 ? 'cumprido' : pct(f.v)} />}{donos(f) && <Par a="Do ano" b={donos(f)!.titulo} />}{!ano && f.ate === ANO && <button type="button" onClick={p.verMes}>Abrir em dezembro<Icone nome="chev" tamanho={14} /></button>}</div>
-                </Painel>
-              </span>
-            ))}</div>
-          </section>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -166,20 +137,19 @@ function Numeros({ p, fs }: { p: Props; fs: Faixa[] }) {
 
 export function PaginaAno(p: Props) {
   const { ano, objs, jan, anos, setAnos, editando, celular, avisar } = p, lista = anos[ano]!;
-  const [guardada, setVista] = useState<Vista>('objetivos'), vista = editando ? 'objetivos' : guardada, [aberto, setAberto] = useState<string | null>(null);
-  const fs = useMemo(() => (ano ? faixasDeJaneiro(jan) : faixasDe(objs)), [ano, jan, objs]);
+  const vista = editando ? 'objetivos' : p.vista, { aberto, setAberto } = p;
+  const fs = useMemo(() => (ano ? faixasDeJaneiro(jan, lista) : faixasDe(objs, lista)), [ano, jan, objs, lista]);
   const por = (f: (xs: ObjAno[]) => ObjAno[]) => setAnos((x) => (ano ? [x[0], f(x[1])] : [f(x[0]), x[1]]));
   const volta = () => setAnos(anos);
   /** Do ano que termina, o que não fechou e ainda não foi levado. */
   const sobra = ano ? anos[0].filter((o) => (progressoAno(o, objs) ?? 0) < 1 && !lista.some((x) => x.titulo === o.titulo)) : [];
   return (
     <div className="ao">
-      {!editando && <div className="ex-mets ao-vistas" role="group" aria-label="Ver no ano">{VISTAS.filter(([v]) => !ano || v !== 'numeros').map(([v, n]) => <button key={v} type="button" aria-pressed={v === vista} onClick={() => setVista(v)}>{n}</button>)}</div>}
       {vista === 'tempo' ? <LinhaDoTempo fs={fs} p={p} /> : vista === 'numeros' ? <Numeros p={p} fs={fs} /> : (
         <>
           <ul className="mn-lista" aria-label={`Objetivos de ${ANO_ATUAL + ano}`}>{lista.map((o) => <Linha key={o.id} o={o} fs={fs} p={p} edita={editando} aberto={aberto === o.id} abrir={() => setAberto(aberto === o.id ? null : o.id)} mudar={(f, aviso) => { if (aviso) avisar(aviso, volta); por((xs) => xs.map((x) => (x.id === o.id ? f(x) : x))); }} tirar={() => { avisar(`${o.titulo} saiu do ano`, volta); por((xs) => xs.filter((x) => x.id !== o.id)); }} />)}</ul>
           <Novo ano={ano} celular={celular} criar={(o) => { por((xs) => [...xs, o]); setAberto(o.id); }} />
-          {sobra.length > 0 && !editando && <section className="ao-sobra" aria-label={`De ${ANO_ATUAL}`}><h4>Ainda em aberto em {ANO_ATUAL}</h4><ul className="ao-lista">{sobra.map((o) => <li key={o.id}><IcArea a={areaDe(o)} tam={16} /><span>{o.titulo}</span><button type="button" className="ao-levar" aria-label={`Levar ${o.titulo} para ${ANO_ATUAL + 1}`} onClick={() => por((xs) => [...xs, { ...o, id: id(), meses: [], item: undefined, mensais: [o.titulo], passos: o.passos.filter((x) => x.mes == null) }])}>Levar</button></li>)}</ul></section>}
+          {sobra.length > 0 && !editando && <section className="ao-sobra" aria-label={`De ${ANO_ATUAL}`}><h4>Ainda em aberto em {ANO_ATUAL}</h4><ul className="ao-lista">{sobra.map((o) => <li key={o.id}><IcArea a={areaDe(o)} tam={16} /><span>{o.titulo}</span><button type="button" className="ao-levar" aria-label={`Levar ${o.titulo} para ${ANO_ATUAL + 1}`} onClick={() => por((xs) => [...xs, { ...o, id: id(), meses: [], mensais: [], de: o.id, passos: o.passos.filter((x) => x.mes == null) }])}>Levar</button></li>)}</ul></section>}
         </>
       )}
     </div>

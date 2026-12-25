@@ -12,7 +12,7 @@ import { DEZEMBRO, SOLTOS } from './dados';
 import { Habitos, type Dados } from './habitos';
 import { IrRevisao } from './pecas';
 import { REV, Revisao, type Ligar, type Rev } from './revisao';
-import { ANOS, type Anos } from './anual';
+import { ANOS, comAnual, type Anos } from './anual';
 import { PADRAO, Versao, type Versoes } from './versoes';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area, type Tarefa } from '../../src/tela/dados';
@@ -44,7 +44,7 @@ const PERFIL = { ...perfil, cabecalho: { estilo: 'neutro' }, cobrinha: { ...perf
 function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void }) {
   const [principais, setPrincipais] = useState<ConfigPrincipais>(principaisDe(DEFAULT_PREFERENCES));
   // Fica acima das telas: marcar um hábito aqui muda o Mês, e vice-versa.
-  const [objs, setObjs] = useState(DEZEMBRO);
+  const [objs, setObjs] = useState(() => comAnual(DEZEMBRO));
   const [soltos, setSoltos] = useState(SOLTOS);
   const [tarefas, setTarefas] = useState(TAREFAS);
   /** A Revisão guarda aba, mês, medida e filtro: os atalhos chegam na parte certa. */
@@ -71,7 +71,7 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
         habitos: (ir) => <Habitos larg={larg} medida="icone" ligar={ligar(ir)} />,
         revisao: (ir) => <Revisao larg={larg} {...ligar(ir)} />,
       }}
-      destinoInicial="habitos"
+      destinoInicial="mes"
     />
   );
 }
@@ -84,17 +84,17 @@ function Pagina() {
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · Hábitos (rodada 5), Mês (rodada 10), Revisão (rodada 4)</p>
-        <h1>Hábitos, Mês e Revisão, com os mesmos dados</h1>
+        <p className="sobre">GEG Tracker · Hábitos (rodada 6), Objetivos (rodada 11), Revisão (rodada 5)</p>
+        <h1>Hábitos, Objetivos e Revisão, com os mesmos dados</h1>
         <p>
           Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Troque de tela
-          pelo menu do aparelho: o que você marca em Hábitos aparece no Mês e na Revisão.
+          pelo menu do aparelho: o que você marca em Hábitos aparece em Objetivos e na Revisão.
         </p>
       </header>
       <div className="controles">
-        {escolha('andamento', 'Andamento em Hábitos', [['anel', 'Anelzinho'], ['pizza', 'Pizza'], ['tracos', 'Tracinhos'], ['nada', 'Só ao abrir']])}
-        {escolha('volta', 'Voltar para o mês atual', [['dia', 'O dia de hoje'], ['seta', 'Uma seta'], ['nome', 'O nome do mês']])}
-        {escolha('anos', 'Comparar anos na Revisão', [['tela', 'Mensal ou Anual, no topo'], ['grafico', 'Anos, dentro do gráfico']])}
+        {escolha('rascunho', 'Rascunho de janeiro', [['mes', 'Sob o nome do mês'], ['acao', 'Junto de Decidir'], ['aba', 'No número da aba'], ['tracejado', 'Linha tracejada']])}
+        {escolha('revisao', 'Caminho para a Revisão', [['juntos', 'Ao lado de Editar'], ['menu', 'Num menu com Editar'], ['fim', 'No fim da página']])}
+        {escolha('tempo', 'Linha do tempo', [['anual', 'Pelos objetivos do ano'], ['foco', 'Um mês em foco'], ['lista', 'De cima para baixo']])}
         <Segmentado
           rotulo="Tema"
           valor={cfg.tema}
@@ -108,9 +108,9 @@ function Pagina() {
       <section className="variante">
         <div className="variante-texto">
           <h2>O que comparar</h2>
-          <p><b>Hábitos</b>: compare o andamento ao lado do número e volte um mês para ver a volta para o mês atual.</p>
-          <p><b>Mês, aba Ano</b>: objetivos do ano, linha do tempo e estatísticas. A seta ao lado do título vai a 2027, para planejar.</p>
-          <p><b>Revisão</b>: os insights agora dizem o que dá para fazer, e levam ao gráfico ou à tela certa. Compare as duas formas de ver os anos lado a lado; 2023 a 2025 são de exemplo.</p>
+          <p><b>Objetivos, Mensais</b>: abra "Mês seguinte" para ver as formas de dizer que é rascunho. Ao abrir um objetivo, dá para ver de qual objetivo do ano ele faz parte; em Editar, escolher qual.</p>
+          <p><b>Objetivos, Anuais</b>: compare as três linhas do tempo.</p>
+          <p><b>Caminho para a Revisão</b>: a mesma escolha vale em Objetivos e em Hábitos.</p>
         </div>
         <Versao value={v}><div className="molduras">
           <figure>

@@ -9,6 +9,7 @@ import { janelaDe, type Item, type Obj } from './dados';
 import { detalhe, esperado, fmt, media, pct, um } from './contas';
 import type { FormaMedida } from './medida';
 import { LinhaRegistro, type MudarItem } from './registrar';
+import { DoAnoLinha } from './do-ano';
 import { areaDe, Campo, Chev, conta, Extras, MaisAcoes, Marca, NOME, Par, Prio, SeletorArea, Trilho, useTom } from './pecas';
 
 export type Por = (f: (x: Obj[]) => Obj[]) => void;
@@ -89,6 +90,7 @@ export function Lista({ objs, por, modo, forma, celular, novos, rotulo, item, tu
             {ab && (
               <div className="mn-dentro">
                 {edita ? <p><Campo valor={o.motivacao ?? ''} dica="Por que isso importa?" rotulo={`Motivo de ${o.titulo}`} mudar={(motivacao) => mudarO(o.id, (x) => ({ ...x, motivacao }))} /></p> : o.motivacao && <p>{o.motivacao}</p>}
+                <DoAnoLinha o={o} edita={edita} celular={celular} mudar={(anual) => mudarO(o.id, (x) => ({ ...x, anual }))} />
                 <ul data-reg={item && !edita ? '' : undefined}>{o.itens.map((i) => item && !edita ? <LinhaRegistro key={i.id} i={i} o={o} celular={celular} item={item} /> : <LinhaItem key={i.id} i={i} edita={edita} plano={plano} mudar={(f) => mudarI(i.id, f)} tirar={() => mudarO(o.id, (x) => ({ ...x, itens: x.itens.filter((y) => y.id !== i.id) }))} />)}</ul>
                 {edita && <div className="mn-pe">
                   <Adicionar area={o.area} celular={celular} forma={forma} criar={(i) => mudarO(o.id, (x) => ({ ...x, itens: [...x.itens, plano ? { ...i, desde: undefined } : i] }))} />
