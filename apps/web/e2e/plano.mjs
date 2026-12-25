@@ -85,17 +85,24 @@ async function abrir(tela, { dia, vazio } = {}) {
       /NaN|undefined|Infinity|Invalid|\bnull\b/,
       `${tela} ${dia} ${onde}: ${txt.slice(0, 200)}`,
     );
-    const sobra = await p
-      .locator('.moldura')
-      .evaluate((m) =>
-        [...m.querySelectorAll('.mn *')]
-          .filter(
-            (x) =>
-              !x.closest('.mn-dica, .mn-balao, .ex-mets, .nm-faixa, .tl') &&
-              x.getBoundingClientRect().right > m.getBoundingClientRect().right + 1,
-          )
-          .map((x) => String(x.className.baseVal ?? x.className) || x.tagName),
-      );
+    const medir = () =>
+      p
+        .locator('.moldura')
+        .evaluate((m) =>
+          [...m.querySelectorAll('.mn *')]
+            .filter(
+              (x) =>
+                !x.closest('.mn-dica, .mn-balao, .ex-mets, .nm-faixa, .tl') &&
+                x.getBoundingClientRect().right > m.getBoundingClientRect().right + 1,
+            )
+            .map((x) => String(x.className.baseVal ?? x.className) || x.tagName),
+        );
+    let sobra = await medir();
+    // O gráfico mede a caixa e se ajusta logo depois de aparecer.
+    for (let k = 0; k < 10 && sobra.length; k++) {
+      await p.waitForTimeout(100);
+      sobra = await medir();
+    }
     assert.deepEqual(sobra, [], `${tela} ${dia} ${onde}: passa da largura`);
   };
   const periodo = async (t) => {
@@ -178,10 +185,15 @@ await ok;
 await p.reload();
 await x.ir('Objetivos');
 await B(`Abrir ${OBJ}`).click();
-await p.getByText(`Tarefa ${s}`).first().waitFor();
+await p.getByText(`Tarefa ${s}`).locator('visible=true').first().waitFor();
 await x.foto('objetivo');
-await x.ir('Tarefas');
-await p.getByText(`Tarefa ${s}`).first().waitFor();
+assert.ok(
+  await p.evaluate(
+    async (t) => (await (await fetch('/api/v1/tasks')).json()).tasks.some((y) => y.title === t),
+    `Tarefa ${s}`,
+  ),
+  'o item do objetivo é uma tarefa da conta',
+);
 await x.ir('Hábitos');
 assert.equal(await B(`${HAB} hoje`).getAttribute('aria-pressed'), 'true');
 await x.foto('habito');
