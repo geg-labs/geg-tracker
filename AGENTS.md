@@ -74,7 +74,7 @@ pnpm --filter @geg/web build              # build do app (apps/web/dist), servid
 
 ```
 apps/api/          Worker Hono: rotas (src/routes), auth (src/auth), schema D1 (src/db), testes (test/)
-apps/web/          App web: tela do protótipo (src/tela), ponte com a API (src/dados), login, áreas, e2e/
+apps/web/          App web: telas (src/tela; Objetivos, Hábitos e Revisão em src/tela/mes), ponte com a API (src/dados), login, áreas, e2e/
 packages/domain/   Motor de progresso puro: time, period, tracker, pace, snapshot, progress/*
 packages/schemas/  Zod compartilhado (primitivos, DTOs, backup) + uuidv7()
 prototipos/        Protótipos de referência aprovados e demos/ das rodadas visuais (fora do workspace, do lint e do CI)

@@ -60,6 +60,11 @@ Fronteiras:
     erro, volta ao que está no servidor e avisa.
   - `preferencias.ts`: `UserPreferences` ⇄ configuração da tela; salva só o que mudou
     (`PATCH /me/preferences`), um instante depois da última mudança.
+  - `plano.ts` (puro) e `conta.ts`: Hábitos, Objetivos e Revisão (ADR 26). `ver` monta a tela a partir das linhas e das tarefas;
+    `fonteDe` calcula os meses e anos passados; `mudancas` traduz o que mudou de volta em linhas. `Conta` guarda a fila, junta as
+    mudanças por 400 ms, tenta de novo sem internet e recarrega quando o servidor recusa.
+- **Telas do plano** (`src/tela/mes/`): Objetivos, Hábitos e Revisão. O passado chega por `definirFonte` (`historico.ts`): no app,
+  os registros da conta; na demonstração, a amostra de `prototipos/demos/mes/src/amostra.ts`.
 - **Dev**: `pnpm --filter @geg/web dev` (Vite) com proxy de `/api` para o `wrangler dev` em :8787.
 - **Gráficos e heatmaps** (etapas seguintes): componentes do DS ou SVG próprio. Nenhuma biblioteca de
   gráficos.
@@ -98,6 +103,8 @@ Fronteiras:
 | `PUT /tasks/:id/occurrences/:day` | marca a vez da série como feita (`completedDay`, padrão hoje) ou pulada; `409 not_recurring` se a tarefa não repete |
 | `DELETE /tasks/:id/occurrences/:day` | desfaz o registro: a vez volta a ficar pendente (ou atrasada) |
 | `POST /tasks/occurrences/batch` | `{ items: [{ taskId, day, status \| null }] }`, até 200, tudo ou nada |
+| `GET /plan` | tudo o que está vivo em hábitos, metas, registros, objetivos, itens, etapas e revisões (`PlanDto`) |
+| `POST /plan/batch` | grava até 200 linhas inteiras (upsert pelo id do cliente; excluir é `deleted: true`), tudo ou nada |
 
 **Escrita de tarefas** (`src/tasks/workset.ts`): carrega a árvore inteira das tarefas envolvidas
 (`WITH RECURSIVE`: mães até o primeiro nível e tudo abaixo), aplica
@@ -214,3 +221,4 @@ parâmetros por consulta da D1).
 | 23 | Sincronização otimista **por diferença**: a tela só muda o estado local e o `Sincronizador` traduz "antes × depois" em chamadas, uma rodada por vez, recarregando a lista no fim | Todas as ações do protótipo (inclusive Desfazer) viram chamadas sem código por ação; a tela continua idêntica à aprovada; o servidor segue como fonte da mãe derivada |
 | 24 | **Recorrência com vezes virtuais**: a regra fica em `tasks.recurrence` (JSON validado pelo zod `Recurrence`) e só os registros (feita/pulada) são gravados em `task_occurrences`, um por tarefa + dia (upsert). A série não tem datas próprias e não tem mãe nem subtarefas (`409 recurring_task`). `GET /tasks` devolve todos os registros das séries; as vezes pendentes e atrasadas são calculadas no cliente pelo domínio (`pendingOccurrences`) | Gravar cada vez futura exigiria um job e edição em massa a cada mudança de regra; o cálculo é puro e testado (E18–E25), e os registros de uma série diária somam ~365 por ano, leves para a lista |
 | 25 | **Subtarefas em níveis ilimitados** sobre o mesmo `parent_task_id` (lista de adjacência), lidas com `WITH RECURSIVE` | Sem migração nem coluna de caminho para manter; toda escrita já carrega a árvore para recalcular o status, então a checagem de ciclo (`moveUnder`) sai da memória. As consultas recursivas usam `UNION`, que termina mesmo com dado inválido |
+| 26 | **Plano em linhas inteiras, tela derivada no cliente**: `GET /plan` devolve as linhas de hábitos, objetivos e revisão, e `POST /plan/batch` grava as que mudaram, inteiras, num `batch()` | A tela muda na hora e gravar de novo a mesma linha não altera nada, então repetir depois de cair a internet é seguro. O progresso nunca é gravado: sai dos registros e das datas, no cliente, com o domínio. Uma rota por ação daria dezenas de chamadas para o mesmo resultado |

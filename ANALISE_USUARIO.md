@@ -898,9 +898,19 @@ Passada em todas as telas a 375 e 320 px. Corrigido: nome de objetivo cortado (a
 o nome do objetivo dá lugar ao feito de hoje e à sequência; áreas de toque pequenas ("…", meses do ano, títulos da Revisão e, no app, a
 bolinha da Semana no Início).
 
+## Seletor único de período e telas no site (2026-12-25)
+
+O usuário trocou a **A** por um desenho dele: um controle só, `‹ Dezembro 2026 ⌄ ›`. As setas andam; o nome abre um painel com Mensal e Anual,
+o ano e os doze meses. Vale em Objetivos e na Revisão, e em Hábitos sem o Anual. Meses sem dados ficam apagados.
+
+Objetivos, Hábitos e Revisão foram para o site com os dados da conta. Regras confirmadas: pular não quebra a sequência; hábito "só anotar"
+só conta no objetivo se tiver total no mês.
+
+Pedido para o Android: abertura (splash) personalizada, com versões para escolher (ROADMAP 3b).
+
 ## Fila (2026-12-25)
 
-1. Escolher as métricas; confirmar se o mensal conta na porcentagem do anual.
+1. Métricas novas: tarefas adiadas, estimado × real, planejado × feito no dia, criadas × concluídas, objetivos que passam de mês; confirmar se o mensal conta na porcentagem do anual.
 2. Ajustes e detalhes finais, com o usuário.
 3. ~~Terminar a passada no celular, tela por tela.~~ Feita.
 4. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).

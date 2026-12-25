@@ -590,9 +590,9 @@ export function App({
   areas: ReactNode;
   /** Início; sem ele, o destino mostra "em breve" (demonstrações antigas). */
   comInicio?: boolean;
-  /** Mês, provisório (no app, com dados de exemplo até os objetivos chegarem à API). */
+  /** Objetivos, para demonstrações antigas; no app, vem em `telas`. */
   mes?: ReactNode;
-  /** Hábitos e Revisão, ainda só nos protótipos. */
+  /** Objetivos, Hábitos e Revisão. */
   telas?: ComponentProps<typeof Aparelho>['telas'];
   /** O que mais houver na linha do título de Tarefas (só nos protótipos). */
   noTitulo?: (ir: (d: Destino) => void) => ReactNode;

@@ -13,7 +13,7 @@ import {
   type Evento,
   type VarianteInicio,
 } from '../../src/tela/inicio/inicio';
-import { OBJETIVOS_EXEMPLO } from './exemplo';
+import { OBJETIVOS_EXEMPLO } from '../../src/tela/mes/exemplo';
 import { perfilCom } from '../../src/marca/cores';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area, type Tarefa } from '../../src/tela/dados';

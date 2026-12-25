@@ -14,7 +14,7 @@ import { configDe, principaisDe } from '../../src/dados/preferencias';
 import { perfilCom } from '../../src/marca/cores';
 import { App } from '../../src/tela/App';
 import type { Config } from '../../src/tela/configuracoes';
-import { OBJETIVOS_EXEMPLO } from './exemplo';
+import { OBJETIVOS_EXEMPLO } from '../../src/tela/mes/exemplo';
 import type { ConfigPrincipais } from '../../src/tela/visoes';
 import { AGENDA, HABITOS, montarCena, type Cena } from './dados';
 import { Ctx, type Densidade, type LugarHab, type HabCel, type AbasCel, type Proposta } from './dia';

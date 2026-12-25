@@ -123,6 +123,8 @@ Notas da tarefa em blocos, na ordem em que o usuário as deixou. Substituem o an
 | `name`, `description?`, `category_id?`, `unit?` | |
 | `value_type` | `boolean` / `number` / `duration` / `scale` |
 | `aggregation` | `sum` / `last` (valor diário = soma dos registros ou o último) |
+| `kind` | `habit` (tela Hábitos) / `progress` (a contagem de um item de objetivo, ex.: "10 aulas") |
+| `icon?`, `step?` | ícone próprio (vazio = o da área) e quanto cada toque registra |
 | `archived_at?`, `deleted_at?` | trackers são permanentes; arquivar pausa |
 
 ### TrackerTarget (meta versionada)
@@ -131,11 +133,15 @@ Notas da tarefa em blocos, na ordem em que o usuário as deixou. Substituem o an
   - `daily`;
   - `weekly_count` (N dias por semana);
   - `weekdays` (lista de dias);
+  - `period_days` (N dias cumpridos no mês, em qualquer dia; é a meta dos hábitos no app);
   - `period_total` (meta acumulada no mês, ex.: 20 h).
 - **Dia cumprido**: valor diário agregado ≥ `daily_goal`. Sem `daily_goal`, basta qualquer registro `value`.
 - A meta vigente num dia é a de maior `effective_from` ≤ dia. Mudar a meta cria uma nova versão; dias
   anteriores continuam avaliados pela meta antiga.
 - Tracker sem `TrackerTarget` = só acompanhamento (médias e tendências, sem aderência).
+- **Pular um dia** não quebra a sequência, e a meta do mês continua a mesma (decisão do usuário, 2026-12-25).
+- **Hábito "só anotar"** dentro de um objetivo só entra no progresso se tiver um total no mês; sem total, só aparece (idem, E30).
+- **Primeiro mês**: criado no meio do mês, a meta vale para os dias que restam. No mês seguinte ela cresce para o mês inteiro (E29).
 
 ### Goal
 | Campo | Notas |
@@ -144,6 +150,7 @@ Notas da tarefa em blocos, na ordem em que o usuário as deixou. Substituem o an
 | `period_type`, `period_key` | `month` + `2026-01`, ou `year` + `2026` |
 | `category_id?`, `priority?` | prioridade como a da tarefa (0–4 ou vazia), independente dela: não sobrescreve a das tarefas |
 | `parent_goal_id?` | mensal derivado de anual |
+| `track_mode?` | só no anual: `number` (número a alcançar), `steps` (etapas em `goal_steps`: título, ordem, dia em que terminou) ou `direction` (rumo, sem conta) |
 | `continued_from_id?` | objetivo do período anterior que este continua (cadeia) |
 | `status` | `planned` / `active` / `closed` |
 | `outcome?`, `outcome_note?` | ao fechar: `achieved` / `partial` / `not_achieved` / `abandoned` |
@@ -160,7 +167,8 @@ Notas da tarefa em blocos, na ordem em que o usuário as deixou. Substituem o an
   - **tarefa quantitativa**: a quantidade assumida no período; padrão = `target − soma(entries antes do período)`;
   - **tracker**: dias cumpridos (ou o total, para `period_total`) assumidos; o padrão vem da meta vigente
     × dias elegíveis do período.
-- O compromisso é **editável** enquanto o período não foi revisado.
+- O compromisso é **editável** enquanto o período não foi revisado. `original_commitment` guarda o do começo ("ajustado de 10 para 6").
+- `plan?`: os dias combinados para o item (`{ "2027-01-05": 2 }`). É intenção, não registro: nunca entra no progresso.
 - Uma tarefa está em **no máximo um objetivo mensal por período** (decisão do usuário, E14), para a hierarquia da
   tela Tarefas nunca duplicar uma tarefa. Objetivos anuais não entram nessa regra.
 - Uma tarefa pode estar em vários objetivos de períodos diferentes. Estatísticas globais e por
@@ -169,6 +177,9 @@ Notas da tarefa em blocos, na ordem em que o usuário as deixou. Substituem o an
 ### PeriodReview
 `period_type`, `period_key`, `status` (`draft` / `completed`), `current_step`, `draft_data` (JSON das decisões
 ainda não aplicadas), `notes?`, `completed_at?`, `auto_closed` (bool).
+
+`draft_data`, hoje: `areas` (como foi cada área: 1 mal, 2 normal, 3 bem), `ended` (objetivos que não seguem), `carried` (o que veio do
+mês anterior: `rest`, só o que faltava, ou `same`, tudo de novo) e `decided` (o mês seguinte já foi decidido).
 
 ### GoalSnapshot
 `goal_id`, `review_id`, `period_progress`, `cumulative_progress`, `items` (JSON com o progresso por item:
@@ -473,6 +484,12 @@ Hotel (`todo`), Carro (`cancelled`).
 **E28 — Dia sugerido.** Hoje já tem 200 min. Tarefas de 30, 60 e 90 min → hoje (230), amanhã (60) e o dia seguinte
 (90 passaria de 120 amanhã). Uma de 300 min não cabe em nenhum dia → o último.
 
+**E29 — Dias no mês (`period_days`).** Meta de 20 dias em dezembro (31 dias), 12 cumpridos → 12/20 = 60%. Meta de 40 num mês de 31 → vale
+31. Hábito criado em 30/dez com meta 2 (os 2 dias que restam) → em janeiro, 2 × 31 ÷ 2 = 31 dias. Criado em 25/dez com meta 7 → 31.
+
+**E30 — Hábito sem total num objetivo.** Objetivo com "10 aulas" (5 feitas) e o hábito "Caminhar", só anotar: sem total, 50%. Com total de
+300 min e 150 anotados → (50% + 50%) ÷ 2 = 50%; com 300 anotados → 75%.
+
 ## 7. Fluxo de fechamento (dados)
 
 1. `PeriodReview` criado como `draft` na primeira abertura. As decisões ficam em `draft_data` e
@@ -488,10 +505,13 @@ Hotel (`todo`), Carro (`cancelled`).
 
 ## 8. Questões em aberto
 - **Impacto de um objetivo na área**: comparação dos registros (hábitos ou horas) nos meses com e sem objetivo, mais uma pergunta ao
-  fechar o mês (decidido em 2026-12-25). No protótipo, cada área recebe mal, normal ou bem; confirmar a escala antes de criar o dado.
+  fechar o mês (decidido em 2026-12-25). No app, cada área recebe mal, normal ou bem (`PeriodReview.draft_data.areas`).
 - **Mudar o dia de uma vez só** de uma tarefa que repete: hoje só dá para fazer ou pular; mudar o dia muda a série.
-- Progresso de objetivos anuais: agregar os mensais ou só os itens próprios (§5.5)? *No protótipo: o mensal pode
+- Progresso de objetivos anuais: agregar os mensais ou só os itens próprios (§5.5)? *No app: o mensal pode
   apontar para um anual, e só entra na conta o que tem a mesma unidade (311 km + 32 km = 343 de 400).*
+- **Fechamento**: os meses passados são calculados na hora, a partir dos registros; `GoalSnapshot` ainda não é gravado (ROADMAP 8). Mudar um
+  registro antigo muda o mês antigo. Confirmar a regra dos dias até fechar (§5.8) com o mês que "fecha sozinho" quando termina.
+- **Tarefa sem data num objetivo**: conta no ideal de hoje como as outras, dividida pelo mês. Confirmar com o uso.
 - Previsão para tarefas de conclusão: mantida fora do MVP.
 - Períodos personalizados: modelo previsto (`custom`), sem interface no MVP.
 - Recorrência de tarefas com subtarefas (checklists repetidas): fora do MVP.
