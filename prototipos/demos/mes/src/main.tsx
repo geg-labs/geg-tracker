@@ -12,6 +12,7 @@ import { Habitos, type Dados } from '../../src/tela/mes/habitos';
 import { definirFonte } from '../../src/tela/mes/historico';
 import type { Item, Obj } from '../../src/tela/mes/dados';
 import { IrRevisao } from '../../src/tela/mes/pecas';
+import { JeitoDoNumero, type JeitoNumero } from '../../src/tela/mes/numero';
 import { REV, Revisao, type Ligar, type Rev } from '../../src/tela/mes/revisao';
 import type { Anos } from '../../src/tela/mes/anual';
 import type { Plano } from '../../src/tela/mes/agenda';
@@ -89,11 +90,12 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
 
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'claro' }));
+  const [numero, setNumero] = useState<JeitoNumero>('antes');
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · Hábitos (rodada 8), Objetivos (rodada 16), Revisão (rodada 11)</p>
+        <p className="sobre">GEG Tracker · Hábitos (rodada 8), Objetivos (rodada 16), Revisão (rodada 12)</p>
         <h1>Hábitos, Objetivos e Revisão, com os mesmos dados</h1>
         <p>
           Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Troque de tela
@@ -110,7 +112,18 @@ function Pagina() {
             { valor: 'escuro', rotulo: 'Escuro' },
           ]}
         />
+        <Segmentado
+          rotulo="Explicação dos números da Revisão"
+          valor={numero}
+          aoMudar={(x) => setNumero(x as JeitoNumero)}
+          opcoes={[
+            { valor: 'antes', rotulo: 'A · Frase antes' },
+            { valor: 'curto', rotulo: 'B · Rótulo curto' },
+            { valor: 'site', rotulo: 'Como está' },
+          ]}
+        />
       </div>
+      <JeitoDoNumero.Provider value={numero}>
       <section className="variante">
         <div className="variante-texto">
           <h2>Onde olhar</h2>
@@ -130,6 +143,7 @@ function Pagina() {
           </figure>
         </div>
       </section>
+      </JeitoDoNumero.Provider>
     </GegProvider>
   );
 }

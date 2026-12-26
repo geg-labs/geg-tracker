@@ -7,6 +7,7 @@ import { pct } from './contas';
 import { PRINCIPAL, serieDe, type Janela, type Medidor } from './explorar';
 import { FONTE, mesMin, type Adiada, type NoPlano } from './historico';
 import { Linhas } from './linhas';
+import { Numero } from './numero';
 import { areaDe, useTom } from './pecas';
 import { Semana } from './semana';
 
@@ -42,6 +43,8 @@ export function Fluxo({
       id,
       nome,
       nota: '',
+      frase: '',
+      curto: '',
       texto: String,
       soma: true,
       valor: (_, j) => fluxo(j.mes)[id],
@@ -54,16 +57,21 @@ export function Fluxo({
   return (
     <section aria-label="Criadas e concluídas">
       <h3>Criadas e concluídas</h3>
-      <p className="rv-num">
-        <b>{f.saldo > 0 ? `+${f.saldo}` : f.saldo < 0 ? `−${-f.saldo}` : '0'}</b>
-        <span>
-          na lista · {f.criadas} {f.criadas === 1 ? 'criada' : 'criadas'}, {f.concluidas}{' '}
-          {f.concluidas === 1 ? 'concluída' : 'concluídas'}
-          {f.parte != null && ` (${pct(f.parte)})`}
-          {f.canceladas > 0 &&
-            `, ${f.canceladas} ${f.canceladas === 1 ? 'cancelada' : 'canceladas'}`}
-        </span>
-      </p>
+      <Numero
+        frase="Quanto a sua lista cresceu ou diminuiu"
+        valor={f.saldo > 0 ? `+${f.saldo}` : f.saldo < 0 ? `−${-f.saldo}` : '0'}
+        curto="na lista"
+        extra={`${f.criadas} ${f.criadas === 1 ? 'criada' : 'criadas'}, ${f.concluidas} ${f.concluidas === 1 ? 'concluída' : 'concluídas'}${f.parte != null ? ` (${pct(f.parte)})` : ''}${f.canceladas ? `, ${f.canceladas} ${f.canceladas === 1 ? 'cancelada' : 'canceladas'}` : ''}`}
+        site={
+          <>
+            na lista · {f.criadas} {f.criadas === 1 ? 'criada' : 'criadas'}, {f.concluidas}{' '}
+            {f.concluidas === 1 ? 'concluída' : 'concluídas'}
+            {f.parte != null && ` (${pct(f.parte)})`}
+            {f.canceladas > 0 &&
+              `, ${f.canceladas} ${f.canceladas === 1 ? 'cancelada' : 'canceladas'}`}
+          </>
+        }
+      />
       <Linhas
         series={series}
         xs={js.map((j) => ({ rot: j.rot, nome: j.nome, ir: () => ir(j.mes) }))}
@@ -103,12 +111,17 @@ export function PlanoDoDia({ mes }: { mes: number }) {
   return (
     <section aria-label="Planejado e feito no dia">
       <h3>Planejado e feito no dia</h3>
-      <p className="rv-num">
-        <b>{pct(p.parte)}</b>
-        <span>
-          do planejado foi feito no dia · {n(p.fez)} de {n(p.tinha)}, em média
-        </span>
-      </p>
+      <Numero
+        frase="Quanto do que você planejou para o dia foi feito nele"
+        valor={pct(p.parte)}
+        curto="feito no dia"
+        extra={`${n(p.fez)} de ${n(p.tinha)} tarefas por dia, em média`}
+        site={
+          <>
+            do planejado foi feito no dia · {n(p.fez)} de {n(p.tinha)}, em média
+          </>
+        }
+      />
       {p.dias >= 7 && (
         <Semana vs={porDia} texto={pct} rotulo="Parte do plano feita em cada dia da semana" />
       )}
@@ -140,13 +153,18 @@ export function Adiadas({ mes, ir }: { mes: number; ir: () => void }) {
           <Icone nome="chev" tamanho={14} />
         </button>
       </h3>
-      <p className="rv-num">
-        <b>{ts.length}</b>
-        <span>
-          {ts.length === 1 ? 'tarefa' : 'tarefas'} · {pct(ts.length / Math.max(todas, ts.length))}{' '}
-          das que tinham data
-        </span>
-      </p>
+      <Numero
+        frase="Tarefas que você passou para depois"
+        valor={ts.length}
+        curto={ts.length === 1 ? 'tarefa' : 'tarefas'}
+        extra={`${pct(ts.length / Math.max(todas, ts.length))} das que tinham data`}
+        site={
+          <>
+            {ts.length === 1 ? 'tarefa' : 'tarefas'} · {pct(ts.length / Math.max(todas, ts.length))}{' '}
+            das que tinham data
+          </>
+        }
+      />
       <ul className="pl-lin">
         {ts.slice(0, 5).map((t) => (
           <li key={t.id} style={tom(t)}>

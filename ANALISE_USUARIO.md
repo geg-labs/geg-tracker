@@ -917,6 +917,9 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
    gráfico; meses e semanas ficam no pé dele. A lista de áreas muda só o gráfico.
 3. ~~Aba Áreas~~ (pedido, 2026-12-25): abre na lista de áreas, com tarefas, horas, hábitos e objetivos do mês ou do ano. Tocar em uma
    abre os números com o gráfico, os objetivos e hábitos dela e "O que mudou com os objetivos", que antes ficava solto na aba.
-4. Ajustes e detalhes finais, com o usuário.
-5. ~~Terminar a passada no celular, tela por tela.~~ Feita.
-6. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).
+4. Explicação dos números da Revisão, **em escolha** (2026-12-26): o texto depois do número parecia surgir do nada. A: a frase inteira
+   antes dele. B: só um rótulo curto ao lado e a conta embaixo. Estão em `numero.tsx`; o app fica em `site` até a escolha, depois o
+   resto sai (inclusive `nota` dos medidores).
+5. Ajustes e detalhes finais, com o usuário.
+6. ~~Terminar a passada no celular, tela por tela.~~ Feita.
+7. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).

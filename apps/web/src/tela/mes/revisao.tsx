@@ -27,6 +27,7 @@ import { ANTES, diasDoMes, FONTE, MESES, mesMin, noMes, nomeMes } from './histor
 import { Impacto } from './impacto';
 import { insights, type AbaRevisao, type Dica } from './insights';
 import { Fio, Linhas } from './linhas';
+import { Numero } from './numero';
 import { objetivosDe, Trajetorias } from './objetivos-resumo';
 import type { Destino } from '../app-shell';
 import { anual, janelasDeAno } from './anos';
@@ -184,7 +185,7 @@ function Parte({
       </button>
     </h3>
   );
-  const numero = (m: Medidor, nota = notaDe(m, 'mes')) => {
+  const numero = (m: Medidor) => {
     const v = m.valor([], js[foco]!),
       a = mes > -MESES && mes ? m.valor([], js[foco - 1]!) : null,
       d =
@@ -192,19 +193,20 @@ function Parte({
           ? null
           : m.max
             ? Math.round(v * 100) - Math.round(a * 100)
-            : Math.round(v) - Math.round(a);
+            : Math.round(v) - Math.round(a),
+      quando = !mes
+        ? 'até hoje'
+        : d == null
+          ? ''
+          : `${d === 0 ? 'igual a' : `${d > 0 ? '+' : '−'}${Math.abs(d)} contra`} ${mesMin(mes - 1)}`;
     return (
-      <p className="rv-num">
-        <b>{v == null ? '–' : m.texto(v)}</b>
-        <span>
-          {nota}
-          {!mes
-            ? ' · até hoje'
-            : d == null
-              ? ''
-              : ` · ${d === 0 ? 'igual a' : `${d > 0 ? '+' : '−'}${Math.abs(d)} contra`} ${mesMin(mes - 1)}`}
-        </span>
-      </p>
+      <Numero
+        frase={m.frase}
+        valor={v == null ? '–' : m.texto(v)}
+        curto={m.curto}
+        extra={quando}
+        site={`${notaDe(m, 'mes')}${quando && ` · ${quando}`}`}
+      />
     );
   };
   const linha = (m: Medidor, nome: string) => (
@@ -221,18 +223,21 @@ function Parte({
   const cumpridos = !os.length ? (
     <p className="ao-vazio">Nenhum objetivo em {mesMin(mes)}.</p>
   ) : (
-    <p className="rv-num">
-      <b>
-        {os.filter((o) => o.v >= 1).length} de {os.length}
-      </b>
-      <span>cumpridos · {pct(media(os.map((o) => o.v)))} de progresso, em média</span>
-    </p>
+    <Numero
+      frase="Objetivos que chegaram a 100%"
+      valor={`${os.filter((o) => o.v >= 1).length} de ${os.length}`}
+      curto="cumpridos"
+      extra={`${pct(media(os.map((o) => o.v)))} de progresso, em média`}
+      site={`cumpridos · ${pct(media(os.map((o) => o.v)))} de progresso, em média`}
+    />
   );
   const mCumpridos: Medidor = {
     ...mArea.find((m) => m.id === 'objetivos')!,
     id: 'cumpridos',
     nome: 'Cumpridos',
     nota: 'dos objetivos chegaram a 100%',
+    frase: 'Quantos objetivos chegaram a 100%',
+    curto: 'dos objetivos cumpridos',
     soma: false,
     valor: (ids, j) => {
       const xs = [...new Set(j.dias.map(([m]) => m))]
@@ -325,20 +330,25 @@ function Parte({
           ? null
           : m.max
             ? Math.round((x - y) * 100)
-            : Math.round((x / y - 1) * 100);
+            : Math.round((x / y - 1) * 100),
+      quando = [
+        d == null
+          ? ''
+          : `${d === 0 ? 'igual a' : `${d > 0 ? '+' : '−'}${Math.abs(d)}${m.max ? ' pontos' : '%'} contra`} ${as[k - 1]!.rot}`,
+        rev.ano ? '' : 'até hoje',
+      ]
+        .filter(Boolean)
+        .join(' · ');
     return (
       <section aria-label={nome}>
         {titulo(nome, para, v)}
-        <p className="rv-num">
-          <b>{x == null ? '–' : m.texto(x)}</b>
-          <span>
-            {notaDe(m, 'ano')}
-            {d == null
-              ? ''
-              : ` · ${d === 0 ? 'igual a' : `${d > 0 ? '+' : '−'}${Math.abs(d)}${m.max ? ' pontos' : '%'} contra`} ${as[k - 1]!.rot}`}
-            {!rev.ano && ' · até hoje'}
-          </span>
-        </p>
+        <Numero
+          frase={m.frase}
+          valor={x == null ? '–' : m.texto(x)}
+          curto={m.curto}
+          extra={quando}
+          site={`${notaDe(m, 'ano')}${quando && ` · ${quando}`}`}
+        />
         <Linhas
           series={[serieDe(am, as, [], nome, PRINCIPAL)]}
           xs={as.map((j) => ({ rot: j.rot, nome: j.nome, ir: () => mudar({ ano: j.ano! }) }))}

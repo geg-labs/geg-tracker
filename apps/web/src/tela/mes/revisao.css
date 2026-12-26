@@ -883,3 +883,28 @@
 .ar-and[data-sem] {
   visibility: hidden;
 }
+
+/* o que o número quer dizer: em escolha */
+.rv .rv-frase,
+.rv .rv-extra {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--geg-texto-2);
+}
+.rv .rv-extra {
+  margin: -6px 0 10px;
+}
+.rv .ex-graf .rv-frase {
+  margin: 20px 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--geg-texto);
+}
+.rv-num strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--geg-texto);
+}
+.ex-graf > .ex-mets + .ln-graf {
+  margin-top: 22px;
+}

@@ -29,6 +29,8 @@ async function passear(b, k) {
   const mesE = (n) => f.locator('.nm-cheio').getByText(n).waitFor();
   /** Mensal ou Anual, pelo nome do período. */
   const ver = async (t) => { await f.locator('.nm-nome').click(); await p.getByRole('group', { name: 'Ver por' }).getByRole('button', { name: t, exact: true }).click(); await p.keyboard.press('Escape'); };
+  // o texto dos números está em escolha: o passeio confere o que está no site
+  await opcao(/^Como está/);
   await ir('Hábitos');
   // cada página leva à sua parte, no mês em que se está
   await foto('hab'); await B('Mês anterior').click(); await revisar('dos hábitos'); await aqui('Revisão'); assert.equal(await aba('Hábitos').getAttribute('aria-selected'), 'true'); await mesE('Novembro'); await cabe('hábitos'); await foto('habitos');
