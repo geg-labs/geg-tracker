@@ -55,6 +55,10 @@ describe('Início: cada tarefa num lugar (DOMAIN §5.9)', () => {
     ]);
     expect(nomes(d.semDia)).toEqual(['Vencida na semana']);
   });
+  it('concluída agora, antes de o servidor responder, já conta no placar', () => {
+    const agora = montarInicio([T('Agora', { status: 'done' })]);
+    expect(nomes(agora.feitas)).toEqual(['Agora']);
+  });
   it('progresso só conta o plano: 1 feita de 4; a feita por fora aparece em Feitas', () => {
     expect(d.progresso).toEqual({ feitas: 1, total: 4 });
     expect(nomes(d.feitas)).toEqual(['Feita do plano', 'Feita por fora']);

@@ -180,7 +180,8 @@ parâmetros por consulta da D1).
   Domínio próprio pode ser adicionado depois, sem mudança de arquitetura.
 - **Android**: `.github/workflows/android.yml` monta o APK a cada push que mexe no app web, abre-o em emuladores (Android 10 e
   14, `android/abre.sh`) e o deixa como artefato do run; a instalação é manual. Sem Play Store no MVP. As telas vão dentro do
-  APK: uma mudança no site só chega ao app com um APK novo. **Assinatura**: com os secrets `ANDROID_CHAVE` (keystore em base64,
+  APK: uma mudança no site só chega ao app com um APK novo. O app pede WebView 111 ou mais novo (`minWebViewVersion`); num mais antigo, abre
+  `webview-antigo.html`, que diz o que atualizar. **Assinatura**: com os secrets `ANDROID_CHAVE` (keystore em base64,
   alias `geg`) e `ANDROID_CHAVE_SENHA`, uma versão atualiza a outra; sem eles, a chave é de teste e muda a cada run (é preciso
   desinstalar antes). O repositório é público: a chave nunca entra nele.
 - **Ambientes**: `dev` local (`wrangler dev` + D1 local) e `prod`. Um ambiente de staging só se fizer falta.

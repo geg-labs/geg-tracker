@@ -74,7 +74,8 @@ export function montarInicio(linhas: Tarefa[]): Inicio {
   for (const it of achatar(linhas)) {
     const { t } = it;
     if (!pendente(t.status)) {
-      if (t.status !== 'done' || t.filhos?.length || t.fechada !== 0) continue;
+      // Sem `fechada`: acabou de ser concluída e o servidor ainda não respondeu; vale hoje.
+      if (t.status !== 'done' || t.filhos?.length || (t.fechada ?? 0) !== 0) continue;
       r.feitas.push(it);
       if (lugar(t).kind === 'plan') doPlanoFeitas++;
       continue;
