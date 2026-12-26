@@ -367,6 +367,15 @@ Tudo sai das datas e do `ActivityLog` (ação `plan`: o dia ou a semana de antes
 - **Parte adiada** = tarefas adiadas no mês ÷ tarefas com dia ou semana nele (o plano de agora ou um anterior), sem as séries. Ex.: 6 de 44 → 14%.
 - **Passa de mês**: a cadeia `continued_from_id`. Ex.: outubro → novembro → dezembro = 3 meses.
 
+### 5.11 Widgets do Android
+Regra pura em `packages/domain/src/widgets.ts` (`widgetSummary`), com as mesmas contas das telas (um teste compara as duas).
+- **Hoje**: as abertas planejadas para hoje ou que vencem hoje (§5.9, lugares 2 e 3), primeiro as que vencem hoje, depois
+  as vencidas e o resto por prioridade. As feitas hoje que estavam nesse plano vêm no fim e entram em "x de y". As que
+  ficaram para trás não aparecem.
+- **Toque**: na tarefa, conclui ou reabre; com subtarefas, abre o app, porque o status vem delas. No hábito, fecha o dia
+  ou soma o passo dele; com o dia já fechado, limpa. Na quantidade, soma o passo. Sem passo para somar, abre o app.
+- Um toque dado num widget que ainda mostrava o dia anterior **não registra nada**: só atualiza o widget.
+
 ## 6. Exemplos de referência (viram testes)
 
 **E1 — Continuação com tarefas.** Objetivo de dez com 4 tarefas binárias. Em dez, concluo "Selecionar
@@ -507,6 +516,12 @@ Hotel (`todo`), Carro (`cancelled`).
 - Adiada **2 vezes**. Esteve no plano de 14, 16 e 20.
 - Se a primeira mudança fosse no dia 12, também adiaria, mas ela não estaria no plano do dia 14.
 - 21 tarefas em 3 dias, 12 feitas no próprio dia → 7 por dia no plano, 4 feitas, **57%**.
+
+**E32 — Widgets do Android.** Hoje 26/dez.
+- "Fatura" vence hoje, "Proposta" planejada para hoje, "Dentista" planejada e feita hoje, uma vencida em 20/dez sem plano
+  → Fatura, Proposta e Dentista (feita): **1 de 3**. A vencida fica em Replanejar.
+- Água, 8 copos por dia de 2 em 2, com 8 ontem e 2 + 2 hoje → hoje em **50%**, 1 de 20 dias no mês.
+- "Correr 60 km" com 40 + 5 → **75%**; um toque em "+5" → 50 km, 83%.
 
 ## 7. Fluxo de fechamento (dados)
 

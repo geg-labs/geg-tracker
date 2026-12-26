@@ -7,6 +7,7 @@ import { categoryRoutes } from './routes/categories';
 import { meRoutes } from './routes/me';
 import { planRoutes } from './routes/plan';
 import { taskRoutes } from './routes/tasks';
+import { widgetRoutes } from './routes/widgets';
 
 export const app = new Hono<AppBindings>().basePath('/api/v1');
 
@@ -31,6 +32,7 @@ app.route('/me', meRoutes);
 app.route('/categories', categoryRoutes);
 app.route('/tasks', taskRoutes);
 app.route('/plan', planRoutes);
+app.route('/widgets', widgetRoutes);
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404));
 app.onError((err, c) => {

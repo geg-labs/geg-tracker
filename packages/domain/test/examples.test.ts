@@ -49,6 +49,8 @@ import {
   plannedDays,
   postponements,
   type PlanSpot,
+  widgetSummary,
+  type WidgetFacts,
 } from '../src';
 import { binaryTask, series, subtask, value } from './helpers';
 
@@ -733,5 +735,87 @@ describe('E31 — Adiada e planejada no dia', () => {
     expect(
       postponements([muda('2026-12-14', naSemana('2026-12-13'), naSemana('2026-12-20'))]),
     ).toHaveLength(1);
+  });
+});
+
+describe('E32 — Widgets do Android', () => {
+  const tarefa = (id: string, p: Partial<WidgetFacts['tasks'][number]>) => ({
+    id,
+    parentTaskId: null,
+    categoryId: null,
+    title: id,
+    priority: null,
+    status: 'todo' as const,
+    createdDay: '2026-12-01',
+    completedDay: null,
+    cancelledDay: null,
+    plannedDate: null,
+    plannedWeek: null,
+    deadline: null,
+    recurrence: null,
+    ...p,
+  });
+  const tracker = (id: string, p: Partial<WidgetFacts['trackers'][number]>) => ({
+    id,
+    categoryId: null,
+    name: id,
+    unit: null,
+    valueType: 'number' as const,
+    kind: 'habit' as const,
+    icon: null,
+    step: null,
+    createdDay: '2026-12-01',
+    archivedAt: null,
+    ...p,
+  });
+  const reg = (trackerId: string, day: string, value: number) =>
+    ({ trackerId, day, state: 'value', value }) as const;
+  const s = widgetSummary({
+    today: '2026-12-26',
+    weekStart: 0,
+    tasks: [
+      tarefa('Proposta', { plannedDate: '2026-12-26', priority: 1 }),
+      tarefa('Fatura', { deadline: '2026-12-26', priority: 3 }),
+      tarefa('Dentista', { plannedDate: '2026-12-26', status: 'done', completedDay: '2026-12-26' }),
+      tarefa('Atrasada', { deadline: '2026-12-20' }),
+    ],
+    occurrences: [],
+    trackers: [tracker('Água', { step: 2 }), tracker('Correr', { kind: 'progress', step: 5 })],
+    targets: [
+      {
+        trackerId: 'Água',
+        effectiveFrom: '2026-12-01',
+        frequency: { type: 'period_days', count: 20 },
+        dailyGoal: 8,
+      },
+    ],
+    entries: [
+      reg('Água', '2026-12-25', 8),
+      reg('Água', '2026-12-26', 2),
+      reg('Água', '2026-12-26', 2),
+      reg('Correr', '2026-12-10', 40),
+      reg('Correr', '2026-12-20', 5),
+    ],
+    goals: [
+      { id: 'o1', title: 'Correr 60 km', periodKey: '2026-12', categoryId: null, priority: 1 },
+    ],
+    items: [{ id: 'i1', goalId: 'o1', taskId: null, trackerId: 'Correr', commitment: 60 }],
+  });
+  it('o que vence hoje vem primeiro, depois o plano, e as feitas por último', () => {
+    expect(s.tasks.map((t) => [t.id, t.due, t.done])).toEqual([
+      ['Fatura', 'today', false],
+      ['Proposta', null, false],
+      ['Dentista', null, true],
+    ]);
+  });
+  it('hábito: metade do dia hoje, um dia cumprido no mês', () => {
+    expect(s.habits).toMatchObject([
+      { id: 'Água', value: 4, goal: 8, week: [0, 0, 0, 0, 0, 1, 0.5], done: 1, commitment: 20 },
+    ]);
+    expect(s.habits[0]!.month).toHaveLength(26);
+  });
+  it('objetivo: 45 de 60 km', () => {
+    expect(s.goals).toMatchObject([{ title: 'Correr 60 km', progress: 0.75 }]);
+    expect(s.quantities).toMatchObject([{ id: 'Correr', value: 45, commitment: 60, step: 5 }]);
   });
 });

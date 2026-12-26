@@ -42,7 +42,7 @@ import {
 /** Dias de concluídas/canceladas que vêm na lista (decisão do usuário; o resto vem pelo histórico). */
 export const RECENT_DAYS = 30;
 
-function ctxOf(c: Context<AppBindings>): Ctx {
+export function ctxOf(c: Context<AppBindings>): Ctx {
   const u = c.get('user');
   const now = Date.now();
   return {
@@ -82,7 +82,11 @@ const occurrenceDto = (o: OccurrenceRow): OccurrenceDto => ({
 });
 
 /** Todos os registros das séries dadas (o cálculo das vezes pendentes precisa deles desde o começo). */
-async function occurrencesOf(db: Db, userId: string, taskIds: string[]): Promise<OccurrenceRow[]> {
+export async function occurrencesOf(
+  db: Db,
+  userId: string,
+  taskIds: string[],
+): Promise<OccurrenceRow[]> {
   const out: OccurrenceRow[] = [];
   for (const part of chunks([...new Set(taskIds)])) {
     out.push(
@@ -445,7 +449,11 @@ taskRoutes.put('/:id/notes', body(NotesPut), async (c) => {
 /* ------------------------------------------------------------------ vezes das séries */
 
 /** Séries vivas do usuário, pelos ids; `404` se alguma não existe e `409 not_recurring` se não repete. */
-async function seriesOf(db: Db, userId: string, ids: string[]): Promise<Map<string, TaskRow>> {
+export async function seriesOf(
+  db: Db,
+  userId: string,
+  ids: string[],
+): Promise<Map<string, TaskRow>> {
   const out = new Map<string, TaskRow>();
   for (const part of chunks([...new Set(ids)])) {
     const rows = await db
@@ -470,7 +478,7 @@ type Mark = {
 };
 
 /** INSERT ou UPDATE (pela chave tarefa + dia) ou DELETE do registro, mais a linha do ActivityLog. */
-function markStatements(db: Db, ctx: Ctx, m: Mark): Statement[] {
+export function markStatements(db: Db, ctx: Ctx, m: Mark): Statement[] {
   const log = db.insert(activityLog).values({
     id: uuidv7(ctx.now),
     userId: ctx.userId,
