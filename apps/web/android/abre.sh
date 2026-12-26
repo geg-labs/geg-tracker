@@ -10,6 +10,12 @@ falhou() {
   echo "::notice::leitura: $(adb shell uiautomator dump /sdcard/t.xml 2>&1 | tail -1) · $(frente && echo 'na frente' || echo 'fora da frente')"
   echo "::notice::fim do processo: $(adb logcat -b events -d | grep -E 'am_(kill|proc_died|crash|anr|proc_start)|wm_finish' | grep -E "$APP|webview" | cut -c1-260 | tail -8 | tr '\n' '~')"
   echo "::notice::sistema: $(adb logcat -d | grep -E 'Killing|has died|WebViewUpdate|webview_zygote|Force stopping|lowmemorykiller' | cut -c1-240 | tail -12 | tr '\n' '~')"
+  echo "::notice::tarefas: $(adb logcat -b events -d | grep -E 'wm_(create|resume|pause|stop|finish|destroy|on_)|am_(kill|proc_died|proc_bound|low_memory|wtf)' | grep "$APP" | cut -c7-230 | tail -24 | tr '\n' '~')"
+  # Três fotos em sequência (PNG em base64, uma linha cada) no registro do job: dizem o que está na tela e se ela se mexe.
+  for _ in 1 2 3; do
+    echo "FOTO:$(adb exec-out screencap -p | base64 -w0)"
+    sleep 1
+  done
   exit 1
 }
 tela() { adb shell uiautomator dump /sdcard/t.xml > /dev/null 2>&1 && adb shell cat /sdcard/t.xml; }
