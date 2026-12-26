@@ -7,7 +7,19 @@ APP=br.com.geglabs.tracker
 falhou() {
   echo "::error::$1"
   echo "::notice::quebra: $(adb logcat -b crash -d | grep -vE '^-' | cut -c32- | head -14 | tr '\n' '~')"
-  echo "::notice::app: $(adb logcat -d | grep -E 'Capacitor|chromium|cr_' | cut -c32- | tail -12 | tr '\n' '~')"
+  echo "::notice::leitura: $(adb shell uiautomator dump /sdcard/t.xml 2>&1 | tail -1) · $(frente && echo 'na frente' || echo 'fora da frente')"
+  # O log só do app e a foto da tela (JPEG em base64) ficam no registro do job.
+  adb logcat -d --pid="$(adb shell pidof "$APP")" | tail -80
+  adb exec-out screencap -p > /tmp/tela.png && python3 - << 'PY'
+import base64, io, subprocess, sys
+try:
+    from PIL import Image
+except ImportError:
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '--break-system-packages', 'pillow'])
+    from PIL import Image
+i = Image.open('/tmp/tela.png').convert('RGB'); i.thumbnail((360, 800)); b = io.BytesIO(); i.save(b, 'JPEG', quality=60)
+print('FOTO:' + base64.b64encode(b.getvalue()).decode())
+PY
   exit 1
 }
 tela() { adb shell uiautomator dump /sdcard/t.xml >/dev/null 2>&1 && adb shell cat /sdcard/t.xml; }

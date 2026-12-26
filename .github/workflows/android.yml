@@ -70,6 +70,8 @@ jobs:
         include:
           - { api: 29, tela: Atualize }
           - { api: 34, tela: Entrar }
+          - { api: 34, tela: Entrar, vez: 2 }
+          - { api: 34, tela: Entrar, vez: 3 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
