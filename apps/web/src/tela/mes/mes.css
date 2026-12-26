@@ -2624,11 +2624,26 @@
 .ag-dias [aria-pressed='true'] em {
   color: color-mix(in srgb, var(--geg-superficie) 78%, transparent);
 }
-.ag-dias i > em:not(:only-child),
-.mn[data-larg='desktop'] .ag-dias i > em {
+/* o dia no meio do quadrado; com quantidade, o dia em cima e ela embaixo */
+.ag-dias i > em {
   position: absolute;
-  top: 3px;
-  left: 5px;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.mn[data-larg='desktop'] .ag-dias > button {
+  height: 40px;
+}
+.mn[data-larg='desktop'] .ag-dias button i {
+  height: 32px;
+}
+.ag-dias button i[data-q] {
+  padding-top: 11px;
+  font-size: 11.5px;
+  line-height: 1;
+}
+.ag-dias i[data-q] > em {
+  inset: 5px 0 auto;
   font-size: 9.5px;
 }
 .ag-carga .ag-dias em {

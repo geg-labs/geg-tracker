@@ -472,7 +472,7 @@ function Dias({ l, c, a }: { l: LinhaAgenda; c: Comum; a: ReturnType<typeof useA
               }
             }}
           >
-            <i>
+            <i data-q={conta && q && !c.celular ? '' : undefined}>
               <em aria-hidden="true">{x.n}</em>
               {conta && q && !c.celular ? curto(q) : ''}
             </i>

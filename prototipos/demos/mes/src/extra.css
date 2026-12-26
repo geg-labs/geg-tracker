@@ -23,22 +23,3 @@
 
 .pagina .controles { flex-wrap: wrap; gap: 10px 20px; height: auto; }
 .pagina .controles > * { flex: 0 1 auto; flex-wrap: wrap; width: auto; max-width: 100%; }
-
-/* Legenda dos números da Revisão, em escolha: o texto é o mesmo, muda só o lugar. "embaixo" é o que está no site. */
-[data-leg]:not([data-leg='embaixo']) .rv :is(section, .ex-graf):has(> .rv-leg) { display: flex; flex-direction: column; }
-[data-leg]:not([data-leg='embaixo']) .rv :is(section, .ex-graf):has(> .rv-leg) > * { min-width: 0; order: 3; }
-[data-leg]:not([data-leg='embaixo']) .rv :is(section, .ex-graf):has(> .rv-leg) > h3 { order: 0; }
-/* no título: logo abaixo dele, antes do número */
-[data-leg='titulo'] .rv section > .rv-leg { order: 1 !important; margin: 1px 0 2px; font-size: 12.5px; }
-[data-leg='titulo'] .rv :is(.rv-num, .ex-mets) { order: 2 !important; }
-[data-leg='titulo'] .rv .ex-graf > .rv-leg { order: 1 !important; margin: 6px 0 0; font-size: 12.5px; }
-/* no gráfico: como o nome do eixo, encostado no que ele descreve */
-[data-leg='eixo'] .rv :is(.rv-num, .ex-mets) { order: 1 !important; }
-[data-leg='eixo'] .rv :is(section, .ex-graf) > .rv-leg { order: 2 !important; margin: 4px 0 -4px; font-size: 11.5px; }
-[data-leg='eixo'] .rv .ex-graf > .rv-leg { margin: 14px 0 -14px; }
-/* ao tocar: só um sinal ao lado do número; o texto aparece por cima, sem empurrar nada */
-[data-leg='toque'] .rv :is(.rv-num, .ex-mets) { order: 1 !important; }
-[data-leg='toque'] .rv :is(section, .ex-graf) > .rv-leg { order: 2 !important; z-index: 3; align-self: flex-start; margin: -4px 0 -30px; padding: 7px 11px; border-radius: 9px; background: var(--geg-texto); color: var(--geg-superficie); opacity: 0; pointer-events: none; transition: opacity 0.15s; }
-[data-leg='toque'] .rv :is(section, .ex-graf):has(> :is(.rv-num:hover, .ex-mets:has([aria-pressed='true']:hover))) > .rv-leg { opacity: 1; }
-[data-leg='toque'] .rv section:has(> .rv-leg) > .rv-num { cursor: help; align-self: flex-start; }
-[data-leg='toque'] .rv section:has(> .rv-leg) > .rv-num::after, [data-leg='toque'] .rv .ex-mets [aria-pressed='true'] > span::after { content: '?'; display: inline-grid; place-items: center; width: 14px; height: 14px; margin-left: 5px; border-radius: 50%; border: 1px solid currentColor; font-size: 9.5px; font-weight: 600; opacity: 0.6; }

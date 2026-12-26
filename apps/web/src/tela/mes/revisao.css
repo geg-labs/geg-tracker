@@ -881,15 +881,12 @@
   visibility: hidden;
 }
 
-/* a legenda de um número: pequena, embaixo do gráfico ou da lista */
-.ex-graf > .ex-mets + .ln-graf {
-  margin-top: 22px;
-}
+/* a legenda de um número: pequena, entre ele e o gráfico ou a lista */
 .rv .rv-leg {
-  margin: 10px 0 0;
-  font-size: 12px;
+  margin: -4px 0 8px;
+  font-size: 11.5px;
   color: var(--geg-texto-2);
 }
 .rv .ex-graf > .rv-leg {
-  margin: 4px 0 0 40px;
+  margin: 14px 0 8px;
 }

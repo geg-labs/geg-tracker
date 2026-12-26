@@ -918,8 +918,10 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
 3. ~~Aba Áreas~~ (pedido, 2026-12-25): abre na lista de áreas, com tarefas, horas, hábitos e objetivos do mês ou do ano. Tocar em uma
    abre os números com o gráfico, os objetivos e hábitos dela e "O que mudou com os objetivos", que antes ficava solto na aba.
 4. ~~Explicação dos números da Revisão~~ (pedido, 2026-12-26: "uma legenda mais discreta"): ao lado do número só um rótulo curto; a
-   explicação e a conta ficam pequenas, embaixo do gráfico ou da lista (`numero.tsx`).
-   **Lugar da legenda, em escolha** na demo (`extra.css`, `data-leg`): A embaixo (no site), B no título, C no gráfico, D ao tocar.
-5. Ajustes e detalhes finais, com o usuário.
-6. ~~Terminar a passada no celular, tela por tela.~~ Feita.
-7. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).
+   explicação e a conta ficam pequenas, entre o número e o gráfico ou a lista (`numero.tsx`). Lugar escolhido entre quatro (embaixo, no título, no gráfico, ao tocar).
+5. ~~Grade da Análise em Objetivos~~ (erro visto pelo usuário, 2026-12-26): o dia e a quantidade se sobrepunham; agora ficam empilhados.
+6. Revisão geral das telas, no computador e no celular, atrás de erros como esse (pedido, 2026-12-26).
+7. Seção de **Ajuda** em Configurações, com passo a passo (pedido, 2026-12-26).
+8. App Android, **só quando o usuário aprovar** os dois itens acima; começa pelas versões da abertura.
+9. ~~Terminar a passada no celular, tela por tela.~~ Feita.
+10. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).

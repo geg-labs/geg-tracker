@@ -89,7 +89,6 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
 
 function Pagina() {
   const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'claro' }));
-  const [leg, setLeg] = useState('embaixo');
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
@@ -111,19 +110,8 @@ function Pagina() {
             { valor: 'escuro', rotulo: 'Escuro' },
           ]}
         />
-        <Segmentado
-          rotulo="Legenda dos números da Revisão"
-          valor={leg}
-          aoMudar={setLeg}
-          opcoes={[
-            { valor: 'embaixo', rotulo: 'A · Embaixo (no site)' },
-            { valor: 'titulo', rotulo: 'B · No título' },
-            { valor: 'eixo', rotulo: 'C · No gráfico' },
-            { valor: 'toque', rotulo: 'D · Ao tocar' },
-          ]}
-        />
       </div>
-      <section className="variante" data-leg={leg}>
+      <section className="variante">
         <div className="variante-texto">
           <h2>Onde olhar</h2>
           <p><b>Controles do gráfico</b>: em Revisão, toque em um número para trocar o gráfico. A lista de áreas muda só o gráfico.</p>

@@ -201,8 +201,8 @@ function Parte({
     return (
       <>
         <Numero valor={v == null ? '–' : m.texto(v)}>{m.curto}</Numero>
-        {grafico}
         <Legenda>{[m.frase, quando].filter(Boolean).join(' · ')}</Legenda>
+        {grafico}
       </>
     );
   };
@@ -220,10 +220,10 @@ function Parte({
   const cumpridos = !os.length ? (
     <p className="ao-vazio">Nenhum objetivo em {mesMin(mes)}.</p>
   ) : (
-    <Numero valor={`${os.filter((o) => o.v >= 1).length} de ${os.length}`}>cumpridos</Numero>
-  );
-  const legObjetivos = os.length > 0 && (
-    <Legenda>Progresso médio: {pct(media(os.map((o) => o.v)))}</Legenda>
+    <>
+      <Numero valor={`${os.filter((o) => o.v >= 1).length} de ${os.length}`}>cumpridos</Numero>
+      <Legenda>Progresso médio: {pct(media(os.map((o) => o.v)))}</Legenda>
+    </>
   );
   const mCumpridos: Medidor = {
     ...mArea.find((m) => m.id === 'objetivos')!,
@@ -336,6 +336,7 @@ function Parte({
       <section aria-label={nome}>
         {titulo(nome, para, v)}
         <Numero valor={x == null ? '–' : m.texto(x)}>{m.curto}</Numero>
+        <Legenda>{[m.frase, quando].filter(Boolean).join(' · ')}</Legenda>
         <Linhas
           series={[serieDe(am, as, [], nome, PRINCIPAL)]}
           xs={as.map((j) => ({ rot: j.rot, nome: j.nome, ir: () => mudar({ ano: j.ano! }) }))}
@@ -344,7 +345,6 @@ function Parte({
           max={m.max}
           rotulo={`${nome} por ano`}
         />
-        <Legenda>{[m.frase, quando].filter(Boolean).join(' · ')}</Legenda>
       </section>
     );
   };
@@ -398,7 +398,6 @@ function Parte({
             {titulo('Objetivos', 'objetivos')}
             {cumpridos}
             {resumo(true)}
-            {legObjetivos}
           </section>
           <section aria-label="Tarefas">
             {titulo('Tarefas concluídas', 'tarefas')}
@@ -500,7 +499,6 @@ function Parte({
           <h3>{nomeMes(mes)}</h3>
           {cumpridos}
           {resumo(false)}
-          {legObjetivos}
         </section>
         <Insights ds={so} abrir={abrir} ir={ir} aqui={aba} />
         <section aria-label="Progresso médio">

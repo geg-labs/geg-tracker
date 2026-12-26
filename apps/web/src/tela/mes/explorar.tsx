@@ -529,6 +529,7 @@ export function Explorar({
       <div className="ex-corpo" data-so={lado === null ? '' : undefined}>
         <div className="ex-graf">
           {medidas}
+          <Legenda>{m.frase}</Legenda>
           <Linhas
             series={series}
             xs={js.map((j) => ({
@@ -559,7 +560,6 @@ export function Explorar({
             )}
             {periodos}
           </p>
-          <Legenda>{m.frase}</Legenda>
         </div>
         {lado !== undefined ? (
           lado

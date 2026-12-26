@@ -102,12 +102,12 @@ export function PlanoDoDia({ mes }: { mes: number }) {
     <section aria-label="Planejado e feito no dia">
       <h3>Planejado e feito no dia</h3>
       <Numero valor={pct(p.parte)}>feito no dia</Numero>
-      {p.dias >= 7 && (
-        <Semana vs={porDia} texto={pct} rotulo="Parte do plano feita em cada dia da semana" />
-      )}
       <Legenda>
         Em média, {n(p.fez)} de {n(p.tinha)} tarefas planejadas por dia
       </Legenda>
+      {p.dias >= 7 && (
+        <Semana vs={porDia} texto={pct} rotulo="Parte do plano feita em cada dia da semana" />
+      )}
     </section>
   );
 }
@@ -137,6 +137,9 @@ export function Adiadas({ mes, ir }: { mes: number; ir: () => void }) {
         </button>
       </h3>
       <Numero valor={ts.length}>{ts.length === 1 ? 'tarefa' : 'tarefas'}</Numero>
+      <Legenda>
+        As adiadas são {pct(ts.length / Math.max(todas, ts.length))} das tarefas que tinham data
+      </Legenda>
       <ul className="pl-lin">
         {ts.slice(0, 5).map((t) => (
           <li key={t.id} style={tom(t)}>
@@ -146,9 +149,6 @@ export function Adiadas({ mes, ir }: { mes: number; ir: () => void }) {
           </li>
         ))}
       </ul>
-      <Legenda>
-        As adiadas são {pct(ts.length / Math.max(todas, ts.length))} das tarefas que tinham data
-      </Legenda>
     </section>
   );
 }
