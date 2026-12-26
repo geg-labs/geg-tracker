@@ -919,6 +919,7 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
    abre os números com o gráfico, os objetivos e hábitos dela e "O que mudou com os objetivos", que antes ficava solto na aba.
 4. ~~Explicação dos números da Revisão~~ (pedido, 2026-12-26: "uma legenda mais discreta"): ao lado do número só um rótulo curto; a
    explicação e a conta ficam pequenas, embaixo do gráfico ou da lista (`numero.tsx`).
+   **Lugar da legenda, em escolha** na demo (`extra.css`, `data-leg`): A embaixo (no site), B no título, C no gráfico, D ao tocar.
 5. Ajustes e detalhes finais, com o usuário.
 6. ~~Terminar a passada no celular, tela por tela.~~ Feita.
 7. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).
