@@ -930,7 +930,7 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
 8. **App Android** (aprovado, 2026-12-26): começa pelas versões da tela de abertura, para o usuário escolher.
    Abertura (demo `abertura`): escolhida a A e, dela, a A3 na variação 1 (cobrinhas claras com a marca e o
    nome), **sem o app se revelando por dentro delas** (o usuário não gostou); no fim, as cobrinhas
-   vão embora e a cor esmaece (final 2, decidido). App feito (ARCHITECTURE §3 e §9); o usuário instalou e funcionou (2026-12-26); falta a chave de assinatura, que ele cria. **A abertura segue a cor principal da pessoa**, inclusive
+   vão embora e a cor esmaece (final 2, decidido). App feito (ARCHITECTURE §3 e §9); o usuário instalou e funcionou (2026-12-26); chave de assinatura guardada nos secrets no mesmo dia: as versões agora instalam por cima. **A abertura segue a cor principal da pessoa**, inclusive
    no primeiro instante, em qualquer versão do Android.
 9. ~~Terminar a passada no celular, tela por tela.~~ Feita.
 10. ~~**Mini vídeo de propaganda**~~: feito (`prototipos/video`); por enquanto fica como está.
