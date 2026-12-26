@@ -8,12 +8,14 @@ import { GegProvider, Vazio } from '@geg-labs/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GrupoAreas } from './Areas';
 import { Login } from './Login';
+import { Abertura, comAbertura, corGuardada, guardarCor } from './abertura/abertura';
 import { areaDe, tarefasDe, type Hoje } from './dados/adaptar';
 import { api, ErroApi, quandoSair } from './dados/api';
 import { Conta, lerAntigas } from './dados/conta';
 import { configDe, patchPreferencias, principaisDe } from './dados/preferencias';
 import { Sincronizador } from './dados/sincronizar';
-import { perfilCom } from './marca/cores';
+import { CORES, perfilCom } from './marca/cores';
+import { barras, NATIVO } from './nativo/nativo';
 import { App } from './tela/App';
 import type { Largura } from './tela/linhas';
 import { Habitos } from './tela/mes/habitos';
@@ -36,6 +38,17 @@ function useLargura(): Largura {
     return () => m.removeEventListener('change', f);
   }, []);
   return cel ? 'celular' : 'desktop';
+}
+
+/** Cor de fundo pintada no alto da tela, sob a barra de status (sem contar a abertura). */
+function fundoDoTopo(): string {
+  const e = document.elementsFromPoint(window.innerWidth / 2, 2).find((x) => {
+    return (
+      !x.closest('.ab') &&
+      !/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(x).backgroundColor)
+    );
+  });
+  return getComputedStyle(e ?? document.body).backgroundColor;
 }
 
 /** Recarga do servidor mantendo a ordem local (a cópia duplicada continua logo abaixo da original). */
@@ -76,6 +89,10 @@ export function Raiz() {
   /** A Revisão guarda aba, mês, medida e filtro: os atalhos chegam na parte certa. */
   const [rev, setRev] = useState<Rev>(REV);
   const [, redesenhar] = useState(0);
+  /** Abertura animada: só na primeira carga do app Android e do site instalado. */
+  const [abertura, setAbertura] = useState<'toca' | 'sai' | null>(() =>
+    comAbertura() ? 'toca' : null,
+  );
   const conta = useRef<Conta | null>(null);
   const sinc = useRef<Sincronizador | null>(null);
   const atual = useRef<Tarefa[]>([]);
@@ -242,7 +259,17 @@ export function Raiz() {
   };
 
   const tema = cfg?.tema ?? 'escuro';
-  const cor = cfg?.cor ?? 'laranja';
+  const cor = cfg?.cor ?? corGuardada();
+  useEffect(() => {
+    if (cfg) guardarCor(cfg.cor);
+  }, [cfg?.cor]);
+  // No Android, as barras do sistema acompanham o que está encostado nelas.
+  useEffect(() => {
+    if (!NATIVO) return;
+    if (abertura === 'toca') return barras(CORES[corGuardada()].base, true);
+    const x = requestAnimationFrame(() => barras(fundoDoTopo(), tema === 'escuro'));
+    return () => cancelAnimationFrame(x);
+  }, [abertura, tema, cor, estado.fase]);
   const perfil = useMemo(() => perfilCom(cor), [cor]);
   return (
     <GegProvider perfil={perfil} tema={tema} className="pagina">
@@ -293,6 +320,13 @@ export function Raiz() {
             habitos: (ir) => <Habitos larg={larg} medida="icone" ligar={ligar(ir)} />,
             revisao: (ir) => <Revisao larg={larg} {...ligar(ir)} />,
           }}
+        />
+      )}
+      {abertura && (
+        <Abertura
+          carregou={estado.fase !== 'carregando'}
+          saindo={() => setAbertura('sai')}
+          fim={() => setAbertura(null)}
         />
       )}
       {aviso && (

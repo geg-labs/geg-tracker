@@ -1,0 +1,61 @@
+name: Android
+
+# Monta o APK do app Android (apps/web/android) com o build `--mode android` do app web. O APK fica como artefato do run.
+# Secrets opcionais, para uma versão atualizar a outra sem desinstalar (ver ARCHITECTURE.md §9):
+#   ANDROID_CHAVE       — keystore em base64 (alias `geg`)
+#   ANDROID_CHAVE_SENHA — senha do keystore e da chave
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      GEG_VERSAO: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # a CLI do Capacitor 9 pede Node 24
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @geg/web build:android
+      - run: node ../../node_modules/@capacitor/cli/bin/capacitor sync android
+        working-directory: apps/web
+      - name: Chave de assinatura
+        env:
+          CHAVE: ${{ secrets.ANDROID_CHAVE }}
+          SENHA: ${{ secrets.ANDROID_CHAVE_SENHA }}
+        if: ${{ env.CHAVE != '' }}
+        run: |
+          echo "$CHAVE" | base64 -d > "$RUNNER_TEMP/geg.jks"
+          echo "GEG_CHAVE_ARQUIVO=$RUNNER_TEMP/geg.jks" >> "$GITHUB_ENV"
+          echo "GEG_CHAVE_SENHA=$SENHA" >> "$GITHUB_ENV"
+      - run: ./gradlew assembleRelease --no-daemon
+        working-directory: apps/web/android
+      - run: cp apps/web/android/app/build/outputs/apk/release/app-release.apk "geg-tracker-$GEG_VERSAO.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geg-tracker-apk
+          path: geg-tracker-*.apk
+          retention-days: 30

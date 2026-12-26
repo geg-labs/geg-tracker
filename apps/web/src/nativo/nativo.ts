@@ -1,0 +1,93 @@
+/**
+ * O que só existe no app Android (build com `--mode android`; ver ARCHITECTURE §6 e ADR 33). No site, `NATIVO` é falso
+ * e nada disto entra no pacote.
+ *
+ * Do lado do Android responde o plugin `Geg` (`android/…/GegPlugin.java`): sessão cifrada, cor da abertura do sistema e
+ * cor das barras. Uma falha do plugin nunca trava o app: no pior caso, a pessoa entra de novo.
+ */
+import type { CorPrincipal } from '../marca/cores';
+
+export const NATIVO = import.meta.env.VITE_NATIVO === '1';
+/** Endereço da API: no site é a mesma origem. */
+export const API = NATIVO ? (import.meta.env.VITE_API as string) : '';
+
+interface PluginGeg {
+  /** Sessão guardada e quanto a marca do sistema fica abaixo do centro da nossa tela (px de CSS). */
+  inicio(): Promise<{ token?: string; desvio: number }>;
+  guardarSessao(o: { token: string }): Promise<void>;
+  apagarSessao(): Promise<void>;
+  /** A tela já está desenhada: o Android tira a abertura dele. */
+  pronto(): Promise<void>;
+  barras(o: { fundo: string; escuro: boolean }): Promise<void>;
+  corAbertura(o: { cor: string }): Promise<void>;
+}
+
+let plugin: PluginGeg | null = null;
+let sessao: string | null = null;
+export const token = () => sessao;
+
+/** Antes de desenhar: lê a sessão guardada. */
+export async function prepararNativo(): Promise<void> {
+  if (!NATIVO) return;
+  const { registerPlugin } = await import('@capacitor/core');
+  plugin = registerPlugin<PluginGeg>('Geg');
+  const r = await plugin.inicio().catch(() => null);
+  sessao = r?.token ?? null;
+  document.documentElement.style.setProperty('--ab-desvio', `${r?.desvio ?? 0}px`);
+  window.gegVoltar = voltar;
+}
+
+export function definirSessao(t: string | null): void {
+  sessao = t;
+  if (t) void plugin?.guardarSessao({ token: t }).catch(() => {});
+  else void plugin?.apagarSessao().catch(() => {});
+}
+
+export const telaPronta = () => void plugin?.pronto().catch(() => {});
+export const barras = (fundo: string, escuro: boolean) =>
+  void plugin?.barras({ fundo, escuro }).catch(() => {});
+export const corAbertura = (cor: CorPrincipal) => void plugin?.corAbertura({ cor }).catch(() => {});
+
+declare global {
+  interface Window {
+    /** Botão Voltar do Android: verdadeiro se o app tratou; falso, o Android põe o app em segundo plano. */
+    gegVoltar?: () => boolean;
+  }
+}
+
+const visivel = (e: Element) => e.getClientRects().length > 0;
+/** Menus, janelas e folhas, na ordem em que foram abertos. */
+const ABERTOS = '[role=dialog], [role=menu], .painel';
+/** O "voltar" das páginas (detalhe da tarefa, configurações). */
+const VOLTAR = '.dtc-voltar, .cfg-voltar';
+let teimoso: Element | null = null;
+
+/** Voltar fecha um passo por vez: o que está por cima, a página, e depois vai ao Início. */
+export function voltar(): boolean {
+  const pagina = [...document.querySelectorAll<HTMLElement>(VOLTAR)].filter(visivel).at(-1);
+  const aberto = [...document.querySelectorAll<HTMLElement>(ABERTOS)]
+    .filter((e) => visivel(e) && !(pagina && e.contains(pagina)) && e !== teimoso)
+    .at(-1);
+  if (aberto) {
+    const foco = document.activeElement;
+    const alvo = foco && aberto.contains(foco) ? foco : aberto;
+    alvo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    // O que não fechar com Esc não pode prender a pessoa: a próxima vez passa adiante.
+    setTimeout(() => {
+      teimoso = aberto.isConnected && visivel(aberto) ? aberto : null;
+    }, 400);
+    return true;
+  }
+  if (pagina) {
+    pagina.click();
+    return true;
+  }
+  const [inicio] = document.querySelectorAll<HTMLElement>(
+    '.nav-base .geg-nav button, .nav-base .geg-nav a',
+  );
+  if (inicio && inicio.getAttribute('aria-current') !== 'page') {
+    inicio.click();
+    return true;
+  }
+  return false;
+}

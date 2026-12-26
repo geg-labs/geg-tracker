@@ -7,6 +7,8 @@ export default tseslint.config(
     ignores: [
       '**/node_modules/**',
       '**/dist/**',
+      '**/dist-android/**',
+      '**/android/**',
       '**/.wrangler/**',
       '**/migrations/**',
       'prototipos/**',

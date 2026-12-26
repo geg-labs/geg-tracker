@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import type { AppBindings } from './env';
 import { authRoutes } from './routes/auth';
@@ -10,6 +11,17 @@ import { taskRoutes } from './routes/tasks';
 export const app = new Hono<AppBindings>().basePath('/api/v1');
 
 app.use('*', secureHeaders());
+// App Android: as telas estão dentro do APK (origem fixa do Capacitor) e a sessão vai no Bearer. Sem `credentials`:
+// o cookie do site nunca é aceito de outra origem.
+app.use(
+  '*',
+  cors({
+    origin: 'https://localhost',
+    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allowHeaders: ['Authorization', 'Content-Type'],
+    maxAge: 7200,
+  }),
+);
 
 app.get('/health', (c) => c.json({ ok: true }));
 app.route('/auth', authRoutes);

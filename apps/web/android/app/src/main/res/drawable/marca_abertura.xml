@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As três barras da logo com 84 dp, no centro dos 288 dp que o Android reserva: o mesmo tamanho da abertura das telas (abertura.tsx). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group android:translateX="102" android:translateY="102" android:scaleX="0.7241" android:scaleY="0.7241">
+        <path android:fillColor="#FFFFFF" android:pathData="M0,36h29v80h-29zM44,0h28v116h-28zM87,65h29v51h-29z" />
+    </group>
+</vector>

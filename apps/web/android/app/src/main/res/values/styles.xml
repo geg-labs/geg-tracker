@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/marca</item>
+    </style>
+    <!-- o aplicativo usa o tema acima; o Capacitor procura este nome -->
+    <style name="AppTheme" parent="AppTheme.NoActionBar" />
+    <color name="marca">#D98242</color>
+</resources>

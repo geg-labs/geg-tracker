@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Abertura do sistema em cada cor principal; as cores são as de apps/web/src/marca/cores.ts. -->
+<resources>
+    <style name="Abertura" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#D98242</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/marca_abertura</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+    <style name="Abertura.Terracota">
+        <item name="windowSplashScreenBackground">#CF6A4C</item>
+    </style>
+    <style name="Abertura.Verde">
+        <item name="windowSplashScreenBackground">#4F9D6B</item>
+    </style>
+    <style name="Abertura.Petroleo">
+        <item name="windowSplashScreenBackground">#2F8F8C</item>
+    </style>
+    <style name="Abertura.Azul">
+        <item name="windowSplashScreenBackground">#5383DB</item>
+    </style>
+    <style name="Abertura.Roxo">
+        <item name="windowSplashScreenBackground">#8C6FD6</item>
+    </style>
+    <style name="Abertura.Rosa">
+        <item name="windowSplashScreenBackground">#D66B94</item>
+    </style>
+</resources>

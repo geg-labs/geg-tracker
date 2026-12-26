@@ -1,0 +1,51 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+
+android {
+    namespace = "br.com.geglabs.tracker"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "br.com.geglabs.tracker"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode((System.getenv("GEG_VERSAO") ?: "1") as Integer)
+        versionName "1.0.${versionCode}"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // A chave vem dos secrets do GitHub (ver .github/workflows/android.yml). Sem ela, a assinatura é a de teste: instala,
+    // mas uma versão não atualiza a outra.
+    def chave = System.getenv("GEG_CHAVE_ARQUIVO")
+    signingConfigs {
+        if (chave) {
+            geg {
+                storeFile = file(chave)
+                storePassword = System.getenv("GEG_CHAVE_SENHA")
+                keyAlias = "geg"
+                keyPassword = System.getenv("GEG_CHAVE_SENHA")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = false
+            signingConfig = chave ? signingConfigs.geg : signingConfigs.debug
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'
+

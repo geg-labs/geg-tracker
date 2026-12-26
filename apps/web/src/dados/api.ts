@@ -1,8 +1,9 @@
-/** Chamadas à API (mesma origem; sessão no cookie `__Host-`). Tipos de `@geg/schemas`. */
+/** Chamadas à API. No site, mesma origem e sessão no cookie `__Host-`; no app Android, Bearer. Tipos de `@geg/schemas`. */
 import type {
   CategoryDto,
   CreateCategory,
   CreateTask,
+  LoginResponse,
   MeResponse,
   NoteInput,
   OccurrenceBatch,
@@ -14,6 +15,7 @@ import type {
   UpdateTask,
   UserPreferences,
 } from '@geg/schemas';
+import { API, definirSessao, NATIVO, token } from '../nativo/nativo';
 
 export class ErroApi extends Error {
   constructor(
@@ -31,13 +33,21 @@ export const quandoSair = (f: () => void) => {
 };
 
 async function chamar<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
-  const r = await fetch(`/api/v1${caminho}`, {
+  const t = token();
+  const r = await fetch(`${API}/api/v1${caminho}`, {
     method: metodo,
     credentials: 'same-origin',
-    headers: corpo === undefined ? {} : { 'Content-Type': 'application/json' },
+    headers: {
+      ...(corpo === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(t ? { Authorization: `Bearer ${t}` } : {}),
+    },
     ...(corpo === undefined ? {} : { body: JSON.stringify(corpo) }),
   });
-  if (r.status === 401 && caminho !== '/auth/login') aoSair();
+  if (r.status === 401 && caminho !== '/auth/login') {
+    // Só se a sessão recusada ainda é a atual: uma resposta atrasada não derruba quem acabou de entrar.
+    if (NATIVO && token() === t) definirSessao(null);
+    aoSair();
+  }
   if (!r.ok) {
     const e = (await r.json().catch(() => ({}))) as { error?: string };
     throw new ErroApi(r.status, e.error ?? 'erro');
@@ -46,9 +56,16 @@ async function chamar<T>(metodo: string, caminho: string, corpo?: unknown): Prom
 }
 
 export const api = {
-  entrar: (username: string, password: string) =>
-    chamar<unknown>('POST', '/auth/login', { username, password, mode: 'cookie' }),
-  sair: () => chamar<void>('POST', '/auth/logout'),
+  entrar: async (username: string, password: string) => {
+    const mode = NATIVO ? 'token' : 'cookie';
+    const r = await chamar<LoginResponse>('POST', '/auth/login', { username, password, mode });
+    if (r.token) definirSessao(r.token);
+  },
+  sair: async () => {
+    await chamar<void>('POST', '/auth/logout').finally(() => {
+      if (NATIVO) definirSessao(null);
+    });
+  },
   eu: () => chamar<MeResponse>('GET', '/me'),
   preferencias: (p: PreferencesPatch) => chamar<UserPreferences>('PATCH', '/me/preferences', p),
 

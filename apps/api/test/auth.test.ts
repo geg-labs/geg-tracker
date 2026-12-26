@@ -148,4 +148,35 @@ describe('auth', () => {
     const res = await app.request('/api/v1/health', {}, env);
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
   });
+
+  describe('app Android (outra origem)', () => {
+    const ORIGEM = 'https://localhost';
+    const previa = (origin: string) =>
+      app.request(
+        '/api/v1/tasks/x',
+        {
+          method: 'OPTIONS',
+          headers: {
+            Origin: origin,
+            'Access-Control-Request-Method': 'PATCH',
+            'Access-Control-Request-Headers': 'authorization,content-type',
+          },
+        },
+        env,
+      );
+
+    it('libera a origem do app, sem cookie', async () => {
+      const r = await previa(ORIGEM);
+      expect(r.status).toBe(204);
+      expect(r.headers.get('Access-Control-Allow-Origin')).toBe(ORIGEM);
+      expect(r.headers.get('Access-Control-Allow-Methods')).toContain('PATCH');
+      expect(r.headers.get('Access-Control-Allow-Headers')).toContain('Authorization');
+      expect(r.headers.get('Access-Control-Allow-Credentials')).toBeNull();
+    });
+
+    it('não libera outra origem', async () => {
+      const r = await previa('https://exemplo.com');
+      expect(r.headers.get('Access-Control-Allow-Origin')).toBeNull();
+    });
+  });
 });

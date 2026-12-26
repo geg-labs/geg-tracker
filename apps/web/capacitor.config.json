@@ -1,5 +1,8 @@
 {
   "appId": "br.com.geglabs.tracker",
   "appName": "GEG Tracker",
-  "webDir": "dist"
+  "webDir": "dist-android",
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable" }
+  }
 }
