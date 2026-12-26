@@ -18,6 +18,7 @@ Leia os documentos antes de propor ou alterar algo.
 | Etapa atual e critérios de pronto | [ROADMAP.md](ROADMAP.md) |
 | Onde a última sessão parou e o prompt para retomar | [PROMPT_CODEX.md](PROMPT_CODEX.md) |
 | Análise do usuário (2026-12-21) e as rodadas planejadas a partir dela | [ANALISE_USUARIO.md](ANALISE_USUARIO.md) |
+| Vídeo de propaganda (roteiro e como refazer) | [prototipos/video/](prototipos/video/README.md) |
 | Demonstrações da tela para rodadas visuais (como construir e capturar) | [prototipos/demos/](prototipos/demos/README.md) |
 
 ## Regras invioláveis

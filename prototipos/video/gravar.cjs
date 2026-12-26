@@ -1,0 +1,8 @@
+// Desenha cada quadro de filme.html e junta em MP4. Uso: node gravar.cjs saida.mp4 | node gravar.cjs --fotos pasta t1 t2 …
+const { chromium } = require('playwright'); const { execFileSync } = require('child_process'); const fs = require('fs'), os = require('os'), path = require('path'); const FPS = 30;
+(async () => { const [a, ...r] = process.argv.slice(2); const b = await chromium.launch(); const nova = async () => { const p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); p.on('pageerror', (e) => console.log(e.message)); await p.goto('file://' + __dirname + '/filme.html'); await p.evaluate(() => pronto); return p; };
+ const q = async (p, t, o) => { await p.evaluate(async (t) => { quadro(t); await Promise.all([...document.images].map((i) => i.decode())); }, t); await p.screenshot({ path: o, type: 'jpeg', quality: 95 }); };
+ if (a === '--fotos') { const p = await nova(); for (const t of r.slice(1)) await q(p, +t, path.join(r[0], `f${t}.jpg`)); return b.close(); }
+ const d = fs.mkdtempSync(path.join(os.tmpdir(), 'filme-')); const ps = await Promise.all([0, 1, 2, 3].map(nova)); const N = Math.round((await ps[0].evaluate(() => DURA)) * FPS); let k = 0;
+ await Promise.all(ps.map(async (p) => { while (k < N) { const i = k++; await q(p, i / FPS, `${d}/${String(i).padStart(5, '0')}.jpg`); } })); await b.close();
+ execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', FPS, '-i', d + '/%05d.jpg', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', a]); fs.rmSync(d, { recursive: true }); console.log(N, 'quadros', a); })();
