@@ -12,15 +12,18 @@
     "e2e": "node e2e/fluxo.mjs && node e2e/plano.mjs"
   },
   "dependencies": {
-    "@geg/domain": "workspace:*",
-    "@geg/schemas": "workspace:*",
+    "@capacitor/core": "^9.2.1",
     "@geg-labs/core": "https://github.com/geg-labs/geg-design/releases/download/v1.0.0/geg-labs-core-1.0.0.tgz",
     "@geg-labs/fonts": "https://github.com/geg-labs/geg-design/releases/download/v1.0.0/geg-labs-fonts-1.0.0.tgz",
     "@geg-labs/react": "https://github.com/geg-labs/geg-design/releases/download/v1.0.0/geg-labs-react-1.0.0.tgz",
+    "@geg/domain": "workspace:*",
+    "@geg/schemas": "workspace:*",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
     "@types/react": "^19.1.1",
     "@types/react-dom": "^19.1.1",
     "@vitejs/plugin-react": "^6.0.0",
