@@ -281,6 +281,13 @@
 .login-botao:active .login-botao-cobras {
   animation: cobra-pressa 2.4s ease-in-out infinite alternate;
 }
+/* No toque não há hover: as cobrinhas só aparecem com o dedo no botão. Fora disso ficam paradas (animar o que não se
+   vê gasta bateria e mantém a tela do Android "ocupada"). */
+@media (hover: none) {
+  .login-botao:not(:active, :focus-visible) .login-botao-cobras path {
+    animation-play-state: paused;
+  }
+}
 @keyframes cobra-pressa {
   to {
     transform: translateX(-48px);
