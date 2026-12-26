@@ -1282,6 +1282,8 @@ export function RecipienteDetalhe({
   if (!aberto) return null;
   const tecla = (e: KE) => {
     if (e.key === 'Escape') {
+      // Com um menu do DS aberto, o Esc é dele: fecha só o menu.
+      if (ref.current?.querySelector('.geg-menu')) return;
       e.stopPropagation();
       fechar();
     }

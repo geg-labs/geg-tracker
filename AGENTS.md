@@ -59,6 +59,7 @@ pnpm --filter @geg/api db:migrate:local   # aplica migrações no D1 local
 pnpm --filter @geg/api create-user -- --local   # cria usuário (senha digitada no terminal)
 pnpm --filter @geg/web dev                # app web (Vite) com proxy de /api para o wrangler dev em :8787
 pnpm --filter @geg/web build              # build do app (apps/web/dist), servido pelo Worker
+pnpm --filter @geg/web build:android      # telas do app Android (dist-android); o APK sai do workflow Android
 ```
 
 - **Ponta a ponta (antes de cada entrega com interface)**: `pnpm --filter @geg/web build`, depois
@@ -74,6 +75,7 @@ pnpm --filter @geg/web build              # build do app (apps/web/dist), servid
 
 ```
 apps/api/          Worker Hono: rotas (src/routes), auth (src/auth), schema D1 (src/db), testes (test/)
+apps/web/android/  App Android (Capacitor): plugin Geg, temas da abertura, abre.sh
 apps/web/          App web: telas (src/tela; Objetivos, Hábitos e Revisão em src/tela/mes), ponte com a API (src/dados), login, áreas, e2e/
 packages/domain/   Motor de progresso puro: time, period, tracker, pace, snapshot, progress/*
 packages/schemas/  Zod compartilhado (primitivos, DTOs, backup) + uuidv7()

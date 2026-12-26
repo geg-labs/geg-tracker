@@ -69,8 +69,13 @@ Fronteiras:
 - **Dev**: `pnpm --filter @geg/web dev` (Vite) com proxy de `/api` para o `wrangler dev` em :8787.
 - **Gráficos e heatmaps** (etapas seguintes): componentes do DS ou SVG próprio. Nenhuma biblioteca de
   gráficos.
-- **Android** (etapa própria, antes do MVP em uso): o mesmo build web empacotado num APK com Capacitor,
-  com push via FCM. Nada de Expo/React Native (ADR 21).
+- **Android**: o mesmo código web num build próprio (`build:android`, modo `android` do Vite, `.env.android`), empacotado num
+  APK com Capacitor (ADRs 21 e 27). O que só existe lá fica em `src/nativo/nativo.ts` (`NATIVO` é falso no site, e o build
+  descarta o resto) e no plugin `Geg` (`apps/web/android/…/GegPlugin.java`): sessão cifrada, abertura e barras do sistema.
+  O **Voltar** do Android fecha um passo por vez (menu ou janela, página, Início) e só então sai do app.
+- **Abertura** (`src/abertura/`): no app Android e no site instalado, toca durante a carga, na última cor principal usada no
+  aparelho. O Android 12+ mostra antes a abertura dele, que usa a mesma cor (um tema por cor, em `values/abertura.xml`);
+  em versões mais antigas esse primeiro instante é sempre laranja. **Cor nova em `cores.ts` pede um tema lá e em `GegPlugin`.**
 
 ## 4. API (`apps/api`)
 
@@ -136,7 +141,9 @@ parâmetros por consulta da D1).
 - Sessão: token aleatório de 32 bytes; no banco fica apenas o `SHA-256(token)`. Expiração deslizante de
   30 dias, com logout e revogação.
   - Web: cookie `HttpOnly; Secure; SameSite=Lax`, mesma origem.
-  - Android (etapa própria): `Authorization: Bearer`, com o token no armazenamento seguro do aparelho.
+  - Android: `Authorization: Bearer`, com o token cifrado por uma chave do Android Keystore (`Sessao.java`), fora do backup do
+    aparelho. A API libera por CORS só a origem das telas do APK (`https://localhost`), sem `credentials`: o cookie do site
+    não é aceito de outra origem.
 - Limite de tentativas: tabela `login_attempts`. Mais de 5 falhas em 15 min por IP, ou 20 por conta,
   bloqueiam o login temporariamente. Mensagens de erro genéricas.
 - Todas as rotas, exceto `POST /auth/login` e o site estático, exigem sessão válida.
@@ -171,8 +178,11 @@ parâmetros por consulta da D1).
   `wrangler.jsonc`: `assets.directory = ../web/dist`, `not_found_handling = single-page-application` e
   `run_worker_first = ["/api/*"]` (só a API passa pelo Worker; o resto é arquivo ou cai no `index.html`).
   Domínio próprio pode ser adicionado depois, sem mudança de arquitetura.
-- **Android** (etapa própria): APK gerado com Capacitor a partir do build web e instalado manualmente.
-  Sem Play Store no MVP.
+- **Android**: `.github/workflows/android.yml` monta o APK a cada push que mexe no app web, abre-o em emuladores (Android 10 e
+  14, `android/abre.sh`) e o deixa como artefato do run; a instalação é manual. Sem Play Store no MVP. As telas vão dentro do
+  APK: uma mudança no site só chega ao app com um APK novo. **Assinatura**: com os secrets `ANDROID_CHAVE` (keystore em base64,
+  alias `geg`) e `ANDROID_CHAVE_SENHA`, uma versão atualiza a outra; sem eles, a chave é de teste e muda a cada run (é preciso
+  desinstalar antes). O repositório é público: a chave nunca entra nele.
 - **Ambientes**: `dev` local (`wrangler dev` + D1 local) e `prod`. Um ambiente de staging só se fizer falta.
 - **Recursos Cloudflare**:
   - D1 `geg-tracker`, provisionado via conector MCP (id em `apps/api/wrangler.jsonc`);
@@ -223,3 +233,4 @@ parâmetros por consulta da D1).
 | 24 | **Recorrência com vezes virtuais**: a regra fica em `tasks.recurrence` (JSON validado pelo zod `Recurrence`) e só os registros (feita/pulada) são gravados em `task_occurrences`, um por tarefa + dia (upsert). A série não tem datas próprias e não tem mãe nem subtarefas (`409 recurring_task`). `GET /tasks` devolve todos os registros das séries; as vezes pendentes e atrasadas são calculadas no cliente pelo domínio (`pendingOccurrences`) | Gravar cada vez futura exigiria um job e edição em massa a cada mudança de regra; o cálculo é puro e testado (E18–E25), e os registros de uma série diária somam ~365 por ano, leves para a lista |
 | 25 | **Subtarefas em níveis ilimitados** sobre o mesmo `parent_task_id` (lista de adjacência), lidas com `WITH RECURSIVE` | Sem migração nem coluna de caminho para manter; toda escrita já carrega a árvore para recalcular o status, então a checagem de ciclo (`moveUnder`) sai da memória. As consultas recursivas usam `UNION`, que termina mesmo com dado inválido |
 | 26 | **Plano em linhas inteiras, tela derivada no cliente**: `GET /plan` devolve as linhas de hábitos, objetivos e revisão, e `POST /plan/batch` grava as que mudaram, inteiras, num `batch()` | A tela muda na hora e gravar de novo a mesma linha não altera nada, então repetir depois de cair a internet é seguro. O progresso nunca é gravado: sai dos registros e das datas, no cliente, com o domínio. Uma rota por ação daria dezenas de chamadas para o mesmo resultado |
+| 27 | **Telas dentro do APK**, com plugin próprio pequeno (sessão no Keystore, abertura, barras) em vez de carregar o site remoto ou somar plugins de terceiros | Abre rápido e sem depender da rede para desenhar; a sessão não fica em cookie de WebView; três arquivos Java cobrem o que o app precisa. Custo: mudança de tela pede APK novo |

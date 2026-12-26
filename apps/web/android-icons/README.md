@@ -1,8 +1,8 @@
 # Ícones do app Android
 
 Ícones do launcher enviados pelo usuário (2026-12-17): `res/mipmap-*` com o ícone adaptativo (fundo com o
-pattern da logo, frente com o glifo, versão monocromática) e `play_store_512.png`. Na etapa 3b (Capacitor,
-ADR 21), copie `res/` para `android/app/src/main/res/` depois do `npx cap add android`.
+pattern da logo, frente com o glifo, versão monocromática) e `play_store_512.png`. Já estão copiados em
+`apps/web/android/app/src/main/res/`; ao trocar um ícone, troque nos dois lugares.
 
 O favicon e os ícones da web (`apps/web/public/icones/`) foram gerados do `play_store_512.png`.
 

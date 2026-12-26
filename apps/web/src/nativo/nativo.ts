@@ -1,5 +1,5 @@
 /**
- * O que só existe no app Android (build com `--mode android`; ver ARCHITECTURE §6 e ADR 33). No site, `NATIVO` é falso
+ * O que só existe no app Android (build com `--mode android`; ver ARCHITECTURE §6 e ADR 27). No site, `NATIVO` é falso
  * e nada disto entra no pacote.
  *
  * Do lado do Android responde o plugin `Geg` (`android/…/GegPlugin.java`): sessão cifrada, cor da abertura do sistema e

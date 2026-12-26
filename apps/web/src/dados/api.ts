@@ -45,7 +45,7 @@ async function chamar<T>(metodo: string, caminho: string, corpo?: unknown): Prom
   });
   if (r.status === 401 && caminho !== '/auth/login') {
     // Só se a sessão recusada ainda é a atual: uma resposta atrasada não derruba quem acabou de entrar.
-    if (NATIVO && token() === t) definirSessao(null);
+    if (NATIVO && t && token() === t) definirSessao(null);
     aoSair();
   }
   if (!r.ok) {
