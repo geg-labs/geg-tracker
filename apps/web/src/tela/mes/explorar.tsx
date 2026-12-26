@@ -1,6 +1,6 @@
 /* O explorador da Revisão: escolhe-se o que ver (medida e período), e a lista embaixo é a legenda e o filtro. Sem ninguém marcado,
 a linha é de todos juntos; marcados, cada um ganha a sua, na cor da área. */
-import { useContext, useMemo, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { IcArea } from '../controles';
 import { AREAS } from '../dados';
 import { IconeDeArea } from '../icones';
@@ -19,7 +19,7 @@ import {
   nomeMes,
   type Feita,
 } from './historico';
-import { JeitoDoNumero } from './numero';
+import { Legenda } from './numero';
 import { Fio, Linhas, type Serie } from './linhas';
 import { objetivosDe } from './objetivos-resumo';
 import { iconeDe, useTom } from './pecas';
@@ -84,19 +84,11 @@ export function janelas(per: Per, mes: number): Janela[] {
     });
 }
 
-export const notaDe = (m: Medidor, p: Per) => (typeof m.nota === 'string' ? m.nota : m.nota(p));
-const PARA: Record<Per, string> = {
-  semana: 'para a semana',
-  mes: 'para o mês',
-  ano: 'para cada mês, em média',
-};
 /** O que se pode ver. `ids` vazio é tudo junto. `soma`: o período em andamento ainda cresce, então ganha previsão. */
 export interface Medidor {
   id: string;
   nome: string;
-  /** Diz do que é o número, sozinho; muda com o período quando a conta é feita sobre ele. */
-  nota: string | ((p: Per) => string);
-  /** Explica o número por inteiro, antes dele. */ frase: string;
+  /** A legenda: explica o número por inteiro. */ frase: string;
   /** Lê-se com o número: "53% cumprido". */ curto: string;
   texto: (n: number) => string;
   max?: number;
@@ -137,7 +129,6 @@ export const M_TAREFAS: Medidor[] = [
     nome: 'Concluídas',
     frase: 'Tarefas que você concluiu',
     curto: 'concluídas',
-    nota: 'tarefas concluídas',
     texto: (n) => fmt(Math.round(n)),
     soma: true,
     valor: dasTarefas((xs) => xs.length),
@@ -147,7 +138,6 @@ export const M_TAREFAS: Medidor[] = [
     nome: 'Dias até concluir',
     frase: 'Dias entre criar e concluir uma tarefa, em média',
     curto: 'dias até concluir',
-    nota: 'dias, em média, entre criar e concluir a tarefa',
     texto: um,
     valor: dasTarefas((xs) => (xs.length ? media(xs.map((x) => x.espera)) : null)),
   },
@@ -156,7 +146,6 @@ export const M_TAREFAS: Medidor[] = [
     nome: 'Horas',
     frase: 'Horas estimadas das tarefas que você concluiu',
     curto: 'em tarefas concluídas',
-    nota: 'estimadas nas tarefas que você concluiu',
     texto: horasT,
     soma: true,
     valor: dasTarefas((xs) => xs.reduce((s, x) => s + x.horas, 0)),
@@ -166,7 +155,6 @@ export const M_TAREFAS: Medidor[] = [
     nome: 'Prazo cumprido',
     frase: 'Quantas tarefas com prazo você concluiu a tempo',
     curto: 'no prazo',
-    nota: 'das tarefas com prazo foram concluídas a tempo',
     texto: pct,
     max: 1,
     valor: dasTarefas((xs) => parte(xs.map((x) => x.prazo))),
@@ -176,7 +164,6 @@ export const M_TAREFAS: Medidor[] = [
     nome: 'Data alvo cumprida',
     frase: 'Quantas tarefas com data alvo você concluiu até ela',
     curto: 'até a data alvo',
-    nota: 'das tarefas com data alvo foram concluídas até ela',
     texto: pct,
     max: 1,
     valor: dasTarefas((xs) => parte(xs.map((x) => x.alvo))),
@@ -218,7 +205,6 @@ export function medidoresHab(habs: Hab[]): Medidor[] {
       nome: 'Cumprido',
       frase: 'Quanto você cumpriu do que combinou nos hábitos',
       curto: 'cumprido',
-      nota: (p) => `do que você combinou nos hábitos ${PARA[p]}`,
       texto: pct,
       max: 1,
       soma: true,
@@ -239,7 +225,6 @@ export function medidoresHab(habs: Hab[]): Medidor[] {
       nome: 'Dias feitos',
       frase: 'Dias feitos em cada hábito, em média',
       curto: 'dias por hábito',
-      nota: 'dias feitos por hábito, em média',
       texto: um,
       soma: true,
       valor: (ids, j) =>
@@ -294,7 +279,6 @@ export function medidoresArea(habs: Hab[], objs: Obj[]): Medidor[] {
       nome: 'Objetivos',
       frase: 'Quanto os objetivos avançaram, em média',
       curto: 'de progresso',
-      nota: 'de progresso nos objetivos, em média',
       texto: pct,
       max: 1,
       soma: true,
@@ -439,7 +423,6 @@ export function Explorar({
   /** Uma linha só, já escolhida: no lugar da lista vem isto. */ lado?: ReactNode;
 }) {
   const tom = useTom(),
-    jeito = useContext(JeitoDoNumero),
     emAnos = !!soAnos;
   const medidores = useMemo(
     () =>
@@ -546,15 +529,6 @@ export function Explorar({
       <div className="ex-corpo" data-so={lado === null ? '' : undefined}>
         <div className="ex-graf">
           {medidas}
-          {jeito === 'site' && (
-            <p className="rv-num">
-              <span>
-                {notaDe(m, ano ? 'ano' : p)}
-                {ano ? ' · no ano' : js[foco]!.corre ? ' · até hoje' : ''}
-              </span>
-            </p>
-          )}
-          {jeito === 'antes' && <p className="rv-frase">{m.frase}</p>}
           <Linhas
             series={series}
             xs={js.map((j) => ({
@@ -585,6 +559,7 @@ export function Explorar({
             )}
             {periodos}
           </p>
+          <Legenda>{m.frase}</Legenda>
         </div>
         {lado !== undefined ? (
           lado

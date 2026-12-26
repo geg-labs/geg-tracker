@@ -757,9 +757,6 @@
   letter-spacing: -0.03em;
   color: var(--cor, var(--geg-primaria-texto));
 }
-.ex-graf .rv-num {
-  margin: 10px 0 12px;
-}
 .ex-mets:not(:has(> :nth-child(3))) {
   justify-content: flex-start;
   gap: 36px;
@@ -884,27 +881,15 @@
   visibility: hidden;
 }
 
-/* o que o número quer dizer: em escolha */
-.rv .rv-frase,
-.rv .rv-extra {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: var(--geg-texto-2);
-}
-.rv .rv-extra {
-  margin: -6px 0 10px;
-}
-.rv .ex-graf .rv-frase {
-  margin: 20px 0 10px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--geg-texto);
-}
-.rv-num strong {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--geg-texto);
-}
+/* a legenda de um número: pequena, embaixo do gráfico ou da lista */
 .ex-graf > .ex-mets + .ln-graf {
   margin-top: 22px;
+}
+.rv .rv-leg {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--geg-texto-2);
+}
+.rv .ex-graf > .rv-leg {
+  margin: 4px 0 0 40px;
 }

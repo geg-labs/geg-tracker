@@ -7,7 +7,7 @@ import { pct } from './contas';
 import { PRINCIPAL, serieDe, type Janela, type Medidor } from './explorar';
 import { FONTE, mesMin, type Adiada, type NoPlano } from './historico';
 import { Linhas } from './linhas';
-import { Numero } from './numero';
+import { Legenda, Numero } from './numero';
 import { areaDe, useTom } from './pecas';
 import { Semana } from './semana';
 
@@ -42,7 +42,6 @@ export function Fluxo({
     medidor = (id: 'criadas' | 'concluidas', nome: string): Medidor => ({
       id,
       nome,
-      nota: '',
       frase: '',
       curto: '',
       texto: String,
@@ -57,21 +56,9 @@ export function Fluxo({
   return (
     <section aria-label="Criadas e concluídas">
       <h3>Criadas e concluídas</h3>
-      <Numero
-        frase="Quanto a sua lista cresceu ou diminuiu"
-        valor={f.saldo > 0 ? `+${f.saldo}` : f.saldo < 0 ? `−${-f.saldo}` : '0'}
-        curto="na lista"
-        extra={`${f.criadas} ${f.criadas === 1 ? 'criada' : 'criadas'}, ${f.concluidas} ${f.concluidas === 1 ? 'concluída' : 'concluídas'}${f.parte != null ? ` (${pct(f.parte)})` : ''}${f.canceladas ? `, ${f.canceladas} ${f.canceladas === 1 ? 'cancelada' : 'canceladas'}` : ''}`}
-        site={
-          <>
-            na lista · {f.criadas} {f.criadas === 1 ? 'criada' : 'criadas'}, {f.concluidas}{' '}
-            {f.concluidas === 1 ? 'concluída' : 'concluídas'}
-            {f.parte != null && ` (${pct(f.parte)})`}
-            {f.canceladas > 0 &&
-              `, ${f.canceladas} ${f.canceladas === 1 ? 'cancelada' : 'canceladas'}`}
-          </>
-        }
-      />
+      <Numero valor={f.saldo > 0 ? `+${f.saldo}` : f.saldo < 0 ? `−${-f.saldo}` : '0'}>
+        na lista
+      </Numero>
       <Linhas
         series={series}
         xs={js.map((j) => ({ rot: j.rot, nome: j.nome, ir: () => ir(j.mes) }))}
@@ -84,8 +71,11 @@ export function Fluxo({
           <span key={s.id}>
             <i style={{ background: s.cor }} />
             {s.nome}
+            {` ${s.nome === 'Criadas' ? f.criadas : f.concluidas}`}
+            {s.nome !== 'Criadas' && f.parte != null && ` (${pct(f.parte)})`}
           </span>
         ))}
+        {f.canceladas > 0 && <span>Canceladas {f.canceladas}</span>}
       </p>
     </section>
   );
@@ -111,20 +101,13 @@ export function PlanoDoDia({ mes }: { mes: number }) {
   return (
     <section aria-label="Planejado e feito no dia">
       <h3>Planejado e feito no dia</h3>
-      <Numero
-        frase="Quanto do que você planejou para o dia foi feito nele"
-        valor={pct(p.parte)}
-        curto="feito no dia"
-        extra={`${n(p.fez)} de ${n(p.tinha)} tarefas por dia, em média`}
-        site={
-          <>
-            do planejado foi feito no dia · {n(p.fez)} de {n(p.tinha)}, em média
-          </>
-        }
-      />
+      <Numero valor={pct(p.parte)}>feito no dia</Numero>
       {p.dias >= 7 && (
         <Semana vs={porDia} texto={pct} rotulo="Parte do plano feita em cada dia da semana" />
       )}
+      <Legenda>
+        Em média, {n(p.fez)} de {n(p.tinha)} tarefas planejadas por dia
+      </Legenda>
     </section>
   );
 }
@@ -153,18 +136,7 @@ export function Adiadas({ mes, ir }: { mes: number; ir: () => void }) {
           <Icone nome="chev" tamanho={14} />
         </button>
       </h3>
-      <Numero
-        frase="Tarefas que você passou para depois"
-        valor={ts.length}
-        curto={ts.length === 1 ? 'tarefa' : 'tarefas'}
-        extra={`${pct(ts.length / Math.max(todas, ts.length))} das que tinham data`}
-        site={
-          <>
-            {ts.length === 1 ? 'tarefa' : 'tarefas'} · {pct(ts.length / Math.max(todas, ts.length))}{' '}
-            das que tinham data
-          </>
-        }
-      />
+      <Numero valor={ts.length}>{ts.length === 1 ? 'tarefa' : 'tarefas'}</Numero>
       <ul className="pl-lin">
         {ts.slice(0, 5).map((t) => (
           <li key={t.id} style={tom(t)}>
@@ -174,6 +146,9 @@ export function Adiadas({ mes, ir }: { mes: number; ir: () => void }) {
           </li>
         ))}
       </ul>
+      <Legenda>
+        As adiadas são {pct(ts.length / Math.max(todas, ts.length))} das tarefas que tinham data
+      </Legenda>
     </section>
   );
 }

@@ -1,45 +1,12 @@
-/* Um número grande e o que ele quer dizer. Em escolha: a explicação inteira antes dele, só um rótulo curto ao lado, ou como está no site. */
-import { createContext, useContext, type ReactNode } from 'react';
+/* Um número grande, o rótulo curto que se lê com ele e a explicação como legenda, embaixo do gráfico ou da lista. */
+import type { ReactNode } from 'react';
 
-export type JeitoNumero = 'site' | 'antes' | 'curto';
-export const JeitoDoNumero = createContext<JeitoNumero>('site');
-
-export function Numero({
-  frase,
-  valor,
-  curto,
-  extra,
-  site,
-}: {
-  /** Explica o número sozinha, antes dele. */ frase?: string;
-  valor: ReactNode;
-  /** Duas ou três palavras que se leem com o número. */ curto: string;
-  /** A conta ou a comparação. */ extra?: ReactNode;
-  site: ReactNode;
-}) {
-  const jeito = useContext(JeitoDoNumero);
-  if (jeito === 'site')
-    return (
-      <p className="rv-num">
-        <b>{valor}</b>
-        <span>{site}</span>
-      </p>
-    );
-  return jeito === 'antes' ? (
-    <>
-      {frase && <p className="rv-frase">{frase}</p>}
-      <p className="rv-num">
-        <b>{valor}</b>
-        <span>{extra}</span>
-      </p>
-    </>
-  ) : (
-    <>
-      <p className="rv-num" data-curto="">
-        <b>{valor}</b>
-        <strong>{curto}</strong>
-      </p>
-      {extra && <p className="rv-extra">{extra}</p>}
-    </>
-  );
-}
+export const Numero = ({ valor, children }: { valor: ReactNode; children: ReactNode }) => (
+  <p className="rv-num">
+    <b>{valor}</b>
+    <span>{children}</span>
+  </p>
+);
+export const Legenda = ({ children }: { children: ReactNode }) => (
+  <p className="rv-leg">{children}</p>
+);

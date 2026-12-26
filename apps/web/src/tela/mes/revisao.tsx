@@ -12,7 +12,6 @@ import {
   janelas,
   L_AREAS,
   linhasHab,
-  notaDe,
   M_TAREFAS,
   medidoresArea,
   medidoresHab,
@@ -27,7 +26,7 @@ import { ANTES, diasDoMes, FONTE, MESES, mesMin, noMes, nomeMes } from './histor
 import { Impacto } from './impacto';
 import { insights, type AbaRevisao, type Dica } from './insights';
 import { Fio, Linhas } from './linhas';
-import { Numero } from './numero';
+import { Legenda, Numero } from './numero';
 import { objetivosDe, Trajetorias } from './objetivos-resumo';
 import type { Destino } from '../app-shell';
 import { anual, janelasDeAno } from './anos';
@@ -185,7 +184,7 @@ function Parte({
       </button>
     </h3>
   );
-  const numero = (m: Medidor) => {
+  const numero = (m: Medidor, grafico: ReactNode) => {
     const v = m.valor([], js[foco]!),
       a = mes > -MESES && mes ? m.valor([], js[foco - 1]!) : null,
       d =
@@ -200,13 +199,11 @@ function Parte({
           ? ''
           : `${d === 0 ? 'igual a' : `${d > 0 ? '+' : '−'}${Math.abs(d)} contra`} ${mesMin(mes - 1)}`;
     return (
-      <Numero
-        frase={m.frase}
-        valor={v == null ? '–' : m.texto(v)}
-        curto={m.curto}
-        extra={quando}
-        site={`${notaDe(m, 'mes')}${quando && ` · ${quando}`}`}
-      />
+      <>
+        <Numero valor={v == null ? '–' : m.texto(v)}>{m.curto}</Numero>
+        {grafico}
+        <Legenda>{[m.frase, quando].filter(Boolean).join(' · ')}</Legenda>
+      </>
     );
   };
   const linha = (m: Medidor, nome: string) => (
@@ -223,20 +220,16 @@ function Parte({
   const cumpridos = !os.length ? (
     <p className="ao-vazio">Nenhum objetivo em {mesMin(mes)}.</p>
   ) : (
-    <Numero
-      frase="Objetivos que chegaram a 100%"
-      valor={`${os.filter((o) => o.v >= 1).length} de ${os.length}`}
-      curto="cumpridos"
-      extra={`${pct(media(os.map((o) => o.v)))} de progresso, em média`}
-      site={`cumpridos · ${pct(media(os.map((o) => o.v)))} de progresso, em média`}
-    />
+    <Numero valor={`${os.filter((o) => o.v >= 1).length} de ${os.length}`}>cumpridos</Numero>
+  );
+  const legObjetivos = os.length > 0 && (
+    <Legenda>Progresso médio: {pct(media(os.map((o) => o.v)))}</Legenda>
   );
   const mCumpridos: Medidor = {
     ...mArea.find((m) => m.id === 'objetivos')!,
     id: 'cumpridos',
     nome: 'Cumpridos',
-    nota: 'dos objetivos chegaram a 100%',
-    frase: 'Quantos objetivos chegaram a 100%',
+    frase: 'Objetivos em 100%',
     curto: 'dos objetivos cumpridos',
     soma: false,
     valor: (ids, j) => {
@@ -342,13 +335,7 @@ function Parte({
     return (
       <section aria-label={nome}>
         {titulo(nome, para, v)}
-        <Numero
-          frase={m.frase}
-          valor={x == null ? '–' : m.texto(x)}
-          curto={m.curto}
-          extra={quando}
-          site={`${notaDe(m, 'ano')}${quando && ` · ${quando}`}`}
-        />
+        <Numero valor={x == null ? '–' : m.texto(x)}>{m.curto}</Numero>
         <Linhas
           series={[serieDe(am, as, [], nome, PRINCIPAL)]}
           xs={as.map((j) => ({ rot: j.rot, nome: j.nome, ir: () => mudar({ ano: j.ano! }) }))}
@@ -357,6 +344,7 @@ function Parte({
           max={m.max}
           rotulo={`${nome} por ano`}
         />
+        <Legenda>{[m.frase, quando].filter(Boolean).join(' · ')}</Legenda>
       </section>
     );
   };
@@ -410,37 +398,39 @@ function Parte({
             {titulo('Objetivos', 'objetivos')}
             {cumpridos}
             {resumo(true)}
+            {legObjetivos}
           </section>
           <section aria-label="Tarefas">
             {titulo('Tarefas concluídas', 'tarefas')}
-            {numero(M_TAREFAS[0]!)}
-            {linha(M_TAREFAS[0]!, 'Tarefas concluídas')}
+            {numero(M_TAREFAS[0]!, linha(M_TAREFAS[0]!, 'Tarefas concluídas'))}
           </section>
           <section aria-label="Hábitos">
             {titulo('Hábitos', 'habitos')}
-            {numero(mHab[0]!)}
-            {linha(mHab[0]!, 'Hábitos')}
+            {numero(mHab[0]!, linha(mHab[0]!, 'Hábitos'))}
           </section>
           <section aria-label="Tempo por área">
             {titulo('Tempo por área', 'areas', { met: 'horas' })}
-            {numero(horas)}
-            <ul className="ex-lin rv-areas">
-              {AREAS.map((a) => ({ a, vs: js.map((j) => horas.valor([a.id], j)) }))
-                .sort((p, q) => (q.vs[foco] ?? 0) - (p.vs[foco] ?? 0))
-                .map(({ a, vs }) => (
-                  <li key={a.id} style={tom({ area: a.id })}>
-                    <button
-                      type="button"
-                      onClick={() => abrir('areas', { met: 'horas', sel: [a.id] })}
-                    >
-                      <IcArea a={a} tam={16} />
-                      <span className="nome">{a.nome}</span>
-                      <Fio vs={vs} />
-                      <b>{horas.texto(vs[foco] ?? 0)}</b>
-                    </button>
-                  </li>
-                ))}
-            </ul>
+            {numero(
+              horas,
+
+              <ul className="ex-lin rv-areas">
+                {AREAS.map((a) => ({ a, vs: js.map((j) => horas.valor([a.id], j)) }))
+                  .sort((p, q) => (q.vs[foco] ?? 0) - (p.vs[foco] ?? 0))
+                  .map(({ a, vs }) => (
+                    <li key={a.id} style={tom({ area: a.id })}>
+                      <button
+                        type="button"
+                        onClick={() => abrir('areas', { met: 'horas', sel: [a.id] })}
+                      >
+                        <IcArea a={a} tam={16} />
+                        <span className="nome">{a.nome}</span>
+                        <Fio vs={vs} />
+                        <b>{horas.texto(vs[foco] ?? 0)}</b>
+                      </button>
+                    </li>
+                  ))}
+              </ul>,
+            )}
           </section>
         </>
       );
@@ -510,6 +500,7 @@ function Parte({
           <h3>{nomeMes(mes)}</h3>
           {cumpridos}
           {resumo(false)}
+          {legObjetivos}
         </section>
         <Insights ds={so} abrir={abrir} ir={ir} aqui={aba} />
         <section aria-label="Progresso médio">
