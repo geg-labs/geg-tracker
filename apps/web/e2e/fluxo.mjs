@@ -300,7 +300,11 @@ await assentar(p);
 
 passo('configurações: gerais abertas pela tabela voltam para a tabela');
 await p.locator('.cfg-outra', { hasText: 'Configurações gerais' }).click();
-assert.equal(await p.locator('.cfg-outra').count(), 0, 'sem atalho para a página de onde se veio');
+assert.equal(
+  await p.locator('.cfg-outra', { hasText: 'Configurações da tabela' }).count(),
+  0,
+  'sem atalho para a página de onde se veio',
+);
 await p.getByRole('button', { name: 'Voltar para Configurações da tabela' }).click();
 await p.getByRole('heading', { name: 'Configurações da tabela' }).waitFor();
 
@@ -328,9 +332,17 @@ assert.equal(
   'true',
   'cor mantida depois de recarregar',
 );
-const ajuda = p.getByRole('region', { name: 'Ajuda' });
-assert.equal(await ajuda.locator('.cfg-passos').count(), 10, 'um passo a passo por assunto');
-assert.ok(!/\btoque\b/i.test(await ajuda.innerText()), 'no computador, a Ajuda fala em clicar');
+await p.locator('.cfg-outra', { hasText: 'Ajuda' }).click();
+await p.getByRole('heading', { name: 'Ajuda' }).waitFor();
+while (await p.locator('.cfg-linha-cab[aria-expanded=false]').count())
+  await p.locator('.cfg-linha-cab[aria-expanded=false]').first().click();
+assert.ok(
+  !/\btoque\b/i.test(await p.locator('.cfg-ajuda').innerText()),
+  'no computador, a Ajuda fala em clicar',
+);
+await p.getByRole('button', { name: 'Voltar para Configurações gerais' }).click();
+while (await p.locator('.cfg-linha-cab[aria-expanded=false]').count())
+  await p.locator('.cfg-linha-cab[aria-expanded=false]').first().click();
 await p.waitForTimeout(300);
 await p.screenshot({ path: join(CAPTURAS, 'computador-cor-verde.png') });
 await p

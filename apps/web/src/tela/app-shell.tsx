@@ -56,10 +56,11 @@ function Rastro({ de, para, m }: { de: Ret; para: Ret; m: Medida }) {
   );
 }
 
-type PaginaConfig = 'geral' | 'tarefas';
+type PaginaConfig = 'geral' | 'tarefas' | 'ajuda';
 export const TITULO_CONFIG: Record<PaginaConfig, string> = {
   geral: 'Configurações gerais',
   tarefas: 'Configurações da tabela',
+  ajuda: 'Ajuda',
 };
 
 export type Destino = 'inicio' | 'tarefas' | 'mes' | 'habitos' | 'revisao';
@@ -98,6 +99,7 @@ export function Aparelho({
     escopo: PaginaConfig,
     outra: (() => void) | undefined,
     origem: string,
+    ajuda: () => void,
   ) => ReactNode;
   /** Início (Hoje e Semana); sem ele, o destino mostra "em breve". */
   inicio?: () => ReactNode;
@@ -113,6 +115,11 @@ export function Aparelho({
   // Caminho das configurações abertas: voltar desfaz um passo de cada vez.
   const [caminho, setCaminho] = useState<PaginaConfig[]>([]);
   const config = caminho.at(-1) ?? null;
+  const raiz = useRef<HTMLDivElement>(null);
+  // Cada página das configurações começa do alto.
+  useLayoutEffect(() => {
+    raiz.current?.querySelector('.rolagem')?.scrollTo(0, 0);
+  }, [config]);
   /** A outra página, aberta a partir das gerais, continua em Configurações na navegação. */
   const emConfig = caminho.includes('geral');
   const ir = (d: string) => {
@@ -121,7 +128,6 @@ export function Aparelho({
   };
 
   // Indicador do destino ativo: mede o item na navegação visível (lateral ou barra de baixo).
-  const raiz = useRef<HTMLDivElement>(null);
   const [medida, setMedida] = useState<Medida | null>(null);
   const [antes, setAntes] = useState<{ caixa: Ret; chave: number } | null>(null);
   const ultima = useRef<{ destino: Destino; caixa: Ret; lateral: boolean } | null>(null);
@@ -188,6 +194,7 @@ export function Aparelho({
       caminho.length > 1
         ? TITULO_CONFIG[caminho.at(-2)!]
         : DESTINOS.find((d) => d.valor === destino)!.rotulo,
+      () => setCaminho((c) => [...c, 'ajuda']),
     )
   ) : telas?.[destino] ? (
     telas[destino](ir)

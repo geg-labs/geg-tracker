@@ -4237,6 +4237,19 @@ button.cm-novasub:focus-visible {
   font-size: 14px;
   line-height: 1.5;
 }
+.cfg-resposta {
+  max-width: 640px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cfg-ajuda > .cfg-grupo {
+  max-width: 720px;
+}
+.cfg-ajuda .cfg-linha-cab b {
+  flex: 1;
+  white-space: normal;
+}
 .cfg-passos li::marker {
   color: var(--geg-texto-2);
   font-weight: 600;

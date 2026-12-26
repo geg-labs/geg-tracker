@@ -925,8 +925,9 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
    objetivos abertos a régua desce para o nome caber; conta comprida não passa mais por cima do nome; com um ano só, a
    Revisão anual mostra os meses dele, e não um ponto solto; nos últimos dias, "2 em 6 dias" no lugar de "por semana";
    rótulos de "hoje" que batiam nos vizinhos; contraste dos dias na Análise.
-7. ~~Seção de **Ajuda** em Configurações~~ (pedido, 2026-12-26): dez passo a passos curtos, fechados, em `ajuda.tsx`. **Ao mudar um rótulo ou
+7. ~~Seção de **Ajuda** em Configurações~~ (pedido, 2026-12-26): página própria, aberta por um botão, com perguntas por tela, em `ajuda.tsx` (o usuário não quis a lista dentro da página). **Ao mudar um rótulo ou
    um gesto do app, atualize o texto lá.**
-8. App Android, **só quando o usuário aprovar** os dois itens acima; começa pelas versões da abertura.
+8. **App Android** (aprovado, 2026-12-26): começa pelas versões da tela de abertura, para o usuário escolher.
 9. ~~Terminar a passada no celular, tela por tela.~~ Feita.
-10. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).
+10. **Mini vídeo de propaganda** com a identidade visual do app (pedido, 2026-12-26), logo depois do Android.
+11. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).

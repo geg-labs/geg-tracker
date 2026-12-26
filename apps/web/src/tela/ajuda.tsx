@@ -1,153 +1,240 @@
-/* Ajuda (Configurações gerais): um passo a passo curto por assunto, fechado até alguém precisar. Os nomes entre aspas são os que
-aparecem no app: ao mudar um rótulo ou um gesto, mude aqui também. Os gestos seguem o aparelho. */
-import { Linha } from './configuracoes';
+/* Ajuda: página própria, aberta por um botão nas Configurações gerais. Perguntas agrupadas pela tela de que tratam; tocar em uma mostra a
+resposta. Os nomes entre aspas são os que aparecem no app: ao mudar um rótulo ou um gesto, mude aqui também. */
+import { Cabecalho, Linha } from './configuracoes';
 
-interface Guia {
-  titulo: string;
-  resumo: string;
-  passos: string[];
+interface Pergunta {
+  p: string;
+  /** Um passo só vira frase; vários, lista numerada. */ r: string[];
 }
-export function guias(celular: boolean): Guia[] {
-  const editar = celular ? 'toque nos três pontos, em "Editar"' : 'toque em "Editar"';
-  const gs = textos(celular, editar);
-  // No computador, "toque" vira "clique".
-  return celular
-    ? gs
-    : gs.map((g) => ({
-        ...g,
-        passos: g.passos.map((x) =>
-          x.replace(/\bToque\b/g, 'Clique').replace(/\btoque\b/g, 'clique'),
-        ),
-      }));
+interface Grupo {
+  nome: string;
+  perguntas: Pergunta[];
 }
-const textos = (celular: boolean, editar: string): Guia[] => [
+const textos = (celular: boolean, editar: string): Grupo[] => [
   {
-    titulo: 'Começar a usar',
-    resumo: 'Áreas, tarefas, hábitos e objetivos',
-    passos: [
-      'Logo acima, em Áreas, crie as partes da sua vida, como Saúde ou Trabalho. Toque no ícone para trocar o desenho e a cor.',
-      'Em Tarefas, anote tudo o que você tem para fazer, sem se preocupar com datas.',
-      'Em Hábitos, crie o que você quer repetir durante o mês.',
-      'Em Objetivos, junte as tarefas e os hábitos que levam a um mesmo resultado.',
-      'No dia a dia, basta abrir o Início.',
+    nome: 'Primeiros passos',
+    perguntas: [
+      {
+        p: 'Por onde eu começo?',
+        r: [
+          'Em Configurações, crie suas áreas, como Saúde ou Trabalho.',
+          'Em Tarefas, anote tudo o que você tem para fazer, sem se preocupar com datas.',
+          'Em Hábitos, crie o que você quer repetir durante o mês.',
+          'Em Objetivos, junte as tarefas e os hábitos que levam a um mesmo resultado.',
+          'No dia a dia, basta abrir o Início.',
+        ],
+      },
+      {
+        p: 'Tarefa, hábito ou objetivo?',
+        r: [
+          'Tarefa é algo que termina, como marcar o dentista. Hábito é algo que se repete e que você quer manter, como treinar. Objetivo é aonde você quer chegar no mês ou no ano, e junta tarefas e hábitos.',
+        ],
+      },
+      {
+        p: 'Como mudo o ícone e a cor de uma área?',
+        r: [
+          'Em Configurações, toque no ícone da área para trocar o desenho e a cor. Para mudar o nome, toque nele e escreva.',
+        ],
+      },
     ],
   },
   {
-    titulo: 'Criar e organizar tarefas',
-    resumo: 'Criar, datas, subtarefas, várias de uma vez',
-    passos: [
-      celular
-        ? 'Em Tarefas, toque no botão de nova tarefa, escreva e confirme. O campo continua aberto para a próxima.'
-        : 'Em Tarefas ou no Início, aperte N, escreva e aperte Enter. O campo continua aberto para a próxima.',
-      'Toque na tarefa para abrir os detalhes: prioridade, datas, tempo, área, subtarefas e notas.',
-      '"Planejada" é o dia em que você pretende fazer. "Prazo" é o dia em que ela vence. "Ideal até" é a data em que você gostaria de ter terminado.',
-      celular
-        ? 'Segure uma tarefa para adicionar subtarefa, duplicar, excluir ou selecionar várias.'
-        : 'Clique com o botão direito em uma tarefa para adicionar subtarefa, duplicar ou excluir. Para mudar várias, use Ctrl (ou ⌘) e clique em cada uma.',
-      'Uma tarefa com subtarefas fica concluída sozinha quando todas terminam.',
+    nome: 'Tarefas',
+    perguntas: [
+      {
+        p: 'Como crio uma tarefa?',
+        r: [
+          celular
+            ? 'Em Tarefas, toque no botão de nova tarefa, escreva e confirme. O campo continua aberto para a próxima.'
+            : 'Em Tarefas ou no Início, aperte N, escreva e aperte Enter. O campo continua aberto para a próxima.',
+        ],
+      },
+      {
+        p: 'Qual a diferença entre as datas?',
+        r: [
+          '"Planejada" é o dia em que você pretende fazer. "Prazo" é o dia em que ela vence. "Ideal até" é a data em que você gostaria de ter terminado.',
+        ],
+      },
+      {
+        p: 'Como divido uma tarefa em partes?',
+        r: [
+          'Abra a tarefa e toque em "Adicionar subtarefa". Quando todas as partes terminam, a tarefa fica concluída sozinha.',
+        ],
+      },
+      {
+        p: 'Como mudo várias de uma vez?',
+        r: celular
+          ? [
+              'Segure uma tarefa e toque em "Selecionar".',
+              'Toque nas outras.',
+              'Use a barra que aparece para planejar, trocar a área ou a prioridade, ou excluir.',
+            ]
+          : [
+              'Segure Ctrl (ou ⌘) e clique em cada tarefa.',
+              'Use a barra que aparece para planejar, trocar a área ou a prioridade, ou excluir.',
+            ],
+      },
+      {
+        p: 'Como faço uma tarefa se repetir?',
+        r: [
+          'Abra a tarefa e toque em "Repetir".',
+          'Escolha "Em datas fixas" para o que tem dia certo, como o aluguel, ou "Depois de feita" para o que conta a partir da última vez, como trocar a escova de dentes.',
+          'Ajuste a frequência e toque em "Salvar".',
+        ],
+      },
     ],
   },
   {
-    titulo: 'Repetir uma tarefa',
-    resumo: 'Contas, consultas, limpeza',
-    passos: [
-      'Abra a tarefa e toque em "Repetir".',
-      'Escolha "Em datas fixas" para o que tem dia certo, como o aluguel todo dia 5.',
-      'Escolha "Depois de feita" para o que conta a partir da última vez, como trocar a escova de dentes.',
-      'Ajuste a frequência e toque em "Salvar". Ao concluir uma vez, a próxima aparece no dia dela.',
-      'Se uma vez não aconteceu, use "Pular esta vez" em Início, na aba Replanejar.',
+    nome: 'Início',
+    perguntas: [
+      {
+        p: 'Como planejo o meu dia?',
+        r: [
+          'Abra uma tarefa e escolha hoje em "Planejada". Ela aparece no Início junto com o que vence hoje.',
+        ],
+      },
+      {
+        p: 'O que faço com o que ficou para trás?',
+        r: [
+          'No Início, abra "Replanejar" e escolha um novo dia para cada tarefa. Nas que se repetem, "Pular esta vez" deixa essa vez de lado e mantém as próximas.',
+        ],
+      },
+      {
+        p: 'O que faço com um tempo livre?',
+        r: [
+          'No Início, abra "Tempo livre" e diga quanto tempo você tem. Aparecem as tarefas que cabem nele, e o + leva uma delas para hoje.',
+        ],
+      },
     ],
   },
   {
-    titulo: 'Planejar o dia e a semana',
-    resumo: 'Hoje, Semana, Replanejar, Tempo livre',
-    passos: [
-      '"Hoje" mostra o que você planejou para o dia e o que vence.',
-      celular
-        ? '"Semana" mostra as tarefas de cada dia.'
-        : '"Semana" mostra as tarefas de cada dia. Arraste uma tarefa para mudar o dia dela.',
-      '"Replanejar" junta o que ficou para trás. Escolha um novo dia para cada uma.',
-      '"Tempo livre" sugere o que cabe no tempo que você tem agora. O + leva a tarefa para hoje.',
-      '"Feitas" guarda o que você já concluiu hoje.',
+    nome: 'Hábitos',
+    perguntas: [
+      {
+        p: 'Como crio um hábito?',
+        r: [
+          `Em Hábitos, ${editar} e depois em "Hábito".`,
+          'Escolha como ele conta: "Sim ou não", "Meta por dia" (2 litros de água) ou "Só anotar" (páginas lidas).',
+          'Diga quantos dias no mês você quer cumprir e toque em "Criar".',
+        ],
+      },
+      {
+        p: 'Como marco ou corrijo um dia?',
+        r: [
+          'Toque no ícone do hábito para marcar hoje. Para outro dia, abra o hábito e toque no dia no calendário.',
+        ],
+      },
+      {
+        p: 'Se eu pular um dia, perco a sequência?',
+        r: ['Não, se você usar "Pular hoje" no menu do hábito. A meta do mês continua a mesma.'],
+      },
     ],
   },
   {
-    titulo: 'Acompanhar hábitos',
-    resumo: 'Criar, marcar, pular',
-    passos: [
-      `Em Hábitos, ${editar} e depois em "Hábito".`,
-      'Escolha como ele conta: "Sim ou não", "Meta por dia" (2 litros de água) ou "Só anotar" (páginas lidas).',
-      'Diga quantos dias no mês você quer cumprir e, se quiser, a qual objetivo ele pertence.',
-      'Toque no ícone do hábito para marcar hoje. Para corrigir outro dia, abra o hábito e toque no dia.',
-      'Não deu por um bom motivo? No menu do hábito, "Pular hoje" mantém a sequência. A meta do mês continua a mesma.',
+    nome: 'Objetivos',
+    perguntas: [
+      {
+        p: 'Como crio um objetivo?',
+        r: [
+          `Em Objetivos, ${editar} e depois em "Novo objetivo".`,
+          'Escreva o que quer alcançar.',
+          'Adicione o que faz parte: tarefas, tarefas com progresso (correr 12 km) e hábitos.',
+          'Toque em "Criar objetivo".',
+        ],
+      },
+      {
+        p: 'Como registro o que fiz?',
+        r: ['Abra o objetivo e toque no ícone do item.'],
+      },
+      {
+        p: 'O que a porcentagem e o traço mostram?',
+        r: [
+          'A porcentagem é a média dos itens do objetivo. O traço na barra é onde você estaria hoje indo no mesmo passo o mês inteiro.',
+        ],
+      },
+      {
+        p: 'Como sei se vai dar tempo?',
+        r: [
+          'Em Objetivos, abra "Análise". O gráfico mostra onde o mês termina se nada mudar.',
+          'Toque nos dias em que pretende fazer cada item, ou use "Sugerir dias". A linha tracejada mostra aonde você chega assim.',
+          'Toque em "Salvar agenda" para guardar os dias.',
+        ],
+      },
+      {
+        p: 'Como preparo o próximo mês?',
+        r: [
+          'Durante o mês, anote ideias em Objetivos, na aba "Mês seguinte".',
+          'Perto da virada, nessa mesma aba, toque em "Decidir".',
+          'Diga o que acontece com cada objetivo: continuar o que falta, repetir igual ou encerrar.',
+          'Acerte as metas e, se quiser, já agende os dias.',
+        ],
+      },
+      {
+        p: 'Como crio objetivos para o ano?',
+        r: [
+          'Em Objetivos, toque no nome do mês e escolha "Anual".',
+          'Crie o objetivo e escolha como acompanhar: um número, passos ou só a direção.',
+          'Ao editar um objetivo do mês, ligue-o ao do ano para ele contar.',
+        ],
+      },
     ],
   },
   {
-    titulo: 'Criar objetivos do mês',
-    resumo: 'O que você quer alcançar',
-    passos: [
-      `Em Objetivos, ${editar} e depois em "Novo objetivo".`,
-      'Escreva o que quer alcançar e adicione o que faz parte: tarefas, tarefas com progresso (correr 12 km) e hábitos.',
-      'Abra o objetivo e toque no ícone de cada item para registrar o que fez.',
-      'A porcentagem é a média dos itens. O traço na barra é onde você estaria hoje indo no mesmo passo o mês inteiro.',
-    ],
-  },
-  {
-    titulo: 'Agendar o que falta',
-    resumo: 'A aba Análise de Objetivos',
-    passos: [
-      'Em Objetivos, abra "Análise".',
-      'O gráfico mostra onde o mês termina se nada mudar.',
-      'Toque nos dias em que pretende fazer cada item, ou use "Sugerir dias". A linha tracejada mostra onde você chega com essa agenda.',
-      'Toque em "Salvar agenda" para os dias aparecerem em cada item.',
-    ],
-  },
-  {
-    titulo: 'Preparar o próximo mês',
-    resumo: 'Rascunho e decisão',
-    passos: [
-      'Durante o mês, anote ideias em Objetivos, na aba "Mês seguinte".',
-      'Perto da virada, nessa mesma aba, toque em "Decidir".',
-      'Conte como foi o mês e diga o que acontece com cada objetivo: continuar o que falta, repetir igual ou encerrar.',
-      'Acerte as metas e, se quiser, já agende os dias.',
-    ],
-  },
-  {
-    titulo: 'Planejar o ano',
-    resumo: 'Objetivos anuais',
-    passos: [
-      'Em Objetivos, toque no nome do mês e escolha "Anual".',
-      'Crie o objetivo e escolha como acompanhar: um número, passos ou só a direção.',
-      'Ao editar um objetivo do mês, ligue-o ao do ano. O que você faz no mês passa a contar para ele.',
-      '"Linha do tempo" mostra em que meses você trabalhou em cada um.',
-    ],
-  },
-  {
-    titulo: 'Entender a Revisão',
-    resumo: 'Números, gráficos e comparações',
-    passos: [
-      'Escolha uma aba: Geral, Objetivos, Tarefas, Hábitos ou Áreas.',
-      'Toque em um número para ver a evolução dele no gráfico.',
-      'Na lista ao lado do gráfico ou embaixo dele, toque em um nome para ver só ele.',
-      'O trecho pontilhado é onde o mês termina se você continuar assim.',
-      'Para ver o ano, toque no nome do mês e escolha "Anual".',
+    nome: 'Revisão',
+    perguntas: [
+      {
+        p: 'Como vejo a evolução de um número?',
+        r: ['Em Tarefas, Hábitos ou Áreas, toque no número e o gráfico passa a mostrar ele.'],
+      },
+      {
+        p: 'O que é o trecho pontilhado no gráfico?',
+        r: ['É onde o mês termina se você continuar assim.'],
+      },
+      {
+        p: 'Como vejo o ano inteiro?',
+        r: ['Toque no nome do mês, no alto da tela, e escolha "Anual".'],
+      },
     ],
   },
 ];
+/** No computador, "toque" vira "clique". */
+const noPc = (x: string) => x.replace(/\bToque\b/g, 'Clique').replace(/\btoque\b/g, 'clique');
 
-export function Ajuda({ celular }: { celular: boolean }) {
+export function Ajuda({
+  celular,
+  voltar,
+  origem,
+}: {
+  celular: boolean;
+  voltar: () => void;
+  origem: string;
+}) {
+  const grupos = textos(
+      celular,
+      celular ? 'toque nos três pontos, em "Editar"' : 'toque em "Editar"',
+    ),
+    t = celular ? (x: string) => x : noPc;
   return (
-    <section className="cfg-grupo" aria-labelledby="cfg-ajuda">
-      <h3 id="cfg-ajuda">Ajuda</h3>
-      {guias(celular).map((g) => (
-        <Linha key={g.titulo} titulo={g.titulo} resumo={g.resumo}>
-          <ol className="cfg-passos">
-            {g.passos.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ol>
-        </Linha>
+    <div className="cfg cfg-ajuda" data-celular={celular ? '' : undefined}>
+      <Cabecalho titulo="Ajuda" voltar={voltar} origem={origem} />
+      {grupos.map((g) => (
+        <section key={g.nome} className="cfg-grupo" aria-label={g.nome}>
+          <h3>{g.nome}</h3>
+          {g.perguntas.map(({ p, r }) => (
+            <Linha key={p} titulo={p}>
+              {r.length > 1 ? (
+                <ol className="cfg-passos">
+                  {r.map((x) => (
+                    <li key={x}>{t(x)}</li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="cfg-resposta">{t(r[0]!)}</p>
+              )}
+            </Linha>
+          ))}
+        </section>
       ))}
-    </section>
+    </div>
   );
 }

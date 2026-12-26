@@ -4,7 +4,6 @@ só o nome e o valor atual. Aberta, mostra a explicação e os cartões de opç�
 quando dá; um esquema quando é posição na tela) e a marca "Padrão". */
 import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { Caixa, Icone } from '@geg-labs/react';
-import { Ajuda } from './ajuda';
 import { COLUNAS, type Coluna, type LadoFolhas, type PosControles } from './controles';
 import type { FormaAdd } from './criar';
 import type { FormaDetalhe } from './detalhe';
@@ -77,6 +76,31 @@ function Escolhas<V extends string | boolean>({
   );
 }
 
+/** Voltar (diz para onde) e o nome da página. */
+export function Cabecalho({
+  titulo,
+  voltar,
+  origem,
+}: {
+  titulo: string;
+  voltar: () => void;
+  origem?: string;
+}) {
+  return (
+    <header className="cfg-cab">
+      <button
+        type="button"
+        className="cfg-voltar"
+        onClick={voltar}
+        aria-label={origem ? `Voltar para ${origem}` : 'Voltar'}
+      >
+        <Icone nome="chev" tamanho={18} />
+        {origem && <span>{origem}</span>}
+      </button>
+      <h2>{titulo}</h2>
+    </header>
+  );
+}
 /** Uma preferência: fechada mostra o nome e o valor atual; aberta, a explicação e as opções. */
 export function Linha({
   titulo,
@@ -86,7 +110,7 @@ export function Linha({
 }: {
   titulo: string;
   texto?: string;
-  resumo: string;
+  resumo?: string;
   children: ReactNode;
 }) {
   const [aberta, setAberta] = useState(false);
@@ -101,7 +125,7 @@ export function Linha({
         onClick={() => setAberta(!aberta)}
       >
         <b>{titulo}</b>
-        <span className="cfg-resumo">{resumo}</span>
+        {resumo && <span className="cfg-resumo">{resumo}</span>}
         <Icone nome="chevd" tamanho={16} />
       </button>
       {aberta && (
@@ -272,6 +296,7 @@ export function Configuracoes({
   sair,
   escopo,
   outra,
+  ajuda,
   origem,
 }: {
   cfg: Config;
@@ -283,6 +308,7 @@ export function Configuracoes({
   /** Sair da conta, no fim da página. */ sair?: () => void;
   escopo?: 'geral' | 'tarefas';
   outra?: () => void;
+  /** Abre a página de Ajuda. */ ajuda?: () => void;
   /** Para onde o voltar leva (nome da tela ou da outra página). */ origem?: string;
 }) {
   const geral = escopo !== 'tarefas';
@@ -476,24 +502,17 @@ export function Configuracoes({
       .join(', ') || 'Só o título';
   return (
     <div className="cfg" data-celular={celular ? '' : undefined}>
-      <header className="cfg-cab">
-        <button
-          type="button"
-          className="cfg-voltar"
-          onClick={voltar}
-          aria-label={origem ? `Voltar para ${origem}` : 'Voltar'}
-        >
-          <Icone nome="chev" tamanho={18} />
-          {origem && <span>{origem}</span>}
-        </button>
-        <h2>
-          {escopo === 'tarefas'
+      <Cabecalho
+        titulo={
+          escopo === 'tarefas'
             ? 'Configurações da tabela'
             : escopo === 'geral'
               ? 'Configurações gerais'
-              : 'Configurações'}
-        </h2>
-      </header>
+              : 'Configurações'
+        }
+        voltar={voltar}
+        origem={origem}
+      />
       {outra && (
         <button type="button" className="cfg-outra" onClick={outra}>
           <span>
@@ -503,6 +522,15 @@ export function Configuracoes({
                 ? 'Tema, cor principal, áreas e conta'
                 : 'Colunas, prioridade, status, progresso e criação de tarefas'}
             </small>
+          </span>
+          <Icone nome="chev" tamanho={16} />
+        </button>
+      )}
+      {geral && ajuda && (
+        <button type="button" className="cfg-outra" onClick={ajuda}>
+          <span>
+            <b>Ajuda</b>
+            <small>Perguntas sobre cada parte do app</small>
           </span>
           <Icone nome="chev" tamanho={16} />
         </button>
@@ -799,7 +827,6 @@ export function Configuracoes({
         </>
       )}
       {geral && extra}
-      {geral && <Ajuda celular={celular} />}
       {geral && sair && (
         <section className="cfg-grupo cfg-conta" aria-labelledby="cfg-conta">
           <h3 id="cfg-conta">Conta</h3>

@@ -42,6 +42,7 @@ import {
 import { useAcoesLinha, useTeclaNova, type AcoesTela } from './acoes-linha';
 import { Lista, type Ctx, type Largura, type Mudar, type Prefs } from './linhas';
 import { BarraLote, escolhidas, mover, type AplicarLote } from './lote';
+import { Ajuda } from './ajuda';
 import { Aparelho, type Destino } from './app-shell';
 import { Inicio } from './inicio/inicio';
 import { expandir, recolher } from './repeticao';
@@ -661,20 +662,25 @@ export function App({
               )
             : undefined
         }
-        configuracoes={(voltar, escopo, outra, origem) => (
-          <Configuracoes
-            cfg={cfg}
-            mudar={mudar}
-            voltar={voltar}
-            Amostra={Amostra}
-            celular={celular}
-            extra={areas}
-            sair={sair}
-            escopo={escopo}
-            outra={outra}
-            origem={origem}
-          />
-        )}
+        configuracoes={(voltar, escopo, outra, origem, ajuda) =>
+          escopo === 'ajuda' ? (
+            <Ajuda celular={celular} voltar={voltar} origem={origem} />
+          ) : (
+            <Configuracoes
+              cfg={cfg}
+              mudar={mudar}
+              voltar={voltar}
+              Amostra={Amostra}
+              celular={celular}
+              extra={areas}
+              sair={sair}
+              escopo={escopo}
+              outra={outra}
+              ajuda={ajuda}
+              origem={origem}
+            />
+          )
+        }
         tarefas={(abrirConfig, ir) => (
           <Tela
             key={`${larg}|${forma}`}
