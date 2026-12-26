@@ -11,9 +11,10 @@ import escuro from './inicio-escuro.png';
 
 type Tema = 'claro' | 'escuro';
 const VERSOES: [Versao, string, string][] = [
-  ['A', 'O laranja se abre', 'As cobrinhas abrem o laranja e o app aparece por trás. É o contrário da animação de entrar do login.'],
-  ['B', 'Cobrinhas atravessam', 'As cobrinhas passam por trás da marca, o nome aparece e a tela dá lugar ao app.'],
-  ['C', 'As barras crescem', 'Fundo da cor do app. As três barras da marca sobem uma a uma, e o nome vem depois.'],
+  ['A1', 'Como estava', 'Duas cobrinhas atravessam e engordam até o app tomar a tela.'],
+  ['A2', 'Uma cobra só', 'Uma cobra comprida desce a tela em S e engorda até abrir tudo.'],
+  ['A3', 'Rastro claro', 'As cobrinhas claras passam primeiro, com o nome do app. Depois a tela se abre por dentro delas.'],
+  ['A4', 'Em duas partes', 'Uma cobrinha corta a tela no meio, e o laranja sai para cima e para baixo.'],
 ];
 
 function Celular({ v, nome, tema }: { v: Versao; nome: string; tema: Tema }) {
@@ -40,7 +41,7 @@ function Pagina() {
       <header>
         <div>
           <h1>Abertura do app</h1>
-          <p>Toque em um celular para ver de novo.</p>
+          <p>Variações da A. Toque em um celular para ver de novo.</p>
         </div>
         <Segmentado
           rotulo="Tema"

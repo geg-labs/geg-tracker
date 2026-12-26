@@ -11,7 +11,7 @@ body {
 }
 .pagina > header,
 .versoes {
-  max-width: 1060px;
+  max-width: 1240px;
   margin-inline: auto;
 }
 .pagina > header {
@@ -33,8 +33,8 @@ body {
 }
 .versoes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 36px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 32px;
 }
 .versoes section {
   max-width: 300px;
@@ -72,41 +72,61 @@ body {
 /* ------------------------------------------------ aberturas (--laranja é a cor do ícone) */
 .ab {
   --laranja: #d98242;
+  --curva: cubic-bezier(0.4, 0, 0.2, 1);
   position: absolute;
   inset: 0;
   overflow: hidden;
   color: #fff;
+  animation: ab-some 1ms linear var(--fim, 1500ms) forwards;
 }
-.ab svg:not([width]) {
+.ab-tela {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.ab path {
+.ab-cor,
+.ab-cima,
+.ab-baixo {
+  fill: var(--laranja);
+}
+.ab-furos path,
+.ab-rastro path,
+.ab-fresta {
   fill: none;
   stroke-linecap: round;
+  stroke-dasharray: 1.2;
+  stroke-dashoffset: 1.2;
+}
+.ab-furos path {
+  stroke: #000;
+}
+.ab-rastro {
+  display: none;
 }
 .ab-marca {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
+  animation: ab-marca-sai 300ms ease var(--marca, 780ms) forwards;
 }
+/* 84 px num celular de 390, na proporção da miniatura */
 .ab-marca > svg {
-  overflow: visible;
+  width: 21.5%;
+  height: auto;
 }
 /* o nome não empurra a marca: ela fica no centro, onde o Android a deixou */
 .pagina .ab-nome {
   position: absolute;
-  inset: calc(50% + 62px) 0 auto;
+  inset: 57% 0 auto;
   margin: 0;
   text-align: center;
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: inherit;
-  animation: ab-nome 420ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation: ab-nome 380ms cubic-bezier(0.2, 0.8, 0.3, 1) 320ms both;
 }
 @keyframes ab-nome {
   from {
@@ -120,89 +140,89 @@ body {
     visibility: hidden;
   }
 }
-
-/* B */
-.ab-b {
-  background: var(--laranja);
-  animation: ab-some 260ms ease 1350ms forwards;
-}
-.ab-cobras path {
-  stroke: #fff;
-  stroke-width: 30;
-  stroke-opacity: calc(0.3 - var(--i) * 0.06);
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: ab-risca 900ms cubic-bezier(0.4, 0, 0.2, 1) calc(180ms + var(--i) * 110ms) forwards;
-}
-@keyframes ab-risca {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.ab-b .ab-nome {
-  animation-delay: 520ms;
-}
-
-/* C */
-.ab-c {
-  background: var(--geg-superficie);
-  color: var(--geg-texto);
-  animation: ab-some 260ms ease 1250ms forwards;
-}
-.ab-barras rect {
-  fill: var(--laranja);
-  transform-box: fill-box;
-  transform-origin: bottom;
-  animation: ab-cresce 520ms cubic-bezier(0.2, 1.25, 0.4, 1) both;
-}
-.ab-barras rect:nth-child(1) {
-  animation-delay: 160ms;
-}
-.ab-barras rect:nth-child(2) {
-  animation-delay: 270ms;
-}
-.ab-barras rect:nth-child(3) {
-  animation-delay: 380ms;
-}
-@keyframes ab-cresce {
-  from {
-    transform: scaleY(0.08);
-  }
-}
-.ab-c .ab-nome {
-  animation-delay: 620ms;
-}
-
-/* A */
-.ab-a {
-  animation: ab-some 1ms linear 1500ms forwards;
-}
-.ab-cor {
-  fill: var(--laranja);
-}
-.ab-furos path {
-  stroke: #000;
-  stroke-width: 12;
-  stroke-dasharray: 1.2;
-  stroke-dashoffset: 1.2;
-  animation:
-    ab-risca 620ms cubic-bezier(0.4, 0, 0.2, 1) calc(320ms + var(--i) * 90ms) forwards,
-    ab-engrossa 760ms cubic-bezier(0.6, 0, 0.3, 1) 720ms forwards;
-}
-@keyframes ab-engrossa {
-  to {
-    stroke-width: 260;
-  }
-}
-.ab-a .ab-marca {
-  animation: ab-marca-sai 300ms ease 780ms forwards;
-}
 @keyframes ab-marca-sai {
   to {
     opacity: 0;
     transform: scale(0.86);
   }
 }
+@keyframes ab-risca {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ab-engrossa {
+  to {
+    stroke-width: var(--cheio);
+  }
+}
+
+/* A1 */
+.ab-a1 .ab-furos path {
+  --cheio: 260;
+  stroke-width: 12;
+  animation:
+    ab-risca 620ms var(--curva) calc(320ms + var(--i) * 90ms) forwards,
+    ab-engrossa 760ms cubic-bezier(0.6, 0, 0.3, 1) 720ms forwards;
+}
+
+/* A2 */
+.ab-a2 .ab-furos path {
+  --cheio: 420;
+  stroke-width: 34;
+  animation:
+    ab-risca 820ms cubic-bezier(0.45, 0, 0.3, 1) 260ms forwards,
+    ab-engrossa 560ms cubic-bezier(0.6, 0, 0.3, 1) 900ms forwards;
+}
+
+/* A3 */
+.ab-a3 {
+  --marca: 1080ms;
+  --fim: 1700ms;
+}
+.ab-a3 .ab-rastro {
+  display: block;
+}
+.ab-a3 .ab-rastro path {
+  stroke: #fff;
+  stroke-width: 34;
+  stroke-opacity: calc(0.32 - var(--i) * 0.05);
+  animation: ab-risca 760ms var(--curva) calc(180ms + var(--i) * 90ms) forwards;
+}
+.ab-a3 .ab-furos path {
+  --cheio: 260;
+  stroke-width: 0;
+  stroke-dasharray: none;
+  animation: ab-engrossa 700ms cubic-bezier(0.6, 0, 0.3, 1) 980ms forwards;
+}
+
+/* A4 */
+.ab-a4 {
+  --marca: 640ms;
+}
+.ab-fresta {
+  stroke: var(--geg-superficie);
+  stroke-width: 16;
+  animation:
+    ab-risca 560ms var(--curva) 300ms forwards,
+    ab-some 200ms linear 860ms forwards;
+}
+.ab-cima,
+.ab-baixo {
+  animation: ab-sai 640ms cubic-bezier(0.6, 0, 0.2, 1) 820ms forwards;
+}
+.ab-cima {
+  --para: -640px;
+}
+.ab-baixo {
+  --para: 640px;
+}
+@keyframes ab-sai {
+  to {
+    transform: translateY(var(--para));
+  }
+}
+
 /* sem movimento: a marca parada e uma troca simples */
 @media (prefers-reduced-motion: reduce) {
   .ab * {
