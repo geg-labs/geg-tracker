@@ -3,6 +3,14 @@
   "appName": "GEG Tracker",
   "webDir": "dist-android",
   "plugins": {
-    "SystemBars": { "insetsHandling": "disable" }
+    "SystemBars": {
+      "insetsHandling": "disable"
+    }
+  },
+  "server": {
+    "errorPath": "webview-antigo.html"
+  },
+  "android": {
+    "minWebViewVersion": 111
   }
 }

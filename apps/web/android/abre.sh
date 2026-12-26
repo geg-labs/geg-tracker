@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Confere, num emulador, que o APK abre, chega ao login, o Voltar sai do app e ele volta sem quebrar.
-# Uso: ./abre.sh caminho/do.apk (com um aparelho ou emulador ligado).
+# Uso: ./abre.sh caminho/do.apk [texto da primeira tela] (com um aparelho ou emulador ligado).
 set -u
+TEXTO=${2:-Entrar}
 APP=br.com.geglabs.tracker
 falhou() {
   echo "::error::$1"
-  adb logcat -d -t 400 | grep -E "FATAL|AndroidRuntime|Capacitor|chromium" | tail -25 | sed 's/^/::notice::/'
+  echo "::notice::quebra: $(adb logcat -b crash -d | grep -vE '^-' | cut -c32- | head -14 | tr '\n' '~')"
+  echo "::notice::app: $(adb logcat -d | grep -E 'Capacitor|chromium|cr_' | cut -c32- | tail -12 | tr '\n' '~')"
   exit 1
 }
 tela() { adb shell uiautomator dump /sdcard/t.xml >/dev/null 2>&1 && adb shell cat /sdcard/t.xml; }
@@ -21,13 +23,13 @@ frente() { adb shell dumpsys activity activities | grep -E "(topResumedActivity|
 adb install -r "$1" || falhou "não instalou"
 adb logcat -c
 adb shell am start -W -n "$APP/.MainActivity" || falhou "não abriu"
-espera 'Entrar' || falhou "não chegou ao login: $(tela | grep -o 'text="[^"]\+"' | head -12 | tr '\n' ' ')"
-echo "::notice::login: $(tela | grep -o 'text="[^"]\+"' | head -12 | tr '\n' ' ')"
+espera "$TEXTO" || falhou "não chegou à primeira tela: $(tela | grep -o 'text="[^"]\+"' | head -12 | tr '\n' ' ')"
+echo "::notice::primeira tela: $(tela | grep -o 'text="[^"]\+"' | head -12 | tr '\n' ' ')"
 adb shell input keyevent 4
 sleep 3
 frente && falhou "o Voltar não saiu do app"
 adb shell am start -n "$APP/.MainActivity"
-espera 'Entrar' || falhou "não voltou"
+espera "$TEXTO" || falhou "não voltou"
 adb logcat -d | grep -q "FATAL EXCEPTION" && falhou "exceção"
 adb logcat -d | grep -E "Capacitor/Console.*(Error|error)|Unable to|not implemented" | tail -5 | sed 's/^/::warning::/'
 echo "::notice::abre, volta e reabre"
