@@ -11,7 +11,7 @@ body {
 }
 .pagina > header,
 .versoes {
-  max-width: 1240px;
+  max-width: 1060px;
   margin-inline: auto;
 }
 .pagina > header {
@@ -89,15 +89,14 @@ body {
   height: 100%;
 }
 
-/* ------------------------------------------------ aberturas (--laranja é a cor principal da pessoa) */
+/* ------------------------------------------------ aberturas (--marca-base é a cor principal da pessoa) */
 .ab {
-  --laranja: var(--marca-base, #d98242);
-  --curva: cubic-bezier(0.4, 0, 0.2, 1);
   position: absolute;
   inset: 0;
   overflow: hidden;
   color: #fff;
-  animation: ab-some 1ms linear var(--fim, 1500ms) forwards;
+  background: var(--marca-base, #d98242);
+  animation: ab-some 340ms ease var(--fim, 1130ms) forwards;
 }
 .ab-tela {
   position: absolute;
@@ -105,28 +104,22 @@ body {
   width: 100%;
   height: 100%;
 }
-.ab-cor,
-.ab-cima,
-.ab-baixo {
-  fill: var(--laranja);
-}
-.ab-furos path,
-.ab-rastro path,
-.ab-fresta {
+.ab-tela path {
   fill: none;
+  stroke: #fff;
+  stroke-width: 34;
   stroke-linecap: round;
+  stroke-opacity: calc(0.32 - var(--i) * 0.05);
   stroke-dasharray: 1.2;
   stroke-dashoffset: 1.2;
-}
-.ab-furos path {
-  stroke: #000;
+  animation: ab-risca 760ms cubic-bezier(0.4, 0, 0.2, 1) calc(180ms + var(--i) * 90ms) forwards;
 }
 .ab-marca {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  animation: ab-marca-sai 300ms ease var(--marca, 780ms) forwards;
+  animation: ab-some 200ms ease calc(var(--fim, 1130ms) - 40ms) forwards;
 }
 /* 84 px num celular de 390, na proporção da miniatura */
 .ab-marca > svg {
@@ -157,77 +150,41 @@ body {
     visibility: hidden;
   }
 }
-@keyframes ab-marca-sai {
-  to {
-    opacity: 0;
-    transform: scale(0.86);
-  }
-}
 @keyframes ab-risca {
   to {
     stroke-dashoffset: 0;
   }
 }
-@keyframes ab-engrossa {
+
+/* 2: a cor começa a sair com o fim das cobrinhas ainda na tela */
+.ab-2 {
+  --fim: 900ms;
+}
+/* o traço entra por uma ponta e sai pela outra, sem parar */
+.ab-2 .ab-tela path {
+  stroke-dasharray: 1.2 3;
+  animation: ab-segue 1250ms cubic-bezier(0.45, 0.1, 0.5, 0.95) calc(140ms + var(--i) * 90ms) forwards;
+}
+@keyframes ab-segue {
   to {
-    stroke-width: var(--cheio);
+    stroke-dashoffset: -1.2;
   }
 }
 
-/* comum às quatro: o rastro claro é riscado, o nome aparece, a tela se abre */
-.ab {
-  --marca: 1080ms;
-  --fim: 1700ms;
-  --cheio: 260;
-}
-.ab-rastro path {
-  stroke: #fff;
-  stroke-width: 34;
-  stroke-opacity: calc(0.32 - var(--i) * 0.05);
-  animation: ab-risca 760ms var(--curva) calc(180ms + var(--i) * 90ms) forwards;
-}
-.ab-furos path {
-  stroke-width: 0;
-  stroke-dasharray: none;
-  animation: ab-engrossa 700ms cubic-bezier(0.6, 0, 0.3, 1) 980ms forwards;
-}
-
-/* 2: três tons; os de fora engordam antes do furo */
-.ab-2 .ab-rastro path {
-  --cheio: calc(300 - var(--k) * 20);
-  stroke-width: calc(34 - var(--k) * 10);
-  stroke-opacity: 0.24;
-  animation:
-    ab-risca 760ms var(--curva) calc(140ms + var(--i) * 90ms + var(--k) * 60ms) forwards,
-    ab-engrossa 760ms cubic-bezier(0.6, 0, 0.3, 1) calc(860ms + var(--k) * 70ms) forwards;
-}
-.ab-2 .ab-furos path {
-  animation-delay: 1060ms;
-}
-
 /* 3 */
-.ab-3 .ab-rastro path {
-  stroke-width: 58;
-  stroke-opacity: 0.32;
-  animation: ab-risca 900ms cubic-bezier(0.45, 0, 0.3, 1) 140ms forwards;
+.cel img.app-3 {
+  animation: ab-chega 520ms cubic-bezier(0.2, 0.8, 0.3, 1) 1130ms both;
 }
-.ab-3 .ab-furos path {
-  --cheio: 420;
-  animation: ab-engrossa 660ms cubic-bezier(0.6, 0, 0.3, 1) 980ms forwards;
-}
-
-/* 4: o furo é riscado no mesmo caminho, um passo atrás, e só no fim engorda */
-.ab-4 .ab-furos path {
-  stroke-width: 20;
-  stroke-dasharray: 1.2;
-  animation:
-    ab-risca 700ms var(--curva) calc(520ms + var(--i) * 90ms) forwards,
-    ab-engrossa 620ms cubic-bezier(0.6, 0, 0.3, 1) 1040ms forwards;
+@keyframes ab-chega {
+  from {
+    transform: scale(0.94);
+  }
 }
 
 /* sem movimento: a marca parada e uma troca simples */
 @media (prefers-reduced-motion: reduce) {
-  .ab * {
+  .ab *,
+  .cel img {
     animation: none !important;
   }
   .ab {

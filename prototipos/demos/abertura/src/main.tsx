@@ -11,10 +11,9 @@ import escuro from './inicio-escuro.png';
 
 type Tema = 'claro' | 'escuro';
 const VERSOES: [Versao, string, string][] = [
-  ['1', 'Como estava', 'As cobrinhas claras passam com o nome. Depois a tela se abre por dentro delas.'],
-  ['2', 'Em ondas', 'O contorno tem três tons, que se espalham um atrás do outro enquanto o app aparece.'],
-  ['3', 'Uma cobra só', 'O mesmo rastro claro, numa cobra comprida que contorna a marca e o nome.'],
-  ['4', 'O app vem atrás', 'As cobrinhas claras vão na frente e o app entra pelo caminho delas, na mesma direção.'],
+  ['1', 'Some de uma vez', 'As cobrinhas passam, param um instante, e a tela inteira esmaece e dá lugar ao app.'],
+  ['2', 'As cobrinhas vão embora', 'Elas não param: seguem o caminho e saem da tela, enquanto a cor esmaece.'],
+  ['3', 'O app chega', 'A cor esmaece e o app entra junto, crescendo bem de leve até o lugar.'],
 ];
 
 function Celular({ v, nome, tema, cor }: { v: Versao; nome: string; tema: Tema; cor: CorPrincipal }) {
@@ -28,7 +27,7 @@ function Celular({ v, nome, tema, cor }: { v: Versao; nome: string; tema: Tema; 
   }, []);
   return (
     <button ref={caixa} type="button" className="cel" aria-label={`Repetir: ${nome}`} onClick={() => setN(n + 1)}>
-      <img src={tema === 'claro' ? claro : escuro} alt="Tela Início do app" />
+      <img key={`app${n}${tema}${cor}`} className={`app-${v}`} src={tema === 'claro' ? claro : escuro} alt="Tela Início do app" />
       <Abertura key={`${n}${tema}${cor}`} v={v} />
     </button>
   );
@@ -42,7 +41,7 @@ function Pagina() {
       <header>
         <div>
           <h1>Abertura do app</h1>
-          <p>Variações da A3. Toque em um celular para ver de novo.</p>
+          <p>A cobra da 1, com três finais. Toque em um celular para ver de novo.</p>
         </div>
         <div className="cores" role="radiogroup" aria-label="Cor principal">
           {(Object.keys(CORES) as CorPrincipal[]).map((c) => (
