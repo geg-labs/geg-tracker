@@ -1,11 +1,11 @@
-/* Variações da A (escolhida em 2026-12-26): o laranja se abre em cobrinhas e o app aparece por trás. Todas começam do que o Android mostra
+/* Variações da A3 (2026-12-26): cobrinhas claras passam com o nome do app, e a tela se abre por dentro delas. Todas começam do que o Android mostra
 sozinho ao tocar no ícone (laranja com a marca parada no centro), para não haver salto. Duram perto de 1 s e tocam enquanto os dados
-chegam. As versões B e C da primeira rodada estão no commit anterior desta pasta. */
+chegam. As rodadas anteriores (A, B e C; A1 a A4) estão no histórico desta pasta. */
 import { tracosCobrinha } from '@geg-labs/core';
 import type { CSSProperties } from 'react';
 import { Glifo } from '../../src/marca/logo';
 
-export type Versao = 'A1' | 'A2' | 'A3' | 'A4';
+export type Versao = '1' | '2' | '3' | '4';
 const { caixa, tracos } = tracosCobrinha('atravessa', 0.3, 20);
 const DUAS = { caixa: `0 0 ${caixa[0]} ${caixa[1]}`, ds: tracos.map((t) => t.d) };
 /** Uma cobra só, de cima a baixo, em S. */
@@ -13,7 +13,6 @@ const UMA = {
   caixa: '0 0 390 844',
   ds: ['M-60 90 C 120 -10, 460 60, 400 230 S -40 300, 0 470 S 440 520, 390 670 S 120 850, -70 790'],
 };
-const ONDA = 'C 90 330, 130 540, 220 450 S 330 330, 430 400';
 
 const Tracos = ({ ds }: { ds: string[] }) => (
   <>
@@ -24,7 +23,7 @@ const Tracos = ({ ds }: { ds: string[] }) => (
 );
 const TUDO = { x: -400, y: -700, width: 1300, height: 2300 };
 /** O laranja com furos na forma das cobrinhas: o que se vê por eles é o app. */
-const Furado = ({ id, forma }: { id: string; forma: typeof DUAS }) => (
+const Furado = ({ id, forma, aneis = 1 }: { id: string; forma: typeof DUAS; aneis?: number }) => (
   <svg className="ab-tela" viewBox={forma.caixa} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <mask id={id} maskUnits="userSpaceOnUse" {...TUDO}>
       <rect {...TUDO} fill="#fff" />
@@ -34,28 +33,22 @@ const Furado = ({ id, forma }: { id: string; forma: typeof DUAS }) => (
     </mask>
     <g mask={`url(#${id})`}>
       <rect className="ab-cor" {...TUDO} />
-      <g className="ab-rastro">
-        <Tracos ds={forma.ds} />
-      </g>
+      {Array.from({ length: aneis }, (_, k) => (
+        <g key={k} className="ab-rastro" style={{ '--k': k } as CSSProperties}>
+          <Tracos ds={forma.ds} />
+        </g>
+      ))}
     </g>
   </svg>
 );
 
 export function Abertura({ v }: { v: Versao }) {
   return (
-    <div className={`ab ab-${v.toLowerCase()}`}>
-      {v === 'A4' ? (
-        <svg className="ab-tela" viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true">
-          <path className="ab-cima" d={`M-40 -200 V 430 ${ONDA} V -200 Z`} />
-          <path className="ab-baixo" d={`M-40 1044 V 430 ${ONDA} V 1044 Z`} />
-          <path className="ab-fresta" d={`M-40 430 ${ONDA}`} pathLength={1} />
-        </svg>
-      ) : (
-        <Furado id={`ab-${v}`} forma={v === 'A2' ? UMA : DUAS} />
-      )}
+    <div className={`ab ab-${v}`}>
+      <Furado id={`ab-m${v}`} forma={v === '3' ? UMA : DUAS} aneis={v === '2' ? 3 : 1} />
       <div className="ab-marca">
         <Glifo tamanho={84} />
-        {v === 'A3' && <p className="ab-nome">GEG Tracker</p>}
+        <p className="ab-nome">GEG Tracker</p>
       </div>
     </div>
   );

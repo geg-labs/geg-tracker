@@ -928,6 +928,9 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
 7. ~~Seção de **Ajuda** em Configurações~~ (pedido, 2026-12-26): página própria, aberta por um botão, com perguntas por tela, em `ajuda.tsx` (o usuário não quis a lista dentro da página). **Ao mudar um rótulo ou
    um gesto do app, atualize o texto lá.**
 8. **App Android** (aprovado, 2026-12-26): começa pelas versões da tela de abertura, para o usuário escolher.
+   Abertura (demo `abertura`): escolhida a A e, dela, a A3 (cobrinhas claras com o nome, e a tela se abre por dentro
+   delas); variações da A3 em escolha. **A abertura segue a cor principal da pessoa**, inclusive, se o Android permitir,
+   no primeiro instante, que é do sistema (por padrão, cor fixa).
 9. ~~Terminar a passada no celular, tela por tela.~~ Feita.
 10. **Mini vídeo de propaganda** com a identidade visual do app (pedido, 2026-12-26), logo depois do Android.
 11. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).
