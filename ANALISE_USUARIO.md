@@ -930,8 +930,8 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
 8. **App Android** (aprovado, 2026-12-26): começa pelas versões da tela de abertura, para o usuário escolher.
    Abertura (demo `abertura`): escolhida a A e, dela, a A3 na variação 1 (cobrinhas claras com a marca e o
    nome), **sem o app se revelando por dentro delas** (o usuário não gostou); no fim, as cobrinhas
-   vão embora e a cor esmaece (final 2, decidido). App feito (ARCHITECTURE §3 e §9); falta o usuário instalar e testar. **A abertura segue a cor principal da pessoa**, inclusive, se o Android permitir,
-   no primeiro instante, que é do sistema (por padrão, cor fixa).
+   vão embora e a cor esmaece (final 2, decidido). App feito (ARCHITECTURE §3 e §9); falta o usuário instalar e testar. **A abertura segue a cor principal da pessoa**, inclusive
+   no primeiro instante, em qualquer versão do Android.
 9. ~~Terminar a passada no celular, tela por tela.~~ Feita.
 10. **Mini vídeo de propaganda** com a identidade visual do app (pedido, 2026-12-26), logo depois do Android.
 11. Widgets para o Android (pedido em 2026-12-24), depois do APK (ROADMAP 3b).

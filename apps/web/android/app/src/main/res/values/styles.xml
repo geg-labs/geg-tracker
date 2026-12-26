@@ -5,5 +5,10 @@
     </style>
     <!-- o aplicativo usa o tema acima; o Capacitor procura este nome -->
     <style name="AppTheme" parent="AppTheme.NoActionBar" />
+    <!-- Antes do Android 12, a tela que o sistema mostra ao tocar no ícone só aceita uma cor fixa: ela fica desligada, e a
+         MainActivity desenha a abertura na cor da pessoa. Do 12 em diante vale a de values-v31. -->
+    <style name="Abertura" parent="AppTheme.NoActionBar">
+        <item name="android:windowDisablePreview">true</item>
+    </style>
     <color name="marca">#D98242</color>
 </resources>

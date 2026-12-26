@@ -5,7 +5,7 @@
  * Do lado do Android responde o plugin `Geg` (`android/…/GegPlugin.java`): sessão cifrada, cor da abertura do sistema e
  * cor das barras. Uma falha do plugin nunca trava o app: no pior caso, a pessoa entra de novo.
  */
-import type { CorPrincipal } from '../marca/cores';
+import { CORES, type CorPrincipal } from '../marca/cores';
 
 export const NATIVO = import.meta.env.VITE_NATIVO === '1';
 /** Endereço da API: no site é a mesma origem. */
@@ -19,7 +19,7 @@ interface PluginGeg {
   /** A tela já está desenhada: o Android tira a abertura dele. */
   pronto(): Promise<void>;
   barras(o: { fundo: string; escuro: boolean }): Promise<void>;
-  corAbertura(o: { cor: string }): Promise<void>;
+  corAbertura(o: { cor: string; base: string }): Promise<void>;
 }
 
 let plugin: PluginGeg | null = null;
@@ -46,7 +46,8 @@ export function definirSessao(t: string | null): void {
 export const telaPronta = () => void plugin?.pronto().catch(() => {});
 export const barras = (fundo: string, escuro: boolean) =>
   void plugin?.barras({ fundo, escuro }).catch(() => {});
-export const corAbertura = (cor: CorPrincipal) => void plugin?.corAbertura({ cor }).catch(() => {});
+export const corAbertura = (cor: CorPrincipal) =>
+  void plugin?.corAbertura({ cor, base: CORES[cor].base }).catch(() => {});
 
 declare global {
   interface Window {

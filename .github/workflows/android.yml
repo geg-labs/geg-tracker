@@ -82,4 +82,6 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: false
-          script: apps/web/android/abre.sh geg-tracker-*.apk
+          script: |
+            apps/web/android/abre.sh geg-tracker-*.apk
+            if [ ${{ matrix.api }} -lt 31 ]; then python3 apps/web/android/cor.py; fi

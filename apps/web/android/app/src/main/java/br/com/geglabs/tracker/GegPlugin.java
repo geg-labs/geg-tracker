@@ -67,7 +67,7 @@ public class GegPlugin extends Plugin {
 
     @PluginMethod
     public void pronto(PluginCall call) {
-        ((MainActivity) getActivity()).pronta = true;
+        getActivity().runOnUiThread(((MainActivity) getActivity())::telaPronta);
         call.resolve();
     }
 
@@ -100,12 +100,15 @@ public class GegPlugin extends Plugin {
         return Integer.parseInt(m.group(i));
     }
 
-    /** A próxima abertura do sistema já vem na cor da pessoa (Android 12 em diante; antes, é sempre laranja). */
+    /** A próxima abertura já vem na cor da pessoa: no Android 12 em diante, a do sistema; antes, a da MainActivity. */
     @PluginMethod
     public void corAbertura(PluginCall call) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             int tema = temaDe(call.getString("cor", ""));
             getActivity().runOnUiThread(() -> getActivity().getSplashScreen().setSplashScreenTheme(tema));
+        } else {
+            Integer base = lerCor(call.getString("base", ""));
+            if (base != null) MainActivity.guardada(getContext()).edit().putInt("cor", base).apply();
         }
         call.resolve();
     }

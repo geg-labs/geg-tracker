@@ -74,8 +74,8 @@ Fronteiras:
   descarta o resto) e no plugin `Geg` (`apps/web/android/…/GegPlugin.java`): sessão cifrada, abertura e barras do sistema.
   O **Voltar** do Android fecha um passo por vez (menu ou janela, página, Início) e só então sai do app.
 - **Abertura** (`src/abertura/`): no app Android e no site instalado, toca durante a carga, na última cor principal usada no
-  aparelho. O Android 12+ mostra antes a abertura dele, que usa a mesma cor (um tema por cor, em `values/abertura.xml`);
-  em versões mais antigas esse primeiro instante é sempre laranja. **Cor nova em `cores.ts` pede um tema lá e em `GegPlugin`.**
+  aparelho. O Android 12+ mostra antes a abertura dele, que usa a mesma cor (um tema por cor, em `values-v31/abertura.xml`);
+  antes do 12, a tela do sistema só aceita cor fixa, então fica desligada e a `MainActivity` desenha a abertura. **Cor nova em `cores.ts` pede um tema lá e em `GegPlugin`.**
 
 ## 4. API (`apps/api`)
 
