@@ -148,7 +148,13 @@ export function Linhas({
               )}
               {parcial && <circle cx={x(n - 1)} cy={y(s.fim!)} r="4" className="ln-oco" />}
               {parcial && so && visto === n - 1 && Math.abs(y(s.fim!) - y(v ?? 0)) > 14 && (
-                <text x={x(n - 1) - 10} y={y(v ?? 0) + 4} textAnchor="end" data-forte="">
+                /* embaixo do ponto, fora da linha; perto do eixo, ao lado */
+                <text
+                  x={x(n - 1) - (altura - b - y(v ?? 0) > 22 ? 0 : 10)}
+                  y={y(v ?? 0) + (altura - b - y(v ?? 0) > 22 ? 18 : 4)}
+                  textAnchor={altura - b - y(v ?? 0) > 22 ? 'middle' : 'end'}
+                  data-forte=""
+                >
                   hoje
                 </text>
               )}

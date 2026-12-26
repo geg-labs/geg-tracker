@@ -2013,6 +2013,19 @@ details.prefs[open] {
   width: 400px;
   border-left: 1px solid var(--geg-contorno);
 }
+/* janela estreita: a lista não caberia ao lado; o detalhe ocupa a tela, como no celular */
+@container geg-tela (max-width: 1199px) {
+  .dtc--lateral {
+    position: absolute;
+    z-index: 61;
+    inset: 0;
+    width: auto;
+    border-left: 0;
+  }
+  .dtc--lateral .dt {
+    max-width: 720px;
+  }
+}
 .dtc--dialogo {
   position: absolute;
   z-index: 61;
@@ -4214,6 +4227,23 @@ button.cm-novasub:focus-visible {
   font-size: 12.5px;
   line-height: 1.45;
   color: var(--geg-texto-2);
+}
+.cfg-passos {
+  display: grid;
+  gap: 9px;
+  max-width: 640px;
+  margin: 2px 0 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cfg-passos li::marker {
+  color: var(--geg-texto-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cfg-passos li {
+  padding-left: 4px;
 }
 @keyframes a-cfg {
   from {

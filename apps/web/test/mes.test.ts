@@ -7,6 +7,8 @@ import {
   type ItemObjetivo,
   type Objetivo,
 } from '../src/tela/mes/ritmo';
+import { ritmoQueFalta } from '../src/tela/mes/contas';
+import type { Item } from '../src/tela/mes/dados';
 import { definirHoje } from '../src/tela/visoes';
 
 beforeAll(() => definirHoje('2026-12-16', 0));
@@ -70,5 +72,23 @@ describe('Mês: objetivo', () => {
   });
   it('situação = a pior entre os itens com previsão', () => {
     expect(ritmoObjetivo(o, janelaMes())).toEqual({ situacao: 'abaixo', abaixo: 1 });
+  });
+});
+
+describe('O que falta, em palavras', () => {
+  const h = (dias: number[], compromisso: number): Item => ({
+    ...I('habito', dias.length, compromisso, 'dias'),
+    log: dias.map((d): [number, number] => [d, 1]),
+  });
+  const D = (n: number) => Array.from({ length: n }, (_, k) => k + 1);
+  it('com semanas pela frente, por semana; nos últimos dias, quantos em quantos', () => {
+    // 9 de 20 no dia 16 de 31: 11 em 15 dias → 5,1 por semana.
+    expect(ritmoQueFalta(h(D(9), 20))).toBe('5,1 por semana');
+    definirHoje('2026-12-26', 0);
+    expect(ritmoQueFalta(h(D(10), 12))).toBe('2 em 6 dias');
+    expect(ritmoQueFalta(h([...D(9), 26], 12))).toBe('2 em 5 dias');
+    definirHoje('2026-12-31', 0);
+    expect(ritmoQueFalta(h(D(11), 12))).toBe('1 até o fim do mês');
+    definirHoje('2026-12-16', 0);
   });
 });

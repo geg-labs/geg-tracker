@@ -5,7 +5,7 @@ import type { Status } from '../dados';
 import { janelaMes, progressoItem } from './ritmo';
 import { AtalhosStatus, SeletorStatus, StatusDerivado } from '../status';
 import { Agenda, faltas, Balao, diasDe, nomeDia, textoFaltas } from './agenda';
-import { detalhe, esperado, fmt, pct, um, unidade } from './contas';
+import { detalhe, esperado, fmt, pct, ritmoQueFalta, unidade } from './contas';
 import {
   comLog,
   forte,
@@ -310,9 +310,14 @@ export function LinhaRegistro({
         : ''}
     </span>
   ) : null;
+  /** O tamanho da conta, para o nome não passar por cima dela no celular. */
+  const letras =
+    i.porDia && !i.livre
+      ? `${fmt(noDiaD(i, dia))} de ${fmt(alvo)} ${i.porDia.un}`.length
+      : conta(i).length;
   const d = detalhe(i),
     pede = !simples && !i.subs && v < 1 && v < esperado(i) && (
-      <span key="r">{d.cabe ? `pede ${um(d.semana)} por semana` : 'não cabe mais no mês'}</span>
+      <span key="r">{d.cabe ? `pede ${ritmoQueFalta(i)}` : 'não cabe mais no mês'}</span>
     );
   const nome = (
     <>
@@ -331,7 +336,14 @@ export function LinhaRegistro({
   const anel = <AnelItem i={i} acao />;
   return (
     <li style={tom}>
-      <div className="mn-reg" data-tipo={i.tipo} data-dentro="" data-ok={v >= 1 ? '' : undefined}>
+      <div
+        className="mn-reg"
+        data-tipo={i.tipo}
+        data-dentro=""
+        data-ok={v >= 1 ? '' : undefined}
+        data-conta-longa={letras > 24 ? '' : undefined}
+        style={{ '--conta': letras } as CSSProperties}
+      >
         {i.subs ? (
           <button
             type="button"

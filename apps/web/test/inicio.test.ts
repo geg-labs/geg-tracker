@@ -85,6 +85,12 @@ describe('Início: textos e contas', () => {
       'Venceu ontem, planejada para seg, 14',
     );
     expect(origem(T('', { plano: { dia: -2 } }))).toBe('Planejada para seg, 14, há 2 dias');
+    expect(
+      origem({
+        ...T('', { plano: { dia: -2 } }),
+        vez: { serie: 's', dia: '2026-12-14', modelo: '' },
+      }),
+    ).toBe('Planejada para seg, 14, há 2 dias, repete');
     expect(origem(T('', { plano: { semana: -1 } }))).toBe('Planejada para a semana passada');
   });
   it('pontos: prioridade 1, 45 dias, na semana → 11', () => {

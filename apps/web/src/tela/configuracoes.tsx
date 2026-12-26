@@ -4,6 +4,7 @@ só o nome e o valor atual. Aberta, mostra a explicação e os cartões de opç�
 quando dá; um esquema quando é posição na tela) e a marca "Padrão". */
 import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { Caixa, Icone } from '@geg-labs/react';
+import { Ajuda } from './ajuda';
 import { COLUNAS, type Coluna, type LadoFolhas, type PosControles } from './controles';
 import type { FormaAdd } from './criar';
 import type { FormaDetalhe } from './detalhe';
@@ -798,6 +799,7 @@ export function Configuracoes({
         </>
       )}
       {geral && extra}
+      {geral && <Ajuda celular={celular} />}
       {geral && sair && (
         <section className="cfg-grupo cfg-conta" aria-labelledby="cfg-conta">
           <h3 id="cfg-conta">Conta</h3>

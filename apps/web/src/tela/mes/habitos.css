@@ -577,3 +577,26 @@
   grid-area: 3 / 2 / auto / -1;
   margin-left: -8px;
 }
+
+/* janela estreita: o nome e a conta em cima, os dias embaixo, sem o cabeçalho dos dias */
+@container geg-tela (max-width: 860px) {
+  .mn.hb[data-larg='desktop'] .hb-cab {
+    display: none;
+  }
+  .mn.hb[data-larg='desktop'] .mn-reg.hb-lin {
+    grid-template-columns: 34px minmax(0, 1fr) auto 30px;
+    row-gap: 7px;
+    padding-block: 10px;
+  }
+  .mn.hb[data-larg='desktop'] .mn-reg.hb-lin > .hb-dias {
+    grid-area: 2 / 2 / auto / -1;
+  }
+  .hb[data-larg='desktop'] .hb-dentro {
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+  .hb[data-larg='desktop'] .hb-dentro > :nth-child(3) {
+    grid-column: 1 / -1;
+    max-width: 420px;
+  }
+}

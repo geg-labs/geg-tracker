@@ -297,7 +297,7 @@
   font-weight: 500;
   color: var(--geg-texto-2);
 }
-.tl h4 > .ic-area {
+.tl h4 > :is(.ic-area, small) {
   flex: none;
 }
 .mn .tl-ir:hover {
@@ -340,6 +340,8 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .tl-faixa:hover {
   box-shadow: inset 0 0 0 1.5px var(--cor);

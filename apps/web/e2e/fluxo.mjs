@@ -328,6 +328,9 @@ assert.equal(
   'true',
   'cor mantida depois de recarregar',
 );
+const ajuda = p.getByRole('region', { name: 'Ajuda' });
+assert.equal(await ajuda.locator('.cfg-passos').count(), 10, 'um passo a passo por assunto');
+assert.ok(!/\btoque\b/i.test(await ajuda.innerText()), 'no computador, a Ajuda fala em clicar');
 await p.waitForTimeout(300);
 await p.screenshot({ path: join(CAPTURAS, 'computador-cor-verde.png') });
 await p

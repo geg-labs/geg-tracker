@@ -84,19 +84,23 @@ const Fim = ({ o }: { o: Resumo }) =>
 /** Cada objetivo com o seu caminho no mês, contra o ideal. */
 export function Trajetorias({ os, mes, resumo }: { os: Resumo[]; mes: number; resumo?: boolean }) {
   const tom = useTom();
-  if (resumo)
+  if (resumo) {
+    const { dia, dias } = diasDoMes(mes);
+    /** O dia que encosta em "hoje" cede o lugar. */
+    const perto = (d: number) => !mes && Math.abs(d - dia) < 4;
     return (
       <div className="tj-leque">
         <Caminho os={os} mes={mes} w={460} h={176} />
         <p className="tj-eixo">
-          <span>1º</span>
+          <span>{perto(1) ? '' : '1º'}</span>
           {!mes && (
-            <span style={{ left: `${(diasDoMes(0).dia / diasDoMes(0).dias) * 100}%` }}>hoje</span>
+            <span style={{ left: `clamp(14px, ${(dia / dias) * 100}%, 100% - 14px)` }}>hoje</span>
           )}
-          <span>{diasDoMes(mes).dias}</span>
+          <span>{perto(dias) ? '' : dias}</span>
         </p>
       </div>
     );
+  }
   return (
     <ul className="tj-lista">
       {os.map((o) => (

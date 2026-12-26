@@ -27,7 +27,7 @@ import {
   type Item,
   type Obj,
 } from './dados';
-import { detalhe, esperado, fmt, pct, um, unidade } from './contas';
+import { detalhe, esperado, fmt, pct, ritmoQueFalta, unidade } from './contas';
 import { ANO, ANTES, diasDoMes, MESES, noMes, sequencia, textoSeq } from './historico';
 import { Ano } from './ano';
 import type { Anos } from './anual';
@@ -123,10 +123,7 @@ function Fatos({ i, mes, verAno }: { i: Item; mes: number; verAno: () => void })
         ['Meta', `${i.feito} de ${i.compromisso} dias`],
       ];
   if (!mes && i.compromisso && d.falta > 0)
-    linhas.push([
-      'Para cumprir',
-      d.cabe ? `${i.livre ? fmt(Math.ceil(d.semana)) : um(d.semana)} por semana` : 'não cabe mais',
-    ]);
+    linhas.push(['Para cumprir', d.cabe ? ritmoQueFalta(i, i.livre) : 'não cabe mais']);
   if (pulos > 0) linhas.push(['Pulados', String(pulos)]);
   return (
     <div className="hb-fatos">
@@ -881,7 +878,10 @@ export function Habitos({
                           key={d}
                           data-semana={d > 1 && (primeiro + d - 1) % 7 === 0 ? '' : undefined}
                         >
-                          {d === 1 || (primeiro + d - 1) % 7 === 0 || (!mes && d === dia) ? (
+                          {/* o começo da semana cede o lugar quando encosta no dia de hoje */}
+                          {(!mes && d === dia) ||
+                          ((d === 1 || (primeiro + d - 1) % 7 === 0) &&
+                            (mes || Math.abs(d - dia) > 2)) ? (
                             !mes && d === dia ? (
                               <b>{d}</b>
                             ) : (

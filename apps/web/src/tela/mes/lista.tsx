@@ -13,7 +13,7 @@ import {
 import { Agenda, faltas, diasDe, nomeDia, textoFaltas } from './agenda';
 import { Adicionar } from './criador';
 import { janelaDe, type Item, type Obj } from './dados';
-import { detalhe, esperado, fmt, media, pct, um } from './contas';
+import { detalhe, esperado, fmt, media, pct, ritmoQueFalta } from './contas';
 import { mesMin } from './historico';
 import type { FormaMedida } from './medida';
 import { LinhaRegistro, type MudarItem } from './registrar';
@@ -121,7 +121,7 @@ function LinhaItem({
       ),
     );
   else if (!edita && i.compromisso > 0 && r.situacao === 'abaixo')
-    partes.push(d.cabe ? `pede ${um(d.semana)} por semana` : 'não cabe mais no mês');
+    partes.push(d.cabe ? `pede ${ritmoQueFalta(i)}` : 'não cabe mais no mês');
   if (plano && i.base && contavel) {
     const b = i.base,
       sug = Math.max(1, Math.round(detalhe(b).previsto));

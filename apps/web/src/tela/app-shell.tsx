@@ -113,6 +113,8 @@ export function Aparelho({
   // Caminho das configurações abertas: voltar desfaz um passo de cada vez.
   const [caminho, setCaminho] = useState<PaginaConfig[]>([]);
   const config = caminho.at(-1) ?? null;
+  /** A outra página, aberta a partir das gerais, continua em Configurações na navegação. */
+  const emConfig = caminho.includes('geral');
   const ir = (d: string) => {
     setDestino(d as Destino);
     setCaminho([]);
@@ -217,7 +219,7 @@ export function Aparelho({
       data-destaque={destaque}
       data-transicao={transicao}
       data-pronto={pronto ? '' : undefined}
-      data-config-geral={config === 'geral' ? '' : undefined}
+      data-config-geral={emConfig ? '' : undefined}
     >
       <div className="geg-estrutura">
         <div className="nav-lateral">
@@ -225,7 +227,7 @@ export function Aparelho({
           <button
             type="button"
             className="nav-config"
-            aria-pressed={config === 'geral'}
+            aria-pressed={emConfig}
             onClick={() => setCaminho(config === 'geral' ? [] : ['geral'])}
           >
             <IconeEngrenagem tamanho={20} />
@@ -241,7 +243,7 @@ export function Aparelho({
             <button
               type="button"
               className="nav-ajustes"
-              aria-pressed={config === 'geral'}
+              aria-pressed={emConfig}
               onClick={() => setCaminho(config === 'geral' ? [] : ['geral'])}
             >
               <IconeEngrenagem tamanho={20} />

@@ -190,7 +190,7 @@ export function insights(habs: Hab[], objs: Obj[], mes: number): Dica[] {
         area: longe.area,
         icone: '',
         titulo: `${longe.titulo} pede uma decisão`,
-        detalhe: `Nesse passo, termina em ${pct(fim(longe))}, e faltam ${resta} dias. O que ainda dá tempo de fazer?`,
+        detalhe: `Nesse passo, termina em ${pct(fim(longe))}, ${resta > 1 ? `e faltam ${resta} dias` : resta ? 'e falta 1 dia' : 'e hoje é o último dia'}. O que ainda dá tempo de fazer?`,
       });
     if (perto && perto !== longe && fim(perto) >= 0.75)
       ds.push({
@@ -227,7 +227,10 @@ export function insights(habs: Hab[], objs: Obj[], mes: number): Dica[] {
         area: da.h.area,
         icone: iconeDe(da.h.i),
         titulo: `Ainda dá para cumprir ${da.h.i.titulo}`,
-        detalhe: `${da.falta === 1 ? 'Falta 1 dia' : `Faltam ${da.falta} dias`} até o dia ${dias}: ${p > 0.85 ? 'quase todos os dias' : p > 0.6 ? 'dois dias a cada três' : p > 0.42 ? 'um dia sim, outro não' : `${um(p * 7)} por semana`}.`,
+        detalhe:
+          da.livres < 7
+            ? `${da.falta === 1 ? 'Falta 1 dia' : `Faltam ${da.falta} dias`}, e ${da.livres > 1 ? `ainda há ${da.livres} até o dia ${dias}` : 'hoje é o último'}.`
+            : `${da.falta === 1 ? 'Falta 1 dia' : `Faltam ${da.falta} dias`} até o dia ${dias}: ${p > 0.85 ? 'quase todos os dias' : p > 0.6 ? 'dois dias a cada três' : p > 0.42 ? 'um dia sim, outro não' : `${um(p * 7)} por semana`}.`,
       });
     }
   }

@@ -20,6 +20,7 @@ import {
   type Medidor,
   type Per,
   type Ver,
+  mesesDoAno,
 } from './explorar';
 import { habitosDe, type Dados, type Hab } from './habitos';
 import { ANTES, diasDoMes, FONTE, MESES, mesMin, noMes, nomeMes } from './historico';
@@ -256,6 +257,8 @@ function Parte({
   );
   const emAnos = rev.anual;
   // Em Áreas, uma área escolhida abre os detalhes dela; sem escolha, a lista.
+  /** Com um ano só, o gráfico por ano seria um ponto solto: mostra os meses dele. */
+  const umAno = ANTES === 0 ? { ano: mesesDoAno() } : { anual: true };
   const area = aba === 'areas' ? lArea.find((l) => l.id === ver.sel?.[0]) : undefined;
   const listaAreas = () => {
     const as = janelasDeAno(),
@@ -272,7 +275,7 @@ function Parte({
     <>
       <TopoArea id={l.id} voltar={() => mudarVer({ sel: [] })} />
       <Explorar
-        anual={emAnos}
+        {...(emAnos ? umAno : {})}
         anoVisto={rev.ano}
         medidores={mArea}
         linhas={[l]}
@@ -300,7 +303,7 @@ function Parte({
   );
   const explorarAnos = (medidores: Medidor[], linhas: typeof lHab, todos: string) => (
     <Explorar
-      anual
+      {...umAno}
       anoVisto={rev.ano}
       medidores={medidores}
       linhas={linhas}
@@ -338,12 +341,24 @@ function Parte({
         <Numero valor={x == null ? '–' : m.texto(x)}>{m.curto}</Numero>
         <Legenda>{[m.frase, quando].filter(Boolean).join(' · ')}</Legenda>
         <Linhas
-          series={[serieDe(am, as, [], nome, PRINCIPAL)]}
-          xs={as.map((j) => ({ rot: j.rot, nome: j.nome, ir: () => mudar({ ano: j.ano! }) }))}
-          foco={k}
+          {...(umAno.ano
+            ? {
+                series: [serieDe(m, umAno.ano, [], nome, PRINCIPAL)],
+                xs: umAno.ano.map((j) => ({ rot: j.rot, nome: j.nome })),
+                foco: umAno.ano.length - 1,
+              }
+            : {
+                series: [serieDe(am, as, [], nome, PRINCIPAL)],
+                xs: as.map((j) => ({
+                  rot: j.rot,
+                  nome: j.nome,
+                  ir: () => mudar({ ano: j.ano! }),
+                })),
+                foco: k,
+              })}
           texto={m.texto}
           max={m.max}
-          rotulo={`${nome} por ano`}
+          rotulo={`${nome} por ${umAno.ano ? 'mês' : 'ano'}`}
         />
       </section>
     );

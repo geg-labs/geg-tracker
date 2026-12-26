@@ -114,7 +114,7 @@ export function Grafico({
           </g>
         ))}
         {[1, 8, 24, dias]
-          .filter((n) => Math.abs(n - dia) > 2)
+          .filter((n) => Math.abs(x(n) - x(dia)) > 32)
           .concat(dia)
           .map((n) => (
             <text
@@ -135,7 +135,13 @@ export function Grafico({
         {em == null && (
           <>
             <circle cx={x(dia)} cy={y(hoje)} r="4.500" className="mn-pto" />
-            <text x={x(dia) + 9} y={y(hoje) + 17} data-forte="">
+            {/* embaixo do ponto; perto do eixo, sobe; perto da margem dos nomes, vai para a esquerda */}
+            <text
+              x={x(dia) + (x(dias) - x(dia) < 34 ? -9 : 9)}
+              y={y(hoje) + (y(hoje) + 17 > h - b - 2 ? -10 : 17)}
+              textAnchor={x(dias) - x(dia) < 34 ? 'end' : 'start'}
+              data-forte=""
+            >
               {pct(hoje)}
             </text>
           </>

@@ -65,6 +65,16 @@ export function detalhe(i: Item) {
   };
 }
 
+/** O que falta, dito do jeito que ajuda: por semana enquanto há semanas; nos últimos dias, quantos em quantos.
+Ex.: faltam 11 em 15 dias → "5,1 por semana"; faltam 2 no dia 26 de 31, com hoje em aberto → "2 em 6 dias". */
+export function ritmoQueFalta(i: Item, inteiro = false): string {
+  const { dia, dias } = janelaMes(),
+    { falta, semana } = detalhe(i),
+    livres = dias - dia + (noDiaD(i, dia) >= metaDia(i) ? 0 : 1);
+  if (livres >= 7) return `${inteiro ? fmt(Math.ceil(semana)) : um(semana)} por semana`;
+  return `${fmt(falta)} ${livres <= 1 ? 'até o fim do mês' : `em ${livres} dias`}`;
+}
+
 /* ------------------------------------------------------------------ cenários */
 /** Daqui até o fim do mês: seguir como está, acelerar até cumprir, ou deixar parado. */
 export type Escolha = 'manter' | 'cumprir' | 'pausar';

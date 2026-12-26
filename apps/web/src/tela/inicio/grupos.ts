@@ -150,7 +150,10 @@ const ha = (d: number) => (d === -1 ? 'ontem' : `há ${-d} dias`);
 export function origem(t: Tarefa): string {
   const d = diaPlano(t);
   const s = semanaPlano(t);
-  if (t.vez) return `${t.prazo != null ? 'Venceu' : 'Era para'} ${ha((t.prazo ?? d)!)}, repete`;
+  if (t.vez)
+    return t.prazo != null
+      ? `Venceu ${ha(t.prazo)}, repete`
+      : `Planejada para ${curto(d!)}, ${ha(d!)}, repete`;
   const p =
     d != null
       ? `planejada para ${curto(d)}`
