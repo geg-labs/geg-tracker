@@ -14,7 +14,11 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 
 import { api, ErroApi } from './dados/api';
 import { Cobras } from './marca/cobras';
 import { Glifo, Logo } from './marca/logo';
+import { NATIVO } from './nativo/nativo';
 import './login.css';
+
+/** No celular, o foco sozinho não abre o teclado: só deixaria o cursor piscando. */
+const COM_MOUSE = !NATIVO && window.matchMedia('(pointer: fine)').matches;
 
 type CodigoErro = 'vazio' | 'invalid_credentials' | 'too_many_attempts' | 'rede';
 const TEXTOS: Record<CodigoErro, string> = {
@@ -181,7 +185,7 @@ export function Login({
                 aoMudar={setUsuario}
                 autoComplete="username"
                 autoCapitalize="none"
-                autoFocus
+                autoFocus={COM_MOUSE}
                 erro={noCampo('usuario')}
                 className={noCampo('usuario') ? 'login-erro' : undefined}
               />

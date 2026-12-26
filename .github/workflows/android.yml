@@ -86,6 +86,8 @@ jobs:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
+          cores: 4
+          ram-size: 4096M
           disable-animations: false
           script: |
             apps/web/android/abre.sh geg-tracker-*.apk ${{ matrix.tela }}

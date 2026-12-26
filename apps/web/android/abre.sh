@@ -12,12 +12,7 @@ falhou() {
   echo "::notice::sistema: $(adb logcat -d | grep -E 'Killing|has died|WebViewUpdate|webview_zygote|Force stopping|lowmemorykiller' | cut -c1-240 | tail -12 | tr '\n' '~')"
   exit 1
 }
-# O leitor de tela espera tudo ficar parado, e o cursor piscando no campo o faz desistir: um toque no alto tira o foco.
-tela() {
-  adb shell rm -f /sdcard/t.xml
-  adb shell uiautomator dump /sdcard/t.xml > /dev/null 2>&1
-  adb shell cat /sdcard/t.xml 2> /dev/null | grep . || { frente && adb shell input tap 160 400 > /dev/null; return 1; }
-}
+tela() { adb shell uiautomator dump /sdcard/t.xml > /dev/null 2>&1 && adb shell cat /sdcard/t.xml; }
 espera() { # texto na tela em até 40 s
   for _ in $(seq 20); do
     tela | grep -q "$1" && return 0
@@ -27,6 +22,12 @@ espera() { # texto na tela em até 40 s
 }
 frente() { adb shell dumpsys activity activities | grep -E "(topResumedActivity|mResumedActivity)" | grep -q "$APP"; }
 
+# Logo depois de ligar, o sistema ainda atualiza os próprios serviços e encerra processos: espera a carga baixar (até 90 s).
+for _ in $(seq 18); do
+  carga=$(adb shell cat /proc/loadavg | cut -d. -f1)
+  [ "${carga:-9}" -lt 3 ] && break
+  sleep 5
+done
 adb install -r "$1" || falhou "não instalou"
 adb logcat -c
 adb shell am start -W -n "$APP/.MainActivity" || falhou "não abriu"
