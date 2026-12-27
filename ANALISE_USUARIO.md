@@ -942,4 +942,5 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
 13. ~~**Toque no Android**~~ (pedido, 2026-12-27: "uma caixona azul meio transparente"): era o realce padrão do navegador, e o hover que
     ficava preso depois do toque. Saíram os dois; cada peça responde ao dedo do jeito dela (`toque.ts`, `toque.css`).
 14. **Lembretes** (pedido, 2026-12-27): em tarefas e hábitos, tocando pelo app Android (ARCHITECTURE §8, ADR 29). Falta o usuário ver no celular.
-15. **Google Agenda** (pedido, 2026-12-27): só leitura, só eventos de dia inteiro. Próximo.
+15. **Google Agenda** (pedido, 2026-12-27): só leitura, só eventos de dia inteiro, em Hoje e na Semana. Feito (ADR 30); falta o usuário
+    criar o cliente no Google e guardar os dois segredos ([GOOGLE_AGENDA.md](GOOGLE_AGENDA.md)). Ainda não foi testado com o Google de verdade.

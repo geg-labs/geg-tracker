@@ -52,6 +52,8 @@ conclui uma tarefa nem conta progresso.
 
 ### F2. Google Calendar (em 3 fases)
 
+*Antes das três fases, em 2026-12-27: o Início mostra os eventos de dia inteiro, só para ler (ADR 30).*
+
 1. **Leitura**: escopo `calendar.readonly`. Mostrar eventos como ocupação na Semana e no dia, sem copiar para
    o banco além de um cache curto.
 2. **Escrita**: escopo `calendar.events`, mexendo só em eventos criados pelo tracker. Eles são marcados com

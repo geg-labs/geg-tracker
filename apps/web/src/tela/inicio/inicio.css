@@ -103,6 +103,47 @@
   margin-top: 8px;
 }
 
+/* eventos do Google Agenda */
+.in .in-eventos {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 18px;
+  color: var(--geg-texto-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.in .in-eventos li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.in-eventos li > span {
+  min-width: 0;
+}
+.in-eventos svg {
+  flex: none;
+  margin-top: 2px;
+}
+.in-eventos small {
+  font-size: inherit;
+  opacity: 0.8;
+}
+.in .in-dias .in-eventos {
+  gap: 3px;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+}
+.in[data-larg] .in-dias .in-eventos li {
+  align-items: flex-start;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 0;
+  gap: 6px;
+  background: none;
+}
+
 /* linhas: botão no fim e saída */
 .in-li {
   position: relative;

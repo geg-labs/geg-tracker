@@ -3,6 +3,7 @@ package br.com.geglabs.tracker;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -45,7 +46,7 @@ public class MainActivity extends BridgeActivity {
         // Recriada pelo Android ou aberta pelos recentes, a tela ainda carrega o toque de antes, que já foi atendido.
         boolean dosRecentes = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
         if (savedInstanceState != null) ir = savedInstanceState.getString("ir");
-        else if (!dosRecentes) ir = getIntent().getStringExtra("ir");
+        else if (!dosRecentes) ir = ondeIr(getIntent());
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         encaixar();
@@ -60,6 +61,13 @@ public class MainActivity extends BridgeActivity {
         s.putString("ir", ir);
     }
 
+    /** De um widget ou aviso, o lugar vem no extra. Do navegador só se aceita a volta do Google Agenda, com o que ele mandou. */
+    private static String ondeIr(Intent i) {
+        Uri u = i.getData();
+        if (u == null || !"geg-tracker".equals(u.getScheme())) return i.getStringExtra("ir");
+        return u.getEncodedQuery() == null ? null : "agenda?" + u.getEncodedQuery();
+    }
+
     String pegarIr() {
         String x = ir;
         ir = null;
@@ -69,7 +77,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        String onde = i.getStringExtra("ir");
+        String onde = ondeIr(i);
         if (onde == null || getBridge() == null) return;
         getBridge().getWebView().evaluateJavascript("window.gegIr && window.gegIr(" + JSONObject.quote(onde) + ")", null);
     }

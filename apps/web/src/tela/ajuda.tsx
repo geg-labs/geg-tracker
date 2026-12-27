@@ -198,6 +198,25 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
     ],
   },
   {
+    nome: 'Google Agenda',
+    perguntas: [
+      {
+        p: 'Como vejo a minha agenda no app?',
+        r: [
+          'Em Configurações, abra "Google Agenda" e toque em "Conectar".',
+          'Escolha a sua conta e permita a leitura da agenda.',
+          'De volta ao app, marque quais agendas aparecem.',
+        ],
+      },
+      {
+        p: 'O que aparece no Início?',
+        r: [
+          'Só os eventos de dia inteiro, em "Hoje" e na "Semana". O que tem hora marcada fica só no Google, e o app nunca muda nada na sua agenda.',
+        ],
+      },
+    ],
+  },
+  {
     nome: 'Lembretes',
     perguntas: [
       {

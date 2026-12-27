@@ -77,4 +77,4 @@ marcada. Detalhes pequenos: decidir e avisar.
 
 **Decisões que esperam o usuário**: as da tabela e as de DOMAIN §8.
 
-**Próximos passos, em ordem**: a Fila no fim de [ANALISE_USUARIO.md](ANALISE_USUARIO.md); depois Google Agenda, backup e importação do Notion.
+**Próximos passos, em ordem**: a Fila no fim de [ANALISE_USUARIO.md](ANALISE_USUARIO.md); depois backup e importação do Notion.

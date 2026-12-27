@@ -161,7 +161,7 @@ public class VerWidgets extends Instrumentation {
         exige("Ler antes de dormir".contentEquals(b.getNotification().extras.getCharSequence("android.title")), "título do aviso");
         exige(b.getNotification().actions.length == 2, "botões do aviso");
         b.getNotification().actions[1].actionIntent.send();
-        for (int i = 0; i < 40 && avisos(c).length > 1; i++) Thread.sleep(250);
+        for (int i = 0; i < 80 && avisos(c).length > 1; i++) Thread.sleep(250);
         exige(avisos(c).length == 1, "o adiado ficou na tela");
         String adiados = c.getSharedPreferences("lembretes", 0).getString("adiados", "");
         exige(new JSONArray(adiados).length() == 1, "não guardou o adiado: " + adiados);

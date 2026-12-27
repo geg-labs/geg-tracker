@@ -3,6 +3,7 @@ import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import type { AppBindings } from './env';
 import { authRoutes } from './routes/auth';
+import { calendarRoutes } from './routes/calendar';
 import { categoryRoutes } from './routes/categories';
 import { meRoutes } from './routes/me';
 import { planRoutes } from './routes/plan';
@@ -33,6 +34,7 @@ app.route('/categories', categoryRoutes);
 app.route('/tasks', taskRoutes);
 app.route('/plan', planRoutes);
 app.route('/widgets', widgetRoutes);
+app.route('/calendar', calendarRoutes);
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404));
 app.onError((err, c) => {

@@ -28,6 +28,8 @@ import { No, type Ctx, type Largura, type Mudar, type Prefs } from '../linhas';
 import { OpcoesPlano } from '../menu-linha';
 import { GlifoStatus, pendente } from '../status';
 import { DIAS } from '../visoes';
+import { diaAbs, diaRel } from '../repeticao';
+import { eventosDe, useAgenda, type EventoAgenda } from '../../dados/agenda';
 import { pegarTarefa } from '../../nativo/nativo';
 import { curto, dataLonga, diaDe, nomeDia } from './datas';
 import {
@@ -170,14 +172,38 @@ const MaisHoje = ({ t, p }: { t: Tarefa; p: P }) => (
   </button>
 );
 
+/** Eventos de dia inteiro do Google Agenda: só para saber, sem nada para marcar. */
+const Eventos = ({
+  xs,
+  ate,
+}: {
+  xs: EventoAgenda[];
+  /** Diz até quando vai o de vários dias. */ ate?: boolean;
+}) =>
+  xs.length > 0 && (
+    <ul className="in-eventos" aria-label="Na agenda" lang="pt-BR">
+      {xs.map((e) => (
+        <li key={e.id}>
+          <Icone nome="cal" tamanho={14} />
+          <span>
+            {e.title}
+            {ate && e.end > diaAbs(0) && <small> até {curto(diaRel(e.end))}</small>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+
 /* ------------------------------------------------------------------ Hoje */
 function Hoje({ p }: { p: P }) {
   const { plano, vencem, progresso } = p.d;
+  const agenda = useAgenda();
   const [criando, setCriando] = useState(false);
   const [varias, setVarias] = useState(false);
   useTeclaNova(p.c.larg, () => setCriando(true));
   return (
     <>
+      <Eventos xs={eventosDe(agenda, diaAbs(0))} ate />
       <Secao
         titulo="Plano de hoje"
         lado={
@@ -356,6 +382,7 @@ function Semana({ p }: { p: P }) {
   const [de, setDe] = useState(0);
   const [alvo, setAlvo] = useState<number | null>(null);
   const levando = useRef<Tarefa | null>(null);
+  const agenda = useAgenda();
   const { d } = p;
   const doDia = (n: number) =>
     n === 0 ? [...d.plano, ...d.vencem] : d.futuro.filter((f) => f.dia === n).map((f) => f.it);
@@ -416,6 +443,7 @@ function Semana({ p }: { p: P }) {
         {[0, 1, 2, 3, 4, 5, 6].map((i) => {
           const n = de + i;
           const xs = doDia(n);
+          const eventos = eventosDe(agenda, diaAbs(n));
           return (
             <section
               key={n}
@@ -428,6 +456,7 @@ function Semana({ p }: { p: P }) {
                 <b>{diaDe(n).getDate()}</b>
                 {xs.length > 0 && <small>{duracao(carga(xs))}</small>}
               </header>
+              <Eventos xs={eventos} />
               {xs.length > 0 ? (
                 <ul>
                   {xs.map(({ t, mae }) => {
@@ -469,7 +498,7 @@ function Semana({ p }: { p: P }) {
                   })}
                 </ul>
               ) : (
-                <span className="in-livre">livre</span>
+                !eventos.length && <span className="in-livre">livre</span>
               )}
             </section>
           );

@@ -1,5 +1,7 @@
 /** Chamadas à API. No site, mesma origem e sessão no cookie `__Host-`; no app Android, Bearer. Tipos de `@geg/schemas`. */
 import type {
+  CalendarChoice,
+  CalendarState,
   CategoryDto,
   CreateCategory,
   CreateTask,
@@ -78,6 +80,15 @@ export const api = {
 
   plano: () => chamar<PlanDto>('GET', '/plan'),
   gravarPlano: (b: PlanBatch) => chamar<void>('POST', '/plan/batch', b),
+
+  agenda: () => chamar<CalendarState>('GET', '/calendar'),
+  conectarAgenda: (client: 'web' | 'app') =>
+    chamar<{ url: string }>('POST', '/calendar/connect', { client }),
+  terminarAgenda: (code: string, state: string) =>
+    chamar<CalendarState>('POST', '/calendar/finish', { code, state }),
+  agendas: () => chamar<CalendarChoice[]>('GET', '/calendar/calendars'),
+  escolherAgendas: (ids: string[]) => chamar<CalendarState>('PUT', '/calendar/calendars', { ids }),
+  desconectarAgenda: () => chamar<void>('DELETE', '/calendar'),
 
   tarefas: () => chamar<TaskList>('GET', '/tasks'),
   historico: (from: string, to: string) =>

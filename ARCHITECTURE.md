@@ -92,7 +92,7 @@ Fronteiras:
   (`@hono/zod-validator`).
 - Recursos:
   - `auth`, `categories`, `tasks` (+ subtarefas, ocorrências), `entries`, `trackers` (+ targets);
-  - `goals` (+ items), `reviews`, `stats`, `widgets` (resumo, toque e lembretes), `backup`.
+  - `goals` (+ items), `reviews`, `stats`, `widgets` (resumo, toque e lembretes), `calendar`, `backup`.
 - Cálculos de progresso: via `packages/domain`, a partir de consultas por janela. Sem colunas de
   "progresso" persistidas, exceto nos snapshots.
 - Toda query filtra por `user_id` da sessão. Id de outro usuário responde `404 not_found`.
@@ -189,6 +189,16 @@ parâmetros por consulta da D1).
 - Permissões: avisar (perguntada ao marcar o primeiro lembrete), alarme na hora exata e aviso de que o celular ligou.
 - As tabelas `reminders` e `push_devices`, da ideia antiga com FCM, seguem sem uso.
 
+### Google Agenda (ADR 30)
+
+- Rotas em `/calendar` (`routes/calendar.ts`; conversa com o Google em `calendar/google.ts`, cifra em `calendar/secrets.ts`): `GET /` (estado e
+  eventos), `POST /connect` (endereço do Google), `GET /callback` (a volta, sem sessão, não grava nada), `POST /finish` (termina, com a
+  sessão que pediu), `GET` e `PUT /calendars` (quais agendas), `DELETE /` (apaga aqui e retira a autorização no Google).
+- Só eventos de dia inteiro, de 7 dias atrás a 120 à frente, em `calendar_links.cache` por até 10 min. Ficam de fora os recusados, os
+  cancelados, o local de trabalho e o horário de foco. Com o Google fora do ar, vale o último que se leu.
+- Sem os segredos `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no Worker, `available` é falso e nada aparece no app.
+- No site a volta vem depois do `#`; no Android, por `intent://` com o pacote do app (`MainActivity.ondeIr`).
+
 ## 9. Deploy, ambientes e qualidade
 
 - **Hospedagem**: um Worker em `*.workers.dev` (API + assets estáticos do `apps/web/dist`). Em
@@ -254,3 +264,4 @@ parâmetros por consulta da D1).
 | 27 | **Telas dentro do APK**, com plugin próprio pequeno (sessão no Keystore, abertura, barras) em vez de carregar o site remoto ou somar plugins de terceiros | Abre rápido e sem depender da rede para desenhar; a sessão não fica em cookie de WebView; três arquivos Java cobrem o que o app precisa. Custo: mudança de tela pede APK novo |
 | 28 | **Widgets nativos desenhados numa imagem**, com áreas de toque invisíveis por cima; a conta fica no servidor (`widgetSummary`, a mesma das telas) e as cores vêm das telas | Um widget do Android só aceita poucas peças prontas, sem a fonte do app, os anéis nem a cobrinha. Fazer as contas em Java seria repetir o domínio. Preço: precisam de rede para registrar, e cada um tem uma descrição curta para o leitor de tela |
 | 29 | **Lembretes por alarme do próprio Android**, com a lista calculada no servidor e buscada junto com o resumo dos widgets; sem Firebase | Um push exigiria um projeto no Google, tokens de aparelho e um cron a cada 5 min, e falharia sem internet na hora. O alarme toca na hora exata e a conta fica num lugar só. Preço: o que é marcado no site depende da próxima busca do celular (até cerca de 1 h). `USE_EXACT_ALARM` tem regra própria na Play Store: rever se um dia o app for para lá |
+| 30 | **Google Agenda só para ler, direto do servidor**, com um cliente OAuth do próprio usuário e sem biblioteca do Google | São quatro chamadas HTTP simples. A autorização duradoura fica no D1 cifrada (AES-GCM) com uma chave derivada do segredo do cliente, e o `state` assinado amarra a volta à sessão que pediu. O app Android autoriza pelo navegador, porque o Google recusa WebViews. Preço: o usuário cria o cliente no Google Cloud uma vez ([GOOGLE_AGENDA.md](GOOGLE_AGENDA.md)) |

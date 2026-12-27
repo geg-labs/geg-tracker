@@ -415,3 +415,18 @@ export const loginAttempts = sqliteTable(
     index('login_attempts_username_idx').on(t.username, t.at),
   ],
 );
+
+/** Ligação com o Google Agenda (ADR 30): uma por usuário, apagada ao desconectar. */
+export const calendarLinks = sqliteTable('calendar_links', {
+  userId: owner().primaryKey(),
+  /** Cifrado (`calendar/secrets.ts`): quem lê o banco não consegue usá-lo. */
+  refreshToken: text('refresh_token').notNull(),
+  /** Ids das agendas escolhidas; nulo = as marcadas no Google. */
+  calendars: text('calendars', { mode: 'json' }),
+  /** O Google recusou a autorização. */
+  expiredAt: integer('expired_at'),
+  /** Últimos eventos lidos (`CalendarEvent[]`) e quando. */
+  cache: text('cache', { mode: 'json' }),
+  cachedAt: integer('cached_at'),
+  ...timestamps,
+});

@@ -103,7 +103,20 @@ export const useAvisos = () =>
 export type IrDoWidget = 'inicio' | 'habitos' | 'mes' | 'nova' | `tarefa/${string}`;
 let pedido: IrDoWidget | null = null;
 let aoPedir: ((d: IrDoWidget) => void) | null = null;
+/** A volta do Google Agenda não é um lugar para ir: segue para quem termina a ligação (`dados/agenda.ts`). */
+let daAgenda: ((onde: string) => void) | null = null;
+let agenda: string | null = null;
+export function ouvirAgenda(f: (onde: string) => void): void {
+  daAgenda = f;
+  if (agenda) f(agenda);
+  agenda = null;
+}
 function pedirIr(d: string) {
+  if (d.startsWith('agenda?')) {
+    if (daAgenda) daAgenda(d);
+    else agenda = d;
+    return;
+  }
   pedido = d as IrDoWidget;
   if (aoPedir) entregar(aoPedir);
 }

@@ -4252,6 +4252,49 @@ button.cm-novasub:focus-visible {
   line-height: 1.45;
   color: var(--geg-texto-2);
 }
+/* Google Agenda: as agendas da conta */
+.ag-lista {
+  display: grid;
+  justify-items: start;
+}
+.ag-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  max-width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--geg-texto);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.ag-item > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.5px var(--geg-contorno-forte);
+}
+.ag-item[aria-checked='true'] > span {
+  background: var(--geg-primaria);
+  box-shadow: none;
+  color: var(--geg-sobre-primaria);
+}
+.ag-lista + .ag-botoes {
+  margin-left: -11px;
+}
+.ag-botoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
 .cfg-passos {
   display: grid;
   gap: 9px;

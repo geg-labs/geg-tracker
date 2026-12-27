@@ -6,16 +6,24 @@ import { logicalDay } from '@geg/domain';
 import type { CategoryDto, UserPreferences } from '@geg/schemas';
 import { GegProvider, Vazio } from '@geg-labs/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { GrupoAgenda } from './Agenda';
 import { GrupoAreas } from './Areas';
 import { Login } from './Login';
 import { Abertura, comAbertura, corGuardada, guardarCor } from './abertura/abertura';
 import { areaDe, tarefasDe, type Hoje } from './dados/adaptar';
+import {
+  esquecerAgenda,
+  lerAgenda,
+  lerVoltaDoEndereco,
+  terminarVolta,
+  voltouDoGoogle,
+} from './dados/agenda';
 import { api, ErroApi, quandoSair } from './dados/api';
 import { Conta, lerAntigas } from './dados/conta';
 import { configDe, patchPreferencias, principaisDe } from './dados/preferencias';
 import { Sincronizador } from './dados/sincronizar';
 import { CORES, perfilCom } from './marca/cores';
-import { aparenciaNosWidgets, barras, NATIVO, pedirAvisos } from './nativo/nativo';
+import { aparenciaNosWidgets, barras, NATIVO, ouvirAgenda, pedirAvisos } from './nativo/nativo';
 import { App } from './tela/App';
 import type { Largura } from './tela/linhas';
 import { Habitos } from './tela/mes/habitos';
@@ -183,7 +191,12 @@ export function Raiz() {
   );
 
   useEffect(() => {
-    quandoSair(() => setEstado({ fase: 'login' }));
+    quandoSair(() => {
+      esquecerAgenda();
+      setEstado({ fase: 'login' });
+    });
+    if (NATIVO) ouvirAgenda(voltouDoGoogle);
+    else lerVoltaDoEndereco();
     void carregar();
   }, [carregar]);
 
@@ -202,6 +215,7 @@ export function Raiz() {
       const aPartirDe = NATIVO ? 1500 : 60_000;
       void sinc.current?.atualizar(aPartirDe);
       void conta.current?.atualizar(aPartirDe);
+      if (conta.current) void lerAgenda(10 * 60_000);
     };
     document.addEventListener('visibilitychange', ver);
     document.addEventListener('visibilitychange', voltou);
@@ -212,6 +226,14 @@ export function Raiz() {
       clearInterval(x);
     };
   }, [carregar]);
+
+  // Google Agenda: a tela não espera por ele. Se a pessoa está voltando da autorização, termina a ligação.
+  const aberta = estado.fase === 'pronto';
+  useEffect(() => {
+    if (!aberta) return;
+    void lerAgenda();
+    return terminarVolta(setAviso);
+  }, [aberta]);
 
   // Aviso de erro some sozinho.
   useEffect(() => {
@@ -262,6 +284,7 @@ export function Raiz() {
     await conta.current?.enviar();
     conta.current?.parar();
     await api.sair().catch(() => {});
+    esquecerAgenda();
     setEstado({ fase: 'login' });
   };
 
@@ -324,7 +347,12 @@ export function Raiz() {
           principais={principais}
           mudarPrincipais={setPrincipais}
           sair={() => void sair()}
-          areas={<GrupoAreas areas={areas} mudou={carregarAreas} celular={larg === 'celular'} />}
+          areas={
+            <>
+              <GrupoAreas areas={areas} mudou={carregarAreas} celular={larg === 'celular'} />
+              <GrupoAgenda />
+            </>
+          }
           comInicio
           noTitulo={(ir) => (
             <IrRevisao

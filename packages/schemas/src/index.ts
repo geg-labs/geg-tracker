@@ -7,4 +7,5 @@ export * from './tasks';
 export * from './plan';
 export * from './reminders';
 export * from './widgets';
+export * from './calendar';
 export { uuidv7 } from './uuid';

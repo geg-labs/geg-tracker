@@ -92,7 +92,15 @@ public final class Lembretes extends BroadcastReceiver {
             return;
         }
         // Alarme, celular ligado ou app atualizado (os dois últimos apagam os alarmes).
-        relogio.postDelayed(() -> tratar(c, null, true), acao.equals(TOCAR) ? ESPERA : 0);
+        boolean tocar = acao.equals(TOCAR);
+        relogio.postDelayed(
+            () -> {
+                tratar(c, null, true);
+                // O Android só entrega o toque num botão do aviso depois deste terminar: aviso na tela, está livre.
+                if (tocar) fim.run();
+            },
+            tocar ? ESPERA : 0
+        );
         Widgets.FILA.execute(() -> {
             Widgets.buscar(c, true);
             tratar(c, null, true);

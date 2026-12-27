@@ -1,5 +1,8 @@
 export interface Env {
   DB: D1Database;
+  /** Cliente OAuth do Google Agenda, em segredos do Worker. Sem eles, a ligação não aparece no app. */
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
 }
 
 export interface AuthUser {

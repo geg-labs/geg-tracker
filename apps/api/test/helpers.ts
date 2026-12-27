@@ -9,6 +9,7 @@ import { sessions, users } from '../src/db/schema';
 /** Limpa as tabelas usadas nos testes, na ordem das chaves estrangeiras. */
 export async function resetDb() {
   for (const t of [
+    'calendar_links',
     'activity_log',
     'goal_snapshots',
     'period_reviews',
@@ -43,7 +44,7 @@ export interface Client {
 }
 
 /** Cria um usuário com sessão (Bearer) e devolve um cliente da API. */
-export async function newClient(username = 'geg'): Promise<Client> {
+export async function newClient(username = 'geg', bindings: object = env): Promise<Client> {
   const db = getDb(env.DB);
   const now = Date.now();
   const userId = uuidv7();
@@ -74,7 +75,7 @@ export async function newClient(username = 'geg'): Promise<Client> {
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       },
-      env,
+      bindings,
     );
   return {
     userId,
