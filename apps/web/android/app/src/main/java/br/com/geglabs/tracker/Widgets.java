@@ -76,9 +76,11 @@ public abstract class Widgets extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
-        for (int id : ids) desenhar(c, m, id);
+        // O Android avisa um tipo de widget por vez, e só depois de o anterior terminar: o primeiro já cuida de todos.
+        desenharTodos(c);
         // Os botões de nova tarefa não têm dados.
-        if (TIPOS.get(getClass()).startsWith("nova")) return;
+        if (TIPOS.get(getClass()).startsWith("nova") || System.currentTimeMillis() - buscou < 20_000) return;
+        buscou = System.currentTimeMillis();
         Runnable fim = fim();
         FILA.execute(() -> {
             buscar(c);
@@ -143,7 +145,10 @@ public abstract class Widgets extends AppWidgetProvider {
         return f;
     }
 
+    private static volatile long buscou = 0;
+
     private static void buscar(Context c) {
+        buscou = System.currentTimeMillis();
         WidgetDados d = new WidgetDados(c);
         d.pedir(null);
         if (ESPERANDO.get() == 0) d.valer();

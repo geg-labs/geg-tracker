@@ -90,7 +90,8 @@ public class VerWidgets extends Instrumentation {
                 vistas.put(e.getValue(), v);
             });
         }
-        Thread.sleep(3000);
+        // O primeiro aviso segura os outros até a rede desistir (4 s).
+        Thread.sleep(9000);
         File pasta = c.getExternalFilesDir(null);
         for (Map.Entry<String, AppWidgetHostView> e : vistas.entrySet()) {
             float[] t = Widgets.tamanho(e.getKey());
