@@ -44,12 +44,20 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GegPlugin.class);
         // Recriada pelo Android ou aberta pelos recentes, a tela ainda carrega o toque de antes, que já foi atendido.
         boolean dosRecentes = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
-        if (savedInstanceState == null && !dosRecentes) ir = getIntent().getStringExtra("ir");
+        if (savedInstanceState != null) ir = savedInstanceState.getString("ir");
+        else if (!dosRecentes) ir = getIntent().getStringExtra("ir");
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         encaixar();
         voltar();
         if (!doSistema) cobrir();
+    }
+
+    /** Recriada antes de as telas perguntarem, o pedido do widget continua de pé. */
+    @Override
+    public void onSaveInstanceState(Bundle s) {
+        super.onSaveInstanceState(s);
+        s.putString("ir", ir);
     }
 
     String pegarIr() {

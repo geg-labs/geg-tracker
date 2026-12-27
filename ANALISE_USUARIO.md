@@ -937,3 +937,5 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
 11. **Widgets para o Android** (pedido em 2026-12-24): rodada 1 na demo `widgets`. Escolhidos (2026-12-26): Hoje A e C, Hábitos
     A, B e C, Objetivos A, B e C, Nova tarefa A e B; **o fundo quem escolhe é a pessoa, em cada widget** (cobrinha leve, neutro ou cor
     cheia). Feitos no app (ARCHITECTURE §3, ADR 28); falta o usuário ver no celular.
+12. ~~**Azul Tokyo Night** entre as cores principais~~ (pedido, 2026-12-27): feito. Só o realce ficava igual ao Azul, então esta cor
+    traz também os fundos azul-marinho e os textos do tema (`FUNDOS` em `marca/cores.ts`).

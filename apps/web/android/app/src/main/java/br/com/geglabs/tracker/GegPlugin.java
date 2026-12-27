@@ -136,6 +136,8 @@ public class GegPlugin extends Plugin {
                 return R.style.Abertura_Petroleo;
             case "azul":
                 return R.style.Abertura_Azul;
+            case "tokyo":
+                return R.style.Abertura_Tokyo;
             case "roxo":
                 return R.style.Abertura_Roxo;
             case "rosa":

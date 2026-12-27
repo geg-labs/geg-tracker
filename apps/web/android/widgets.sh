@@ -24,5 +24,5 @@ sleep 2
 echo "WIDGET:escolha.png:$(adb exec-out screencap -p | base64 -w0)"
 adb shell uiautomator dump /sdcard/t.xml > /dev/null 2>&1
 adb shell cat /sdcard/t.xml | grep -q 'Cobrinha leve' || { echo "::error::a escolha do fundo não abriu"; exit 1; }
-adb logcat -d | grep -q "FATAL EXCEPTION" && { echo "::error::exceção"; exit 1; }
+adb logcat -b crash -d | grep -q "Process: $APP" && { echo "::error::exceção"; exit 1; }
 echo "::notice::os dez widgets aparecem, o toque registra e a escolha abre"

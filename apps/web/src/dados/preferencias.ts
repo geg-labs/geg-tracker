@@ -39,6 +39,7 @@ const CAMPOS = {
       verde: 'green',
       petroleo: 'teal',
       azul: 'blue',
+      tokyo: 'tokyo',
       roxo: 'purple',
       rosa: 'pink',
     },

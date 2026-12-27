@@ -134,14 +134,17 @@ public abstract class Widgets extends AppWidgetProvider {
         });
     }
 
-    /** Segura o processo enquanto a rede responde, mas nunca além do que o Android permite a um toque. */
+    /**
+     * Segura o processo enquanto a rede responde, mas pouco: o Android só entrega o toque seguinte depois deste terminar. A
+     * resposta que demorar mais ainda chega, com o processo em segundo plano.
+     */
     private Runnable fim() {
         PendingResult r = goAsync();
         AtomicBoolean foi = new AtomicBoolean();
         Runnable f = () -> {
             if (foi.compareAndSet(false, true)) r.finish();
         };
-        new Handler(Looper.getMainLooper()).postDelayed(f, 9000);
+        new Handler(Looper.getMainLooper()).postDelayed(f, 2500);
         return f;
     }
 

@@ -18,6 +18,9 @@
     <style name="Abertura.Azul">
         <item name="windowSplashScreenBackground">#5383DB</item>
     </style>
+    <style name="Abertura.Tokyo">
+        <item name="windowSplashScreenBackground">#7AA2F7</item>
+    </style>
     <style name="Abertura.Roxo">
         <item name="windowSplashScreenBackground">#8C6FD6</item>
     </style>

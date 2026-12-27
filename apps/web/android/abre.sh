@@ -44,6 +44,6 @@ sleep 3
 frente && falhou "o Voltar não saiu do app"
 adb shell am start -n "$APP/.MainActivity"
 espera "$TEXTO" || falhou "não voltou"
-adb logcat -d | grep -q "FATAL EXCEPTION" && falhou "exceção"
+adb logcat -b crash -d | grep -q "Process: $APP" && falhou "exceção"
 adb logcat -d | grep -E "Capacitor/Console.*(Error|error)|Unable to|not implemented" | tail -5 | sed 's/^/::warning::/'
 echo "::notice::abre, volta e reabre"

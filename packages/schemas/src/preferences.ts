@@ -13,7 +13,7 @@ const shape = {
   // Aparência
   theme: z.enum(['dark', 'light']),
   /** Cor principal do app (Configurações gerais → Aparência). */
-  accentColor: z.enum(['orange', 'terracotta', 'green', 'teal', 'blue', 'purple', 'pink']),
+  accentColor: z.enum(['orange', 'terracotta', 'green', 'teal', 'blue', 'tokyo', 'purple', 'pink']),
   animations: z.enum(['on', 'off']),
   /** Ao trocar de tela na navegação: troca de cor suave ou a cobrinha que rasteja até o item novo. */
   navTransition: z.enum(['smooth', 'snake']),
