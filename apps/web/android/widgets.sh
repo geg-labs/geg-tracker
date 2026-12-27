@@ -13,6 +13,8 @@ done
 if ! grep -q 'INSTRUMENTATION_CODE: -1' <<< "$saida"; then
   echo "::error::widgets: $(tail -5 <<< "$saida" | cut -c1-1500 | tr '\n' ' ')"
   echo "::notice::quebra: $(adb logcat -b crash -d | grep -vE '^-' | cut -c32- | head -14 | tr '\n' '~')"
+  echo "REGISTRO"
+  adb logcat -d | grep -iE "appwidget|remoteviews|widgets|geglabs" | cut -c1-300 | tail -80
   exit 1
 fi
 # A tela de escolha, com um widget que ficou da conferência.

@@ -13,6 +13,8 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -99,20 +101,21 @@ public class VerWidgets extends Instrumentation {
             for (int i = 0; i < 40 && b.getPixel(w / 2, a - 4) == 0; i++) {
                 Thread.sleep(500);
                 runOnMainSync(() -> {
-                    AppWidgetHostView v = e.getValue();
-                    v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(a, View.MeasureSpec.EXACTLY));
-                    v.layout(0, 0, w, a);
-                    v.draw(new Canvas(b));
+                    medir(e.getValue(), w, a);
+                    e.getValue().draw(new Canvas(b));
                 });
             }
-            exige(b.getPixel(w / 2, a - 4) != 0, "vazio: " + e.getKey());
+            exige(b.getPixel(w / 2, a - 4) != 0, "vazio: " + e.getKey() + arvore(e.getValue(), 0));
             try (FileOutputStream f = new FileOutputStream(new File(pasta, e.getKey() + ".png"))) {
                 b.compress(Bitmap.CompressFormat.PNG, 100, f);
             }
         }
 
         // Concluir a primeira tarefa: na hora ela fica feita; sem resposta do servidor, volta.
-        ViewGroup zonas = vistas.get("hoje_lista").findViewById(R.id.zonas);
+        AppWidgetHostView lista = vistas.get("hoje_lista");
+        // Um redesenho no meio do caminho troca as peças: mede de novo antes de olhar.
+        runOnMainSync(() -> medir(lista, Math.round(340 * dens), Math.round(262 * dens)));
+        ViewGroup zonas = lista.findViewById(R.id.zonas);
         View alvo = null;
         for (int i = 0; i < zonas.getChildCount(); i++) {
             View z = zonas.getChildAt(i).findViewById(R.id.zona);
@@ -134,6 +137,20 @@ public class VerWidgets extends Instrumentation {
         for (int i = 0; i < 100 && feita(d); i++) Thread.sleep(100);
         exige(!feita(d), "sem conexão, o toque devia voltar atrás");
         return um;
+    }
+
+    private static void medir(View v, int w, int h) {
+        v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+        v.layout(0, 0, w, h);
+    }
+
+    /** As peças de um widget que não apareceu. */
+    private static String arvore(View v, int nivel) {
+        StringBuilder s = new StringBuilder(" ").append(nivel).append(v.getClass().getSimpleName()).append(v.getWidth()).append("x").append(v.getHeight());
+        if (v instanceof ImageView) s.append(((ImageView) v).getDrawable() == null ? " sem imagem" : " com imagem");
+        if (v instanceof TextView) s.append(" ").append(((TextView) v).getText());
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) s.append(arvore(((ViewGroup) v).getChildAt(i), nivel + 1));
+        return s.toString();
     }
 
     private static boolean feita(WidgetDados d) throws Exception {
