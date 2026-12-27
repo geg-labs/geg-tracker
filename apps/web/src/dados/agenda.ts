@@ -11,21 +11,22 @@ export type EventoAgenda = CalendarEvent;
 const VAZIO: CalendarState = { available: false, connected: false, expired: false, events: [] };
 let estado: CalendarState = VAZIO;
 let leu = 0;
+/** Muda a cada estado novo: uma leitura que começou antes dele já não vale. */
+let vez = 0;
 const ouvintes = new Set<() => void>();
 function por(e: CalendarState): CalendarState {
   estado = e;
+  vez++;
   leu = Date.now();
   ouvintes.forEach((f) => f());
   return e;
 }
+export const estadoAgenda = () => estado;
 export const useAgenda = () =>
-  useSyncExternalStore(
-    (f) => {
-      ouvintes.add(f);
-      return () => void ouvintes.delete(f);
-    },
-    () => estado,
-  );
+  useSyncExternalStore((f) => {
+    ouvintes.add(f);
+    return () => void ouvintes.delete(f);
+  }, estadoAgenda);
 /** Os eventos de um dia (`YYYY-MM-DD`). */
 export const eventosDe = (a: CalendarState, dia: string) =>
   a.events.filter((e) => e.start <= dia && dia <= e.end);
@@ -33,7 +34,11 @@ export const eventosDe = (a: CalendarState, dia: string) =>
 /** Lê de novo se passou `idade`. A tela nunca espera por isto, e uma falha deixa o que já estava. */
 export async function lerAgenda(idade = 0): Promise<void> {
   if (Date.now() - leu < idade) return;
-  await api.agenda().then(por, () => {});
+  const esta = vez;
+  await api.agenda().then(
+    (e) => void (esta === vez && por(e)),
+    () => {},
+  );
 }
 /** Saiu da conta: os eventos dela não ficam para a próxima. */
 export const esquecerAgenda = () => {
