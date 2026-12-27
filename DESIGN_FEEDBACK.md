@@ -715,3 +715,4 @@ comida, planta…): 28 foram desenhados no traço do DS em `apps/web/src/tela/ic
 | 2026-12-21 | Navegação: proposta 46 (destaque e transição do destino ativo; rodapé na Lateral; cor da marca tinge os neutros). |
 | 2026-12-22 | Tarefas (rodada 3 da análise): proposta 47 (cartão neutro e ícones de uso geral). |
 | 2026-12-25 | Navegação: faltam o ícone de alvo (Objetivos) no conjunto e um `DestinoNav.icone` que aceite ícone próprio; hoje o app usa máscara no CSS. |
+| 2026-12-27 | Toque: o DS deixa o realce padrão do Android (caixa azul) e o `:hover` preso no toque. Vale `-webkit-tap-highlight-color: transparent`, `:hover` só com mouse e uma resposta ao toque próprios do DS (hoje em `tela/toque.*`). |

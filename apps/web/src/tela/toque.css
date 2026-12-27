@@ -1,0 +1,34 @@
+/* Toque (ver toque.ts): sem a caixa de realce do Android, sem selecionar rótulos ao segurar, e o que está sob o dedo clareia. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button, summary, label, [role='button'], [role='tab'], [role='option'], [role^='menuitem']) {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+html:not([data-mouse])
+  :is(
+    button,
+    a[href],
+    summary,
+    [role='button'],
+    [role='option'],
+    [role='radio'],
+    [role='tab'],
+    [role^='menuitem'],
+    [role='switch']
+  ):active:not(:disabled, [aria-disabled='true'], .ln-abrir),
+html:not([data-mouse]) .ln:active:not(:has(button:active:not(.ln-abrir))) {
+  opacity: 0.5;
+}
+/* Setas estreitas: a área de toque passa do desenho. */
+html:not([data-mouse]) :is(.nm-seta, .mn-seta) {
+  position: relative;
+}
+html:not([data-mouse]) :is(.nm-seta, .mn-seta)::after {
+  content: '';
+  position: absolute;
+  inset: -6px -5px;
+}

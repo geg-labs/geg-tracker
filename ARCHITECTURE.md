@@ -73,6 +73,9 @@ Fronteiras:
   APK com Capacitor (ADRs 21 e 27). O que só existe lá fica em `src/nativo/nativo.ts` (`NATIVO` é falso no site, e o build
   descarta o resto) e no plugin `Geg` (`apps/web/android/…/GegPlugin.java`): sessão cifrada, abertura e barras do sistema.
   O **Voltar** do Android fecha um passo por vez (menu ou janela, página, Início) e só então sai do app.
+- **Toque** (`tela/toque.ts` e `toque.css`): sem a caixa de realce que o Android põe por padrão; o que foi tocado clareia na forma
+  dele e volta. O `:hover` do CSS (nosso e do DS) só vale com mouse: o build prende cada um a `html[data-mouse]` (`so-com-mouse.ts`),
+  porque no toque ele ficava preso no último item. Escreva `:hover` normalmente.
 - **Abertura** (`src/abertura/`): no app Android e no site instalado, toca durante a carga, na última cor principal usada no
   aparelho. O Android 12+ mostra antes a abertura dele, que usa a mesma cor (um tema por cor, em `values-v31/abertura.xml`);
   antes do 12, a tela do sistema só aceita cor fixa, então fica desligada e a `MainActivity` desenha a abertura. **Cor nova em `cores.ts` pede um tema lá e em `GegPlugin`.**
