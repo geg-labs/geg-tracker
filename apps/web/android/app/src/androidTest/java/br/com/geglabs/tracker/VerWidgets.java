@@ -173,6 +173,8 @@ public class VerWidgets extends Instrumentation {
         exige(avisos(c).length == 0, "o aviso já feito ficou na tela");
         // Marcado no site com a hora já passada: a busca em segundo plano ainda avisa, e estes ficam para a imagem.
         Thread.sleep(1200);
+        // Um alarme sem internet no meio do caminho não faz esquecer o que ainda não chegou.
+        Lembretes.tratar(c, null, true);
         long ha = System.currentTimeMillis() - 1000;
         Lembretes.tratar(c, new JSONArray().put(aviso("a", "Pagar o aluguel", "Vence hoje", ha)).put(aviso("b", "Ler antes de dormir", "", ha)), true);
         for (int i = 0; i < 20 && avisos(c).length < 2; i++) Thread.sleep(250);
@@ -186,7 +188,8 @@ public class VerWidgets extends Instrumentation {
 
     private static StatusBarNotification[] avisos(Context c) {
         return java.util.Arrays.stream(c.getSystemService(NotificationManager.class).getActiveNotifications())
-            .filter((n) -> n.getTag() != null)
+            // O Android junta vários avisos sob um resumo, que conta como mais um: o id dele é outro.
+            .filter((n) -> n.getId() == 1)
             .toArray(StatusBarNotification[]::new);
     }
 

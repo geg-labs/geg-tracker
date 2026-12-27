@@ -28,6 +28,7 @@ import androidx.core.app.NotificationManagerCompat;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Predicate;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -134,18 +135,14 @@ public final class Lembretes extends BroadcastReceiver {
      */
     static synchronized void tratar(Context c, JSONArray nova, boolean atrasados) {
         SharedPreferences d = dados(c);
-        long agora = System.currentTimeMillis(), visto = d.getLong("visto", agora);
+        long agora = System.currentTimeMillis();
         JSONArray velha = lista(c, "lista");
         Set<String> valem = nova == null ? null : chaves(nova);
-        Set<String> tocadas = new HashSet<>();
-        for (JSONArray a : new JSONArray[] { velha, atrasados && nova != null ? nova : new JSONArray() }) {
-            for (int i = 0; i < a.length(); i++) {
-                JSONObject x = a.optJSONObject(i);
-                long hora = x.optLong("at");
-                if (hora <= visto || hora > agora || hora < agora - VELHO) continue;
-                if (valem != null && !valem.contains(x.optString("key"))) continue;
-                if (tocadas.add(x.optString("key"))) mostrar(c, x);
-            }
+        // Dois relógios: até quando os conhecidos já tocaram, e desde quando não vinha uma lista (sem internet, só o primeiro anda).
+        tocar(c, velha, d.getLong("visto", agora), agora, (k) -> valem == null || valem.contains(k));
+        if (atrasados && nova != null) {
+            Set<String> conhecidas = chaves(velha);
+            tocar(c, nova, d.getLong("lida", agora), agora, (k) -> !conhecidas.contains(k));
         }
         JSONArray adiados = new JSONArray(), antes = lista(c, "adiados");
         for (int i = 0; i < antes.length(); i++) {
@@ -156,15 +153,24 @@ public final class Lembretes extends BroadcastReceiver {
         }
         if (valem != null)
             for (StatusBarNotification n : c.getSystemService(NotificationManager.class).getActiveNotifications())
-                if (n.getTag() != null && !valem.contains(n.getTag())) NotificationManagerCompat.from(c).cancel(n.getTag(), n.getId());
+                if (n.getId() == AVISO && !valem.contains(n.getTag())) NotificationManagerCompat.from(c).cancel(n.getTag(), n.getId());
         d
             .edit()
             .putLong("visto", agora)
+            .putLong("lida", nova == null ? d.getLong("lida", agora) : agora)
             .putString("lista", (nova == null ? velha : nova).toString())
             .putString("adiados", adiados.toString())
             .apply();
         programar(c);
         buscarDeHoraEmHora(c);
+    }
+
+    private static void tocar(Context c, JSONArray a, long desde, long agora, Predicate<String> vale) {
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject x = a.optJSONObject(i);
+            long hora = x.optLong("at");
+            if (hora > desde && hora <= agora && hora >= agora - VELHO && vale.test(x.optString("key"))) mostrar(c, x);
+        }
     }
 
     /** Saiu da conta: nada dela toca nem fica na tela. */
