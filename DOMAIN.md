@@ -186,9 +186,10 @@ mês anterior: `rest`, só o que faltava, ou `same`, tudo de novo) e `decided` (
 numerador, denominador e valor), `outcome`, `created_at`. **Imutável**; só é substituído quando o período é
 reaberto e revisado de novo.
 
-### Reminder
-`target_type` (`task` / `tracker`), `target_id`, `rule` (horário diário, ou X antes de `planned_date`/`deadline`),
-`enabled`, `last_sent_at?`. Mais `PushDevice` (`expo_push_token`, `platform`, `last_seen_at`).
+### Lembrete
+Um por tarefa (`tasks.reminder`) ou hábito (`trackers.reminder`), guardado nela; nulo = sem lembrete. Regras em §5.12.
+- Tarefa: `{ on: planned | target | deadline, before, at }` (dias antes de uma data dela) ou `{ on: date, day, at }`.
+- Hábito: `{ at, weekdays? }`.
 
 ### ActivityLog
 `entity`, `entity_id`, `action`, `changes` (JSON), `at`. Registra alterações relevantes:
@@ -376,6 +377,17 @@ Regra pura em `packages/domain/src/widgets.ts` (`widgetSummary`), com as mesmas 
   ou soma o passo dele; com o dia já fechado, limpa. Na quantidade, soma o passo. Sem passo para somar, abre o app.
 - Um toque dado num widget que ainda mostrava o dia anterior **não registra nada**: só atualiza o widget.
 
+### 5.12 Lembretes
+Regra pura em `packages/domain/src/reminders.ts` (`upcomingReminders`). Nada sobre o aviso é gravado: a lista é calculada das
+datas e dos registros, então mudar o prazo leva o aviso junto e concluir o tira.
+- **Tarefa**: toca só enquanto pendente. Se a data de que ele conta sai da tarefa, o lembrete fica guardado e não toca.
+- **Tarefa que repete**: vale para cada vez, contando da data dela; a vez feita ou pulada não toca.
+- **Hábito**: toca nos dias escolhidos (padrão: todos), menos no dia já cumprido ou pulado. Com meta, o dia incompleto toca.
+- A hora é a do fuso da pessoa, no **dia lógico**: 01:00 do dia 12 toca na madrugada do dia 13.
+- **Botão do aviso** (Concluir, Feito): conta para o dia de que o aviso fala, mesmo que ele já tenha virado, e nunca registra o
+  mesmo dia duas vezes. "Em 1 hora" só adia aquele aviso, no aparelho.
+- Quem avisa é o app Android (ARCHITECTURE §8); o site só marca.
+
 ## 6. Exemplos de referência (viram testes)
 
 **E1 — Continuação com tarefas.** Objetivo de dez com 4 tarefas binárias. Em dez, concluo "Selecionar
@@ -522,6 +534,12 @@ Hotel (`todo`), Carro (`cancelled`).
   → Fatura, Proposta e Dentista (feita): **1 de 3**. A vencida fica em Replanejar.
 - Água, 8 copos por dia de 2 em 2, com 8 ontem e 2 + 2 hoje → hoje em **50%**, 1 de 20 dias no mês.
 - "Correr 60 km" com 40 + 5 → **75%**; um toque em "+5" → 50 km, 83%.
+
+**E33 — Lembretes.** Hoje segunda, 11/jan, 10:00.
+- Prazo 14/jan, "um dia antes, 09:00" → toca 13/jan 09:00. Prazo passa a 20/jan → 19/jan. Concluída ou sem prazo → não toca.
+- Num dia fixo, 12/jan às 01:00, com o dia virando às 04:00 → 13/jan 01:00.
+- "Pagar" toda sexta, um dia antes → 14 e 21/jan. A vez de 15/jan feita → só 21/jan.
+- "Ler", 30 páginas, segundas e quartas às 21:00: com 10 páginas hoje, ainda toca hoje; com 30, ou pulado, só na quarta.
 
 ## 7. Fluxo de fechamento (dados)
 

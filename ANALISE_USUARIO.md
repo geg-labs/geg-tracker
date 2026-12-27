@@ -939,3 +939,7 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
     cheia). Feitos no app (ARCHITECTURE §3, ADR 28); falta o usuário ver no celular.
 12. ~~**Azul Tokyo Night** entre as cores principais~~ (pedido, 2026-12-27): feito. Só o realce ficava igual ao Azul, então esta cor
     traz também os fundos azul-marinho e os textos do tema (`FUNDOS` em `marca/cores.ts`).
+13. ~~**Toque no Android**~~ (pedido, 2026-12-27: "uma caixona azul meio transparente"): era o realce padrão do navegador, e o hover que
+    ficava preso depois do toque. Saíram os dois; cada peça responde ao dedo do jeito dela (`toque.ts`, `toque.css`).
+14. **Lembretes** (pedido, 2026-12-27): em tarefas e hábitos, tocando pelo app Android (ARCHITECTURE §8, ADR 29). Falta o usuário ver no celular.
+15. **Google Agenda** (pedido, 2026-12-27): só leitura, só eventos de dia inteiro. Próximo.

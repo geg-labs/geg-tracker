@@ -5,5 +5,6 @@ export * from './preferences';
 export * from './categories';
 export * from './tasks';
 export * from './plan';
+export * from './reminders';
 export * from './widgets';
 export { uuidv7 } from './uuid';

@@ -16,6 +16,7 @@ import { IconeDeArea, ICONES_DE_AREA } from '../icones';
 import { janelaMes } from './ritmo';
 import { HOJE } from '../visoes';
 import { nomeDia } from './agenda';
+import { OpsLembreteHabito, resumoHabito } from '../lembrete';
 import { Criador, Restam } from './criador';
 import {
   comLog,
@@ -602,6 +603,24 @@ function LinhaEdita({
               ))}
             </>
           )}
+        </Painel>
+        <Painel
+          rotulo={`Lembrete de ${i.titulo}`}
+          titulo="Lembrete"
+          largura={368}
+          alinhar="esquerda"
+          folha={celular}
+          gatilho={
+            <Gat
+              className="hb-obj"
+              aria-label={`Lembrete de ${i.titulo}: ${i.lembrete ? resumoHabito(i.lembrete) : 'nenhum'}`}
+            >
+              <Icone nome="bell" tamanho={13} />
+              <span>{i.lembrete ? resumoHabito(i.lembrete) : 'Lembrete'}</span>
+            </Gat>
+          }
+        >
+          {() => <OpsLembreteHabito r={i.lembrete} aoMudar={(lembrete) => por({ lembrete })} />}
         </Painel>
         {!o && <SeletorArea area={h.area} titulo={i.titulo} celular={celular} mudar={areaPor} />}
       </span>

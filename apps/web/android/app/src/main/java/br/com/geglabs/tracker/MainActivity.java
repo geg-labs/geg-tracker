@@ -28,7 +28,7 @@ public class MainActivity extends BridgeActivity {
     /** Antes do Android 12: a primeira abertura é nossa (ver values/styles.xml). */
     private View capa;
 
-    /** Aonde ir ao abrir, quando se veio de um widget: inicio, habitos, mes ou nova. */
+    /** Aonde ir ao abrir, quando se veio de um widget ou de um aviso: inicio, habitos, mes, nova ou tarefa/id. */
     private String ir;
 
     @Override

@@ -24,6 +24,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -70,7 +71,7 @@ public abstract class Widgets extends AppWidgetProvider {
 
     private static final String TOQUE = "br.com.geglabs.tracker.TOQUE";
     /** Uma ida à rede por vez, na ordem dos toques. */
-    private static final ExecutorService FILA = Executors.newSingleThreadExecutor();
+    static final ExecutorService FILA = Executors.newSingleThreadExecutor();
     /** Toques que ainda não foram respondidos: até o último, vale o que está na tela. */
     private static final AtomicInteger ESPERANDO = new AtomicInteger();
 
@@ -85,7 +86,7 @@ public abstract class Widgets extends AppWidgetProvider {
         buscou = System.currentTimeMillis();
         Runnable fim = fim();
         FILA.execute(() -> {
-            buscar(c);
+            buscar(c, true);
             fim.run();
         });
     }
@@ -106,25 +107,35 @@ public abstract class Widgets extends AppWidgetProvider {
             super.onReceive(c, i);
             return;
         }
-        WidgetDados dados = new WidgetDados(c);
-        JSONObject antes = dados.resumo();
-        JSONObject toque;
         try {
             String s = i.getStringExtra("toque");
             if (s == null) return;
-            toque = new JSONObject(s);
+            JSONObject toque = new JSONObject(s);
+            Runnable fim = fim();
+            registrar(c, toque, (ok) -> fim.run());
+        } catch (JSONException e) {
+            // Toque de outra versão do app.
+        }
+    }
+
+    /** Mostra o toque na hora e o manda para a API; `depois` recebe se deu certo. Serve também ao botão de um aviso. */
+    static void registrar(Context c, JSONObject toque, Consumer<Boolean> depois) {
+        WidgetDados dados = new WidgetDados(c);
+        JSONObject antes = dados.resumo();
+        try {
             if (toque.getString("type").equals("add")) toque.put("entryId", WidgetDados.uuid());
-            if (antes != null) {
+            // Um aviso de ontem não muda os números de hoje.
+            if (antes != null && toque.optString("day").equals(antes.optString("day"))) {
                 dados.mostrar(WidgetDados.aplicar(antes, toque));
                 desenharTodos(c);
             }
         } catch (JSONException e) {
+            depois.accept(false);
             return;
         }
         ESPERANDO.incrementAndGet();
-        Runnable fim = fim();
         FILA.execute(() -> {
-            boolean ok = dados.pedir(toque);
+            boolean ok = dados.pedir(toque, true);
             // Vêm outros toques atrás: a resposta deste ainda não os conhece, então a tela fica como está.
             if (ESPERANDO.decrementAndGet() == 0) dados.valer();
             if (!ok)
@@ -132,7 +143,7 @@ public abstract class Widgets extends AppWidgetProvider {
                     Toast.makeText(c, "Sem conexão: o toque não foi registrado", Toast.LENGTH_LONG).show()
                 );
             desenharTodos(c);
-            fim.run();
+            depois.accept(ok);
         });
     }
 
@@ -152,32 +163,25 @@ public abstract class Widgets extends AppWidgetProvider {
 
     private static volatile long buscou = 0;
 
-    private static void buscar(Context c) {
+    static void buscar(Context c, boolean atrasados) {
         buscou = System.currentTimeMillis();
         WidgetDados d = new WidgetDados(c);
-        d.pedir(null);
+        d.pedir(null, atrasados);
         if (ESPERANDO.get() == 0) d.valer();
         desenharTodos(c);
     }
 
-    /** Busca de novo e redesenha, se houver algum widget na tela inicial. `espera`: o app ainda pode estar salvando. */
+    /** O app mudou algo: busca de novo, para os widgets e os lembretes. `espera`: o app ainda pode estar salvando. */
     static void atualizar(Context c, long espera) {
         Context app = c.getApplicationContext();
-        if (!algum(app)) return;
         FILA.execute(() -> {
             try {
                 Thread.sleep(espera);
             } catch (InterruptedException e) {
                 return;
             }
-            buscar(app);
+            buscar(app, false);
         });
-    }
-
-    private static boolean algum(Context c) {
-        AppWidgetManager m = AppWidgetManager.getInstance(c);
-        for (Class<?> k : TIPOS.keySet()) if (m.getAppWidgetIds(new ComponentName(c, k)).length > 0) return true;
-        return false;
     }
 
     static void desenharTodos(Context c) {
@@ -290,7 +294,7 @@ public abstract class Widgets extends AppWidgetProvider {
         return dia.equals(f.format(new Date(agora))) || dia.equals(f.format(new Date(agora - 6 * 3_600_000L)));
     }
 
-    private static final int MODO = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+    static final int MODO = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
 
     private static PendingIntent registrar(Context c, String tipo, Uri u, JSONObject toque) {
         Class<?> k = HojeLista.class;

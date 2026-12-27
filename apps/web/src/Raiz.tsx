@@ -15,7 +15,7 @@ import { Conta, lerAntigas } from './dados/conta';
 import { configDe, patchPreferencias, principaisDe } from './dados/preferencias';
 import { Sincronizador } from './dados/sincronizar';
 import { CORES, perfilCom } from './marca/cores';
-import { aparenciaNosWidgets, barras, NATIVO } from './nativo/nativo';
+import { aparenciaNosWidgets, barras, NATIVO, pedirAvisos } from './nativo/nativo';
 import { App } from './tela/App';
 import type { Largura } from './tela/linhas';
 import { Habitos } from './tela/mes/habitos';
@@ -172,6 +172,9 @@ export function Raiz() {
         setCfg(c);
         setPrincipais(p);
         setEstado({ fase: 'pronto', hoje, prefs: eu.preferences });
+        // Marcado no site, e este celular ainda não perguntou se pode avisar.
+        if (lista.tasks.some((t) => t.reminder) || plano.trackers.some((t) => t.reminder))
+          pedirAvisos('se-nunca');
       } catch (e) {
         if (!(e instanceof ErroApi && e.status === 401)) setEstado({ fase: 'erro' });
       }

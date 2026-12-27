@@ -298,7 +298,7 @@
 .mn-cumpridos svg {
   transition: rotate 0.18s;
 }
-[aria-expanded='true'] > .geg-icone:first-child {
+[aria-expanded='true']:not(.cr-chip, .hb-obj) > .geg-icone:first-child {
   rotate: 90deg;
 }
 .mn-area[aria-expanded] > .geg-icone:first-child {

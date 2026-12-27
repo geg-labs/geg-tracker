@@ -67,6 +67,28 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
   return f;
 }
 
+/** Quantos ms o relógio local está à frente do UTC naquele instante. */
+function offsetAt(instant: number, timeZone: string): number {
+  const p: Record<string, number> = {};
+  for (const x of formatterFor(timeZone).formatToParts(new Date(instant)))
+    p[x.type] = Number(x.value);
+  const local = Date.UTC(p.year!, p.month! - 1, p.day!, p.hour!, p.minute!);
+  return local - Math.floor(instant / 60_000) * 60_000;
+}
+
+/**
+ * Instante em que o relógio marca `at` dentro do dia lógico. Antes da virada (`dayStart`), já é a madrugada seguinte:
+ * 01:00 do dia 10 acontece no dia 11 do calendário.
+ */
+export function instantOf(day: Day, at: string, timeZone: string, dayStart = '04:00'): number {
+  const minutes = parseHHMM(at);
+  const date = minutes < parseHHMM(dayStart) ? addDays(day, 1) : day;
+  const local = dayToEpochDays(date) * MS_PER_DAY + minutes * 60_000;
+  // Duas passadas acertam também perto da mudança de horário de verão.
+  const guess = local - offsetAt(local, timeZone);
+  return local - offsetAt(guess, timeZone);
+}
+
 /**
  * Dia lógico de um instante (DOMAIN.md §2): data local no fuso do usuário, recuando um
  * dia quando a hora local é anterior à virada (`dayStart`, padrão 04:00).

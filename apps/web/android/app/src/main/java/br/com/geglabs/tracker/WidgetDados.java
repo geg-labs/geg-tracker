@@ -65,6 +65,7 @@ final class WidgetDados {
     /** Saiu da conta: nada dela fica na tela inicial. */
     void esquecer() {
         dados.edit().remove("resumo").remove("confirmado").apply();
+        Lembretes.esquecer(c);
     }
 
     String fundo(int id, String tipo) {
@@ -85,9 +86,9 @@ final class WidgetDados {
 
     /**
      * Busca o resumo ou, com `toque`, registra e recebe o novo; `valer` o põe na tela. Falso se não deu (sem internet,
-     * por exemplo).
+     * por exemplo). Os lembretes vêm na mesma resposta; `atrasados`: ver `Lembretes.tratar`.
      */
-    boolean pedir(JSONObject toque) {
+    boolean pedir(JSONObject toque, boolean atrasados) {
         String token = new Sessao(c).ler();
         if (token == null) {
             esquecer();
@@ -117,6 +118,8 @@ final class WidgetDados {
             // Saiu da conta enquanto a resposta vinha: ela não vale mais.
             if (!token.equals(new Sessao(c).ler())) return true;
             dados.edit().putString("confirmado", novo.toString()).apply();
+            JSONArray avisos = novo.optJSONArray("reminders");
+            if (avisos != null) Lembretes.tratar(c, avisos, atrasados);
             return true;
         } catch (IOException | JSONException e) {
             return false;

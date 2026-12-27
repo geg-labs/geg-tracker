@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Day, EstimateUnit, Id, Instant, NoteType, Priority, TaskStatus } from './primitives';
+import { TaskReminder } from './reminders';
 
 export const Estimate = z.object({ value: z.number().positive().max(100_000), unit: EstimateUnit });
 
@@ -61,6 +62,7 @@ export const TaskDto = z.object({
   targetDate: Day.nullable(),
   deadline: Day.nullable(),
   recurrence: Recurrence.nullable(),
+  reminder: TaskReminder.nullable(),
   archivedAt: Instant.nullable(),
   createdAt: Instant,
   updatedAt: Instant,
@@ -97,6 +99,7 @@ export const CreateTask = z.object({
   targetDate: Day.nullable().optional(),
   deadline: Day.nullable().optional(),
   recurrence: Recurrence.nullable().optional(),
+  reminder: TaskReminder.nullable().optional(),
   notes: z.array(NoteInput).max(200).optional(),
 });
 
@@ -117,6 +120,7 @@ export const UpdateTask = z
     deadline: Day.nullable(),
     /** Regra de repetição; `null` volta a ser tarefa comum (com as datas enviadas no mesmo pedido). */
     recurrence: Recurrence.nullable(),
+    reminder: TaskReminder.nullable(),
     archived: z.boolean(),
   })
   .partial()

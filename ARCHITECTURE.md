@@ -9,8 +9,8 @@ Decisões técnicas. Regras de negócio ficam em [DOMAIN.md](DOMAIN.md). Decisõ
 │ apps/web (Vite + React)      │        │ apps/api (Cloudflare Worker)              │
 │  • @geg-labs/react (DS)      │ HTTPS  │  • Hono: /api/v1/*                         │
 │  • build estático (dist) ────┼───────▶│  • Static assets: serve o apps/web/dist    │
-│  • Android depois: o mesmo   │        │  • Cron: lembretes (5 min), backup (diário)│
-│    build num APK (Capacitor) │        │  • D1 (Drizzle)   • R2 (backups)           │
+│  • Android: o mesmo build    │        │  • Cron: backup (diário, a fazer)          │
+│    num APK (Capacitor)       │        │  • D1 (Drizzle)   • R2 (backups)           │
 └──────────────┬───────────────┘        └──────────────────┬────────────────────────┘
                └──────── packages/domain, packages/schemas ─┘
 ```
@@ -92,7 +92,7 @@ Fronteiras:
   (`@hono/zod-validator`).
 - Recursos:
   - `auth`, `categories`, `tasks` (+ subtarefas, ocorrências), `entries`, `trackers` (+ targets);
-  - `goals` (+ items), `reviews`, `stats`, `reminders`, `devices`, `backup`.
+  - `goals` (+ items), `reviews`, `stats`, `widgets` (resumo, toque e lembretes), `backup`.
 - Cálculos de progresso: via `packages/domain`, a partir de consultas por janela. Sem colunas de
   "progresso" persistidas, exceto nos snapshots.
 - Toda query filtra por `user_id` da sessão. Id de outro usuário responde `404 not_found`.
@@ -174,12 +174,20 @@ parâmetros por consulta da D1).
   de backup. Não é funcionalidade do app.
 - Exportação CSV e Markdown: pós-MVP.
 
-## 8. Notificações (lembretes)
+## 8. Lembretes
 
-- Android (APK com Capacitor): o app registra o token do FCM em `/devices`.
-- Cron do Worker a cada 5 min seleciona os lembretes devidos (considerando o fuso do usuário) e envia pelo
-  FCM. `last_sent_at` evita envio duplicado.
-- Web: sem push no MVP.
+- **Quem toca é o celular** (ADR 29), com um alarme do próprio Android: funciona com o app fechado e sem internet. O site só marca.
+- A regra fica na tarefa (`tasks.reminder`) ou no hábito (`trackers.reminder`): a hora e de que data ela conta (DOMAIN §5.12). A lista dos
+  próximos 14 dias é conta do servidor (`upcomingReminders`) e vai pronta em `GET /widgets` → `reminders`: `key`, instante, título,
+  frase, o que o botão registra (`tap`) e aonde o toque leva (`go`).
+- `android/…/Lembretes.java` guarda a última lista e um alarme para o próximo aviso. Na hora, pergunta à API se ainda vale e espera até
+  3,5 s; sem resposta, toca o que tem. Quando chega uma lista sem uma `key`, o aviso dela some da tela: a tarefa foi feita ou mudou.
+- A lista vem de novo quando o app grava algo, ao sair dele, a cada toque num widget ou num aviso, ao ligar o celular e de hora em hora
+  (`JobScheduler`, com internet). Um lembrete marcado no site para daqui a poucos minutos pode chegar atrasado, no máximo por
+  volta de uma hora.
+- Botões do aviso: "Concluir" ou "Feito" (`POST /widgets/tap` com `reminder: true`) e "Em 1 hora", que só vale naquele aparelho.
+- Permissões: avisar (perguntada ao marcar o primeiro lembrete), alarme na hora exata e aviso de que o celular ligou.
+- As tabelas `reminders` e `push_devices`, da ideia antiga com FCM, seguem sem uso.
 
 ## 9. Deploy, ambientes e qualidade
 
@@ -245,3 +253,4 @@ parâmetros por consulta da D1).
 | 26 | **Plano em linhas inteiras, tela derivada no cliente**: `GET /plan` devolve as linhas de hábitos, objetivos e revisão, e `POST /plan/batch` grava as que mudaram, inteiras, num `batch()` | A tela muda na hora e gravar de novo a mesma linha não altera nada, então repetir depois de cair a internet é seguro. O progresso nunca é gravado: sai dos registros e das datas, no cliente, com o domínio. Uma rota por ação daria dezenas de chamadas para o mesmo resultado |
 | 27 | **Telas dentro do APK**, com plugin próprio pequeno (sessão no Keystore, abertura, barras) em vez de carregar o site remoto ou somar plugins de terceiros | Abre rápido e sem depender da rede para desenhar; a sessão não fica em cookie de WebView; três arquivos Java cobrem o que o app precisa. Custo: mudança de tela pede APK novo |
 | 28 | **Widgets nativos desenhados numa imagem**, com áreas de toque invisíveis por cima; a conta fica no servidor (`widgetSummary`, a mesma das telas) e as cores vêm das telas | Um widget do Android só aceita poucas peças prontas, sem a fonte do app, os anéis nem a cobrinha. Fazer as contas em Java seria repetir o domínio. Preço: precisam de rede para registrar, e cada um tem uma descrição curta para o leitor de tela |
+| 29 | **Lembretes por alarme do próprio Android**, com a lista calculada no servidor e buscada junto com o resumo dos widgets; sem Firebase | Um push exigiria um projeto no Google, tokens de aparelho e um cron a cada 5 min, e falharia sem internet na hora. O alarme toca na hora exata e a conta fica num lugar só. Preço: o que é marcado no site depende da próxima busca do celular (até cerca de 1 h). `USE_EXACT_ALARM` tem regra própria na Play Store: rever se um dia o app for para lá |

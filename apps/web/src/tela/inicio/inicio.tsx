@@ -28,6 +28,7 @@ import { No, type Ctx, type Largura, type Mudar, type Prefs } from '../linhas';
 import { OpcoesPlano } from '../menu-linha';
 import { GlifoStatus, pendente } from '../status';
 import { DIAS } from '../visoes';
+import { pegarTarefa } from '../../nativo/nativo';
 import { curto, dataLonga, diaDe, nomeDia } from './datas';
 import {
   carga,
@@ -554,7 +555,9 @@ function Tempo({ p }: { p: P }) {
 export function Inicio({ larg, linhas, acoes, extras, forma, prefs }: PropsInicio) {
   // Ao entrar no Início, sempre em Hoje.
   const [parte, setParte] = useState<Parte>('hoje');
-  const a = useAcoesLinha({ larg, tarefas: linhas, acoes, extras });
+  // Aberto pelo aviso de uma tarefa: já com ela.
+  const [inicial] = useState(() => pegarTarefa() ?? undefined);
+  const a = useAcoesLinha({ larg, tarefas: linhas, acoes, extras, inicial });
   const celular = larg === 'celular';
   const d = useMemo(() => montarInicio(linhas), [linhas]);
 

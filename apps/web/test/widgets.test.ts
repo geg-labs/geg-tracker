@@ -49,6 +49,7 @@ function conta(semente: number, hoje: string) {
       targetDate: null,
       deadline: talvez(),
       recurrence: null,
+      reminder: null,
       archivedAt: null,
       createdAt: agora,
       updatedAt: agora,

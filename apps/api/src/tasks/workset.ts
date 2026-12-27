@@ -50,6 +50,7 @@ export function toDto(r: TaskRow): TaskDto {
     targetDate: r.targetDate,
     deadline: r.deadline,
     recurrence: (r.recurrence as Recurrence | null) ?? null,
+    reminder: (r.reminder as TaskDto['reminder']) ?? null,
     archivedAt: r.archivedAt,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
@@ -83,6 +84,7 @@ const MUTABLE = [
   'targetDate',
   'deadline',
   'recurrence',
+  'reminder',
   'archivedAt',
   'deletedAt',
 ] as const satisfies readonly (keyof TaskRow)[];

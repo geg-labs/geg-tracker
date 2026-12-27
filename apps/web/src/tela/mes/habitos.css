@@ -449,7 +449,7 @@
 /* editar */
 .hb-ed {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 250px 230px 30px;
+  grid-template-columns: 36px minmax(0, 1fr) 210px 330px 30px;
   align-items: center;
   gap: 0 10px;
   min-height: 50px;
@@ -490,6 +490,9 @@
   border-radius: 8px;
   font-size: 13px;
   color: var(--geg-texto-2);
+}
+.hb-obj > svg {
+  flex: none;
 }
 .hb-obj > span {
   overflow: hidden;

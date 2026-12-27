@@ -51,6 +51,9 @@ import {
   type PlanSpot,
   widgetSummary,
   type WidgetFacts,
+  instantOf,
+  upcomingReminders,
+  type ReminderFacts,
 } from '../src';
 import { binaryTask, series, subtask, value } from './helpers';
 
@@ -817,5 +820,87 @@ describe('E32 — Widgets do Android', () => {
   it('objetivo: 45 de 60 km', () => {
     expect(s.goals).toMatchObject([{ title: 'Correr 60 km', progress: 0.75 }]);
     expect(s.quantities).toMatchObject([{ id: 'Correr', value: 45, commitment: 60, step: 5 }]);
+  });
+});
+
+describe('E33 — Lembretes', () => {
+  // Hoje é segunda, 11/jan/2027, 10:00 em São Paulo (UTC-3).
+  const em = (s: string) => Date.parse(`${s}:00-03:00`);
+  const task = {
+    id: 't',
+    title: 'Declarar imposto',
+    status: 'todo' as const,
+    plannedDate: null,
+    targetDate: null,
+    deadline: '2027-01-14',
+    recurrence: null,
+    reminder: { on: 'deadline' as const, before: 1, at: '09:00' },
+  };
+  const habit = { id: 'h', name: 'Ler', goal: 30, reminder: { at: '21:00', weekdays: [1, 3] } };
+  const facts = (p: Partial<ReminderFacts>): ReminderFacts => ({
+    now: em('2027-01-11T10:00'),
+    timezone: 'America/Sao_Paulo',
+    dayStart: '04:00',
+    weekStart: 0,
+    tasks: [],
+    occurrences: [],
+    habits: [],
+    entries: [],
+    ...p,
+  });
+  const ats = (p: Partial<ReminderFacts>) => upcomingReminders(facts(p)).map((r) => r.at);
+
+  it('um dia antes do prazo; mudar o prazo muda o aviso, concluir tira', () => {
+    expect(ats({ tasks: [task] })).toEqual([em('2027-01-13T09:00')]);
+    expect(ats({ tasks: [{ ...task, deadline: '2027-01-20' }] })).toEqual([em('2027-01-19T09:00')]);
+    expect(ats({ tasks: [{ ...task, deadline: null }] })).toEqual([]);
+    expect(ats({ tasks: [{ ...task, status: 'done' }] })).toEqual([]);
+  });
+
+  it('num dia fixo, às 01:00: é a madrugada seguinte, porque o dia vira às 04:00', () => {
+    const reminder = { on: 'date' as const, day: '2027-01-12', at: '01:00' };
+    expect(ats({ tasks: [{ ...task, reminder }] })).toEqual([em('2027-01-13T01:00')]);
+  });
+
+  it('tarefa que repete: cada vez avisa, menos as já feitas', () => {
+    const t = {
+      ...task,
+      title: 'Pagar {Data}',
+      deadline: null,
+      recurrence: {
+        mode: 'calendar' as const,
+        freq: 'week' as const,
+        interval: 1,
+        weekdays: [5],
+        dateRole: 'deadline' as const,
+        start: '2027-01-01',
+      },
+    };
+    const rs = upcomingReminders(facts({ tasks: [t] }));
+    expect(rs.map((r) => [r.title, r.day, r.at])).toEqual([
+      ['Pagar 15/01', '2027-01-15', em('2027-01-14T09:00')],
+      ['Pagar 22/01', '2027-01-22', em('2027-01-21T09:00')],
+    ]);
+    const occurrences = [
+      { taskId: 't', day: '2027-01-15', status: 'done' as const, completedDay: '2027-01-11' },
+    ];
+    expect(ats({ tasks: [t], occurrences })).toEqual([em('2027-01-21T09:00')]);
+  });
+
+  it('hábito às segundas e quartas: some no dia cumprido ou pulado, não no incompleto', () => {
+    const dias = (entries: ReminderFacts['entries']) =>
+      upcomingReminders(facts({ habits: [habit], entries })).map((r) => r.day);
+    const todos = ['2027-01-11', '2027-01-13', '2027-01-18', '2027-01-20', '2027-01-25'];
+    const e = { trackerId: 'h', day: '2027-01-11', state: 'value' as const };
+    expect(dias([])).toEqual(todos);
+    expect(dias([{ ...e, value: 10 }])).toEqual(todos);
+    expect(dias([{ ...e, value: 30 }])).toEqual(todos.slice(1));
+    expect(dias([{ ...e, state: 'skipped', value: null }])).toEqual(todos.slice(1));
+  });
+
+  it('o instante acerta nos dias de horário de verão (Nova York, 14/mar/2027)', () => {
+    const ny = (day: string) => instantOf(day, '09:00', 'America/New_York');
+    expect(ny('2027-03-13')).toBe(Date.parse('2027-03-13T09:00:00-05:00'));
+    expect(ny('2027-03-14')).toBe(Date.parse('2027-03-14T09:00:00-04:00'));
   });
 });

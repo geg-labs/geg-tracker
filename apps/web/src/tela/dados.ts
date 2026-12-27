@@ -1,5 +1,6 @@
 /* Conjunto único de dados: o mesmo em todas as variantes, para a diferença ser só de design. */
 import { leavesOf } from '@geg/domain';
+import type { TaskReminder } from '@geg/schemas';
 import type { NomeIconeArea } from './icones';
 import type { Regra, Registro } from './repeticao';
 
@@ -35,6 +36,7 @@ export interface Tarefa {
   /** Data alvo (target_date), na tela "Ideal até": discreta, só no detalhe. Dias a partir de hoje. */ alvo?: number;
   /** Notas com modelo (proposta): cada bloco tem um tipo que muda o ícone e o tom. */ notas?: Nota[];
   /** Regra de repetição (série). Ver repeticao.ts. */ repete?: Regra;
+  /** Hora de avisar, contada de uma das datas ou de um dia fixo. Na série, vale para cada vez. */ lembrete?: TaskReminder;
   /** Vezes feitas ou puladas da série (datas absolutas). */ registros?: Registro[];
   /** Linha de uma vez da série (`id` = `serie@dia`); só existe na lista, nunca no estado. */
   vez?: { serie: string; dia: string; /** Título da série, com as variáveis. */ modelo: string };

@@ -18,6 +18,7 @@ const tracker = (p: object = {}) => ({
   kind: 'habit',
   icon: 'book',
   step: null,
+  reminder: { at: '21:00', weekdays: [1, 3] },
   createdAt: at,
   archivedAt: null,
   deleted: false,

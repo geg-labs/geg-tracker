@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As três barras da logo na barra de status: o Android usa só o contorno e pinta por conta própria. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="3" android:translateY="3" android:scaleX="0.1552" android:scaleY="0.1552">
+        <path android:fillColor="#FFFFFF" android:pathData="M0,36h29v80h-29zM44,0h28v116h-28zM87,65h29v51h-29z" />
+    </group>
+</vector>

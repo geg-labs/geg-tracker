@@ -96,6 +96,7 @@ planRoutes.get('/', async (c) => {
       kind: t.kind,
       icon: t.icon,
       step: t.step,
+      reminder: (t.reminder as TrackerRow['reminder']) ?? null,
       createdAt: t.createdAt,
       archivedAt: t.archivedAt,
       deleted: false,

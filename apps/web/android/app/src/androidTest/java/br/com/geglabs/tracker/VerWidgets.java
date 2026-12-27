@@ -2,6 +2,7 @@ package br.com.geglabs.tracker;
 
 import android.app.Activity;
 import android.app.Instrumentation;
+import android.app.NotificationManager;
 import android.appwidget.AppWidgetHost;
 import android.appwidget.AppWidgetHostView;
 import android.appwidget.AppWidgetManager;
@@ -10,6 +11,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.os.Bundle;
+import android.service.notification.StatusBarNotification;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,11 +25,12 @@ import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
  * Põe os dez widgets de verdade numa tela inicial de mentira, com dados de exemplo, toca num deles e guarda uma imagem de
- * cada um. Roda com `widgets.sh`. É uma Instrumentation direta: não precisa de biblioteca de testes.
+ * cada um; depois faz um lembrete tocar. Roda com `widgets.sh`. É uma Instrumentation direta: não precisa de biblioteca de testes.
  */
 public class VerWidgets extends Instrumentation {
 
@@ -42,6 +45,7 @@ public class VerWidgets extends Instrumentation {
         Bundle r = new Bundle();
         try {
             r.putString("widget", String.valueOf(ver()));
+            lembretes();
             finish(Activity.RESULT_OK, r);
         } catch (Throwable e) {
             r.putString("erro", Log.getStackTraceString(e).replace('\n', '~'));
@@ -137,6 +141,53 @@ public class VerWidgets extends Instrumentation {
         for (int i = 0; i < 100 && feita(d); i++) Thread.sleep(100);
         exige(!feita(d), "sem conexão, o toque devia voltar atrás");
         return um;
+    }
+
+    /** Um aviso toca pelo alarme, com a API fora do ar; "Em 1 hora" o guarda e, feito em outro lugar, ele some. */
+    private void lembretes() throws Exception {
+        Context c = getTargetContext();
+        exige(Lembretes.pode(c), "sem permissão para avisar");
+        long agora = System.currentTimeMillis();
+        JSONArray lista = new JSONArray()
+            .put(aviso("a", "Pagar o aluguel", "Vence hoje", agora + 4000))
+            .put(aviso("b", "Ler antes de dormir", "", agora + 4000))
+            .put(aviso("c", "Depois", "", agora + 3_600_000));
+        Lembretes.tratar(c, lista, false);
+        exige(avisos(c).length == 0, "tocou antes da hora");
+        for (int i = 0; i < 60 && avisos(c).length < 2; i++) Thread.sleep(500);
+        StatusBarNotification[] a = avisos(c);
+        exige(a.length == 2, "avisos na tela: " + a.length);
+        StatusBarNotification b = a[0].getTag().equals("b") ? a[0] : a[1];
+        exige("Ler antes de dormir".contentEquals(b.getNotification().extras.getCharSequence("android.title")), "título do aviso");
+        exige(b.getNotification().actions.length == 2, "botões do aviso");
+        b.getNotification().actions[1].actionIntent.send();
+        for (int i = 0; i < 40 && avisos(c).length > 1; i++) Thread.sleep(250);
+        exige(avisos(c).length == 1, "o adiado ficou na tela");
+        String adiados = c.getSharedPreferences("lembretes", 0).getString("adiados", "");
+        exige(new JSONArray(adiados).length() == 1, "não guardou o adiado: " + adiados);
+        Lembretes.tratar(c, new JSONArray().put(lista.get(0)), false);
+        exige(avisos(c).length == 1, "o aviso que ainda vale saiu da tela");
+        exige(c.getSharedPreferences("lembretes", 0).getString("adiados", "").equals("[]"), "o adiado já feito ficou");
+        Lembretes.tratar(c, new JSONArray(), false);
+        for (int i = 0; i < 20 && avisos(c).length > 0; i++) Thread.sleep(250);
+        exige(avisos(c).length == 0, "o aviso já feito ficou na tela");
+        // Marcado no site com a hora já passada: a busca em segundo plano ainda avisa, e estes ficam para a imagem.
+        Thread.sleep(1200);
+        long ha = System.currentTimeMillis() - 1000;
+        Lembretes.tratar(c, new JSONArray().put(aviso("a", "Pagar o aluguel", "Vence hoje", ha)).put(aviso("b", "Ler antes de dormir", "", ha)), true);
+        for (int i = 0; i < 20 && avisos(c).length < 2; i++) Thread.sleep(250);
+        exige(avisos(c).length == 2, "o atrasado não tocou");
+    }
+
+    private static JSONObject aviso(String chave, String titulo, String texto, long hora) throws Exception {
+        JSONObject toque = new JSONObject().put("type", "task").put("id", chave).put("day", "2000-01-01").put("done", true).put("repeats", false);
+        return new JSONObject().put("key", chave).put("at", hora).put("title", titulo).put("text", texto).put("tap", toque).put("go", "habitos");
+    }
+
+    private static StatusBarNotification[] avisos(Context c) {
+        return java.util.Arrays.stream(c.getSystemService(NotificationManager.class).getActiveNotifications())
+            .filter((n) -> n.getTag() != null)
+            .toArray(StatusBarNotification[]::new);
     }
 
     private static void medir(View v, int w, int h) {

@@ -1,7 +1,10 @@
 package br.com.geglabs.tracker;
 
+import android.Manifest;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Build;
+import android.provider.Settings;
 import android.view.View;
 import android.view.Window;
 import androidx.core.graphics.Insets;
@@ -10,18 +13,25 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** O que as telas pedem ao Android; o outro lado é `apps/web/src/nativo/nativo.ts`. */
-@CapacitorPlugin(name = "Geg")
+@CapacitorPlugin(
+    name = "Geg",
+    permissions = @Permission(alias = GegPlugin.AVISOS, strings = { Manifest.permission.POST_NOTIFICATIONS })
+)
 public class GegPlugin extends Plugin {
 
     private static final Pattern RGB = Pattern.compile("rgba?\\((\\d+), (\\d+), (\\d+).*");
+    static final String AVISOS = "avisos";
     private Sessao sessao;
 
     @Override
@@ -76,6 +86,47 @@ public class GegPlugin extends Plugin {
         new WidgetDados(getContext()).guardarAparencia(call.getData().toString());
         Widgets.atualizar(getContext(), 0);
         call.resolve();
+    }
+
+    /** Algo foi salvo na conta: os widgets e os lembretes buscam de novo. */
+    @PluginMethod
+    public void mudou(PluginCall call) {
+        Widgets.atualizar(getContext(), 0);
+        call.resolve();
+    }
+
+    /**
+     * Os avisos aparecem? `pedir`: "se-nunca" pergunta só na primeira vez, "marcar" pergunta enquanto o Android deixar e
+     * "ligar" abre os ajustes quando ele não deixa mais. Antes do Android 13 não há o que perguntar.
+     */
+    @PluginMethod
+    public void avisos(PluginCall call) {
+        String pedir = call.getString("pedir", "");
+        if (Lembretes.pode(getContext()) || pedir.isEmpty()) {
+            responder(call);
+            return;
+        }
+        PermissionState p = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ? getPermissionState(AVISOS) : PermissionState.GRANTED;
+        if (p == PermissionState.PROMPT || (p == PermissionState.PROMPT_WITH_RATIONALE && !pedir.equals("se-nunca"))) {
+            requestPermissionForAlias(AVISOS, call, "respondeu");
+            return;
+        }
+        if (pedir.equals("ligar"))
+            getActivity().startActivity(
+                new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName())
+            );
+        responder(call);
+    }
+
+    @PermissionCallback
+    private void respondeu(PluginCall call) {
+        responder(call);
+    }
+
+    private void responder(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("pode", Lembretes.pode(getContext()));
+        call.resolve(r);
     }
 
     @PluginMethod

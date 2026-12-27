@@ -2307,6 +2307,30 @@ details.prefs[open] {
   background: var(--geg-primaria-suave);
   border-color: transparent;
 }
+.lb-horas {
+  gap: 6px 5px;
+  align-items: center;
+  padding-top: 2px;
+}
+.lb-horas .dp-dur-n {
+  width: 64px;
+  text-align: center;
+}
+.lb-dias {
+  margin: 2px 8px 6px;
+}
+.lb-nota {
+  margin: 0 6px;
+}
+.lb-ligar {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--geg-primaria-texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
 .dt-sec {
   display: grid;
   gap: 2px;

@@ -47,6 +47,7 @@ import {
   rotuloVez,
 } from './status';
 import { CampoData } from './calendario';
+import { OpsLembrete, resumoLembrete } from './lembrete';
 import { EditorRepetir } from './repetir';
 import { diaAbs, hojeIso, resumoRegra, rotuloRegra } from './repeticao';
 import { IndicadorPrio, NIVEIS, tonsPrio } from './prioridade';
@@ -404,7 +405,16 @@ function NovaSub({ aoCriar }: { aoCriar: (t: string) => void }) {
 /* ------------------------------------------------------------------ peças */
 export type Ops = ReactNode | ((fechar: () => void) => ReactNode);
 export type IdProp =
-  'status' | 'prio' | 'area' | 'objetivo' | 'plano' | 'prazo' | 'tempo' | 'alvo' | 'repete';
+  | 'status'
+  | 'prio'
+  | 'area'
+  | 'objetivo'
+  | 'plano'
+  | 'prazo'
+  | 'tempo'
+  | 'alvo'
+  | 'repete'
+  | 'lembrete';
 /** Uma propriedade, desenhada como bloco. `fixo`: motivo de não se editar aqui.
 `herdado`: o valor mostrado vem da tarefa-mãe (a subtarefa não tem um próprio). */
 export interface D {
@@ -544,7 +554,10 @@ function Mostrar({ d, n }: { d: D; c: Ctx; n?: ReactNode }) {
 function EstiloBlocos({ por, alvo, c }: { por: Record<IdProp, D>; alvo: D; c: Ctx }) {
   const grupos: [string, D[]][] = [
     ['Agora', [por.status, por.prio]],
-    ['Quando', [por.plano, por.prazo, por.repete, por.tempo, ...(alvo.vazio ? [] : [alvo])]],
+    [
+      'Quando',
+      [por.plano, por.prazo, por.repete, por.lembrete, por.tempo, ...(alvo.vazio ? [] : [alvo])],
+    ],
     ['Onde', COM_OBJETIVOS ? [por.area, por.objetivo] : [por.area]],
   ];
   return (
@@ -1047,6 +1060,16 @@ export function useProps(
         }}
       />
     ),
+  });
+  ds.push({
+    id: 'lembrete',
+    icone: 'bell',
+    rotulo: 'Lembrete',
+    largura: 368,
+    vazio: !t.lembrete,
+    valor: t.lembrete && <span>{resumoLembrete(t)}</span>,
+    texto: t.lembrete ? resumoLembrete(t) : '',
+    ops: <OpsLembrete t={t} aoMudar={(lembrete) => m({ lembrete })} />,
   });
   if (t.vez) {
     // Vez de uma tarefa que repete: a data vem da regra; status só pendente, feita ou pulada.

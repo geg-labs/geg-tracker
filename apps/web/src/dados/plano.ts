@@ -172,6 +172,7 @@ class Indice {
       unidade: habito && !livre ? 'dias' : un,
     };
     if (t.icon) i.icone = t.icon as NomeIconeArea;
+    if (t.reminder) i.lembrete = t.reminder;
     if (pulos.length) i.pulos = pulos;
     if (desde > 1) i.desde = desde;
     if (gi?.originalCommitment != null) i.antes = gi.originalCommitment;
@@ -794,6 +795,7 @@ class Escrita {
       kind: habito ? 'habit' : 'progress',
       icon: i.icone ?? null,
       step: num(habito ? i.porDia?.passo : i.passo) || null,
+      reminder: 'lembrete' in i ? (i.lembrete ?? null) : (ex?.reminder ?? null),
       createdAt: ex?.createdAt ?? (futuro ? this.inicioDe(mes) : this.ctx.agora),
       archivedAt: ex?.archivedAt ?? null,
       deleted: futuro ? false : (ex?.deleted ?? false),

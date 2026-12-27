@@ -10,7 +10,7 @@ O fundo neutro segue como alternativa na demo (prototipos/demos/navegacao). */
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Lateral, NavegacaoInferior, Vazio, type DestinoNav } from '@geg-labs/react';
 import { Logo } from '../marca/logo';
-import { NATIVO, ouvirWidgets, pedirNova } from '../nativo/nativo';
+import { NATIVO, ouvirWidgets, pedirNova, pedirTarefa } from '../nativo/nativo';
 import { IconeEngrenagem } from './icones';
 import './nav.css';
 
@@ -127,16 +127,16 @@ export function Aparelho({
     setDestino(d as Destino);
     setCaminho([]);
   };
-  /** Muda a cada "nova tarefa" vinda de um widget: o Início recomeça em Hoje, já escrevendo. */
+  /** Muda a cada "nova tarefa" ou aviso tocado: o Início recomeça em Hoje, já escrevendo ou com a tarefa aberta. */
   const [novas, setNovas] = useState(0);
   useEffect(() => {
     if (!NATIVO) return;
     return ouvirWidgets((d) => {
-      if (d === 'nova') {
-        pedirNova();
-        setNovas((n) => n + 1);
-      }
-      ir(d === 'nova' ? 'inicio' : d);
+      const tarefa = d.startsWith('tarefa/');
+      if (tarefa) pedirTarefa(d.slice(7));
+      if (d === 'nova') pedirNova();
+      if (d === 'nova' || tarefa) setNovas((n) => n + 1);
+      ir(d === 'nova' || tarefa ? 'inicio' : d);
     });
   }, []);
 

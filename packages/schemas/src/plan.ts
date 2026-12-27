@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Day, Id, Instant, PeriodKey, PeriodType, Priority } from './primitives';
+import { HabitReminder } from './reminders';
 
 /**
  * Hábitos, objetivos e revisão. A tela muda na hora e manda as linhas inteiras que mudaram
@@ -17,6 +18,8 @@ export const TrackerRow = z.object({
   kind: z.enum(['habit', 'progress']),
   icon: z.string().trim().max(40).nullable(),
   step: Quantity.nullable(),
+  /** Só no hábito. Ausente (telas antigas): fica como estava. */
+  reminder: HabitReminder.nullable().optional(),
   /** Dia em que nasceu: antes dele não há o que cobrar. */
   createdAt: Instant,
   archivedAt: Instant.nullable(),

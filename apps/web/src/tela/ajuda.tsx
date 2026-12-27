@@ -197,6 +197,37 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
       },
     ],
   },
+  {
+    nome: 'Lembretes',
+    perguntas: [
+      {
+        p: 'Como peço para ser avisado?',
+        r: [
+          'Na tarefa, abra "Lembrete", diga a hora e escolha o dia. Se a data da tarefa mudar, o aviso muda junto.',
+          `No hábito, ${editar}, abra "Lembrete" e diga a hora e os dias da semana. No dia em que ele já foi feito, o aviso não toca.`,
+        ],
+      },
+      {
+        p: 'Onde o aviso aparece?',
+        r: [
+          'No celular com o app do Android, mesmo com ele fechado e sem internet. O que você marca no site chega ao celular em até uma hora, ou assim que você abrir o app.',
+        ],
+      },
+      {
+        p: 'O que dá para fazer no aviso?',
+        r: [
+          '"Concluir" ou "Feito" registra sem abrir o app. "Em 1 hora" avisa de novo mais tarde. Um toque no aviso abre a tarefa.',
+        ],
+      },
+      {
+        p: 'E se o aviso não tocar?',
+        r: [
+          'Abra "Lembrete" no app do celular. Se os avisos estiverem desligados, aparece ali o botão "Ligar".',
+          'Alguns celulares fecham os apps para poupar bateria. Nos ajustes do Android, deixe a bateria do GEG Tracker sem restrição.',
+        ],
+      },
+    ],
+  },
   ...(NATIVO
     ? [
         {

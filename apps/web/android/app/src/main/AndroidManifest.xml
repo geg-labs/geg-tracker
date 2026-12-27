@@ -127,6 +127,18 @@
             </intent-filter>
         </activity>
 
+        <!-- Lembretes (ADR 29): o alarme, os botões do aviso e o que apaga os alarmes (desligar o celular, atualizar o app). -->
+        <receiver android:name=".Lembretes" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name=".Lembretes$Busca"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <!-- Sem a fonte de emojis do Google Play: as telas são da web e não a usam, e essa ligação faz o Android encerrar o
              app quando o Google Play Services reinicia (por exemplo, ao se atualizar). -->
         <provider
@@ -141,4 +153,10 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Tocar na hora marcada. A segunda é a do Android 12, que não tem a primeira. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
 </manifest>

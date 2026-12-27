@@ -108,6 +108,7 @@ export function applyUpdate(ws: Workset, r: TaskRow, patch: UpdateTask) {
   if (patch.plan !== undefined) setPlan(ws, r, patch.plan);
   if (patch.targetDate !== undefined) r.targetDate = patch.targetDate;
   if (patch.deadline !== undefined) r.deadline = patch.deadline;
+  if (patch.reminder !== undefined) r.reminder = patch.reminder;
   if (patch.archived !== undefined)
     r.archivedAt = patch.archived ? (r.archivedAt ?? ws.ctx.now) : null;
   // Por último: com regra, as datas da série são limpas mesmo que tenham vindo no pedido.
@@ -156,6 +157,7 @@ export function newRow(ws: Workset, input: CreateTask): TaskRow {
     targetDate: input.targetDate ?? null,
     deadline: rec ? null : (input.deadline ?? null),
     recurrence: rec,
+    reminder: input.reminder ?? null,
     archivedAt: null,
     deletedAt: null,
     createdAt: now,

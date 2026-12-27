@@ -91,6 +91,8 @@ export const tasks = sqliteTable(
     deadline: text('deadline'),
     /** JSON: { freq, interval, by_weekday?, by_monthday?, until? } */
     recurrence: text('recurrence', { mode: 'json' }),
+    /** JSON `TaskReminder`: a que horas avisar, contando de qual data. */
+    reminder: text('reminder', { mode: 'json' }),
     archivedAt: integer('archived_at'),
     deletedAt: integer('deleted_at'),
     ...timestamps,
@@ -175,6 +177,8 @@ export const trackers = sqliteTable(
     icon: text('icon'),
     /** Quanto vale um toque no "+"; nulo = a tela pergunta. */
     step: real('step'),
+    /** JSON `HabitReminder`: a que horas avisar, e em que dias da semana. */
+    reminder: text('reminder', { mode: 'json' }),
     archivedAt: integer('archived_at'),
     deletedAt: integer('deleted_at'),
     ...timestamps,

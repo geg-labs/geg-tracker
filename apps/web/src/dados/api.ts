@@ -15,7 +15,7 @@ import type {
   UpdateTask,
   UserPreferences,
 } from '@geg/schemas';
-import { API, definirSessao, NATIVO, token } from '../nativo/nativo';
+import { API, definirSessao, NATIVO, salvou, token } from '../nativo/nativo';
 
 export class ErroApi extends Error {
   constructor(
@@ -52,6 +52,7 @@ async function chamar<T>(metodo: string, caminho: string, corpo?: unknown): Prom
     const e = (await r.json().catch(() => ({}))) as { error?: string };
     throw new ErroApi(r.status, e.error ?? 'erro');
   }
+  if (metodo !== 'GET' && !caminho.startsWith('/auth')) salvou();
   return (r.status === 204 ? undefined : await r.json()) as T;
 }
 

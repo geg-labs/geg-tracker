@@ -6,11 +6,15 @@
  * cor das barras. Uma falha do plugin nunca trava o app: no pior caso, a pessoa entra de novo.
  */
 import { CORES, type CorPrincipal } from '../marca/cores';
+import { useSyncExternalStore } from 'react';
 import type { AparenciaWidgets } from './widgets';
 
 export const NATIVO = import.meta.env.VITE_NATIVO === '1';
 /** Endereço da API: no site é a mesma origem. */
 export const API = NATIVO ? (import.meta.env.VITE_API as string) : '';
+
+/** Só ver; perguntar se nunca perguntou; perguntar enquanto o Android deixar; ou, se não deixa mais, abrir os ajustes. */
+type Pedir = '' | 'se-nunca' | 'marcar' | 'ligar';
 
 interface PluginGeg {
   /** Sessão guardada e quanto a marca do sistema fica abaixo do centro da nossa tela (px de CSS). */
@@ -23,6 +27,10 @@ interface PluginGeg {
   corAbertura(o: { cor: string; base: string }): Promise<void>;
   /** Cores e ícones para os widgets da tela inicial, e de onde eles buscam os dados. */
   widgets(o: AparenciaWidgets & { api: string }): Promise<void>;
+  /** Algo foi salvo na conta: os widgets e os lembretes buscam de novo. */
+  mudou(): Promise<void>;
+  /** Os avisos deste app aparecem neste celular? `pedir`: quanto insistir (ver o plugin). */
+  avisos(o: { pedir: Pedir }): Promise<{ pode: boolean }>;
 }
 
 let plugin: PluginGeg | null = null;
@@ -57,8 +65,42 @@ export const corAbertura = (cor: CorPrincipal) =>
 export const aparenciaNosWidgets = (a: AparenciaWidgets) =>
   void plugin?.widgets({ ...a, api: API }).catch(() => {});
 
-/* Toque num widget: ele diz aonde ir. Se as telas ainda não estão prontas (app abrindo, ou sem conta), o pedido espera. */
-export type IrDoWidget = 'inicio' | 'habitos' | 'mes' | 'nova';
+/** Depois de gravar algo na conta. Várias gravações seguidas viram uma busca só. */
+let espera: ReturnType<typeof setTimeout> | undefined;
+export function salvou(): void {
+  if (!NATIVO) return;
+  clearTimeout(espera);
+  espera = setTimeout(() => void plugin?.mudou().catch(() => {}), 1500);
+}
+
+/* Lembretes: o aviso só aparece com a permissão do Android. */
+let pode: boolean | null = null;
+const ouvintes = new Set<() => void>();
+async function verAvisos(pedir: Pedir) {
+  const r = await plugin?.avisos({ pedir }).catch(() => null);
+  if (!r || r.pode === pode) return;
+  pode = r.pode;
+  ouvintes.forEach((f) => f());
+}
+export const pedirAvisos = (pedir: Exclude<Pedir, ''>) => void verAvisos(pedir);
+/** Os avisos estão ligados? `null`: ainda não se sabe (ou é o site). Volta a olhar quando a pessoa volta ao app. */
+export const useAvisos = () =>
+  useSyncExternalStore(
+    (f) => {
+      ouvintes.add(f);
+      const ver = () => void (document.visibilityState === 'visible' && verAvisos(''));
+      ver();
+      document.addEventListener('visibilitychange', ver);
+      return () => {
+        ouvintes.delete(f);
+        document.removeEventListener('visibilitychange', ver);
+      };
+    },
+    () => pode,
+  );
+
+/* Toque num widget ou num aviso: ele diz aonde ir. Se as telas ainda não estão prontas (app abrindo, ou sem conta), o pedido espera. */
+export type IrDoWidget = 'inicio' | 'habitos' | 'mes' | 'nova' | `tarefa/${string}`;
 let pedido: IrDoWidget | null = null;
 let aoPedir: ((d: IrDoWidget) => void) | null = null;
 function pedirIr(d: string) {
@@ -84,6 +126,15 @@ export function pegarNova(): boolean {
   const n = nova;
   nova = false;
   return n;
+}
+
+/** Toque no aviso de uma tarefa: o Início abre com ela. */
+let tarefa: string | null = null;
+export const pedirTarefa = (id: string) => void (tarefa = id);
+export function pegarTarefa(): string | null {
+  const t = tarefa;
+  tarefa = null;
+  return t;
 }
 
 declare global {

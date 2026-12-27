@@ -110,6 +110,7 @@ function tarefaDe(h: Hoje, t: TaskDto, notas: Nota[], registros: Registro[]): Ta
   if (tempo) x.tempo = tempo;
   const plano = planoDe(h, t);
   if (plano) x.plano = plano;
+  if (t.reminder) x.lembrete = t.reminder;
   if (notas.length) x.notas = notas;
   if (t.recurrence) {
     x.repete = t.recurrence;
@@ -162,6 +163,7 @@ export function criacaoDe(h: Hoje, t: Tarefa, maeId: string | null): CreateTask 
     targetDate: abs(h, t.alvo),
     deadline: abs(h, t.prazo),
     recurrence: t.repete ?? null,
+    reminder: t.lembrete ?? null,
     notes: notasPara(t.notas),
   };
 }
@@ -191,6 +193,7 @@ export function patchDe(
   if (a.prazo !== b.prazo) p.deadline = abs(h, b.prazo);
   if (a.alvo !== b.alvo) p.targetDate = abs(h, b.alvo);
   if (!igual(a.repete, b.repete)) p.recurrence = b.repete ?? null;
+  if (!igual(a.lembrete, b.lembrete)) p.reminder = b.lembrete ?? null;
   return p;
 }
 

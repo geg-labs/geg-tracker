@@ -120,4 +120,56 @@ describe('widgets', () => {
     expect((await tap({ type: 'task', id: t, repeats: false, done: true }, b)).status).toBe(404);
     expect((await a.json('GET', '/widgets')).body.habits[0].value).toBe(0);
   });
+
+  it('lembretes: vão no resumo com a frase, e o aviso registra mesmo depois de o dia virar', async () => {
+    const amanha = addDays(day, 1);
+    const id = await task({
+      title: 'Pagar conta',
+      deadline: amanha,
+      reminder: { on: 'deadline', before: 0, at: '09:00' },
+    });
+    const h = await habit({ reminder: { at: '21:00' } });
+    const { body } = await a.json('GET', '/widgets');
+    const t = body.reminders.find((r: { title: string }) => r.title === 'Pagar conta');
+    expect(t).toMatchObject({ text: 'Vence hoje', go: `tarefa/${id}` });
+    expect(t.tap).toEqual({
+      type: 'task',
+      id,
+      day: amanha,
+      repeats: false,
+      done: true,
+      reminder: true,
+    });
+    const ler = body.reminders.filter((r: { title: string }) => r.title === 'Ler');
+    expect(ler.length).toBeGreaterThan(10);
+
+    // O botão do aviso de ontem conta para ontem, uma vez só.
+    const ontem = { type: 'add', id: h, day: addDays(day, -1), amount: 1, reminder: true };
+    await tap({ ...ontem, entryId: uuidv7() });
+    const depois = await tap({ ...ontem, entryId: uuidv7() });
+    expect(depois.body.habits[0].week.slice(5)).toEqual([1, 0]);
+    const { body: plano } = await a.json('GET', '/plan');
+    expect(plano.entries).toHaveLength(1);
+
+    const fim = await tap(t.tap);
+    expect(fim.body.reminders.some((r: { title: string }) => r.title === 'Pagar conta')).toBe(
+      false,
+    );
+  });
+
+  it('lembrete: hora inválida é recusada, e gravar o hábito sem o campo não o apaga', async () => {
+    const r = await a.req('POST', '/tasks', {
+      id: uuidv7(),
+      title: 'x',
+      reminder: { on: 'planned', before: 0, at: '25:00' },
+    });
+    expect(r.status).toBe(400);
+    const id = await habit({ reminder: { at: '21:00' } });
+    const { body } = await a.json('GET', '/plan');
+    const { reminder, ...antiga } = body.trackers.find((t: { id: string }) => t.id === id);
+    expect(reminder).toEqual({ at: '21:00' });
+    await a.req('POST', '/plan/batch', { trackers: [antiga] });
+    const { body: b } = await a.json('GET', '/plan');
+    expect(b.trackers[0].reminder).toEqual({ at: '21:00' });
+  });
 });

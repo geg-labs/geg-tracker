@@ -1,5 +1,5 @@
 /* O modelo da tela para hábitos e objetivos: cada item traz os registros do mês, e tudo o que aparece sai deles. */
-import { uuidv7 } from '@geg/schemas';
+import { uuidv7, type HabitReminder } from '@geg/schemas';
 import type { Duracao, Plano, Prioridade, Status } from '../dados';
 import { janelaMes, progressoItem, type JanelaMes } from './ritmo';
 import type { NomeIconeArea } from '../icones';
@@ -30,6 +30,7 @@ export interface Item extends ItemObjetivo {
   /** Hábito sem meta do dia: cada dia soma o que foi feito; `compromisso` é o total do mês, 0 se não houver. */ livre?: boolean;
   /** Amostra: um dia comum, para sortear os meses anteriores. */ tipico?: number;
   /** Hábito: dias pulados. Não contam e não quebram a sequência. */ pulos?: number[];
+  /** Hábito: a que horas avisar. Presente e vazio = tirar. */ lembrete?: HabitReminder;
   /** Hábito fora de objetivo: a área é dele. */ area?: string;
   /** Amostra: dias cumpridos nos meses anteriores, o último é o mês passado; `null` antes de existir. */ hist?: (
     number | null

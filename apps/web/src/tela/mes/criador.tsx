@@ -4,8 +4,10 @@ import { createContext, useContext, useRef, useState, type ReactNode } from 'rea
 import { Botao, Icone } from '@geg-labs/react';
 import { ComJanela, Op, Painel } from '../controles';
 import { Chip } from '../criar';
+import type { HabitReminder } from '@geg/schemas';
 import type { Tarefa } from '../dados';
 import { useProps, type IdProp } from '../detalhe';
+import { OpsLembreteHabito, resumoHabito } from '../lembrete';
 import { IconeDeArea, ICONES_DE_AREA, type NomeIconeArea } from '../icones';
 import { janelaMes } from './ritmo';
 import { GlifoStatus } from '../status';
@@ -102,6 +104,7 @@ export function Criador({
   const [m, setM] = useState<Medida | null | undefined>(undefined);
   const [freq, setFreq] = useState(() => porSemana(5, restam));
   const [icone, setIcone] = useState<NomeIconeArea>('flame');
+  const [lembrete, setLembrete] = useState<HabitReminder | undefined>(undefined);
   const { dia } = janelaMes();
   const med = m !== undefined ? m : (!hab && lerMedida(t.titulo)) || null;
   const mudar = (c: Partial<Tarefa>) => setT((x) => ({ ...x, ...c }));
@@ -120,6 +123,7 @@ export function Criador({
       plano: t.plano,
       tempo: t.tempo,
       desde: dia,
+      ...(hab && lembrete ? { lembrete } : {}),
     };
     criar(
       hab && med?.livre
@@ -154,6 +158,7 @@ export function Criador({
     );
     setT(tarefaVazia(area));
     setM(undefined);
+    setLembrete(undefined);
     campo.current?.focus();
   };
   return (
@@ -260,6 +265,23 @@ export function Criador({
                 )}
               </Painel>
             )}
+            <Painel
+              rotulo="Lembrete"
+              titulo="Lembrete"
+              largura={368}
+              alinhar="esquerda"
+              folha={celular}
+              gatilho={
+                <Gat className="cr-chip">
+                  <Icone nome="bell" tamanho={13} />
+                  <span className="cr-chip-txt">
+                    {lembrete ? resumoHabito(lembrete) : 'Lembrete'}
+                  </span>
+                </Gat>
+              }
+            >
+              {() => <OpsLembreteHabito r={lembrete} aoMudar={setLembrete} />}
+            </Painel>
             <Painel
               rotulo="Ícone"
               titulo="Ícone"
