@@ -934,6 +934,6 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
    no primeiro instante, em qualquer versão do Android.
 9. ~~Terminar a passada no celular, tela por tela.~~ Feita.
 10. ~~**Mini vídeo de propaganda**~~: feito (`prototipos/video`); por enquanto fica como está.
-11. **Widgets para o Android** (pedido em 2026-12-24): rodada 1 na demo `widgets`, para o usuário escolher e refinar.
-    Sugestões: Hoje C (o dia inteiro), Hábitos B (semana), Objetivos C (registrar), Nova tarefa C (com o placar), com a
-    cobrinha leve ao fundo.
+11. **Widgets para o Android** (pedido em 2026-12-24): rodada 1 na demo `widgets`. Escolhidos (2026-12-26): Hoje A e C, Hábitos
+    A, B e C, Objetivos A, B e C, Nova tarefa A e B; **o fundo quem escolhe é a pessoa, em cada widget** (cobrinha leve, neutro ou cor
+    cheia). Feitos no app (ARCHITECTURE §3, ADR 28); falta o usuário ver no celular.

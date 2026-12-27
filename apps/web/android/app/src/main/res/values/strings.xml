@@ -4,4 +4,24 @@
     <string name="title_activity_main">GEG Tracker</string>
     <string name="package_name">br.com.geglabs.tracker</string>
     <string name="custom_url_scheme">br.com.geglabs.tracker</string>
+    <string name="hoje_lista">Hoje: lista</string>
+    <string name="hoje_lista_sobre">As tarefas de hoje. Tocar na bolinha conclui.</string>
+    <string name="hoje_dia">Hoje: o dia inteiro</string>
+    <string name="hoje_dia_sobre">As próximas tarefas e os hábitos do dia.</string>
+    <string name="hab_aneis">Hábitos: anéis</string>
+    <string name="hab_aneis_sobre">Os hábitos de hoje. Tocar marca.</string>
+    <string name="hab_semana">Hábitos: semana</string>
+    <string name="hab_semana_sobre">Os últimos sete dias. Tocar em hoje marca.</string>
+    <string name="hab_um">Um hábito</string>
+    <string name="hab_um_sobre">Um hábito só, com o mês inteiro. Dá para pôr um para cada.</string>
+    <string name="obj_barras">Objetivos: barras</string>
+    <string name="obj_barras_sobre">Cada objetivo do mês e onde ele deveria estar hoje.</string>
+    <string name="obj_mes">Objetivos: o mês</string>
+    <string name="obj_mes_sobre">Quanto dos objetivos do mês já foi feito.</string>
+    <string name="obj_registrar">Objetivos: registrar</string>
+    <string name="obj_registrar_sobre">Soma direto da tela inicial, sem abrir o app.</string>
+    <string name="nova_botao">Nova tarefa: botão</string>
+    <string name="nova_botao_sobre">Abre o app já escrevendo.</string>
+    <string name="nova_barra">Nova tarefa: barra</string>
+    <string name="nova_barra_sobre">Abre o app já escrevendo.</string>
 </resources>

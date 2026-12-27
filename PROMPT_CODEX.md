@@ -69,7 +69,7 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 | Tarefas (rodada 3 da análise, no ar) | `tela/detalhe.tsx`, `tela/lote.tsx`, `Areas.tsx`, `tela/icones.tsx` | — (decidido: cartões K1, cinza neutro) | <https://claude.ai/artifact/R2Rky2ju4bDBG8CfRQjcXe> |
 
 Todas as telas estão no ar com os dados da conta (2026-12-25). Ainda não existe: snapshots do fechamento (o passado é calculado na hora),
-hábitos e dias combinados no Início, filtro por objetivo em Tarefas (`COM_OBJETIVOS`), lembretes, Android.
+hábitos e dias combinados no Início, filtro por objetivo em Tarefas (`COM_OBJETIVOS`), lembretes.
 
 **Como escolher com o usuário** (2026-12-22): ele gosta de escolher, mas cinco seletores de uma vez foi demais. Nomes e
 gosto: perguntar antes, em texto. Demonstração com 2 ou 3 versões só para o que precisa ser visto, com a recomendação
@@ -77,5 +77,4 @@ marcada. Detalhes pequenos: decidir e avisar.
 
 **Decisões que esperam o usuário**: as da tabela e as de DOMAIN §8.
 
-**Próximos passos, em ordem**: a Fila no fim de [ANALISE_USUARIO.md](ANALISE_USUARIO.md); depois Android (ROADMAP 3b, com abertura
-personalizada), widgets, Google Agenda, lembretes, backup e importação do Notion.
+**Próximos passos, em ordem**: a Fila no fim de [ANALISE_USUARIO.md](ANALISE_USUARIO.md); depois Google Agenda, lembretes, backup e importação do Notion.

@@ -76,7 +76,7 @@ pnpm --filter @geg/web build:android      # telas do app Android (dist-android);
 
 ```
 apps/api/          Worker Hono: rotas (src/routes), auth (src/auth), schema D1 (src/db), testes (test/)
-apps/web/android/  App Android (Capacitor): plugin Geg, temas da abertura, abre.sh
+apps/web/android/  App Android (Capacitor): plugin Geg, temas da abertura, widgets, abre.sh, widgets.sh
 apps/web/          App web: telas (src/tela; Objetivos, Hábitos e Revisão em src/tela/mes), ponte com a API (src/dados), login, áreas, e2e/
 packages/domain/   Motor de progresso puro: time, period, tracker, pace, snapshot, progress/*
 packages/schemas/  Zod compartilhado (primitivos, DTOs, backup) + uuidv7()

@@ -24,6 +24,108 @@
 
         </activity>
 
+        <!-- Widgets da tela inicial (ADR 28). Quem fala com eles é o sistema e os toques deles mesmos. -->
+        <receiver
+            android:name=".Widgets$HojeLista"
+            android:exported="false"
+            android:label="@string/hoje_lista">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/hoje_lista" />
+        </receiver>
+        <receiver
+            android:name=".Widgets$HojeDia"
+            android:exported="false"
+            android:label="@string/hoje_dia">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/hoje_dia" />
+        </receiver>
+        <receiver
+            android:name=".Widgets$HabitosAneis"
+            android:exported="false"
+            android:label="@string/hab_aneis">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/hab_aneis" />
+        </receiver>
+        <receiver
+            android:name=".Widgets$HabitosSemana"
+            android:exported="false"
+            android:label="@string/hab_semana">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/hab_semana" />
+        </receiver>
+        <receiver
+            android:name=".Widgets$HabitosUm"
+            android:exported="false"
+            android:label="@string/hab_um">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/hab_um" />
+        </receiver>
+        <receiver
+            android:name=".Widgets$ObjetivosBarras"
+            android:exported="false"
+            android:label="@string/obj_barras">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/obj_barras" />
+        </receiver>
+        <receiver
+            android:name=".Widgets$ObjetivosMes"
+            android:exported="false"
+            android:label="@string/obj_mes">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/obj_mes" />
+        </receiver>
+        <receiver
+            android:name=".Widgets$ObjetivosRegistrar"
+            android:exported="false"
+            android:label="@string/obj_registrar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/obj_registrar" />
+        </receiver>
+        <receiver
+            android:name=".Widgets$NovaBotao"
+            android:exported="false"
+            android:label="@string/nova_botao">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nova_botao" />
+        </receiver>
+        <receiver
+            android:name=".Widgets$NovaBarra"
+            android:exported="false"
+            android:label="@string/nova_barra">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nova_barra" />
+        </receiver>
+        <!-- A escolha do fundo (e do hábito), aberta pela tela inicial ao pôr um widget ou ao editá-lo. -->
+        <activity
+            android:name=".WidgetEscolha"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <!-- Sem a fonte de emojis do Google Play: as telas são da web e não a usam, e essa ligação faz o Android encerrar o
              app quando o Google Play Services reinicia (por exemplo, ao se atualizar). -->

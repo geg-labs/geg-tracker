@@ -87,7 +87,7 @@ async function summary(c: Context<AppBindings>) {
   const s = widgetSummary({
     today,
     weekStart,
-    tasks: ts,
+    tasks: ts as WidgetFacts['tasks'],
     occurrences: os.map((o) => ({ ...o, day: o.occurrenceDay })),
     trackers: hs.map((t) => ({
       ...t,

@@ -1,5 +1,6 @@
 /* Ajuda: página própria, aberta por um botão nas Configurações gerais. Perguntas agrupadas pela tela de que tratam; tocar em uma mostra a
 resposta. Os nomes entre aspas são os que aparecem no app: ao mudar um rótulo ou um gesto, mude aqui também. */
+import { NATIVO } from '../nativo/nativo';
 import { Cabecalho, Linha } from './configuracoes';
 
 interface Pergunta {
@@ -196,6 +197,35 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
       },
     ],
   },
+  ...(NATIVO
+    ? [
+        {
+          nome: 'Widgets',
+          perguntas: [
+            {
+              p: 'Como ponho um widget na tela inicial?',
+              r: [
+                'Segure um espaço vazio da tela inicial do celular e escolha "Widgets".',
+                'Procure "GEG Tracker" e arraste o que você quiser.',
+                'Escolha o fundo e toque em "Pronto".',
+              ],
+            },
+            {
+              p: 'Como troco o fundo de um widget?',
+              r: [
+                'Segure o widget e toque em editar, que costuma ser um lápis ou uma engrenagem. Em alguns celulares é preciso tirar o widget e pôr de novo.',
+              ],
+            },
+            {
+              p: 'Dá para marcar sem abrir o app?',
+              r: [
+                'Sim. Nos widgets, toque na bolinha da tarefa, no hábito ou no botão de somar. Tocar de novo na tarefa ou no hábito desfaz.',
+              ],
+            },
+          ],
+        },
+      ]
+    : []),
 ];
 /** No computador, "toque" vira "clique". */
 const noPc = (x: string) => x.replace(/\bToque\b/g, 'Clique').replace(/\btoque\b/g, 'clique');

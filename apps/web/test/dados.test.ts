@@ -324,6 +324,28 @@ describe('Sincronizador', () => {
     expect(s.ocupado).toBe(false);
   });
 
+  it('de volta ao app, traz o que mudou fora; o que a pessoa mudou aqui tem preferência', async () => {
+    const inicial = [t(1)];
+    const servidor = [t(1, { status: 'done' })];
+    const chegadas: Tarefa[][] = [];
+    const s = new Sincronizador(
+      H,
+      inicial,
+      { recarregada: (ts) => chegadas.push(ts), falhou: () => {} },
+      async () => {},
+      async () => servidor,
+    );
+    await s.atualizar();
+    expect(chegadas).toEqual([]);
+    const busca = s.atualizar(0);
+    s.mudou([t(1, { titulo: 'x' })]);
+    await busca;
+    await esperar();
+    expect(chegadas).toHaveLength(1);
+    await s.atualizar(0);
+    expect(chegadas).toEqual([servidor, servidor]);
+  });
+
   it('em erro, volta ao servidor e avisa', async () => {
     const servidor = [t(1)];
     let falhou: Tarefa[] | null = null;

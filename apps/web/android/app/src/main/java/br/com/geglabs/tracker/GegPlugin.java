@@ -36,6 +36,8 @@ public class GegPlugin extends Plugin {
             JSObject r = new JSObject();
             if (token != null) r.put("token", token);
             r.put("desvio", desvio());
+            String ir = ((MainActivity) getActivity()).pegarIr();
+            if (ir != null) r.put("ir", ir);
             call.resolve(r);
         });
     }
@@ -53,6 +55,7 @@ public class GegPlugin extends Plugin {
     public void guardarSessao(PluginCall call) {
         try {
             sessao.guardar(call.getString("token"));
+            Widgets.atualizar(getContext(), 0);
             call.resolve();
         } catch (Exception e) {
             call.reject("Não deu para guardar a sessão");
@@ -62,6 +65,16 @@ public class GegPlugin extends Plugin {
     @PluginMethod
     public void apagarSessao(PluginCall call) {
         sessao.apagar();
+        new WidgetDados(getContext()).esquecer();
+        Widgets.desenharTodos(getContext());
+        call.resolve();
+    }
+
+    /** Cores, ícones e cobrinha para os widgets (`widgets.ts`). */
+    @PluginMethod
+    public void widgets(PluginCall call) {
+        new WidgetDados(getContext()).guardarAparencia(call.getData().toString());
+        Widgets.atualizar(getContext(), 0);
         call.resolve();
     }
 

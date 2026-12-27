@@ -1,6 +1,7 @@
 package br.com.geglabs.tracker;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
@@ -15,6 +16,7 @@ import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
 
@@ -25,6 +27,9 @@ public class MainActivity extends BridgeActivity {
     private volatile boolean pronta = false;
     /** Antes do Android 12: a primeira abertura é nossa (ver values/styles.xml). */
     private View capa;
+
+    /** Aonde ir ao abrir, quando se veio de um widget: inicio, habitos, mes ou nova. */
+    private String ir;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,11 +42,35 @@ public class MainActivity extends BridgeActivity {
         }
 
         registerPlugin(GegPlugin.class);
+        // Recriada pelo Android ou aberta pelos recentes, a tela ainda carrega o toque de antes, que já foi atendido.
+        boolean dosRecentes = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        if (savedInstanceState == null && !dosRecentes) ir = getIntent().getStringExtra("ir");
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         encaixar();
         voltar();
         if (!doSistema) cobrir();
+    }
+
+    String pegarIr() {
+        String x = ir;
+        ir = null;
+        return x;
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        String onde = i.getStringExtra("ir");
+        if (onde == null || getBridge() == null) return;
+        getBridge().getWebView().evaluateJavascript("window.gegIr && window.gegIr(" + JSONObject.quote(onde) + ")", null);
+    }
+
+    /** Saindo do app: os widgets pegam o que mudou, depois de um instante para ele terminar de salvar. */
+    @Override
+    public void onStop() {
+        super.onStop();
+        Widgets.atualizar(this, 1500);
     }
 
     /** A cor principal da última vez, para a abertura antes do Android 12. */

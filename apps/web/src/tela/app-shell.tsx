@@ -7,9 +7,10 @@ O conteúdo fica num contêiner próprio (`.moldura`), onde se prendem folhas, m
 Destaque do destino ativo (análise do usuário, 2026-12-21): a pílula do DS sai. Decidido: só a cor (texto e
 ícone na cor principal), trocando com suavidade; a cobrinha que rasteja até o item novo é preferência da conta.
 O fundo neutro segue como alternativa na demo (prototipos/demos/navegacao). */
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Lateral, NavegacaoInferior, Vazio, type DestinoNav } from '@geg-labs/react';
 import { Logo } from '../marca/logo';
+import { NATIVO, ouvirWidgets, pedirNova } from '../nativo/nativo';
 import { IconeEngrenagem } from './icones';
 import './nav.css';
 
@@ -126,6 +127,18 @@ export function Aparelho({
     setDestino(d as Destino);
     setCaminho([]);
   };
+  /** Muda a cada "nova tarefa" vinda de um widget: o Início recomeça em Hoje, já escrevendo. */
+  const [novas, setNovas] = useState(0);
+  useEffect(() => {
+    if (!NATIVO) return;
+    return ouvirWidgets((d) => {
+      if (d === 'nova') {
+        pedirNova();
+        setNovas((n) => n + 1);
+      }
+      ir(d === 'nova' ? 'inicio' : d);
+    });
+  }, []);
 
   // Indicador do destino ativo: mede o item na navegação visível (lateral ou barra de baixo).
   const [medida, setMedida] = useState<Medida | null>(null);
@@ -201,7 +214,7 @@ export function Aparelho({
   ) : destino === 'tarefas' ? (
     tarefas(() => setCaminho(['tarefas']), ir)
   ) : destino === 'inicio' && inicio ? (
-    inicio()
+    <Fragment key={novas}>{inicio()}</Fragment>
   ) : destino === 'mes' && mes ? (
     mes
   ) : (

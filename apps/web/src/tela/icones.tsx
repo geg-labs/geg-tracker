@@ -26,7 +26,7 @@ const CHEIOS: Partial<
 };
 
 /** Ícones de área que o DS não tem (proposta ao DS em DESIGN_FEEDBACK), no mesmo traço do `Icone`. */
-const DE_AREA = {
+export const DE_AREA = {
   trabalho: 'M3 8h18v12H3zM8 8V4h8v4M3 13h18',
   estudo: 'M2 9l10-5 10 5-10 5zM6 11.5V16c3 3 9 3 12 0v-4.5M22 9v6',
   codigo: 'M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14',

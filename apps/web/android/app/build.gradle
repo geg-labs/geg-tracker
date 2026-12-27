@@ -7,10 +7,13 @@ def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
 android {
     namespace = "br.com.geglabs.tracker"
     compileSdk = rootProject.ext.compileSdkVersion
+    // A conferência dos widgets (widgets.sh) roda contra o mesmo APK que vai para o celular.
+    testBuildType = "release"
     defaultConfig {
         applicationId "br.com.geglabs.tracker"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode((System.getenv("GEG_VERSAO") ?: "1") as Integer)
+        testInstrumentationRunner "br.com.geglabs.tracker.VerWidgets"
         versionName "1.0.${versionCode}"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

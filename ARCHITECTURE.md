@@ -76,6 +76,12 @@ Fronteiras:
 - **Abertura** (`src/abertura/`): no app Android e no site instalado, toca durante a carga, na última cor principal usada no
   aparelho. O Android 12+ mostra antes a abertura dele, que usa a mesma cor (um tema por cor, em `values-v31/abertura.xml`);
   antes do 12, a tela do sistema só aceita cor fixa, então fica desligada e a `MainActivity` desenha a abertura. **Cor nova em `cores.ts` pede um tema lá e em `GegPlugin`.**
+- **Widgets do Android** (ADR 28): `GET /api/v1/widgets` dá um resumo pronto do dia e `POST /api/v1/widgets/tap` registra um toque e
+  devolve o novo. O Android (`android/…/Widgets.java`) desenha com o app fechado: `WidgetDesenho` faz a imagem e diz onde cada toque
+  cai; `WidgetDados` guarda o resumo, mostra o toque na hora e o desfaz se a rede falhar; `WidgetEscolha` é a tela do fundo (neutro,
+  cobrinha leve, cor cheia) e do hábito. Cores, ícones e cobrinha vêm das telas (`src/nativo/widgets.ts`); até o app abrir, valem os de
+  `assets/widgets.json`. Atualizam ao sair do app, a cada toque e de meia em meia hora. **Widget novo**: subclasse em `Widgets`, um
+  xml em `res/xml`, um `receiver` no manifesto, os nomes em `strings.xml` e uma prévia em `res/drawable-nodpi`.
 
 ## 4. API (`apps/api`)
 
@@ -179,7 +185,7 @@ parâmetros por consulta da D1).
   `run_worker_first = ["/api/*"]` (só a API passa pelo Worker; o resto é arquivo ou cai no `index.html`).
   Domínio próprio pode ser adicionado depois, sem mudança de arquitetura.
 - **Android**: `.github/workflows/android.yml` monta o APK a cada push que mexe no app web, abre-o em emuladores (Android 10 e
-  14, `android/abre.sh`) e o deixa como artefato do run; a instalação é manual. Sem Play Store no MVP. As telas vão dentro do
+  14, `android/abre.sh`), confere os widgets neles (`android/widgets.sh`) e o deixa como artefato do run; a instalação é manual. Sem Play Store no MVP. As telas vão dentro do
   APK: uma mudança no site só chega ao app com um APK novo. O app pede WebView 111 ou mais novo (`minWebViewVersion`); num mais antigo, abre
   `webview-antigo.html`, que diz o que atualizar. **Assinatura**: com os secrets `ANDROID_CHAVE` (keystore em base64,
   alias `geg`) e `ANDROID_CHAVE_SENHA`, uma versão atualiza a outra; sem eles, a chave é de teste e muda a cada run (é preciso
@@ -235,3 +241,4 @@ parâmetros por consulta da D1).
 | 25 | **Subtarefas em níveis ilimitados** sobre o mesmo `parent_task_id` (lista de adjacência), lidas com `WITH RECURSIVE` | Sem migração nem coluna de caminho para manter; toda escrita já carrega a árvore para recalcular o status, então a checagem de ciclo (`moveUnder`) sai da memória. As consultas recursivas usam `UNION`, que termina mesmo com dado inválido |
 | 26 | **Plano em linhas inteiras, tela derivada no cliente**: `GET /plan` devolve as linhas de hábitos, objetivos e revisão, e `POST /plan/batch` grava as que mudaram, inteiras, num `batch()` | A tela muda na hora e gravar de novo a mesma linha não altera nada, então repetir depois de cair a internet é seguro. O progresso nunca é gravado: sai dos registros e das datas, no cliente, com o domínio. Uma rota por ação daria dezenas de chamadas para o mesmo resultado |
 | 27 | **Telas dentro do APK**, com plugin próprio pequeno (sessão no Keystore, abertura, barras) em vez de carregar o site remoto ou somar plugins de terceiros | Abre rápido e sem depender da rede para desenhar; a sessão não fica em cookie de WebView; três arquivos Java cobrem o que o app precisa. Custo: mudança de tela pede APK novo |
+| 28 | **Widgets nativos desenhados numa imagem**, com áreas de toque invisíveis por cima; a conta fica no servidor (`widgetSummary`, a mesma das telas) e as cores vêm das telas | Um widget do Android só aceita poucas peças prontas, sem a fonte do app, os anéis nem a cobrinha. Fazer as contas em Java seria repetir o domínio. Preço: precisam de rede para registrar, e cada um tem uma descrição curta para o leitor de tela |

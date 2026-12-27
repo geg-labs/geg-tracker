@@ -6,6 +6,7 @@
  * cor das barras. Uma falha do plugin nunca trava o app: no pior caso, a pessoa entra de novo.
  */
 import { CORES, type CorPrincipal } from '../marca/cores';
+import type { AparenciaWidgets } from './widgets';
 
 export const NATIVO = import.meta.env.VITE_NATIVO === '1';
 /** Endereço da API: no site é a mesma origem. */
@@ -13,13 +14,15 @@ export const API = NATIVO ? (import.meta.env.VITE_API as string) : '';
 
 interface PluginGeg {
   /** Sessão guardada e quanto a marca do sistema fica abaixo do centro da nossa tela (px de CSS). */
-  inicio(): Promise<{ token?: string; desvio: number }>;
+  inicio(): Promise<{ token?: string; desvio: number; ir?: string }>;
   guardarSessao(o: { token: string }): Promise<void>;
   apagarSessao(): Promise<void>;
   /** A tela já está desenhada: o Android tira a abertura dele. */
   pronto(): Promise<void>;
   barras(o: { fundo: string; escuro: boolean }): Promise<void>;
   corAbertura(o: { cor: string; base: string }): Promise<void>;
+  /** Cores e ícones para os widgets da tela inicial, e de onde eles buscam os dados. */
+  widgets(o: AparenciaWidgets & { api: string }): Promise<void>;
 }
 
 let plugin: PluginGeg | null = null;
@@ -35,6 +38,8 @@ export async function prepararNativo(): Promise<void> {
   sessao = r?.token ?? null;
   document.documentElement.style.setProperty('--ab-desvio', `${r?.desvio ?? 0}px`);
   window.gegVoltar = voltar;
+  window.gegIr = pedirIr;
+  if (r?.ir) pedirIr(r.ir);
 }
 
 export function definirSessao(t: string | null): void {
@@ -49,8 +54,42 @@ export const barras = (fundo: string, escuro: boolean) =>
 export const corAbertura = (cor: CorPrincipal) =>
   void plugin?.corAbertura({ cor, base: CORES[cor].base }).catch(() => {});
 
+export const aparenciaNosWidgets = (a: AparenciaWidgets) =>
+  void plugin?.widgets({ ...a, api: API }).catch(() => {});
+
+/* Toque num widget: ele diz aonde ir. Se as telas ainda não estão prontas (app abrindo, ou sem conta), o pedido espera. */
+export type IrDoWidget = 'inicio' | 'habitos' | 'mes' | 'nova';
+let pedido: IrDoWidget | null = null;
+let aoPedir: ((d: IrDoWidget) => void) | null = null;
+function pedirIr(d: string) {
+  pedido = d as IrDoWidget;
+  if (aoPedir) entregar(aoPedir);
+}
+function entregar(f: (d: IrDoWidget) => void) {
+  const d = pedido;
+  pedido = null;
+  if (d) f(d);
+}
+export function ouvirWidgets(f: (d: IrDoWidget) => void): () => void {
+  aoPedir = f;
+  entregar(f);
+  return () => {
+    if (aoPedir === f) aoPedir = null;
+  };
+}
+/** "Nova tarefa" no widget: o Início abre já escrevendo. */
+let nova = false;
+export const pedirNova = () => void (nova = true);
+export function pegarNova(): boolean {
+  const n = nova;
+  nova = false;
+  return n;
+}
+
 declare global {
   interface Window {
+    /** Chamado pelo Android quando um widget é tocado com o app já aberto. */
+    gegIr?: (onde: string) => void;
     /** Botão Voltar do Android: verdadeiro se o app tratou; falso, o Android põe o app em segundo plano. */
     gegVoltar?: () => boolean;
   }

@@ -15,7 +15,7 @@ import { Conta, lerAntigas } from './dados/conta';
 import { configDe, patchPreferencias, principaisDe } from './dados/preferencias';
 import { Sincronizador } from './dados/sincronizar';
 import { CORES, perfilCom } from './marca/cores';
-import { barras, NATIVO } from './nativo/nativo';
+import { aparenciaNosWidgets, barras, NATIVO } from './nativo/nativo';
 import { App } from './tela/App';
 import type { Largura } from './tela/linhas';
 import { Habitos } from './tela/mes/habitos';
@@ -194,7 +194,11 @@ export function Raiz() {
       if (logicalDay(Date.now(), d.tz, d.dayStart) !== d.dia) void carregar();
     };
     const voltou = () => {
-      if (document.visibilityState === 'visible') void conta.current?.atualizar();
+      if (document.visibilityState !== 'visible') return;
+      // No Android, um widget pode ter registrado algo agora mesmo.
+      const aPartirDe = NATIVO ? 1500 : 60_000;
+      void sinc.current?.atualizar(aPartirDe);
+      void conta.current?.atualizar(aPartirDe);
     };
     document.addEventListener('visibilitychange', ver);
     document.addEventListener('visibilitychange', voltou);
@@ -270,6 +274,19 @@ export function Raiz() {
     const x = requestAnimationFrame(() => barras(fundoDoTopo(), tema === 'escuro'));
     return () => cancelAnimationFrame(x);
   }, [abertura, tema, cor, estado.fase]);
+  // Os widgets do Android usam as cores do app.
+  useEffect(() => {
+    if (!NATIVO || !cfg) return;
+    void import('./nativo/widgets').then((w) =>
+      aparenciaNosWidgets(
+        w.aparenciaDosWidgets(
+          cor,
+          tema,
+          areas.flatMap((a) => a.color ?? []),
+        ),
+      ),
+    );
+  }, [cor, tema, areas, !cfg]);
   const perfil = useMemo(() => perfilCom(cor), [cor]);
   return (
     <GegProvider perfil={perfil} tema={tema} className="pagina">

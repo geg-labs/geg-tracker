@@ -1,5 +1,6 @@
 /* O que envolve uma lista de tarefas, igual em Tarefas e no Início: abrir o detalhe e voltar o foco, expandir
 subtarefas, menu da linha (8c) e aviso com desfazer. */
+import { NATIVO, pegarNova } from '../nativo/nativo';
 import { useEffect, useRef, useState } from 'react';
 import { Botao } from '@geg-labs/react';
 import { createPortal } from 'react-dom';
@@ -26,8 +27,11 @@ export type AcoesTela = {
 };
 type Aviso = { texto: string; desfazer?: () => void; n: number };
 
-/** N abre a criação no computador (fora de campos de texto). */
+/** N abre a criação no computador (fora de campos de texto); no Android, também o widget de nova tarefa. */
 export function useTeclaNova(larg: Largura, abrir: () => void) {
+  useEffect(() => {
+    if (NATIVO && pegarNova()) abrir();
+  }, []);
   useEffect(() => {
     if (larg !== 'desktop') return;
     const k = (ev: KeyboardEvent) => {

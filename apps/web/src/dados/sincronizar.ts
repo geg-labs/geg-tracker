@@ -39,6 +39,7 @@ export class Sincronizador {
   private base: Tarefa[];
   private alvo: Tarefa[] | null = null;
   private rodando = false;
+  private lida = Date.now();
   private readonly excluidas = new Set<string>();
 
   constructor(
@@ -64,6 +65,17 @@ export class Sincronizador {
     this.base = ts;
   }
 
+  /** De volta ao app: traz o que mudou em outro aparelho ou num widget, se nada mudou aqui enquanto isso. */
+  async atualizar(aPartirDe = 60_000): Promise<void> {
+    if (this.rodando || Date.now() - this.lida < aPartirDe) return;
+    const base = this.base;
+    const doServidor = await this.carregar().catch(() => null);
+    if (!doServidor || this.rodando || this.base !== base) return;
+    this.lida = Date.now();
+    this.base = doServidor;
+    this.g.recarregada(doServidor, base);
+  }
+
   get ocupado() {
     return this.rodando;
   }
@@ -83,6 +95,7 @@ export class Sincronizador {
         if (!this.alvo) {
           const doServidor = await this.carregar();
           if (!this.alvo) {
+            this.lida = Date.now();
             this.base = doServidor;
             this.g.recarregada(doServidor, alvo);
           }
