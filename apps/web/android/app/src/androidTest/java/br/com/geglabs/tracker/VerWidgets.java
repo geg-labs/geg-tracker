@@ -74,6 +74,7 @@ public class VerWidgets extends Instrumentation {
         float dens = c.getResources().getDisplayMetrics().density;
         Map<String, AppWidgetHostView> vistas = new LinkedHashMap<>();
         String[] fundos = { "neutro", "cobra", "cor" };
+        Map<String, Integer> ids = new LinkedHashMap<>();
         int n = 0, um = 0;
         for (Map.Entry<Class<? extends Widgets>, String> e : Widgets.TIPOS.entrySet()) {
             int id = h.allocateAppWidgetId();
@@ -86,26 +87,25 @@ public class VerWidgets extends Instrumentation {
             d.escolher(id, fundos[n++ % 3], null);
             exige(m.bindAppWidgetIdIfAllowed(id, new ComponentName(c, e.getKey()), o), "não pôs " + e.getValue());
             if (e.getValue().equals("hab_um")) um = id;
-            runOnMainSync(() -> {
-                AppWidgetHostView v = h.createView(c, id, m.getAppWidgetInfo(id));
-                v.setPadding(0, 0, 0, 0);
-                vistas.put(e.getValue(), v);
-            });
+            ids.put(e.getValue(), id);
         }
         File pasta = c.getExternalFilesDir(null);
-        for (Map.Entry<String, AppWidgetHostView> e : vistas.entrySet()) {
+        for (Map.Entry<String, Integer> e : ids.entrySet()) {
             float[] t = Widgets.tamanho(e.getKey());
             int w = Math.round(t[0] * dens), a = Math.round(t[1] * dens);
             Bitmap b = Bitmap.createBitmap(w, a, Bitmap.Config.ARGB_8888);
-            // O primeiro aviso segura os outros até a rede desistir: cada um tem até 20 s para aparecer.
+            // Até 20 s para aparecer. A peça é refeita a cada olhada: no Android 10, esta tela inicial não recebe os redesenhos.
             for (int i = 0; i < 40 && b.getPixel(w / 2, a - 4) == 0; i++) {
                 Thread.sleep(500);
                 runOnMainSync(() -> {
-                    medir(e.getValue(), w, a);
-                    e.getValue().draw(new Canvas(b));
+                    AppWidgetHostView v = h.createView(c, e.getValue(), m.getAppWidgetInfo(e.getValue()));
+                    v.setPadding(0, 0, 0, 0);
+                    medir(v, w, a);
+                    v.draw(new Canvas(b));
+                    vistas.put(e.getKey(), v);
                 });
             }
-            exige(b.getPixel(w / 2, a - 4) != 0, "vazio: " + e.getKey() + arvore(e.getValue(), 0));
+            exige(b.getPixel(w / 2, a - 4) != 0, "vazio: " + e.getKey() + arvore(vistas.get(e.getKey()), 0));
             try (FileOutputStream f = new FileOutputStream(new File(pasta, e.getKey() + ".png"))) {
                 b.compress(Bitmap.CompressFormat.PNG, 100, f);
             }
