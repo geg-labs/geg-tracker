@@ -5,6 +5,7 @@ const ligada: CalendarState = {
   available: true,
   connected: true,
   expired: false,
+  source: 'google',
   events: [{ id: '1', title: 'Viagem', start: '2026-12-26', end: '2026-12-29' }],
 };
 const desligada: CalendarState = { ...ligada, connected: false, events: [] };

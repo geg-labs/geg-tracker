@@ -944,3 +944,4 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
 14. **Lembretes** (pedido, 2026-12-27): em tarefas e hábitos, tocando pelo app Android (ARCHITECTURE §8, ADR 29). Falta o usuário ver no celular.
 15. **Google Agenda** (pedido, 2026-12-27): só leitura, só eventos de dia inteiro, em Hoje e na Semana. Feito (ADR 30); falta o usuário
     criar o cliente no Google e guardar os dois segredos ([GOOGLE_AGENDA.md](GOOGLE_AGENDA.md)). Ainda não foi testado com o Google de verdade.
+    **Os dois jeitos ficam** (decisão, 2026-12-27): pela agenda do celular, sem configurar nada (ADR 31), ou pela conta do Google.

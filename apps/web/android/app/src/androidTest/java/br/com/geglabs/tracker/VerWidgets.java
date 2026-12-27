@@ -46,6 +46,7 @@ public class VerWidgets extends Instrumentation {
         try {
             r.putString("widget", String.valueOf(ver()));
             lembretes();
+            agenda();
             finish(Activity.RESULT_OK, r);
         } catch (Throwable e) {
             r.putString("erro", Log.getStackTraceString(e).replace('\n', '~'));
@@ -179,6 +180,27 @@ public class VerWidgets extends Instrumentation {
         Lembretes.tratar(c, new JSONArray().put(aviso("a", "Pagar o aluguel", "Vence hoje", ha)).put(aviso("b", "Ler antes de dormir", "", ha)), true);
         for (int i = 0; i < 20 && avisos(c).length < 2; i++) Thread.sleep(250);
         exige(avisos(c).length == 2, "o atrasado não tocou");
+    }
+
+    /** `widgets.sh` pôs uma agenda no celular, com um evento de dois dias inteiros e um com hora: só o primeiro entra. */
+    private void agenda() throws Exception {
+        Context c = getTargetContext();
+        exige(Agenda.pode(c), "sem permissão para ler a agenda");
+        JSONArray a = Agenda.agendas(c);
+        String id = null;
+        for (int i = 0; i < a.length(); i++) if (a.getJSONObject(i).getString("name").equals("GegTeste")) id = a.getJSONObject(i).getString("id");
+        exige(id != null, "agendas: " + a);
+        JSONArray e = Agenda.eventos(c);
+        exige(e.length() == 1, "eventos: " + e);
+        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
+        f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+        long agora = System.currentTimeMillis();
+        JSONObject x = e.getJSONObject(0);
+        exige(x.getString("title").equals("Viagem"), "título: " + x);
+        exige(x.getString("start").equals(f.format(new Date(agora + 86_400_000L))), "começo: " + x);
+        exige(x.getString("end").equals(f.format(new Date(agora + 2 * 86_400_000L))), "fim: " + x);
+        Agenda.escolher(c, new java.util.HashSet<>());
+        exige(Agenda.eventos(c).length() == 0, "agenda desmarcada ainda aparece");
     }
 
     private static JSONObject aviso(String chave, String titulo, String texto, long hora) throws Exception {

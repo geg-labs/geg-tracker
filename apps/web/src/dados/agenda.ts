@@ -1,14 +1,21 @@
 /**
- * Google Agenda (ADR 30): só leitura, só eventos de dia inteiro. Quem fala com o Google é o servidor; aqui ficam o último
- * estado e a volta da autorização, que chega pelo endereço (site) ou pelo Android (app).
+ * Google Agenda: só leitura, só eventos de dia inteiro. Dois jeitos de ligar: pela conta do Google, lida pelo servidor
+ * (ADR 30), ou pela agenda que já está no celular, lida pelo app Android (ADR 31). Aqui ficam o último estado e a volta da
+ * autorização do Google, que chega pelo endereço (site) ou pelo Android (app).
  */
 import type { CalendarChoice, CalendarEvent, CalendarState } from '@geg/schemas';
 import { useSyncExternalStore } from 'react';
-import { NATIVO } from '../nativo/nativo';
+import { agendaDoCelular, enviarDoCelular, escolherNoCelular, NATIVO } from '../nativo/nativo';
 import { api, ErroApi } from './api';
 
 export type EventoAgenda = CalendarEvent;
-const VAZIO: CalendarState = { available: false, connected: false, expired: false, events: [] };
+const VAZIO: CalendarState = {
+  available: false,
+  connected: false,
+  expired: false,
+  source: null,
+  events: [],
+};
 let estado: CalendarState = VAZIO;
 let leu = 0;
 /** Muda a cada estado novo: uma leitura que começou antes dele já não vale. */
@@ -34,6 +41,13 @@ export const eventosDe = (a: CalendarState, dia: string) =>
 /** Lê de novo se passou `idade`. A tela nunca espera por isto, e uma falha deixa o que já estava. */
 export async function lerAgenda(idade = 0): Promise<void> {
   if (Date.now() - leu < idade) return;
+  await ler();
+  // O celular é quem sabe o que mudou na agenda dele.
+  if (!NATIVO || estado.source !== 'device') return;
+  const r = await enviarDoCelular(false).catch(() => null);
+  if (r?.mudou) await ler();
+}
+async function ler(): Promise<void> {
   const esta = vez;
   await api.agenda().then(
     (e) => void (esta === vez && por(e)),
@@ -52,9 +66,28 @@ export async function conectarAgenda(): Promise<void> {
   window.location.href = url;
 }
 export const desconectarAgenda = () =>
-  api.desconectarAgenda().then(() => por({ ...VAZIO, available: true }));
-export const agendas = (): Promise<CalendarChoice[]> => api.agendas();
-export const escolherAgendas = (ids: string[]) => api.escolherAgendas(ids).then(por);
+  api.desconectarAgenda().then(() => por({ ...VAZIO, available: estado.available }));
+
+/** Liga à agenda deste celular. Falso se a pessoa não deixou ler. */
+export async function conectarCelular(): Promise<boolean> {
+  if (!(await agendaDoCelular(true)).pode) return false;
+  await enviarDoCelular(true);
+  por(await api.agenda());
+  return true;
+}
+
+export async function agendas(): Promise<CalendarChoice[]> {
+  if (estado.source !== 'device') return api.agendas();
+  const a = await agendaDoCelular(false);
+  if (!a.pode) throw new Error('sem permissão');
+  return a.agendas;
+}
+export async function escolherAgendas(ids: string[]): Promise<void> {
+  if (estado.source !== 'device') return void por(await api.escolherAgendas(ids));
+  await escolherNoCelular(ids);
+  await enviarDoCelular(true);
+  por(await api.agenda());
+}
 
 let volta: string | null = null;
 let aoVoltar: (() => void) | null = null;

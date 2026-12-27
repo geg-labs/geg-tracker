@@ -416,10 +416,14 @@ export const loginAttempts = sqliteTable(
   ],
 );
 
-/** Ligação com o Google Agenda (ADR 30): uma por usuário, apagada ao desconectar. */
+/** Ligação com a agenda (ADR 30 e 31): uma por usuário, apagada ao desconectar. */
 export const calendarLinks = sqliteTable('calendar_links', {
   userId: owner().primaryKey(),
-  /** Cifrado (`calendar/secrets.ts`): quem lê o banco não consegue usá-lo. */
+  /** `device`: quem lê a agenda é o app Android, que manda os eventos para `cache`. */
+  source: text('source', { enum: ['google', 'device'] })
+    .notNull()
+    .default('google'),
+  /** Cifrado (`calendar/secrets.ts`): quem lê o banco não consegue usá-lo. Vazio em `device`. */
   refreshToken: text('refresh_token').notNull(),
   /** Ids das agendas escolhidas; nulo = as marcadas no Google. */
   calendars: text('calendars', { mode: 'json' }),

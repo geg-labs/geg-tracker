@@ -170,6 +170,41 @@ describe('Google Agenda', () => {
     expect((await c.req('POST', '/calendar/connect', { client: 'web' })).status).toBe(409);
   });
 
+  const doCelular = (title: string, d = day) => ({ id: title, title, start: d, end: d });
+  it('agenda do celular: conecta sem o cliente do Google, atualiza e desliga', async () => {
+    const c = await newClient('c', { DB: env.DB });
+    const nova = [doCelular('Viagem'), doCelular('Viagem'), doCelular('Velho', addDays(day, -30))];
+    const mandar = (connect: boolean, events: object[]) =>
+      c.json('PUT', '/calendar/device', { connect, events });
+    // Sem ligação, uma atualização atrasada não liga nada.
+    expect((await mandar(false, nova)).body.connected).toBe(false);
+    const { body } = await mandar(true, nova);
+    expect(body).toMatchObject({ available: false, connected: true, source: 'device' });
+    expect(body.events.map((e: { title: string }) => e.title)).toEqual(['Viagem']);
+    await mandar(false, [doCelular('Outro')]);
+    expect((await c.json('GET', '/calendar')).body.events[0].title).toBe('Outro');
+    expect((await a.json('GET', '/calendar')).body.connected).toBe(false);
+    expect((await c.req('DELETE', '/calendar')).status).toBe(204);
+    expect((await mandar(false, nova)).body.connected).toBe(false);
+    expect(g.calls).toEqual([]);
+  });
+
+  it('trocar de um jeito para o outro: vale só o último, e a autorização do Google é retirada', async () => {
+    g.events = { eu: [oneDay('1', 'Do Google')] };
+    await connect(a);
+    const put = (on: boolean) =>
+      a.json('PUT', '/calendar/device', { connect: on, events: [doCelular('Do celular')] });
+    // O celular que ficou para trás não derruba a ligação com o Google.
+    expect((await put(false)).body).toMatchObject({ source: 'google' });
+    g.calls = [];
+    expect((await put(true)).body).toMatchObject({ source: 'device' });
+    expect(g.calls).toEqual(['/revoke']);
+    expect((await a.req('GET', '/calendar/calendars')).status).toBe(404);
+    const r = await connect(a);
+    expect(r.body).toMatchObject({ source: 'google' });
+    expect(r.body.events[0].title).toBe('Do Google');
+  });
+
   it('dia inteiro: o fim do Google é o dia seguinte; recusados e cancelados saem', () => {
     const e = (p: object) => ({ ...oneDay('x', 'X', '2026-12-28'), ...p });
     expect(allDay([e({ end: { date: '2027-01-02' } })])[0]).toMatchObject({

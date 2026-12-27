@@ -66,6 +66,7 @@ final class WidgetDados {
     void esquecer() {
         dados.edit().remove("resumo").remove("confirmado").apply();
         Lembretes.esquecer(c);
+        Agenda.esquecer(c);
     }
 
     String fundo(int id, String tipo) {
@@ -128,7 +129,7 @@ final class WidgetDados {
         }
     }
 
-    private static byte[] tudo(InputStream i) throws IOException {
+    static byte[] tudo(InputStream i) throws IOException {
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         byte[] b = new byte[8192];
         for (int n; (n = i.read(b)) > 0; ) o.write(b, 0, n);

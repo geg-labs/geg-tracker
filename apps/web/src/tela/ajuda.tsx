@@ -203,9 +203,17 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
       {
         p: 'Como vejo a minha agenda no app?',
         r: [
-          'Em Configurações, abra "Google Agenda" e toque em "Conectar".',
-          'Escolha a sua conta e permita a leitura da agenda.',
-          'De volta ao app, marque quais agendas aparecem.',
+          NATIVO
+            ? 'Em Configurações, abra "Google Agenda" e toque em "Usar a agenda do celular".'
+            : 'No app do Android, em Configurações, abra "Google Agenda" e toque em "Usar a agenda do celular". Os eventos aparecem aqui também.',
+          'Permita a leitura da agenda.',
+          'Marque quais agendas aparecem.',
+        ],
+      },
+      {
+        p: 'Celular ou conta do Google?',
+        r: [
+          'Os dois mostram os mesmos eventos. Pelo celular é só permitir, e as mudanças chegam em até uma hora ou ao abrir o app. Pela conta do Google não é preciso o app do Android, mas o botão só aparece depois que essa ligação é configurada. Vale um de cada vez.',
         ],
       },
       {

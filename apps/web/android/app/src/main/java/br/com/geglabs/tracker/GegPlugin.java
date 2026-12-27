@@ -3,6 +3,7 @@ package br.com.geglabs.tracker;
 import android.Manifest;
 import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 import android.view.View;
@@ -22,16 +23,21 @@ import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.json.JSONArray;
+import org.json.JSONException;
 
 /** O que as telas pedem ao Android; o outro lado é `apps/web/src/nativo/nativo.ts`. */
 @CapacitorPlugin(
     name = "Geg",
-    permissions = @Permission(alias = GegPlugin.AVISOS, strings = { Manifest.permission.POST_NOTIFICATIONS })
+    permissions = {
+        @Permission(alias = GegPlugin.AVISOS, strings = { Manifest.permission.POST_NOTIFICATIONS }),
+        @Permission(alias = GegPlugin.AGENDA, strings = { Manifest.permission.READ_CALENDAR }),
+    }
 )
 public class GegPlugin extends Plugin {
 
     private static final Pattern RGB = Pattern.compile("rgba?\\((\\d+), (\\d+), (\\d+).*");
-    static final String AVISOS = "avisos";
+    static final String AVISOS = "avisos", AGENDA = "agenda";
     private Sessao sessao;
 
     @Override
@@ -93,6 +99,60 @@ public class GegPlugin extends Plugin {
     public void mudou(PluginCall call) {
         Widgets.atualizar(getContext(), 0);
         call.resolve();
+    }
+
+    /** As agendas deste celular. `pedir`: pergunta à pessoa ou, se o Android não deixa mais perguntar, abre os ajustes do app. */
+    @PluginMethod
+    public void agenda(PluginCall call) {
+        if (Agenda.pode(getContext()) || !call.getBoolean("pedir", false)) {
+            responderAgenda(call);
+            return;
+        }
+        if (getPermissionState(AGENDA) != PermissionState.DENIED) {
+            requestPermissionForAlias(AGENDA, call, "respondeuAgenda");
+            return;
+        }
+        getActivity().startActivity(
+            new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getContext().getPackageName(), null))
+        );
+        responderAgenda(call);
+    }
+
+    @PermissionCallback
+    private void respondeuAgenda(PluginCall call) {
+        responderAgenda(call);
+    }
+
+    private void responderAgenda(PluginCall call) {
+        boolean pode = Agenda.pode(getContext());
+        try {
+            JSObject r = new JSObject();
+            r.put("pode", pode);
+            r.put("agendas", pode ? Agenda.agendas(getContext()) : new JSONArray());
+            call.resolve(r);
+        } catch (JSONException | RuntimeException e) {
+            call.reject("Não deu para ler a agenda");
+        }
+    }
+
+    @PluginMethod
+    public void agendaEscolher(PluginCall call) {
+        Agenda.escolher(getContext(), Agenda.ids(call.getArray("ids")));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void agendaEnviar(PluginCall call) {
+        boolean conectar = call.getBoolean("conectar", false);
+        Widgets.FILA.execute(() -> {
+            try {
+                JSObject r = new JSObject();
+                r.put("mudou", Agenda.enviar(getContext(), conectar));
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("Não deu para mandar a agenda");
+            }
+        });
     }
 
     /**

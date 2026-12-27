@@ -1,0 +1,1 @@
+ALTER TABLE `calendar_links` ADD `source` text DEFAULT 'google' NOT NULL;

@@ -87,6 +87,7 @@ public class MainActivity extends BridgeActivity {
     public void onStop() {
         super.onStop();
         Widgets.atualizar(this, 1500);
+        Widgets.FILA.execute(() -> Agenda.atualizar(getApplicationContext()));
     }
 
     /** A cor principal da última vez, para a abertura antes do Android 12. */

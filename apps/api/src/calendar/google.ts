@@ -149,9 +149,13 @@ export async function events(
       return pages<GoogleEvent>(accessToken, `/calendars/${encodeURIComponent(id)}/events`, q);
     }),
   );
+  return within(lists.flatMap(allDay), from, to);
+}
+
+/** O que toca o intervalo, em ordem, sem repetir o que está em mais de uma agenda. */
+export function within(all: CalendarEvent[], from: string, to: string): CalendarEvent[] {
   const seen = new Set<string>();
-  return lists
-    .flatMap(allDay)
+  return all
     .filter((e) => {
       const key = `${e.title}/${e.start}/${e.end}`;
       return e.end >= from && e.start <= to && !seen.has(key) && !!seen.add(key);

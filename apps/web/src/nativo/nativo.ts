@@ -13,6 +13,11 @@ export const NATIVO = import.meta.env.VITE_NATIVO === '1';
 /** Endereço da API: no site é a mesma origem. */
 export const API = NATIVO ? (import.meta.env.VITE_API as string) : '';
 
+export interface AgendaDoCelular {
+  pode: boolean;
+  agendas: { id: string; name: string; chosen: boolean }[];
+}
+
 /** Só ver; perguntar se nunca perguntou; perguntar enquanto o Android deixar; ou, se não deixa mais, abrir os ajustes. */
 type Pedir = '' | 'se-nunca' | 'marcar' | 'ligar';
 
@@ -31,6 +36,11 @@ interface PluginGeg {
   mudou(): Promise<void>;
   /** Os avisos deste app aparecem neste celular? `pedir`: quanto insistir (ver o plugin). */
   avisos(o: { pedir: Pedir }): Promise<{ pode: boolean }>;
+  /** A agenda deste celular (`Agenda.java`): se dá para ler e quais agendas há nele. `pedir`: pergunta à pessoa. */
+  agenda(o: { pedir: boolean }): Promise<AgendaDoCelular>;
+  agendaEscolher(o: { ids: string[] }): Promise<void>;
+  /** Manda os eventos para a conta. `conectar`: a ligação passa a ser deste celular. `mudou`: a conta recebeu algo novo. */
+  agendaEnviar(o: { conectar: boolean }): Promise<{ mudou: boolean }>;
 }
 
 let plugin: PluginGeg | null = null;
@@ -103,6 +113,12 @@ export const useAvisos = () =>
 export type IrDoWidget = 'inicio' | 'habitos' | 'mes' | 'nova' | `tarefa/${string}`;
 let pedido: IrDoWidget | null = null;
 let aoPedir: ((d: IrDoWidget) => void) | null = null;
+const semPlugin = () => Promise.reject(new Error('sem plugin'));
+export const agendaDoCelular = (pedir: boolean) => plugin?.agenda({ pedir }) ?? semPlugin();
+export const escolherNoCelular = (ids: string[]) => plugin?.agendaEscolher({ ids }) ?? semPlugin();
+export const enviarDoCelular = (conectar: boolean) =>
+  plugin?.agendaEnviar({ conectar }) ?? semPlugin();
+
 /** A volta do Google Agenda não é um lugar para ir: segue para quem termina a ligação (`dados/agenda.ts`). */
 let daAgenda: ((onde: string) => void) | null = null;
 let agenda: string | null = null;

@@ -58,6 +58,7 @@ public final class Lembretes extends BroadcastReceiver {
         public boolean onStartJob(JobParameters p) {
             Widgets.FILA.execute(() -> {
                 Widgets.buscar(this, true);
+                Agenda.atualizar(this);
                 jobFinished(p, false);
             });
             return true;

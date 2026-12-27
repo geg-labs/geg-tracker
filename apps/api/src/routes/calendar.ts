@@ -2,12 +2,13 @@ import { addDays } from '@geg/domain';
 import {
   CalendarChoose,
   CalendarConnect,
+  CalendarDevice,
   CalendarFinish,
   type CalendarChoice,
   type CalendarEvent,
   type CalendarState,
 } from '@geg/schemas';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { Hono, type Context } from 'hono';
 import { requireAuth } from '../auth/middleware';
 import * as google from '../calendar/google';
@@ -67,18 +68,22 @@ const chosen = (link: Link, all: google.GoogleCalendar[]) => {
 
 async function state(c: Ctx): Promise<CalendarState> {
   const g = clientOf(c);
-  if (!g) return { available: false, connected: false, expired: false, events: [] };
+  const available = g != null;
   const link = await linkOf(c);
-  if (!link) return { available: true, connected: false, expired: false, events: [] };
+  // Ligação do Google sem o cliente configurado: não há como ler nem como refazer.
+  if (!link || (link.source === 'google' && !g))
+    return { available, connected: false, expired: false, source: null, events: [] };
   const { today, now } = ctxOf(c);
   const from = addDays(today, -BACK);
   const cached = (link.cache as CalendarEvent[] | null) ?? [];
   const kept = (expired: boolean): CalendarState => ({
-    available: true,
+    available,
     connected: true,
     expired,
+    source: link.source,
     events: cached.filter((e) => e.end >= from),
   });
+  if (link.source === 'device' || !g) return kept(false);
   if (link.expiredAt != null) return kept(true);
   if (link.cachedAt != null && now - link.cachedAt < FRESH_MS) return kept(false);
   try {
@@ -86,7 +91,7 @@ async function state(c: Ctx): Promise<CalendarState> {
     const ids = chosen(link, await google.calendars(token)).map((k) => k.id);
     const events = await google.events(token, ids, from, addDays(today, AHEAD));
     await update(c, { cache: events, cachedAt: now });
-    return { available: true, connected: true, expired: false, events };
+    return { available, connected: true, expired: false, source: 'google', events };
   } catch (e) {
     if (e instanceof google.Revoked) return kept(true);
     // Google fora do ar: vale o que já se sabia.
@@ -152,6 +157,7 @@ calendarRoutes.post('/finish', body(CalendarFinish), async (c) => {
   const refresh = await google.exchange(g, code, redirectOf(c));
   if (!refresh) throw new ApiError('calendar_denied', 409);
   const fresh = {
+    source: 'google' as const,
     refreshToken: await seal(g.secret, userId, refresh),
     expiredAt: null,
     cachedAt: null,
@@ -167,7 +173,7 @@ calendarRoutes.post('/finish', body(CalendarFinish), async (c) => {
 calendarRoutes.get('/calendars', async (c) => {
   const g = mustClient(c);
   const link = await linkOf(c);
-  if (!link) throw new ApiError('not_found', 404);
+  if (link?.source !== 'google') throw new ApiError('not_found', 404);
   const all = await google.calendars(await accessOf(c, g, link));
   const on = new Set(chosen(link, all).map((k) => k.id));
   return c.json(
@@ -182,17 +188,53 @@ calendarRoutes.get('/calendars', async (c) => {
 });
 
 calendarRoutes.put('/calendars', body(CalendarChoose), async (c) => {
-  await update(c, { calendars: c.req.valid('json').ids, cachedAt: null });
+  await getDb(c.env.DB)
+    .update(calendarLinks)
+    .set({ calendars: c.req.valid('json').ids, cachedAt: null, updatedAt: Date.now() })
+    .where(and(mine(c), eq(calendarLinks.source, 'google')));
   return c.json(await state(c));
 });
 
+/**
+ * O app Android manda os eventos da agenda do celular. Com `connect`, a ligação passa a ser do celular. Sem ele, não
+ * desfaz o que se escolheu em outro lugar: a resposta diz qual é a ligação de agora, e o app para de mandar.
+ */
+calendarRoutes.put('/device', body(CalendarDevice), async (c) => {
+  const { connect, events } = c.req.valid('json');
+  const { today, now } = ctxOf(c);
+  const link = await linkOf(c);
+  if (!connect && link?.source !== 'device') return c.json(await state(c));
+  const set = {
+    source: 'device' as const,
+    refreshToken: '',
+    calendars: null,
+    expiredAt: null,
+    cache: google.within(events, addDays(today, -BACK), addDays(today, AHEAD)),
+    cachedAt: now,
+    updatedAt: now,
+  };
+  if (connect)
+    await getDb(c.env.DB)
+      .insert(calendarLinks)
+      .values({ userId: c.get('user').id, createdAt: now, ...set })
+      .onConflictDoUpdate({ target: calendarLinks.userId, set });
+  else await update(c, set);
+  await forget(c, link);
+  return c.json(await state(c));
+});
+
+/** Retira no Google a autorização de uma ligação que acabou. */
+async function forget(c: Ctx, link: Link | undefined): Promise<void> {
+  const g = clientOf(c);
+  if (!g || !link?.refreshToken) return;
+  const refresh = await unseal(g.secret, link.userId, link.refreshToken);
+  if (refresh) await google.revoke(refresh);
+}
+
 /** Desliga: apaga a autorização, as escolhas e os eventos guardados, aqui e no Google. */
 calendarRoutes.delete('/', async (c) => {
-  const g = clientOf(c);
   const link = await linkOf(c);
-  if (!link) return c.body(null, 204);
   await getDb(c.env.DB).delete(calendarLinks).where(mine(c));
-  const refresh = g && (await unseal(g.secret, link.userId, link.refreshToken));
-  if (refresh) await google.revoke(refresh);
+  await forget(c, link);
   return c.body(null, 204);
 });

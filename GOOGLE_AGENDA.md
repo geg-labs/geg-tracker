@@ -1,5 +1,8 @@
 # Ligar o Google Agenda
 
+**No Android há um jeito sem nada disto**: em Configurações, "Google Agenda", "Usar a agenda do celular". O que segue é só para ligar
+direto pela conta do Google, que funciona também sem o app do Android.
+
 Feito uma vez, por quem cuida da conta. No fim, "Google Agenda" aparece em Configurações, e cada pessoa conecta a sua.
 
 ## 1. Criar o cliente no Google
@@ -29,7 +32,7 @@ Os dois nunca vão para o repositório, que é público, nem para uma conversa.
 
 ## 3. Conectar
 
-No app, em Configurações, abra "Google Agenda" e toque em "Conectar". O Google avisa que o app não foi verificado: toque em
+Em Configurações, abra "Google Agenda" e toque em "Conectar" (no app do Android, "Usar a conta do Google"). O Google avisa que o app não foi verificado: toque em
 "Avançado" e em "Acessar GEG Tracker". O aviso aparece porque o app é seu e não passou pela revisão do Google.
 
 ## Se algo der errado

@@ -5,18 +5,26 @@ import { useEffect, useState } from 'react';
 import {
   agendas,
   conectarAgenda,
+  conectarCelular,
   desconectarAgenda,
   escolherAgendas,
   lerAgenda,
   useAgenda,
 } from './dados/agenda';
+import { NATIVO } from './nativo/nativo';
 import { Linha } from './tela/configuracoes';
 
 const SO_LE =
   'O Início mostra os eventos de dia inteiro da sua agenda. O app só lê: não cria nem muda nada nela.';
 
 /** As agendas da conta, cada uma com a sua caixa. Grava a cada toque. */
-function Escolha({ falhou }: { falhou: (s: string | null) => void }) {
+function Escolha({
+  falhou,
+  semPermissao,
+}: {
+  falhou: (s: string | null) => void;
+  /** Não deu para ler a agenda do celular. */ semPermissao?: () => void;
+}) {
   const [xs, setXs] = useState<CalendarChoice[] | null>(null);
   useEffect(() => {
     let vivo = true;
@@ -24,6 +32,7 @@ function Escolha({ falhou }: { falhou: (s: string | null) => void }) {
       (l) => vivo && setXs(l),
       () => {
         if (!vivo) return;
+        if (semPermissao) return semPermissao();
         falhou('Não deu para ler as suas agendas · tente de novo');
         // Se o motivo for a autorização vencida, a linha passa a oferecer conectar de novo.
         void lerAgenda();
@@ -66,7 +75,10 @@ export function GrupoAgenda() {
   const a = useAgenda();
   const [erro, setErro] = useState<string | null>(null);
   const [indo, setIndo] = useState(false);
-  if (!a.available) return null;
+  /** Ligada pelo celular, mas ele não deixa mais ler: volta o botão. */
+  const [semPermissao, setSemPermissao] = useState(false);
+  const doCelular = a.source === 'device';
+  if (!a.available && !a.connected && !NATIVO) return null;
   const fazer = (f: () => Promise<unknown>, falha: string) => {
     setErro(null);
     setIndo(true);
@@ -74,32 +86,67 @@ export function GrupoAgenda() {
       .catch(() => setErro(falha))
       .finally(() => setIndo(false));
   };
-  const conectar = (
-    <Botao
-      tamanho="pequeno"
-      desativado={indo}
-      aoPressionar={() => fazer(conectarAgenda, 'Não deu para abrir o Google · tente de novo')}
-    >
-      {a.expired ? 'Conectar de novo' : 'Conectar'}
-    </Botao>
-  );
+  const deNovo = a.expired || (doCelular && semPermissao);
+  const oferecer = !a.connected || deNovo;
+  const peloCelular = async () => {
+    const ok = await conectarCelular();
+    setSemPermissao(!ok);
+    if (!ok) setErro('Para conectar, permita que o app leia a agenda');
+  };
+  const texto = a.expired
+    ? 'O Google encerrou a conexão, e os eventos pararam de atualizar.'
+    : deNovo
+      ? 'O app não consegue mais ler a agenda deste celular.'
+      : !a.connected
+        ? SO_LE
+        : doCelular && !NATIVO
+          ? 'Os eventos vêm da agenda do seu celular. As agendas que aparecem se escolhem no app do Android.'
+          : 'Escolha as agendas que aparecem no Início. Só os eventos de dia inteiro entram.';
   return (
     <section className="cfg-grupo" aria-labelledby="cfg-agenda">
       <h3 id="cfg-agenda">Agenda</h3>
       <Linha
         titulo="Google Agenda"
-        texto={
-          a.expired
-            ? 'O Google encerrou a conexão, e os eventos pararam de atualizar.'
-            : a.connected
-              ? 'Escolha as agendas que aparecem no Início. Só os eventos de dia inteiro entram.'
-              : SO_LE
+        texto={texto}
+        resumo={
+          deNovo
+            ? 'Precisa conectar de novo'
+            : !a.connected
+              ? 'Desligado'
+              : doCelular
+                ? 'Conectado pelo celular'
+                : 'Conectado'
         }
-        resumo={a.expired ? 'Precisa conectar de novo' : a.connected ? 'Conectado' : 'Desligado'}
       >
-        {a.connected && !a.expired && <Escolha falhou={setErro} />}
+        {!oferecer && (!doCelular || NATIVO) && (
+          <Escolha
+            key={a.source}
+            falhou={setErro}
+            semPermissao={doCelular ? () => setSemPermissao(true) : undefined}
+          />
+        )}
         <div className="ag-botoes">
-          {(!a.connected || a.expired) && conectar}
+          {oferecer && NATIVO && (
+            <Botao
+              tamanho="pequeno"
+              desativado={indo}
+              aoPressionar={() => fazer(peloCelular, 'Não deu para conectar · tente de novo')}
+            >
+              Usar a agenda do celular
+            </Botao>
+          )}
+          {oferecer && a.available && (
+            <Botao
+              tamanho="pequeno"
+              variante={NATIVO ? 'contorno' : 'primario'}
+              desativado={indo}
+              aoPressionar={() =>
+                fazer(conectarAgenda, 'Não deu para abrir o Google · tente de novo')
+              }
+            >
+              {NATIVO ? 'Usar a conta do Google' : a.expired ? 'Conectar de novo' : 'Conectar'}
+            </Botao>
+          )}
           {a.connected && (
             <Botao
               variante="fantasma"
