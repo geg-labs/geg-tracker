@@ -135,6 +135,8 @@ public class WidgetEscolha extends Activity {
         setContentView(tudo);
         boolean claro = ColorUtils.calculateLuminance(fundoTela) > 0.5;
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         WindowCompat.getInsetsController(getWindow(), tudo).setAppearanceLightStatusBars(claro);
         WindowCompat.getInsetsController(getWindow(), tudo).setAppearanceLightNavigationBars(claro);
         ViewCompat.setOnApplyWindowInsetsListener(tudo, (v, w) -> {

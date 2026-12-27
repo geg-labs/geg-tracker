@@ -90,19 +90,21 @@ public class VerWidgets extends Instrumentation {
                 vistas.put(e.getValue(), v);
             });
         }
-        // O primeiro aviso segura os outros até a rede desistir (4 s).
-        Thread.sleep(9000);
         File pasta = c.getExternalFilesDir(null);
         for (Map.Entry<String, AppWidgetHostView> e : vistas.entrySet()) {
             float[] t = Widgets.tamanho(e.getKey());
             int w = Math.round(t[0] * dens), a = Math.round(t[1] * dens);
             Bitmap b = Bitmap.createBitmap(w, a, Bitmap.Config.ARGB_8888);
-            runOnMainSync(() -> {
-                AppWidgetHostView v = e.getValue();
-                v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(a, View.MeasureSpec.EXACTLY));
-                v.layout(0, 0, w, a);
-                v.draw(new Canvas(b));
-            });
+            // O primeiro aviso segura os outros até a rede desistir: cada um tem até 20 s para aparecer.
+            for (int i = 0; i < 40 && b.getPixel(w / 2, a - 4) == 0; i++) {
+                Thread.sleep(500);
+                runOnMainSync(() -> {
+                    AppWidgetHostView v = e.getValue();
+                    v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(a, View.MeasureSpec.EXACTLY));
+                    v.layout(0, 0, w, a);
+                    v.draw(new Canvas(b));
+                });
+            }
             exige(b.getPixel(w / 2, a - 4) != 0, "vazio: " + e.getKey());
             try (FileOutputStream f = new FileOutputStream(new File(pasta, e.getKey() + ".png"))) {
                 b.compress(Bitmap.CompressFormat.PNG, 100, f);
