@@ -34,6 +34,8 @@ const FUNDOS: Partial<Record<CorPrincipal, Record<'claro' | 'escuro', Record<str
       esqueleto: '#24283B',
       trilho: '#292E42',
       'interruptor-off': '#4A5178',
+      // O tom claro de sempre se confundiria com o texto azulado.
+      'primaria-texto': '#7AA2F7',
     },
     claro: { fundo: '#E8E9EF', texto: '#343B58', 'texto-2': '#5B6282' },
   },

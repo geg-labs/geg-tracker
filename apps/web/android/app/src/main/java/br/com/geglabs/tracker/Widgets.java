@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.widget.RemoteViews;
 import android.widget.Toast;
 import java.text.SimpleDateFormat;
@@ -76,6 +77,7 @@ public abstract class Widgets extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        Log.i("Widgets", "aviso " + TIPOS.get(getClass()));
         // O Android avisa um tipo de widget por vez, e só depois de o anterior terminar: o primeiro já cuida de todos.
         desenharTodos(c);
         // Os botões de nova tarefa não têm dados.
@@ -153,7 +155,8 @@ public abstract class Widgets extends AppWidgetProvider {
     private static void buscar(Context c) {
         buscou = System.currentTimeMillis();
         WidgetDados d = new WidgetDados(c);
-        d.pedir(null);
+        boolean ok = d.pedir(null);
+        Log.i("Widgets", "busca " + ok);
         if (ESPERANDO.get() == 0) d.valer();
         desenharTodos(c);
     }
@@ -194,6 +197,7 @@ public abstract class Widgets extends AppWidgetProvider {
         String tipo = tipoDe(m, id);
         if (tipo == null) return;
         WidgetDados d = new WidgetDados(c);
+        Log.i("Widgets", "desenha " + id + " " + tipo);
         m.updateAppWidget(id, views(c, m, id, tipo, d.fundo(id, tipo), d.habito(id)));
     }
 
