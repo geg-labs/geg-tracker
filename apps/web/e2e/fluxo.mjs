@@ -374,6 +374,8 @@ passo('Início: criar no plano, concluir e desfazer, replanejar, semana, detalhe
 const inicio = p.getByRole('button', { name: 'Início', exact: true });
 const doInicio = `Início ${Date.now()}`;
 const aba = (nome) => p.getByRole('tab', { name: nome });
+/** Sem nada em hoje, o Início abre na escolha do dia. */
+const pronto = p.getByRole('button', { name: 'Pronto', exact: true });
 await inicio.click();
 await p.keyboard.press('n');
 await p.getByPlaceholder('Nova tarefa').fill(doInicio);
@@ -384,6 +386,7 @@ const hojeServidor = (await doServidor(p, doInicio)).plannedDate;
 assert.ok(hojeServidor, 'criada no Início já nasce planejada para hoje');
 const linhaDe = (lista) =>
   p.getByRole('list', { name: lista }).locator('.ln', { hasText: doInicio });
+if (await pronto.isVisible()) await pronto.click();
 await linhaDe('Plano de hoje').waitFor();
 await p.screenshot({ path: join(CAPTURAS, 'computador-inicio.png') });
 await aba('Semana').click();
@@ -438,6 +441,41 @@ assert.equal(
 await p.getByRole('button', { name: 'Tarefas', exact: true }).click();
 await inicio.click();
 assert.equal(await aba('Hoje').getAttribute('aria-selected'), 'true', 'o Início volta em Hoje');
+
+passo('Escolher o dia: marca, devolve o dia que tinha, fecha e não reabre sozinha');
+if (!(await pronto.isVisible())) await p.getByRole('button', { name: 'Escolher tarefas' }).click();
+const marca = p.getByRole('button', { name: `Fazer ${doInicio} hoje` });
+const amanhaServidor = (await doServidor(p, doInicio)).plannedDate;
+assert.equal(await marca.count(), 0, 'a de amanhã não entra na escolha');
+await p.evaluate(
+  (id) =>
+    fetch(`/api/v1/tasks/${id}`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ plan: { type: 'clear' } }),
+    }),
+  vencida.id,
+);
+await p.reload();
+await inicio.click();
+await p.getByRole('region', { name: 'Plano de hoje' }).or(pronto).first().waitFor();
+if (!(await pronto.isVisible())) await p.getByRole('button', { name: 'Escolher tarefas' }).click();
+await marca.click();
+await assentar(p);
+assert.equal((await doServidor(p, doInicio)).plannedDate, hojeServidor);
+assert.equal(await marca.getAttribute('aria-pressed'), 'true');
+await marca.click();
+await assentar(p);
+assert.equal((await doServidor(p, doInicio)).plannedDate, null, 'desmarcar devolve: sem dia');
+assert.ok(amanhaServidor > hojeServidor);
+await marca.click();
+await assentar(p);
+await p.screenshot({ path: join(CAPTURAS, 'computador-inicio-escolher.png') });
+await pronto.click();
+await linhaDe('Plano de hoje').waitFor();
+await p.reload();
+await inicio.click();
+await linhaDe('Plano de hoje').waitFor();
 await ctx.storageState({ path: join(CAPTURAS, 'sessao.json') });
 await ctx.close();
 

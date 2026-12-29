@@ -360,6 +360,13 @@ primeiro que casar:
 - **Dia sugerido** ao replanejar (`suggestDays`): na ordem da lista, o primeiro dia em que os minutos cabem. Hoje até
   4 h; os sete dias seguintes só até a metade, 2 h, para sobrar espaço. Não coube em nenhum: o último. Sem estimativa
   conta 15 min; rápida, 5; dias, semanas e meses contam 2 h.
+- **Escolher o que fazer hoje** (`paraEscolher`, `diaEscolhido` em `tela/inicio/grupos.ts`): junta o que já está em hoje, o que vence
+  hoje, o que ficou para trás e até 6 ideias (as da semana sem dia, depois as de tempo livre). Escolher é planejar para hoje, na hora;
+  desmarcar devolve o dia que a tarefa tinha. Nada novo é gravado.
+  - Abre sozinha enquanto nenhuma tarefa foi posta em hoje, aberta ou feita. As que repetem entram sozinhas e não contam.
+  - Fechada, só volta a abrir sozinha no dia seguinte (lembrado no aparelho).
+  - **E37.** Remédio que repete hoje, 1 que vence hoje, 1 vencida, 1 planejada para ontem, 1 na semana e 8 sem dia → abre, com
+    1 em hoje, 1 vence hoje, 2 para trás e 6 ideias (a da semana e 5 das 8).
 
 ### 5.10 Como se planeja (Revisão)
 Tudo sai das datas e do `ActivityLog` (ação `plan`: o dia ou a semana de antes e o de depois). Nenhum contador é salvo.

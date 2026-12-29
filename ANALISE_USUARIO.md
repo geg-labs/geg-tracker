@@ -952,7 +952,7 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
 18. ~~**Subtarefas**~~ (pedido, 2026-12-29): prioridade da mãe por padrão, tempo da mãe como soma das filhas e arrastar entre as de
     mesma prioridade (DOMAIN E34 a E36).
 
-## Escolher o que fazer hoje (2026-12-29, em escolha)
+## Escolher o que fazer hoje (2026-12-29, decidido: A)
 
 O usuário perguntou pela tela de decidir com o que se compromete no dia ("eu pensava que já tinha isso"). Ela só existiu
 nas demonstrações do Início (E, I, K, L) e se perdeu quando as abas foram escolhidas. Volta dentro da aba Hoje; a
@@ -962,6 +962,6 @@ demonstração `prototipos/demos/escolher-dia` compara:
 - **B · Uma de cada vez**: por tarefa, "Fazer hoje", "Outro dia" ou "Pular".
 - **C · Plano pronto**: até 5 tarefas que caibam em 4 h; tira, põe e aceita.
 
-Vale para as três, **a confirmar com o usuário**: abre sozinha só enquanto nada foi posto em hoje (as que repetem não
-contam), "Agora não" fecha até o dia seguinte e "Escolher tarefas", ao lado de "Plano de hoje", reabre. Escolher é o
+**Escolhida a A**, no app desde 2026-12-29 (regras no DOMAIN §5.9). Abre sozinha só enquanto nada foi posto em hoje (as que repetem não
+contam), "Agora não" ou "Pronto" fecham até o dia seguinte e "Escolher tarefas", ao lado de "Plano de hoje", reabre. Escolher é o
 plano para hoje que já existe; nada novo é guardado sobre a tarefa. As que repetem não mudam de dia e ficam fora da escolha.

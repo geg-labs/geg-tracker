@@ -101,6 +101,33 @@ export function montarInicio(linhas: Tarefa[]): Inicio {
   return r;
 }
 
+/** O que pode entrar no dia, para escolher de uma vez (DOMAIN §5.9). As que repetem têm dia próprio: só aparecem em `ja`. */
+export interface Escolha {
+  /** Já no plano de hoje. */
+  ja: Item[];
+  vence: Item[];
+  atras: Item[];
+  /** Desta semana sem dia e, depois, as sugestões do tempo livre. */
+  ideias: Item[];
+}
+const MAX_IDEIAS = 6;
+export function paraEscolher(d: Inicio): Escolha {
+  const soltas = (xs: Item[]) => xs.filter(({ t }) => !t.vez);
+  const naSemana = new Set(d.semDia.map(({ t }) => t.id));
+  return {
+    ja: d.plano,
+    vence: soltas(d.vencem),
+    atras: soltas(d.replanejar),
+    ideias: [
+      ...soltas(d.semDia),
+      ...d.sugestoes.filter(({ t }) => !naSemana.has(t.id) && t.prazo !== 0 && !(t.prazo! < 0)),
+    ].slice(0, MAX_IDEIAS),
+  };
+}
+/** Alguma tarefa já foi posta em hoje, feita ou não? As que repetem entram sozinhas e não contam. */
+export const diaEscolhido = (d: Inicio): boolean =>
+  [...d.plano, ...d.feitas].some(({ t }) => !t.vez && lugar(t).kind === 'plan');
+
 /**
  * Pontos de uma sugestão (PROPOSTA_PLANEJAMENTO §3.3, adaptado à prioridade 0–4 do app):
  *   (4 − nível) × 2 (sem prioridade → 0) + (prazo em ≤ 14 dias ? (14 − dias) / 2 : 0)

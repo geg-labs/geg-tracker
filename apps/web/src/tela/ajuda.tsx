@@ -94,7 +94,9 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
       {
         p: 'Como planejo o meu dia?',
         r: [
-          'Abra uma tarefa e escolha hoje em "Planejada". Ela aparece no Início junto com o que vence hoje.',
+          'Enquanto nada foi posto em hoje, o Início mostra o que vence hoje, o que ficou para trás e algumas ideias.',
+          'Toque no + do que você quer fazer. O tempo soma embaixo; no fim, toque em "Pronto".',
+          'Para mudar depois, toque em "Escolher", ao lado de "Plano de hoje". Também dá para abrir uma tarefa e escolher hoje em "Planejada".',
         ],
       },
       {

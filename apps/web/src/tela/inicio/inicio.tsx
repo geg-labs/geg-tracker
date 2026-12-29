@@ -10,7 +10,7 @@ import {
   type DragEvent,
   type ReactNode,
 } from 'react';
-import { Abas, Icone, useGeg } from '@geg-labs/react';
+import { Abas, Botao, Icone, useGeg } from '@geg-labs/react';
 import { useAcoesLinha, useTeclaNova, type AcoesTela } from '../acoes-linha';
 import { COLUNAS_PADRAO, IcArea, Painel } from '../controles';
 import { Criar } from '../criar';
@@ -33,12 +33,16 @@ import { eventosDe, useAgenda, type EventoAgenda } from '../../dados/agenda';
 import { pegarTarefa } from '../../nativo/nativo';
 import { curto, dataLonga, diaDe, nomeDia } from './datas';
 import {
+  achatar,
   carga,
+  diaEscolhido,
   duracao,
   montarInicio,
   nomePlano,
   origem,
+  paraEscolher,
   sugerirDias,
+  type Escolha,
   type Inicio as Dados,
   type Item,
 } from './grupos';
@@ -137,10 +141,13 @@ function Linhas({
 function Secao({
   titulo,
   n,
+  junto,
   lado,
   children,
 }: {
   titulo: string;
+  /** Ao lado do título. */
+  junto?: ReactNode;
   n?: number;
   lado?: ReactNode;
   children: ReactNode;
@@ -152,6 +159,7 @@ function Secao({
           {titulo}
           {n != null && <small>{n}</small>}
         </h3>
+        {junto}
         {lado}
       </header>
       {children}
@@ -194,18 +202,165 @@ const Eventos = ({
     </ul>
   );
 
-/* ------------------------------------------------------------------ Hoje */
-function Hoje({ p }: { p: P }) {
-  const { plano, vencem, progresso } = p.d;
-  const agenda = useAgenda();
+/** Criar uma tarefa já planejada para hoje. */
+function NovaHoje({ p }: { p: P }) {
   const [criando, setCriando] = useState(false);
   const [varias, setVarias] = useState(false);
   useTeclaNova(p.c.larg, () => setCriando(true));
   return (
+    <Criar
+      celular={p.celular}
+      her={{ campos: { plano: { dia: 0 } }, pedePrazo: false, origem: [] }}
+      tarefas={p.linhas}
+      criar={p.criar}
+      ancora={p.ancora}
+      forma="linha-fim"
+      modo={p.celular ? 'folha' : 'linha'}
+      aberto={criando}
+      setAberto={setCriando}
+      varias={varias}
+      setVarias={setVarias}
+    />
+  );
+}
+
+/* ------------------------------------------------------------------ escolher o dia */
+/** Fechou a escolha hoje: ela só volta a abrir sozinha no dia seguinte. É conforto deste aparelho, não um registro. */
+const CHAVE_ESCOLHA = 'geg-escolha-dia';
+const escolhaVista = () => {
+  try {
+    return localStorage.getItem(CHAVE_ESCOLHA) === diaAbs(0);
+  } catch {
+    return false;
+  }
+};
+const guardarEscolhaVista = () => {
+  try {
+    localStorage.setItem(CHAVE_ESCOLHA, diaAbs(0));
+  } catch {
+    // Sem armazenamento, a escolha só reabre ao voltar ao Início.
+  }
+};
+const temOpcoes = (e: Escolha) => e.vence.length + e.atras.length + e.ideias.length > 0;
+
+/** Escolher é pôr no plano de hoje; desmarcar devolve o dia que a tarefa tinha. */
+function Escolher({ p, e, fechar }: { p: P; e: Escolha; fechar: () => void }) {
+  const todas = [...e.ja, ...e.vence, ...e.atras, ...e.ideias];
+  const antes = new Map(todas.map(({ t }) => [t.id, t.plano]));
+  const noPlano = new Set(p.d.plano.map(({ t }) => t.id));
+  const alternar = (t: Tarefa) => {
+    const de = antes.get(t.id);
+    const eraHoje = de && 'dia' in de && de.dia === 0;
+    p.planejar(t.id, !noPlano.has(t.id) ? { dia: 0 } : eraHoje ? undefined : de);
+  };
+  // Como cada uma está agora; sai da lista a que foi concluída ou excluída.
+  const vivas = new Map(achatar(p.linhas).map((x) => [x.t.id, x]));
+  const agora = (xs: Item[]) =>
+    xs.flatMap(({ t }) => {
+      const x = vivas.get(t.id);
+      return x && pendente(x.t.status) ? [x] : [];
+    });
+  const grupos: [string, Item[]][] = [
+    ['Já está em hoje', [...agora(e.ja), ...p.d.plano.filter(({ t }) => !antes.has(t.id))]],
+    ['Vence hoje', agora(e.vence)],
+    ['Ficou para trás', agora(e.atras)],
+    ['Se couber', agora(e.ideias)],
+  ];
+  const n = p.d.plano.length;
+  const mexeu = [...e.vence, ...e.atras, ...e.ideias].some(({ t }) => noPlano.has(t.id));
+  return (
     <>
-      <Eventos xs={eventosDe(agenda, diaAbs(0))} ate />
+      <h3 className="in-pergunta">O que você quer fazer hoje?</h3>
+      {grupos.map(
+        ([titulo, xs]) =>
+          xs.length > 0 && (
+            <Secao key={titulo} titulo={titulo}>
+              <Linhas
+                xs={xs}
+                p={p}
+                rotulo={titulo}
+                fim={(t) =>
+                  !t.vez && (
+                    <button
+                      type="button"
+                      className="in-mais in-marca"
+                      aria-pressed={noPlano.has(t.id)}
+                      aria-label={`Fazer ${t.titulo} hoje`}
+                      title={noPlano.has(t.id) ? 'Tirar de hoje' : 'Fazer hoje'}
+                      onClick={() => alternar(t)}
+                    >
+                      <Icone nome={noPlano.has(t.id) ? 'check' : 'plus'} tamanho={15} />
+                    </button>
+                  )
+                }
+              />
+            </Secao>
+          ),
+      )}
+      <NovaHoje p={p} />
+      <footer className="in-pe">
+        <p aria-live="polite">
+          {n > 0 ? (
+            <>
+              <b>
+                {n} {n === 1 ? 'tarefa' : 'tarefas'}
+              </b>{' '}
+              cerca de {duracao(carga(p.d.plano))}
+            </>
+          ) : (
+            'Nenhuma escolhida'
+          )}
+        </p>
+        {!mexeu && (
+          <button type="button" className="in-txt" onClick={fechar}>
+            Agora não
+          </button>
+        )}
+        <Botao variante="primario" aoPressionar={fechar}>
+          Pronto
+        </Botao>
+      </footer>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ Hoje */
+function Hoje({ p }: { p: P }) {
+  const { plano, vencem, progresso } = p.d;
+  const agenda = useAgenda();
+  // As listas ficam como estavam ao abrir: quem entra no dia não pula de lugar.
+  const [escolha, setEscolha] = useState<Escolha | null>(() => {
+    const e = paraEscolher(p.d);
+    return !diaEscolhido(p.d) && !escolhaVista() && temOpcoes(e) ? e : null;
+  });
+  const eventos = <Eventos xs={eventosDe(agenda, diaAbs(0))} ate />;
+  if (escolha)
+    return (
+      <>
+        {eventos}
+        <Escolher
+          p={p}
+          e={escolha}
+          fechar={() => {
+            guardarEscolhaVista();
+            setEscolha(null);
+          }}
+        />
+      </>
+    );
+  const opcoes = paraEscolher(p.d);
+  return (
+    <>
+      {eventos}
       <Secao
         titulo="Plano de hoje"
+        junto={
+          temOpcoes(opcoes) && (
+            <button type="button" className="in-txt in-rever" onClick={() => setEscolha(opcoes)}>
+              {p.celular ? 'Escolher' : 'Escolher tarefas'}
+            </button>
+          )
+        }
         lado={
           progresso.total > 0 && (
             <span
@@ -226,19 +381,7 @@ function Hoje({ p }: { p: P }) {
         ) : (
           <Nada>{progresso.total ? 'Tudo feito por hoje.' : 'Nada planejado ainda.'}</Nada>
         )}
-        <Criar
-          celular={p.celular}
-          her={{ campos: { plano: { dia: 0 } }, pedePrazo: false, origem: [] }}
-          tarefas={p.linhas}
-          criar={p.criar}
-          ancora={p.ancora}
-          forma="linha-fim"
-          modo={p.celular ? 'folha' : 'linha'}
-          aberto={criando}
-          setAberto={setCriando}
-          varias={varias}
-          setVarias={setVarias}
-        />
+        <NovaHoje p={p} />
       </Secao>
       {vencem.length > 0 && (
         <Secao titulo="Vence hoje, fora do plano" n={vencem.length}>
@@ -684,7 +827,7 @@ export function Inicio({ larg, linhas, acoes, extras, forma, prefs }: PropsInici
           />
         </header>
         <div className="tela-lista in-corpo" key={parte}>
-          {parte === 'hoje' && <Hoje p={p} />}
+          {parte === 'hoje' && <Hoje key={diaAbs(0)} p={p} />}
           {parte === 'semana' && <Semana p={p} />}
           {parte === 'replanejar' && <Replanejar p={p} />}
           {parte === 'tempo' && <Tempo p={p} />}

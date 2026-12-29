@@ -1,10 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Tarefa } from '../src/tela/dados';
 import {
+  diaEscolhido,
   duracao,
   minutos,
   montarInicio,
   origem,
+  paraEscolher,
   pontuar,
   sugerirDias,
   type Item,
@@ -119,5 +121,38 @@ describe('Início: textos e contas', () => {
       T('B', { prazo: -2, ...h(2) }),
     ]);
     expect([...sugerirDias(d, d.replanejar).values()]).toEqual([0, 1]);
+  });
+});
+
+describe('Escolher o que fazer hoje (DOMAIN §5.9)', () => {
+  const vez = { serie: 's', dia: '2026-12-16' } as unknown as Tarefa['vez'];
+  it('E37: junta o que pode entrar no dia, cada tarefa uma vez', () => {
+    const e = paraEscolher(
+      montarInicio([
+        T('Remédio', { plano: { dia: 0 }, vez }),
+        T('Vence hoje', { prazo: 0 }),
+        T('Vencida', { prazo: -2 }),
+        T('De ontem', { plano: { dia: -1 } }),
+        T('Vez atrasada', { plano: { dia: -1 }, vez }),
+        T('Da semana', { plano: { semana: 0 } }),
+        T('Amanhã', { plano: { dia: 1 } }),
+        ...Array.from({ length: 8 }, (_, i) => T(`Solta ${i}`)),
+      ]),
+    );
+    expect(nomes(e.ja)).toEqual(['Remédio']);
+    expect(nomes(e.vence)).toEqual(['Vence hoje']);
+    expect(nomes(e.atras)).toEqual(['Vencida', 'De ontem']);
+    expect(e.ideias).toHaveLength(6);
+    expect(nomes(e.ideias)[0]).toBe('Da semana');
+    expect(new Set(nomes(e.ideias)).size).toBe(6);
+  });
+  it('a que repete não conta como dia escolhido; a posta em hoje conta, mesmo feita', () => {
+    const escolhido = (...ts: Tarefa[]) => diaEscolhido(montarInicio(ts));
+    expect(escolhido(T('Remédio', { plano: { dia: 0 }, vez }), T('Vence hoje', { prazo: 0 }))).toBe(
+      false,
+    );
+    expect(escolhido(T('Plano', { plano: { dia: 0 } }))).toBe(true);
+    expect(escolhido(T('Feita', { plano: { dia: 0 }, status: 'done', fechada: 0 }))).toBe(true);
+    expect(escolhido(T('Feita por fora', { status: 'done', fechada: 0 }))).toBe(false);
   });
 });

@@ -55,7 +55,7 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 - **Recorrência completa**: domínio (DOMAIN §3, E18–E25), tela, editor Repetir aprovado (TAREFAS §8 item 10),
   API (ADR 24), sincronização no app e e2e.
 - **Dezembro, 26 a 29**: widgets, lembretes e Google Agenda (ADR 28 a 31), atalhos do teclado com desfazer (TAREFAS §7), ícones com busca,
-  subtarefas com prioridade da mãe, soma do tempo e arrastar (DOMAIN E34 a E36). A fila está em ANALISE_USUARIO; o próximo é o backup
+  subtarefas com prioridade da mãe, soma do tempo e arrastar (DOMAIN E34 a E36), escolher o que fazer hoje na aba Hoje (DOMAIN §5.9, E37). A fila está em ANALISE_USUARIO; o próximo é o backup
   automático.
 - Calendário do app (`CampoData`) no lugar do seletor de data nativo; ícone próprio de repetir.
 - Protótipos em validação, cada um com as versões lado a lado (regra: escolha visual vira versões, não pergunta):
