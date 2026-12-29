@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { useAtender } from './teclas';
 import { Abas, Botao, BotaoIcone, Dica, Icone, Segmentado, useGeg } from '@geg-labs/react';
 import type { NomeIcone } from '@geg-labs/core';
 import {
@@ -811,6 +812,11 @@ function Busca({
   const ref = useRef<HTMLInputElement>(null);
   const botao = useRef<HTMLButtonElement>(null);
   const ativa = aberta || !!valor;
+  useAtender('busca', () => {
+    setAberta(true);
+    ref.current?.select();
+    ref.current?.focus({ preventScroll: true });
+  });
   useEffect(() => {
     if (aberta) ref.current?.focus({ preventScroll: true });
   }, [aberta]);

@@ -731,7 +731,7 @@ export function Configuracoes({
             {!celular && (
               <Linha
                 titulo="Adicionar no computador"
-                texto="O atalho N também abre a criação."
+                texto="A tecla N também abre a criação."
                 resumo={atual(o.addD, cfg.addD)}
               >
                 <Escolhas

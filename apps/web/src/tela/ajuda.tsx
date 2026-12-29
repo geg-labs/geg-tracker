@@ -1,6 +1,7 @@
 /* Ajuda: página própria, aberta por um botão nas Configurações gerais. Perguntas agrupadas pela tela de que tratam; tocar em uma mostra a
 resposta. Os nomes entre aspas são os que aparecem no app: ao mudar um rótulo ou um gesto, mude aqui também. */
 import { NATIVO } from '../nativo/nativo';
+import { ListaAtalhos } from './atalhos';
 import { Cabecalho, Linha } from './configuracoes';
 
 interface Pergunta {
@@ -47,7 +48,7 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
         r: [
           celular
             ? 'Em Tarefas, toque no botão de nova tarefa, escreva e confirme. O campo continua aberto para a próxima.'
-            : 'Em Tarefas ou no Início, aperte N, escreva e aperte Enter. O campo continua aberto para a próxima.',
+            : 'Aperte N, escreva e aperte Enter. O campo continua aberto para a próxima.',
         ],
       },
       {
@@ -71,7 +72,7 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
               'Use a barra que aparece para planejar, trocar a área ou a prioridade, ou excluir.',
             ]
           : [
-              'Segure Ctrl (ou ⌘) e clique em cada tarefa.',
+              'Segure Ctrl (ou ⌘) e clique em cada tarefa. Pelo teclado, use Shift com as setas.',
               'Use a barra que aparece para planejar, trocar a área ou a prioridade, ou excluir.',
             ],
       },
@@ -305,6 +306,17 @@ export function Ajuda({
   return (
     <div className="cfg cfg-ajuda" data-celular={celular ? '' : undefined}>
       <Cabecalho titulo="Ajuda" voltar={voltar} origem={origem} />
+      {!celular && (
+        <section className="cfg-grupo" aria-label="Teclado">
+          <h3>Teclado</h3>
+          <Linha titulo="Quais são os atalhos do teclado?">
+            <p className="cfg-resposta cfg-antes">
+              Em qualquer tela, aperte ? para ver esta lista.
+            </p>
+            <ListaAtalhos />
+          </Linha>
+        </section>
+      )}
       {grupos.map((g) => (
         <section key={g.nome} className="cfg-grupo" aria-label={g.nome}>
           <h3>{g.nome}</h3>

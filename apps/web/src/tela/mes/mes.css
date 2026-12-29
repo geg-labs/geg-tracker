@@ -298,11 +298,8 @@
 .mn-cumpridos svg {
   transition: rotate 0.18s;
 }
-[aria-expanded='true']:not(.cr-chip, .hb-obj) > .geg-icone:first-child {
+.mn-seta[aria-expanded='true'] svg {
   rotate: 90deg;
-}
-.mn-area[aria-expanded] > .geg-icone:first-child {
-  rotate: none;
 }
 .mn-pct {
   display: flex;

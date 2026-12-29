@@ -47,7 +47,8 @@ import { Aparelho, type Destino } from './app-shell';
 import { Inicio } from './inicio/inicio';
 import { expandir, recolher } from './repeticao';
 import { Configuracoes, type Config, type PropsAmostra } from './configuracoes';
-import { clonar, inserirApos, reinserir, rotuloPlanoAcao } from './menu-linha';
+import { reinserir } from './locais';
+import { clonar, inserirApos, rotuloPlanoAcao } from './menu-linha';
 
 /** Tela: controles + lista, com estado próprio (cada moldura é independente). */
 function Tela({
@@ -105,6 +106,7 @@ function Tela({
     setSubEm,
     avisar,
     camadas,
+    useTeclasDaLista,
   } = useAcoesLinha({
     larg,
     tarefas,
@@ -264,6 +266,22 @@ function Tela({
     if (campo.status && !pendente(campo.status)) setRecentes((r) => new Set(r).add(id));
     mudar(id, campo);
   };
+  useTeclasDaLista(mudarT, {
+    ativa: sel.size > 0,
+    alternar: (id) => alternarSel(id, false),
+    intervalo: (de, ate) => {
+      const v = visiveis();
+      const [i, j] = [v.indexOf(de), v.indexOf(ate)];
+      setSelAtiva(true);
+      setSel(new Set(v.slice(Math.min(i, j), Math.max(i, j) + 1)));
+      ancoraSel.current = de;
+    },
+    todas: () => {
+      setSelAtiva(true);
+      setSel(new Set(visiveis()));
+    },
+    excluir: ap.excluir,
+  });
   const { blocos, total } = montar(tarefas, { ...e, recentes, novas });
   const her = herdar(e);
   const podeCriar = e.visao !== 'concluidas';
@@ -567,6 +585,7 @@ export function App({
   larg,
   tarefas,
   setTarefas,
+  historia,
   cfg,
   mudar,
   principais,
@@ -582,6 +601,8 @@ export function App({
   larg: Largura;
   tarefas: Tarefa[];
   setTarefas: (f: (ts: Tarefa[]) => Tarefa[]) => void;
+  /** Desfazer e refazer pelo teclado; sem ele, as teclas não fazem nada. */
+  historia?: AcoesTela['historia'];
   cfg: Config;
   mudar: (m: Partial<Config>) => void;
   principais: ConfigPrincipais;
@@ -630,6 +651,7 @@ export function App({
     },
     restaurar: (l) => setLinhas((ts) => reinserir(ts, l)),
     substituir: (f) => setLinhas(f),
+    historia,
   };
   const celular = larg === 'celular';
   const opc: OpcoesInteracao = {

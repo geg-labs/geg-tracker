@@ -18,6 +18,7 @@ import {
   terminarVolta,
   voltouDoGoogle,
 } from './dados/agenda';
+import { Historico } from './dados/historico';
 import { api, ErroApi, quandoSair } from './dados/api';
 import { Conta, lerAntigas } from './dados/conta';
 import { configDe, patchPreferencias, principaisDe } from './dados/preferencias';
@@ -104,6 +105,7 @@ export function Raiz() {
   const conta = useRef<Conta | null>(null);
   const sinc = useRef<Sincronizador | null>(null);
   const atual = useRef<Tarefa[]>([]);
+  const historico = useRef(new Historico());
   const diaCarregado = useRef<{ dia: string; tz: string; dayStart: string } | null>(null);
   const salvas = useRef<{ cfg: Config; principais: ConfigPrincipais } | null>(null);
   const larg = useLargura();
@@ -133,6 +135,7 @@ export function Raiz() {
         definirHoje(hoje.dia, hoje.weekStart);
         diaCarregado.current = { dia: hoje.dia, tz: eu.timezone, dayStart: eu.dayStart };
         const ts = tarefasDe(hoje, lista);
+        historico.current.limpar();
         atual.current = ts;
         setTarefasEstado(ts);
         sinc.current = new Sincronizador(hoje, ts, {
@@ -144,6 +147,7 @@ export function Raiz() {
             setTarefasEstado(ordenadas);
           },
           falhou: (doServidor) => {
+            historico.current.limpar();
             atual.current = doServidor;
             setTarefasEstado(doServidor);
             setAviso('Não deu para salvar · a lista voltou ao que está salvo; tente de novo');
@@ -265,6 +269,23 @@ export function Raiz() {
     sinc.current?.mudou(novo);
   }, []);
   const mudarTarefas = useRef(setTarefas);
+  /** Só o que se faz em Início e Tarefas: a tarefa de um objetivo muda junto com ele, e não se desfaz sozinha. */
+  const mudarNaTela = useCallback(
+    (f: (ts: Tarefa[]) => Tarefa[]) => {
+      const antes = atual.current;
+      setTarefas(f);
+      historico.current.anotar(antes, atual.current);
+    },
+    [setTarefas],
+  );
+  const historia = useMemo(() => {
+    const andar = (qual: 'desfazer' | 'refazer') => () => {
+      const r = historico.current[qual](atual.current);
+      if (r) setTarefas(() => r.ts);
+      return r?.nome ?? null;
+    };
+    return { desfazer: andar('desfazer'), refazer: andar('refazer') };
+  }, [setTarefas]);
 
   const mudarRev = (m: Partial<Rev>) => setRev((r) => ({ ...r, ...m }));
   /** O que Hábitos, Objetivos e Revisão dividem; `ir` troca de tela. */
@@ -341,7 +362,8 @@ export function Raiz() {
         <App
           larg={larg}
           tarefas={tarefas}
-          setTarefas={setTarefas}
+          setTarefas={mudarNaTela}
+          historia={historia}
           cfg={cfg}
           mudar={(m) => setCfg((c) => (c ? { ...c, ...m } : c))}
           principais={principais}

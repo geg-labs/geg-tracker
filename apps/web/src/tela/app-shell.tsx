@@ -12,6 +12,8 @@ import { Lateral, NavegacaoInferior, Vazio, type DestinoNav } from '@geg-labs/re
 import { Logo } from '../marca/logo';
 import { NATIVO, ouvirWidgets, pedirNova, pedirTarefa } from '../nativo/nativo';
 import { IconeEngrenagem } from './icones';
+import { PainelAtalhos } from './atalhos';
+import { comando, comCamada, pedir, solta, useTeclas } from './teclas';
 import './nav.css';
 
 /** Destaque do destino ativo (preferência da conta): só a cor (texto e ícone na cor principal; padrão) ou cor e
@@ -127,6 +129,28 @@ export function Aparelho({
     setDestino(d as Destino);
     setCaminho([]);
   };
+  const [atalhos, setAtalhos] = useState(false);
+  useTeclas(larg === 'desktop', (ev) => {
+    const buscar = () => {
+      if (!pedir('busca')) ir('tarefas');
+    };
+    if (comando(ev) && !ev.shiftKey && !comCamada()) {
+      if (ev.key.toLowerCase() === 'k') buscar();
+      else if (ev.key === ',') setCaminho(['geral']);
+      else return false;
+      return true;
+    }
+    if (!solta(ev) || ev.repeat) return false;
+    const d = DESTINOS[Number(ev.key) - 1];
+    if (d) ir(d.valor);
+    else if (ev.key === '?') setAtalhos(true);
+    else if (ev.key === '/') buscar();
+    else if (ev.key.toLowerCase() === 'n') {
+      if (!pedir('nova')) ir('tarefas');
+    } else if (ev.key === 'Escape' && config) setCaminho((c) => c.slice(0, -1));
+    else return false;
+    return true;
+  });
   /** Muda a cada "nova tarefa" ou aviso tocado: o Início recomeça em Hoje, já escrevendo ou com a tarefa aberta. */
   const [novas, setNovas] = useState(0);
   useEffect(() => {
@@ -276,6 +300,7 @@ export function Aparelho({
         <Rastro key={antes.chave} de={antes.caixa} para={caixa} m={medida} />
       )}
       {fundo}
+      {atalhos && <PainelAtalhos fechar={() => setAtalhos(false)} />}
     </div>
   );
 }

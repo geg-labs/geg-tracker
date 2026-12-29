@@ -1,20 +1,16 @@
 /* O que envolve uma lista de tarefas, igual em Tarefas e no Início: abrir o detalhe e voltar o foco, expandir
 subtarefas, menu da linha (8c) e aviso com desfazer. */
 import { NATIVO, pegarNova } from '../nativo/nativo';
+import { localizar, type Local } from './locais';
+import { pendente } from './status';
+import { useAtender, useTeclasLista, type TeclasLista } from './teclas';
 import { useEffect, useRef, useState } from 'react';
 import { Botao } from '@geg-labs/react';
 import { createPortal } from 'react-dom';
 import { percorrer, type Tarefa } from './dados';
 import { acharTarefa, type Acoes } from './detalhe';
 import type { Largura } from './linhas';
-import {
-  MenuLinha,
-  localizar,
-  type AcoesMenu,
-  type AlvoMenu,
-  type Local,
-  type ModoMenu,
-} from './menu-linha';
+import { MenuLinha, type AcoesMenu, type AlvoMenu, type ModoMenu } from './menu-linha';
 import { hojeIso } from './repeticao';
 
 /** Ações a mais da tela (8c): duplicar devolve o id da cópia; restaurar desfaz a exclusão. */
@@ -24,32 +20,17 @@ export type AcoesTela = {
   /** lote: troca a lista inteira (aplicar e desfazer) */ substituir: (
     f: (ts: Tarefa[]) => Tarefa[],
   ) => void;
+  /** Ctrl+Z e Ctrl+Shift+Z: voltam o nome do que mudou, ou `null` sem nada a fazer. */
+  historia?: { desfazer: () => string | null; refazer: () => string | null };
 };
 type Aviso = { texto: string; desfazer?: () => void; n: number };
 
-/** N abre a criação no computador (fora de campos de texto); no Android, também o widget de nova tarefa. */
+/** Abre a criação quando se pede uma tarefa nova: tecla N ou, no Android, o widget. */
 export function useTeclaNova(larg: Largura, abrir: () => void) {
   useEffect(() => {
     if (NATIVO && pegarNova()) abrir();
   }, []);
-  useEffect(() => {
-    if (larg !== 'desktop') return;
-    const k = (ev: KeyboardEvent) => {
-      const x = ev.target as HTMLElement;
-      if (
-        ev.key.toLowerCase() !== 'n' ||
-        ev.metaKey ||
-        ev.ctrlKey ||
-        ev.altKey ||
-        x.closest('input, textarea, [contenteditable], [role=dialog]')
-      )
-        return;
-      ev.preventDefault();
-      abrir();
-    };
-    document.addEventListener('keydown', k);
-    return () => document.removeEventListener('keydown', k);
-  }, [larg]);
+  useAtender('nova', abrir, larg === 'desktop');
 }
 
 export function useAcoesLinha({
@@ -220,7 +201,37 @@ export function useAcoesLinha({
         )}
     </>
   );
+  /** Teclas da lista (TAREFAS §7). `mudar` é o da tela, que cuida do que a linha faz ao ser concluída. */
+  const useTeclasDaLista = (
+    mudar: (id: string, campo: Partial<Tarefa>) => void,
+    selecao?: TeclasLista['selecao'],
+  ) => {
+    const contar = (o: string, nome: string | null | undefined) => {
+      if (nome != null) avisar(nome ? `${o} · ${nome}` : o);
+    };
+    useTeclasLista(larg === 'desktop', raiz, {
+      aberta: (id) => {
+        const linha = raiz.current?.querySelector(`[data-id="${id}"] button.ln-exp`);
+        return linha ? linha.getAttribute('aria-expanded') === 'true' : null;
+      },
+      alternar,
+      concluir: (id) => {
+        const t = acharTarefa(tarefas, id)?.t;
+        // Com subtarefas, o estado vem delas.
+        if (t && !t.filhos?.length) mudar(id, { status: pendente(t.status) ? 'done' : 'todo' });
+      },
+      excluir: acoesMenu.excluir,
+      duplicar: (id) => {
+        // A vez de uma tarefa que repete não se duplica, como no menu.
+        if (!acharTarefa(tarefas, id)?.t.vez) acoesMenu.duplicar(id);
+      },
+      desfazer: () => contar('Desfeito', extras.historia?.desfazer()),
+      refazer: () => contar('Refeito', extras.historia?.refazer()),
+      selecao,
+    });
+  };
   return {
+    useTeclasDaLista,
     raiz,
     ancora,
     aberta,

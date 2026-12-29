@@ -5,15 +5,7 @@
  */
 import { BotaoIcone, Botao, Menu, useGeg } from '@geg-labs/react';
 import { uuidv7, type CategoryDto, type UpdateCategory } from '@geg/schemas';
-import {
-  forwardRef,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { forwardRef, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { api, ErroApi } from './dados/api';
 import { EXTRAS_PALETA, PALETA, hexDaCor, nomeDaCor, tonsDaArea } from './tela/areas';
 import { Painel } from './tela/controles';
@@ -239,20 +231,41 @@ export function GrupoAreas({
   const [nova, setNova] = useState<string | null>(null);
   const pendentes = useRef<Record<string, UpdateCategory>>({});
   const relogio = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const gravando = useRef<Promise<void>>(Promise.resolve());
+  const fila = useRef<Promise<void>>(Promise.resolve());
+  const naFila = useRef(0);
+  /** Criadas e excluídas aqui que a lista do servidor ainda não mostra. */
+  const [criadas, setCriadas] = useState<CategoryDto[]>([]);
+  const [fora, setFora] = useState<ReadonlySet<string>>(() => new Set());
 
   const erroDe = (e: unknown) =>
     e instanceof ErroApi && e.codigo === 'category_in_use'
       ? 'A área tem tarefas pendentes · conclua ou mude a área delas antes de excluir'
       : 'Não deu para salvar · tente de novo';
 
-  /** Grava, numa fila, o que se acumulou; as mudanças locais só saem quando a lista recarregada já as tem. */
-  const gravar = useCallback(() => {
+  /** Uma gravação de cada vez, na ordem em que foram feitas; a lista só recarrega quando a fila esvazia, e só aí o que era
+  local sai. */
+  const enfileirar = (f: () => Promise<void>) => {
+    naFila.current++;
+    fila.current = fila.current.then(async () => {
+      await f();
+      if (--naFila.current) return;
+      const leu = await mudou().then(
+        () => true,
+        () => false,
+      );
+      if (!leu || naFila.current) return;
+      setLocais(pendentes.current);
+      setCriadas([]);
+      setFora(new Set());
+    });
+  };
+
+  const gravar = () => {
     clearTimeout(relogio.current);
     const lote = pendentes.current;
     pendentes.current = {};
-    if (!Object.keys(lote).length) return gravando.current;
-    gravando.current = gravando.current.then(async () => {
+    if (!Object.keys(lote).length) return;
+    enfileirar(async () => {
       for (const [id, m] of Object.entries(lote)) {
         try {
           await servico.mudarArea(id, m);
@@ -261,57 +274,63 @@ export function GrupoAreas({
           setErros((x) => ({ ...x, [id]: erroDe(e) }));
         }
       }
-      await mudou().catch(() => {});
-      setLocais(pendentes.current);
     });
-    return gravando.current;
-  }, [mudou, servico]);
+  };
 
   // Saiu da tela antes de gravar: grava já.
   const aoSair = useRef(gravar);
   useEffect(() => {
     aoSair.current = gravar;
-  }, [gravar]);
-  useEffect(() => () => void aoSair.current(), []);
+  });
+  useEffect(() => () => aoSair.current(), []);
 
   const salvar = (id: string) => (m: UpdateCategory) => {
     pendentes.current = { ...pendentes.current, [id]: { ...pendentes.current[id], ...m } };
     setLocais((x) => ({ ...x, [id]: { ...x[id], ...m } }));
     clearTimeout(relogio.current);
-    relogio.current = setTimeout(() => void gravar(), ESPERA_MS);
+    relogio.current = setTimeout(() => aoSair.current(), ESPERA_MS);
   };
 
-  const excluir = async (id: string) => {
-    await gravar();
-    try {
-      await servico.excluirArea(id);
-    } catch (e) {
-      setErros((x) => ({ ...x, [id]: erroDe(e) }));
-      return;
-    }
-    await mudou().catch(() => {});
+  const excluir = (id: string) => {
+    pendentes.current = Object.fromEntries(
+      Object.entries(pendentes.current).filter(([x]) => x !== id),
+    );
+    setErros(({ [id]: _, ...outros }) => outros);
+    setFora((x) => new Set(x).add(id));
+    enfileirar(async () => {
+      try {
+        await servico.excluirArea(id);
+      } catch (e) {
+        setFora((x) => new Set([...x].filter((y) => y !== id)));
+        setErros((x) => ({ ...x, [id]: erroDe(e) }));
+      }
+    });
   };
 
-  const criar = async () => {
-    const id = uuidv7();
-    try {
-      await servico.criarArea({
-        id,
-        name: 'Nova área',
-        color: 'gray',
-        icon: 'folder',
-        sortOrder: areas.length,
-      });
-      setErros(({ nova: _, ...resto }) => resto);
-    } catch (e) {
-      setErros((x) => ({ ...x, nova: erroDe(e) }));
-      return;
-    }
-    setNova(id);
-    await mudou().catch(() => {});
+  const criar = () => {
+    gravar();
+    const nova = {
+      id: uuidv7(),
+      name: 'Nova área',
+      color: 'gray',
+      icon: 'folder',
+      sortOrder: areas.length + criadas.length,
+    };
+    setErros(({ nova: _, ...resto }) => resto);
+    setCriadas((x) => [...x, { ...nova, parentId: null, archivedAt: null }]);
+    setNova(nova.id);
+    enfileirar(async () => {
+      try {
+        await servico.criarArea(nova);
+      } catch (e) {
+        setCriadas((x) => x.filter((a) => a.id !== nova.id));
+        setErros((x) => ({ ...x, nova: erroDe(e) }));
+      }
+    });
   };
 
-  const ordem = areas
+  const ordem = [...areas, ...criadas.filter((c) => !areas.some((a) => a.id === c.id))]
+    .filter((a) => !fora.has(a.id))
     .map((a) => aplicar(a, locais[a.id]))
     .sort(
       (a, b) =>
@@ -327,12 +346,12 @@ export function GrupoAreas({
           nova={nova === a.id}
           celular={celular}
           salvar={salvar(a.id)}
-          excluir={() => void excluir(a.id)}
+          excluir={() => excluir(a.id)}
           erro={erros[a.id]}
         />
       ))}
       <div className="ar-nova">
-        <Botao variante="fantasma" tamanho="pequeno" icone="plus" aoPressionar={() => void criar()}>
+        <Botao variante="fantasma" tamanho="pequeno" icone="plus" aoPressionar={criar}>
           Nova área
         </Botao>
       </div>

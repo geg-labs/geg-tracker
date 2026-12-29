@@ -4311,6 +4311,9 @@ button.cm-novasub:focus-visible {
   font-size: 14px;
   line-height: 1.5;
 }
+.cfg-antes {
+  margin-bottom: 16px;
+}
 .cfg-ajuda > .cfg-grupo {
   max-width: 720px;
 }

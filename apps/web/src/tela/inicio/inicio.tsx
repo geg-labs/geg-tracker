@@ -607,6 +607,7 @@ export function Inicio({ larg, linhas, acoes, extras, forma, prefs }: PropsInici
     const antes = acharTarefa(linhas, id)?.t.status ?? 'todo';
     a.avisar('Concluída', () => acoes.mudar(id, { status: antes }));
   };
+  a.useTeclasDaLista(mudar);
   const planejar = (id: string, plano: Plano | undefined) => acoes.mudar(id, { plano });
   const c: Ctx = {
     larg,

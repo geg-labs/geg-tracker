@@ -1,0 +1,67 @@
+.atl {
+  columns: 2 260px;
+  column-gap: 40px;
+}
+.atl section {
+  break-inside: avoid;
+  padding-bottom: 20px;
+}
+.atl h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--geg-texto-2);
+}
+.atl dl {
+  margin: 0;
+}
+.atl dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  font-size: 14px;
+}
+.atl dd {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  margin: 0;
+}
+.atl dd > span {
+  display: flex;
+  gap: 3px;
+}
+.atl kbd {
+  box-sizing: border-box;
+  min-width: 24px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--geg-texto) 9%, transparent);
+  font: 600 12px/18px var(--geg-fonte-corpo, inherit);
+  font-family: inherit;
+  text-align: center;
+}
+.atl-painel {
+  box-sizing: border-box;
+  width: min(720px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 18px 24px 6px;
+  border: var(--geg-borda-superficie);
+  border-radius: calc(var(--geg-raio-cartao) + 6px);
+  background: var(--geg-superficie);
+  box-shadow: var(--geg-sombra-menu);
+  outline: none;
+}
+.atl-painel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.atl-painel h3 {
+  margin: 0;
+  font-size: 18px;
+}
