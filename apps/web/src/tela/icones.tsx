@@ -25,6 +25,27 @@ const CHEIOS: Partial<
   },
 };
 
+/** O contorno da engrenagem com dentes. */
+const ENGRENAGEM = (() => {
+  const n = 8,
+    ext = 10,
+    int = 7.6,
+    p: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2,
+      d = Math.PI / n;
+    const pt = (r: number, t: number) =>
+      `${(12 + r * Math.cos(t)).toFixed(2)} ${(12 + r * Math.sin(t)).toFixed(2)}`;
+    p.push(
+      pt(int, a - d * 0.95),
+      pt(ext, a - d * 0.5),
+      pt(ext, a + d * 0.5),
+      pt(int, a + d * 0.95),
+    );
+  }
+  return `M${p.join('L')}Z`;
+})();
+
 /** Ícones de área que o DS não tem (proposta ao DS em DESIGN_FEEDBACK), no mesmo traço do `Icone`. */
 export const DE_AREA = {
   trabalho: 'M3 8h18v12H3zM8 8V4h8v4M3 13h18',
@@ -61,61 +82,188 @@ export const DE_AREA = {
   ferramenta:
     'M20 7.500a4.8 4.8 0 0 1-6.5 5L7 19a2.1 2.1 0 0 1-3-3l6.5-6.500a4.8 4.8 0 0 1 6-6L13.5 6.500l3 3z',
   conversa: 'M4 5h16v11h-8l-4 4v-4H4z',
+  fe: 'M12 4.500a1.700 1.700 0 0 0-3.300-.5L6 12v4l-3.500 2M12 4.500V15c0 2-1 3.500-2.500 4.500L6 22M12 4.500a1.700 1.700 0 0 1 3.300-.5L18 12v4l3.500 2M12 15c0 2 1 3.500 2.500 4.500L18 22M9 14.500l.5-3.500M15 14.500l-.5-3.500',
+  igreja: 'M12 2v5M10 4h4M12 7l-5 4.500V21h10v-9.500zM7 14l-4 2v5h18v-5l-4-2M12 21v-4',
+  cruz: 'M10 3h4v5h5v4h-5v9h-4v-9H5V8h5z',
+  biblia:
+    'M5 4.500A2.500 2.500 0 0 1 7.500 2H19v20H7.500A2.500 2.500 0 0 1 5 19.500zM12 6.500v9M9 9.500h6',
+  vela: 'M9 11h6v10H9zM12 11V8.500M12 2c2.500 3 2.500 6.500 0 6.500S9.500 5 12 2zM5 21h14',
+  bebe: 'M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16zM9 11.500h.01M15 11.500h.01M9.500 15.500c1.500 1.300 3.500 1.300 5 0M12 4c-2 1.500-.5 4 1.500 3',
+  casamento: 'M12 9a6 6 0 1 0 0 12a6 6 0 0 0 0-12zM9.500 2.500h5L16 5l-4 4-4-4z',
+  festa:
+    'M12 2a6 6 0 0 0-6 6.500C6 12 9 15 12 15s6-3 6-6.500A6 6 0 0 0 12 2zM12 15c0 2.500-2 2-2 4s2 1.500 2 3',
+  aniversario:
+    'M4 21h16v-9H4zM4 16c2.700 2 5.300 2 8 0 2.700 2 5.300 2 8 0M12 12V8.500M12 3c1.500 1.700 1.300 3 0 3s-1.500-1.300 0-3z',
+  medico: 'M4 4h16v16H4zM12 8v8M8 12h8',
+  remedio: 'M10 20 20 10a4.240 4.240 0 0 0-6-6L4 14a4.240 4.240 0 0 0 6 6zM9 9l6 6',
+  dente:
+    'M12 6c-2-1.500-3.500-2-5-2C4.500 4 3 6 3 8.500c0 3 2 4 2.500 7 .5 3 1 5.500 2.500 5.500 2 0 1.500-6 4-6s2 6 4 6c1.500 0 2-2.500 2.500-5.500.5-3 2.500-4 2.500-7C21 6 19.500 4 17 4c-1.500 0-3 .5-5 2z',
+  mente: 'M9 21v-3H7.500a2 2 0 0 1-2-2v-2.500L4 12.500l1.500-3A7 7 0 1 1 17 15v6',
+  corrida:
+    'M15.500 2.500a1.500 1.500 0 1 0 0 3a1.500 1.500 0 0 0 0-3zM6 10l3.500-2.500 4 1-2.500 5 4 2.500-1 5M10.500 14 9 17H4.500M13.500 8.500l2 3H19',
+  futebol:
+    'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 8l3.800 2.800-1.500 4.400H9.700l-1.500-4.400zM12 8V3.500M15.800 10.800l4.500-1.500M14.300 15.200l2.700 4M9.700 15.200 7 19.200M8.200 10.800 3.700 9.300',
+  natacao:
+    'M2 16c1.700-1.300 3.300-1.300 5 0s3.300 1.300 5 0 3.300-1.300 5 0 3.300 1.300 5 0M2 20.500c1.700-1.300 3.300-1.300 5 0s3.300 1.300 5 0 3.300-1.300 5 0 3.300 1.300 5 0M6 12l5.500-6 4.500 5.500M18.500 5a1.500 1.500 0 1 0 0 3a1.500 1.500 0 0 0 0-3z',
+  cama: 'M3 5v15M3 17h18M21 20v-6a3 3 0 0 0-3-3H3M6.500 11V8.500h5V11',
+  banho:
+    'M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM7 19v2M17 19v2M6 12V5.500a2.500 2.500 0 0 1 5 0',
+  beleza:
+    'M6 4a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5zM6 15a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5zM8 8l12 10M8 16 20 6',
+  limpeza: 'M20 3l-7.500 7.500M8 9.500l6.500 6.500-7 5L3 16.500zM6 14l4.500 4.500',
+  chave:
+    'M7.500 11.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 0 0 0-9zM10.700 12.800 20 3.500M16 7.500l3 3M13 10.500l2 2',
+  computador: 'M4 4h16v12H4zM2 20h20',
+  celular: 'M7 2h10v20H7zM11 18h2',
+  email: 'M3 5h18v14H3zM3 7.500l9 6 9-6',
+  documento: 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6',
+  lapis: 'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500',
+  idioma:
+    'M3 5h10M8 3v2M11 5c-1 4-4 7-7.500 8.500M5.500 8c1 2.500 3 4.500 5.500 5.500M12 21l4.500-10L21 21M13.500 18h6',
+  foguete:
+    'M12 2c4 3 5 7 4 13H8C7 9 8 5 12 2zM8 11l-4 4v4l4-4M16 11l4 4v4l-4-4M10.500 18.500V21M13.500 18.500V21M12 8.500h.01',
+  crescimento: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  banco: 'M3 9l9-6 9 6zM5 9v9M10 9v9M14 9v9M19 9v9M3 21h18',
+  justica: 'M12 3v18M7 21h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z',
+  escudo: 'M12 2.500 20 6v6c0 5-3.500 8-8 9.500C7.500 20 4 17 4 12V6z',
+  energia: 'M13 2 4 14h7l-1 8 9-12h-7z',
+  agua: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',
+  fruta:
+    'M12 8c-2-1.500-7-1.500-7 4 0 4 2.500 9 5 9 1 0 1-.5 2-.5s1 .5 2 .5c2.500 0 5-5 5-9 0-5.500-5-5.500-7-4zM12 8c0-2.500 1-4.500 3.500-5',
+  arvore: 'M12 3 6.500 10H9l-4 7h14l-4-7h2.500zM12 17v5',
+  guardachuva: 'M12 4a9 9 0 0 1 9 8H3a9 9 0 0 1 9-8zM12 4V2.500M12 12v6.500a2 2 0 0 1-4 0',
+  aviao:
+    'M21 3c-1.500-.7-3 0-4.500 1.500L13 8 4.500 6 3 7.500l7 4L6.500 15H4l-1 1 3.500 1.500L8 21l1-1v-2.500l3.500-3.500 4 7 1.500-1.500L16 11l3.500-3.500C21 6 21.700 4.500 21 3z',
+  onibus: 'M5 4h14v13H5zM5 11h14M8 17v3M16 17v3M8 14h.01M16 14h.01',
+  lugar:
+    'M12 21c-4-4.500-7-8-7-11a7 7 0 0 1 14 0c0 3-3 6.500-7 11zM12 7.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5z',
+  filme: 'M3 5h18v14H3zM8 5v14M16 5v14M3 12h18',
+  tv: 'M3 7h18v12H3zM8 2l4 5 4-5',
+  microfone:
+    'M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v4M8 22h8',
+  fone: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z',
+  engrenagem: `${ENGRENAGEM}M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z`,
 } as const;
 export type NomeIconeArea = NomeIcone | keyof typeof DE_AREA;
 
-/** Ícones oferecidos para as áreas, com nome (dica e leitor de tela), por assunto. */
-export const ICONES_DE_AREA: [NomeIconeArea, string][] = [
-  ['home', 'Casa'],
-  ['heart', 'Coração'],
-  ['user', 'Pessoa'],
-  ['users', 'Pessoas'],
-  ['pet', 'Pets'],
-  ['conversa', 'Conversa'],
-  ['trabalho', 'Trabalho'],
-  ['folder', 'Pasta'],
-  ['box', 'Caixa'],
-  ['alvo', 'Alvo'],
-  ['chart', 'Gráfico'],
-  ['codigo', 'Código'],
-  ['ferramenta', 'Ferramenta'],
-  ['ideia', 'Ideia'],
-  ['estudo', 'Estudo'],
-  ['book', 'Livro'],
-  ['note', 'Anotações'],
-  ['flask', 'Ciência'],
-  ['calc', 'Calculadora'],
-  ['dinheiro', 'Dinheiro'],
-  ['carteira', 'Carteira'],
-  ['compras', 'Compras'],
-  ['presente', 'Presente'],
-  ['saude', 'Saúde'],
-  ['esporte', 'Esporte'],
-  ['bicicleta', 'Bicicleta'],
-  ['espirito', 'Espiritualidade'],
-  ['leaf', 'Natureza'],
-  ['planta', 'Planta'],
-  ['sun', 'Sol'],
-  ['moon', 'Sono'],
-  ['comida', 'Comida'],
-  ['cafe', 'Café'],
-  ['viagem', 'Viagem'],
-  ['mala', 'Mala'],
-  ['globe', 'Mundo'],
-  ['montanha', 'Montanha'],
-  ['carro', 'Carro'],
-  ['music', 'Música'],
-  ['jogo', 'Jogos'],
-  ['camera', 'Câmera'],
-  ['img', 'Imagem'],
-  ['arte', 'Arte'],
-  ['roupa', 'Roupa'],
-  ['trofeu', 'Troféu'],
-  ['star', 'Estrela'],
-  ['flame', 'Fogo'],
-  ['bell', 'Lembrete'],
-  ['tag', 'Etiqueta'],
+/** Ícones oferecidos para áreas e hábitos, por assunto: nome (dica e leitor de tela) e outras palavras que os acham na busca. */
+export const ICONES_DE_AREA: [NomeIconeArea, string, string][] = [
+  ['home', 'Casa', 'lar moradia família apartamento'],
+  ['cama', 'Cama', 'dormir sono quarto descanso'],
+  ['banho', 'Banho', 'banheira banheiro higiene chuveiro'],
+  ['limpeza', 'Limpeza', 'vassoura faxina arrumar organização'],
+  ['chave', 'Chave', 'aluguel imóvel segurança'],
+  ['ferramenta', 'Ferramenta', 'conserto manutenção reforma chave'],
+  ['heart', 'Coração', 'amor relacionamento namoro afeto'],
+  ['user', 'Pessoa', 'eu pessoal perfil'],
+  ['users', 'Pessoas', 'família amigos grupo equipe'],
+  ['bebe', 'Bebê', 'filho criança maternidade'],
+  ['casamento', 'Casamento', 'anel aliança noivado casal'],
+  ['pet', 'Pets', 'cachorro gato animal bicho pata'],
+  ['conversa', 'Conversa', 'mensagem social comunidade'],
+  ['fe', 'Fé', 'mãos orando oração rezar orar religião gratidão deus'],
+  ['igreja', 'Igreja', 'fé religião missa culto capela templo'],
+  ['cruz', 'Cruz', 'fé religião jesus cristo igreja'],
+  ['biblia', 'Bíblia', 'fé religião leitura escritura livro igreja'],
+  ['vela', 'Vela', 'fé oração luz ritual'],
+  ['espirito', 'Espiritualidade', 'lótus meditação yoga paz flor fé'],
+  ['trabalho', 'Trabalho', 'maleta emprego carreira escritório negócio'],
+  ['computador', 'Computador', 'notebook tecnologia trabalho'],
+  ['celular', 'Celular', 'telefone ligação tela'],
+  ['email', 'E-mail', 'carta mensagem correio'],
+  ['documento', 'Documento', 'papel arquivo contrato burocracia'],
+  ['folder', 'Pasta', 'arquivo organização geral'],
+  ['box', 'Caixa', 'pacote mudança estoque entrega'],
+  ['cal', 'Calendário', 'agenda data evento'],
+  ['chart', 'Gráfico', 'dados resultado relatório'],
+  ['crescimento', 'Crescimento', 'evolução investimento progresso seta'],
+  ['alvo', 'Alvo', 'meta objetivo foco'],
+  ['foguete', 'Foguete', 'projeto lançamento startup empresa'],
+  ['codigo', 'Código', 'programação desenvolvimento software'],
+  ['engrenagem', 'Engrenagem', 'configuração sistema ajuste processo máquina'],
+  ['ideia', 'Ideia', 'lâmpada criatividade luz'],
+  ['estudo', 'Estudo', 'faculdade escola formatura curso aula'],
+  ['book', 'Livro', 'leitura ler estudo'],
+  ['lapis', 'Lápis', 'escrever escrita desenho'],
+  ['note', 'Anotações', 'caderno texto escrever nota'],
+  ['idioma', 'Idioma', 'língua inglês tradução'],
+  ['flask', 'Ciência', 'química laboratório pesquisa'],
+  ['calc', 'Calculadora', 'matemática conta números'],
+  ['mente', 'Mente', 'cabeça terapia psicologia mental foco'],
+  ['dinheiro', 'Dinheiro', 'finanças moeda salário'],
+  ['carteira', 'Carteira', 'finanças gastos orçamento'],
+  ['banco', 'Banco', 'finanças investimento governo'],
+  ['compras', 'Compras', 'sacola mercado loja'],
+  ['presente', 'Presente', 'aniversário natal surpresa'],
+  ['justica', 'Justiça', 'balança direito advogado lei equilíbrio'],
+  ['escudo', 'Proteção', 'escudo segurança seguro'],
+  ['saude', 'Saúde', 'batimento exame coração'],
+  ['medico', 'Médico', 'hospital consulta clínica saúde'],
+  ['remedio', 'Remédio', 'comprimido vitamina farmácia saúde'],
+  ['dente', 'Dente', 'dentista escovar saúde'],
+  ['beleza', 'Beleza', 'tesoura cabelo salão artesanato costura'],
+  ['esporte', 'Academia', 'halter esporte treino musculação exercício'],
+  ['corrida', 'Corrida', 'correr caminhada esporte exercício'],
+  ['futebol', 'Futebol', 'bola esporte jogo'],
+  ['natacao', 'Natação', 'nadar piscina mar esporte'],
+  ['bicicleta', 'Bicicleta', 'pedalar ciclismo bike esporte'],
+  ['comida', 'Comida', 'talheres cozinha refeição restaurante'],
+  ['fruta', 'Fruta', 'maçã dieta alimentação nutrição'],
+  ['agua', 'Água', 'gota beber hidratação'],
+  ['cafe', 'Café', 'xícara chá pausa'],
+  ['leaf', 'Natureza', 'folha sustentabilidade'],
+  ['planta', 'Planta', 'jardim horta broto'],
+  ['arvore', 'Árvore', 'natureza parque pinheiro natal'],
+  ['sun', 'Sol', 'dia manhã verão'],
+  ['moon', 'Lua', 'sono noite dormir'],
+  ['guardachuva', 'Guarda-chuva', 'chuva clima praia'],
+  ['viagem', 'Viagem', 'enviar férias aviãozinho'],
+  ['aviao', 'Avião', 'viagem voo férias'],
+  ['mala', 'Mala', 'viagem bagagem férias'],
+  ['globe', 'Mundo', 'globo viagem internet planeta'],
+  ['lugar', 'Lugar', 'mapa local endereço'],
+  ['montanha', 'Montanha', 'trilha natureza aventura'],
+  ['carro', 'Carro', 'dirigir transporte veículo'],
+  ['onibus', 'Ônibus', 'transporte trem metrô'],
+  ['music', 'Música', 'nota instrumento tocar'],
+  ['fone', 'Fone', 'ouvir música podcast'],
+  ['microfone', 'Microfone', 'cantar podcast voz'],
+  ['filme', 'Filme', 'cinema vídeo série'],
+  ['tv', 'TV', 'televisão série vídeo'],
+  ['jogo', 'Jogos', 'videogame controle diversão'],
+  ['camera', 'Câmera', 'foto fotografia'],
+  ['img', 'Imagem', 'foto quadro'],
+  ['arte', 'Arte', 'pincel pintura desenho'],
+  ['roupa', 'Roupa', 'camiseta moda'],
+  ['festa', 'Festa', 'balão comemoração evento'],
+  ['aniversario', 'Aniversário', 'bolo festa comemoração'],
+  ['trofeu', 'Troféu', 'prêmio conquista vitória'],
+  ['star', 'Estrela', 'favorito importante'],
+  ['flame', 'Fogo', 'chama sequência motivação'],
+  ['energia', 'Energia', 'raio luz elétrica disposição'],
+  ['bell', 'Lembrete', 'sino alarme aviso'],
+  ['timer', 'Tempo', 'relógio cronômetro hora'],
+  ['tag', 'Etiqueta', 'marcador outros'],
 ];
+const simples = (x: string) =>
+  x
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+/** Os que têm, no nome ou nas outras palavras, algo começando com cada palavra escrita; os achados pelo nome vêm antes. */
+export function buscarIcones(texto: string) {
+  const partes = simples(texto).split(/\s+/).filter(Boolean);
+  if (!partes.length) return ICONES_DE_AREA;
+  const tem = (x: string) => {
+    const ps = simples(x).split(/[\s-]+/);
+    return partes.every((p) => ps.some((q) => q.startsWith(p)));
+  };
+  const inteiro = (n: string) => Number(simples(n) === partes.join(' '));
+  const nome = ICONES_DE_AREA.filter(([, n]) => tem(n)).sort(
+    (a, b) => inteiro(b[1]) - inteiro(a[1]),
+  );
+  return [...nome, ...ICONES_DE_AREA.filter((x) => !nome.includes(x) && tem(`${x[1]} ${x[2]}`))];
+}
 
 export type EstiloIcone = 'contorno' | 'cheio';
 
@@ -211,25 +359,6 @@ function Traco({ d, tamanho }: { d: string; tamanho: number }) {
 }
 
 /** Engrenagem com dentes (a "gear" do DS lembra um sol; proposta no DESIGN_FEEDBACK). */
-const ENGRENAGEM = (() => {
-  const n = 8,
-    ext = 10,
-    int = 7.6,
-    p: string[] = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2,
-      d = Math.PI / n;
-    const pt = (r: number, t: number) =>
-      `${(12 + r * Math.cos(t)).toFixed(2)} ${(12 + r * Math.sin(t)).toFixed(2)}`;
-    p.push(
-      pt(int, a - d * 0.95),
-      pt(ext, a - d * 0.5),
-      pt(ext, a + d * 0.5),
-      pt(int, a + d * 0.95),
-    );
-  }
-  return `M${p.join('L')}Z`;
-})();
 export function IconeEngrenagem({ tamanho = 19 }: { tamanho?: number }) {
   return (
     <svg

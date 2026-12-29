@@ -8,7 +8,8 @@ import type { HabitReminder } from '@geg/schemas';
 import type { Tarefa } from '../dados';
 import { useProps, type IdProp } from '../detalhe';
 import { OpsLembreteHabito, resumoHabito } from '../lembrete';
-import { IconeDeArea, ICONES_DE_AREA, type NomeIconeArea } from '../icones';
+import { IconeDeArea, type NomeIconeArea } from '../icones';
+import { SeletorIcone } from '../seletor-icone';
 import { janelaMes } from './ritmo';
 import { GlifoStatus } from '../status';
 import { id, type Item } from './dados';
@@ -285,7 +286,7 @@ export function Criador({
             <Painel
               rotulo="Ícone"
               titulo="Ícone"
-              largura={276}
+              largura={300}
               alinhar="esquerda"
               folha={celular}
               gatilho={
@@ -296,24 +297,13 @@ export function Criador({
               }
             >
               {(f) => (
-                <div className="md-icones">
-                  {ICONES_DE_AREA.map(([n, r]) => (
-                    <button
-                      key={n}
-                      type="button"
-                      className="nb"
-                      aria-label={r}
-                      title={r}
-                      aria-pressed={n === icone}
-                      onClick={() => {
-                        setIcone(n);
-                        f();
-                      }}
-                    >
-                      <IconeDeArea nome={n} tamanho={18} estilo="contorno" />
-                    </button>
-                  ))}
-                </div>
+                <SeletorIcone
+                  valor={icone}
+                  aoEscolher={(n) => {
+                    setIcone(n);
+                    f();
+                  }}
+                />
               )}
             </Painel>
           </>

@@ -10,7 +10,8 @@ import { api, ErroApi } from './dados/api';
 import { EXTRAS_PALETA, PALETA, hexDaCor, nomeDaCor, tonsDaArea } from './tela/areas';
 import { Painel } from './tela/controles';
 import type { CorArea } from './tela/dados';
-import { ICONES_DE_AREA, IconeDeArea, type NomeIconeArea } from './tela/icones';
+import { IconeDeArea, type NomeIconeArea } from './tela/icones';
+import { SeletorIcone } from './tela/seletor-icone';
 
 /** Espera depois da última mudança antes de gravar. */
 const ESPERA_MS = 300;
@@ -83,26 +84,12 @@ function Aparencia({ a, salvar }: { a: CategoryDto; salvar: (m: UpdateCategory) 
         {nomeDaCor(cor)}
         {livre && ' · o tom se ajusta ao tema para continuar legível'}
       </p>
-      <div
-        className="ar-icones"
-        role="radiogroup"
-        aria-label="Ícone"
-        style={{ '--ar-tom': forte(cor) } as CSSProperties}
-      >
-        {ICONES_DE_AREA.map(([i, rotulo]) => (
-          <button
-            key={i}
-            type="button"
-            role="radio"
-            aria-checked={(a.icon ?? 'folder') === i}
-            aria-label={rotulo}
-            title={rotulo}
-            className="ar-icone"
-            onClick={() => salvar({ icon: i })}
-          >
-            <IconeDeArea nome={i} tamanho={18} estilo="contorno" />
-          </button>
-        ))}
+      <div className="ar-icones">
+        <SeletorIcone
+          valor={(a.icon ?? 'folder') as NomeIconeArea}
+          tom={forte(cor)}
+          aoEscolher={(icon) => salvar({ icon })}
+        />
       </div>
     </div>
   );

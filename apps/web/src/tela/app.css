@@ -5111,3 +5111,12 @@ html {
   outline: 2px solid var(--geg-foco);
   outline-offset: 2px;
 }
+
+/* andar pelo teclado: o destaque é da linha inteira, e não só do título */
+.ln:has(.ln-abrir:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--geg-foco);
+  border-radius: 8px;
+}
+.ln .ln-abrir:focus-visible {
+  outline: none;
+}

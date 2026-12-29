@@ -237,6 +237,17 @@ preferência.
 - **Desktop e celular**: seleção múltipla e edição em lote (8d).
 - **Menus**: ações secundárias ficam em menus e no detalhe, não na superfície de cada linha.
 
+### Teclado (computador, 2026-12-28)
+
+Pedido do usuário: atalhos conhecidos. A lista completa está no app (tecla **?** e Ajuda, `tela/atalhos.tsx`).
+
+- **Em qualquer tela**: N nova tarefa, / ou Ctrl+K buscar, 1 a 5 trocam de tela, Ctrl+, Configurações, Esc fecha ou volta, ? mostra os atalhos.
+- **Listas de Início e Tarefas**: ↑ ↓ andam, Enter abre, Espaço conclui ou reabre, → ← mostram e escondem subtarefas, Ctrl+D duplica,
+  Delete exclui, Ctrl+Z desfaz e Ctrl+Shift+Z (ou Ctrl+Y) refaz. Em Tarefas, X seleciona, Shift+↑ ↓ seleciona várias e Ctrl+A, todas.
+- No Mac, ⌘ no lugar de Ctrl. Tecla solta não vale enquanto se escreve nem com menu ou janela aberta.
+- **Desfazer** (`dados/historico.ts`) guarda só os campos que cada ação mudou, até 50 ações, e vale para o que se faz em Início e Tarefas
+  desde que o app abriu. Não mexe em hábitos nem em objetivos: a tarefa de um objetivo muda junto com ele.
+
 ## 8. Componentes e decisões
 
 Ordem de trabalho; cada um é aprovado antes do próximo:

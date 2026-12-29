@@ -165,35 +165,12 @@ body,
   color: var(--geg-texto-2);
 }
 .ar-icones {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
-  gap: 2px;
-  padding-top: 8px;
+  padding-top: 10px;
   border-top: 1px solid var(--geg-contorno);
-}
-.ar-icone {
-  height: 38px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-radius: 10px;
-  border: 0;
-  background: none;
-  color: var(--geg-texto-2);
-  cursor: pointer;
-}
-.ar-icone:hover {
-  color: var(--geg-texto);
-  background: color-mix(in srgb, var(--geg-texto) 5%, transparent);
-}
-.ar-icone[aria-checked='true'] {
-  color: var(--ar-tom);
-  background: color-mix(in srgb, var(--ar-tom) 16%, transparent);
 }
 .ar-marca:focus-visible,
 .ar-cor:focus-visible,
-.ar-cor:has(:focus-visible),
-.ar-icone:focus-visible {
+.ar-cor:has(:focus-visible) {
   outline: 2px solid var(--geg-foco);
 }
 .ar-nova {

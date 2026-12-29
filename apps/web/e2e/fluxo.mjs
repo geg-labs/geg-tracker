@@ -94,11 +94,11 @@ await nome.press('Enter');
 await assentar(p);
 await p.getByRole('button', { name: `Ícone e cor de ${AREA}` }).click();
 {
-  // Numa janela baixa o painel rola, e rolar não o devolve ao topo.
+  // Numa janela baixa a grade de ícones rola, e rolar não a devolve ao topo.
   const tam = p.viewportSize();
   await p.setViewportSize({ width: tam.width, height: 520 });
-  const painel = p.locator('.painel:has(.ar-icones)');
-  await p.locator('.ar-icones').hover();
+  const painel = p.locator('.si-grade');
+  await painel.hover();
   await p.mouse.wheel(0, 120);
   await p.waitForTimeout(250);
   const [topo, resta] = await painel.evaluate((e) => [
@@ -110,6 +110,18 @@ await p.getByRole('button', { name: `Ícone e cor de ${AREA}` }).click();
   await p.setViewportSize(tam);
 }
 await p.getByRole('radio', { name: 'Anil', exact: true }).click();
+{
+  await p.getByLabel('Buscar ícone').fill('oracao');
+  assert.equal(await p.locator('.si-grade [role=radio]').count(), 2);
+  const fe = p.getByRole('radio', { name: 'Fé', exact: true });
+  await fe.hover();
+  assert.equal(await p.locator('.si-dica').innerText(), 'Fé');
+  await p.screenshot({ path: join(CAPTURAS, 'icones-busca.png') });
+  await p.getByLabel('Buscar ícone').fill('');
+  await p.getByRole('radio', { name: 'Engrenagem', exact: true }).hover();
+  await p.waitForTimeout(150);
+  await p.screenshot({ path: join(CAPTURAS, 'icones.png') });
+}
 await p.getByRole('radio', { name: 'Viagem', exact: true }).click();
 await p.keyboard.press('Escape');
 await assentar(p);

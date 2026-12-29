@@ -12,7 +12,8 @@ import {
 import { createPortal } from 'react-dom';
 import { Abas, Botao, BotaoIcone, Icone, Menu } from '@geg-labs/react';
 import { IcArea, Op, Painel } from '../controles';
-import { IconeDeArea, ICONES_DE_AREA } from '../icones';
+import { IconeDeArea } from '../icones';
+import { SeletorIcone } from '../seletor-icone';
 import { janelaMes } from './ritmo';
 import { HOJE } from '../visoes';
 import { nomeDia } from './agenda';
@@ -475,7 +476,7 @@ function LinhaEdita({
       <Painel
         rotulo={`Ícone de ${i.titulo}`}
         titulo="Ícone"
-        largura={276}
+        largura={300}
         alinhar="esquerda"
         folha={celular}
         gatilho={
@@ -489,24 +490,13 @@ function LinhaEdita({
         }
       >
         {(f) => (
-          <div className="md-icones">
-            {ICONES_DE_AREA.map(([n, r]) => (
-              <button
-                key={n}
-                type="button"
-                className="nb"
-                aria-label={r}
-                title={r}
-                aria-pressed={n === iconeDe(i)}
-                onClick={() => {
-                  por({ icone: n });
-                  f();
-                }}
-              >
-                <IconeDeArea nome={n} tamanho={18} estilo="contorno" />
-              </button>
-            ))}
-          </div>
+          <SeletorIcone
+            valor={iconeDe(i)}
+            aoEscolher={(n) => {
+              por({ icone: n });
+              f();
+            }}
+          />
         )}
       </Painel>
       <span className="mn-tit">

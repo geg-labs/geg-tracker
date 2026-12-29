@@ -137,7 +137,8 @@ export function Painel({
     // Foco inicial numa opção de lista ou campo; senão, no próprio painel (focar um botão com dica abriria a dica sozinha).
     const alvoFoco =
       caixa.current?.querySelector<HTMLElement>(
-        '.op[aria-pressed=true], .op[aria-current], .op, input:not([type=hidden], [type=color])',
+        // Na folha, focar a busca abriria o teclado por cima das opções.
+        `.op[aria-pressed=true], .op[aria-current], .op, input:not([type=hidden], [type=color]${folha ? ', [type=search]' : ''})`,
       ) ?? caixa.current;
     alvoFoco?.focus({ preventScroll: true });
     const fora = (e: MouseEvent) => {

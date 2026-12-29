@@ -35,7 +35,7 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
       {
         p: 'Como mudo o ícone e a cor de uma área?',
         r: [
-          'Em Configurações, toque no ícone da área para trocar o desenho e a cor. Para mudar o nome, toque nele e escreva.',
+          'Em Configurações, toque no ícone da área para trocar o desenho e a cor; dá para buscar, como "academia" ou "igreja". Para mudar o nome, toque nele e escreva.',
         ],
       },
     ],

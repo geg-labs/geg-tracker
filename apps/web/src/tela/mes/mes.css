@@ -1215,24 +1215,6 @@
 .md-fecha:hover {
   background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
 }
-.md-icones {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
-  padding: 4px;
-}
-.md-icones button {
-  display: grid;
-  place-items: center;
-  height: 36px;
-  border-radius: 8px;
-  color: var(--geg-texto-2);
-}
-.md-icones button:is(:hover, [aria-pressed='true']) {
-  background: var(--geg-neutro-tonal);
-  color: var(--geg-texto);
-}
-
 /* criar objetivo */
 .mnj {
   min-height: min(440px, 100%);
