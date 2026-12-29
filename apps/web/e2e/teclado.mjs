@@ -1,3 +1,4 @@
+/* global document, getComputedStyle, DOMMatrix */
 /** Atalhos do teclado (TAREFAS §7) e as áreas sem esperar o servidor. Mesmas variáveis do `fluxo.mjs`. */
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
