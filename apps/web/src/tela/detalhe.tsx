@@ -21,6 +21,9 @@ import {
   UNIDADES,
   areaPorId,
   ehRapida,
+  filhosDe,
+  maeDe,
+  rotuloTempoDe,
   maeHerdada,
   percorrer,
   progDe,
@@ -50,7 +53,8 @@ import { CampoData } from './calendario';
 import { OpsLembrete, resumoLembrete } from './lembrete';
 import { EditorRepetir } from './repetir';
 import { diaAbs, hojeIso, resumoRegra, rotuloRegra } from './repeticao';
-import { IndicadorPrio, NIVEIS, tonsPrio } from './prioridade';
+import { IndicadorPrio, NIVEIS, tonsPrio, IGUAL_A_MAE } from './prioridade';
+import { arrastavel } from './arrastar';
 import { IndicadorProg } from './progresso';
 import { ComJanela, Glifo, Grupo, IcArea, Op, Painel, useTons } from './controles';
 import {
@@ -72,6 +76,8 @@ export type Acoes = {
   criar: (t: Tarefa) => void;
   addSub: (paiId: string, titulo: string) => void;
   excluir: (id: string) => void;
+  /** Muda o lugar da subtarefa entre as irmãs de mesma prioridade. */
+  mover: (id: string, para: { vizinha: string } | { passo: number }) => void;
 };
 
 /* ------------------------------------------------------------------ dados */
@@ -117,7 +123,15 @@ export const adicionarSub = (ts: Tarefa[], paiId: string, titulo: string): Taref
           ...t,
           filhos: [
             ...(t.filhos ?? []),
-            { id: uuidv7(), titulo, area: t.area, prio: null, status: 'todo' as Status, criada: 0 },
+            {
+              id: uuidv7(),
+              titulo,
+              area: t.area,
+              prio: null,
+              status: 'todo' as Status,
+              criada: 0,
+              ordem: Date.now(),
+            },
           ],
         }
       : t.filhos
@@ -230,12 +244,16 @@ const ATALHOS_TEMPO: Duracao[] = [
 ];
 export function OpsTempo({
   tempo,
+  soma,
   rapida,
   aoMudar,
+  fechar,
 }: {
   tempo?: Duracao;
+  /** Quanto somam as subtarefas; é o que vale sem um tempo escrito. */ soma?: string;
   rapida: boolean;
   aoMudar: (c: { tempo?: Duracao; rapida?: boolean }) => void;
+  fechar?: () => void;
 }) {
   const [n, setN] = useState(tempo ? String(tempo.n) : '');
   const [un, setUn] = useState<Unidade>(tempo?.un ?? 'min');
@@ -306,9 +324,13 @@ export function OpsTempo({
         <Grupo>
           <Op
             radio
-            inicio={<Icone nome="x" tamanho={16} />}
-            rotulo="Sem estimativa"
-            aoPressionar={() => aoMudar({ tempo: undefined })}
+            inicio={<Icone nome={soma ? 'branch' : 'x'} tamanho={16} />}
+            rotulo={soma ? 'Usar a soma das subtarefas' : 'Sem estimativa'}
+            extra={soma ? <span className="op-n">{soma}</span> : undefined}
+            aoPressionar={() => {
+              aoMudar({ tempo: undefined });
+              fechar?.();
+            }}
           />
         </Grupo>
       )}
@@ -416,7 +438,8 @@ export type IdProp =
   | 'repete'
   | 'lembrete';
 /** Uma propriedade, desenhada como bloco. `fixo`: motivo de não se editar aqui.
-`herdado`: o valor mostrado vem da tarefa-mãe (a subtarefa não tem um próprio). */
+`herdado`: de onde vem o valor mostrado, quando a tarefa não tem um próprio. */
+const HERDADO = { mae: 'Herdada da tarefa-mãe', subs: 'Soma das subtarefas' };
 export interface D {
   id: IdProp;
   icone: NomeIconeApp;
@@ -425,7 +448,7 @@ export interface D {
   valor: ReactNode;
   texto: string;
   fixo?: string;
-  herdado?: boolean;
+  herdado?: 'mae' | 'subs';
   ops?: Ops;
   largura?: number;
   /** Abre uma janela grande no lugar do painel (configuração com várias partes, como Repetir). */
@@ -503,7 +526,7 @@ function Campo({
         {children}
       </Travado>
     );
-  const rotulo = `${d.rotulo}: ${d.vazio ? 'vazio' : d.texto}${d.herdado ? ', herdada da tarefa-mãe' : ''}`;
+  const rotulo = `${d.rotulo}: ${d.vazio ? 'vazio' : d.texto}${d.herdado ? `, ${HERDADO[d.herdado].toLowerCase()}` : ''}`;
   if (d.janela)
     return (
       <ComJanela
@@ -527,7 +550,7 @@ function Campo({
           classe={classe}
           rotulo={rotulo}
           vazio={d.vazio}
-          titulo={d.herdado ? 'Herdada da tarefa-mãe' : undefined}
+          titulo={d.herdado && HERDADO[d.herdado]}
         >
           {children}
         </Gat>
@@ -538,7 +561,7 @@ function Campo({
   );
 }
 
-/** Valor herdado da tarefa-mãe: com um ramo pequeno. */
+/** Valor que vem da tarefa-mãe ou das subtarefas: com um ramo pequeno. */
 function Mostrar({ d, n }: { d: D; c: Ctx; n?: ReactNode }) {
   const x = n ?? d.valor;
   if (!d.herdado) return <>{x}</>;
@@ -735,6 +758,8 @@ export function useProps(
   const objetivo = t.objetivo ?? mae?.objetivo;
   const objArea = objetivos.find((o) => o.titulo === objetivo)?.area ?? area;
   const rapida = ehRapida(t);
+  const tempo = rotuloTempoDe(t);
+  const soma = temFilhos ? rotuloTempoDe({ filhos: t.filhos }) : '';
   const prio = t.prio ?? mae?.prio ?? null;
   const prazo = t.prazo ?? mae?.prazo;
   const rotStatus = STATUS.find((x) => x.v === s)!.rotulo;
@@ -774,7 +799,7 @@ export function useProps(
       icone: 'flame',
       rotulo: 'Prioridade',
       vazio: prio == null,
-      herdado: t.prio == null && prio != null,
+      herdado: t.prio == null && prio != null ? 'mae' : undefined,
       valor: prio != null && <IndicadorPrio p={prio} estilo="pilula" />,
       texto: prio != null ? `${prio} ${NIVEIS[prio].rotulo}` : '',
       ops: (f) => (
@@ -784,8 +809,10 @@ export function useProps(
               key={String(p)}
               radio
               tom={p == null ? undefined : tonsPrio(p, modo, sup).suave}
-              inicio={<IndicadorPrio p={p} />}
-              rotulo={p == null ? 'Sem prioridade' : NIVEIS[p].rotulo}
+              inicio={<IndicadorPrio p={p ?? mae?.prio ?? null} />}
+              rotulo={
+                p != null ? NIVEIS[p].rotulo : mae?.prio == null ? 'Sem prioridade' : IGUAL_A_MAE
+              }
               marcado={t.prio === p}
               aoPressionar={() => {
                 m({ prio: p });
@@ -885,7 +912,7 @@ export function useProps(
       icone: 'cal',
       rotulo: 'Prazo',
       vazio: prazo == null,
-      herdado: t.prazo == null && prazo != null,
+      herdado: t.prazo == null && prazo != null ? 'mae' : undefined,
       valor: prazo != null && <Dia d={prazo} tom />,
       texto: prazo != null ? rotuloPrazo(prazo) : '',
       ops: (f) => (
@@ -908,15 +935,18 @@ export function useProps(
       icone: 'timer',
       rotulo: 'Tempo',
       largura: 344,
-      vazio: !t.rapida && !t.tempo,
-      texto: [rapida && 'Rápida', t.tempo && rotuloTempo(t.tempo)].filter(Boolean).join(', '),
+      vazio: !t.rapida && !tempo,
+      herdado: !t.tempo && tempo ? 'subs' : undefined,
+      texto: [rapida && 'Rápida', tempo].filter(Boolean).join(', '),
       valor: (
         <span className="dp-tempo">
-          {t.tempo && <span>{rotuloTempo(t.tempo)}</span>}
+          {tempo && <span>{tempo}</span>}
           {rapida && <span className="dp-rapida">Rápida</span>}
         </span>
       ),
-      ops: <OpsTempo tempo={t.tempo} rapida={!!t.rapida} aoMudar={m} />,
+      ops: (f) => (
+        <OpsTempo tempo={t.tempo} soma={soma} rapida={!!t.rapida} aoMudar={m} fechar={f} />
+      ),
     },
     {
       id: 'area',
@@ -1077,7 +1107,7 @@ export function useProps(
     for (const d of ds)
       if (d.id === 'plano' || d.id === 'prazo') {
         d.fixo = motivo;
-        d.herdado = false;
+        d.herdado = undefined;
       }
     const st = ds.find((d) => d.id === 'status')!;
     st.valor = <Pilula s={s} vez />;
@@ -1158,6 +1188,7 @@ export function Detalhe({
     t.notas ??
     (t.descricao ? [{ id: `${t.id}-d`, tipo: 'nota' as TipoNota, texto: t.descricao }] : []);
   const fechavel = forma !== 'pagina';
+  const prioMae = t.prio ?? mae?.prio ?? null;
 
   return (
     <div
@@ -1234,8 +1265,15 @@ export function Detalhe({
           </h3>
           {temFilhos && (
             <ul className="dt-subs">
-              {t.filhos!.map((f) => (
-                <li key={f.id} className="dt-sub" data-s={statusDe(f)}>
+              {filhosDe(maeDe(t, mae)).map((f) => (
+                <li
+                  key={f.id}
+                  className="dt-sub"
+                  data-s={statusDe(f)}
+                  {...arrastavel(f.id, f.prio ?? prioMae, celular, (vizinha) =>
+                    acoes.mover(f.id, { vizinha }),
+                  )}
+                >
                   {f.filhos?.length ? (
                     <StatusDerivado s={statusDe(f)} titulo={f.titulo} estilo="compacto" />
                   ) : (
@@ -1255,7 +1293,7 @@ export function Detalhe({
                     {f.titulo}
                   </button>
                   <ContagemSub t={f} />
-                  {f.prio != null && <IndicadorPrio p={f.prio} />}
+                  {(f.prio ?? prioMae) != null && <IndicadorPrio p={f.prio ?? prioMae} />}
                   <Icone nome="chev" tamanho={14} className="dt-sub-ir" />
                 </li>
               ))}

@@ -1,6 +1,6 @@
 /* Conjunto único de dados: o mesmo em todas as variantes, para a diferença ser só de design. */
-import { leavesOf } from '@geg/domain';
-import type { TaskReminder } from '@geg/schemas';
+import { leavesOf, reposition, sumEstimates } from '@geg/domain';
+import type { EstimateUnit, TaskReminder } from '@geg/schemas';
 import type { NomeIconeArea } from './icones';
 import type { Regra, Registro } from './repeticao';
 
@@ -37,6 +37,7 @@ export interface Tarefa {
   /** Notas com modelo (proposta): cada bloco tem um tipo que muda o ícone e o tom. */ notas?: Nota[];
   /** Regra de repetição (série). Ver repeticao.ts. */ repete?: Regra;
   /** Hora de avisar, contada de uma das datas ou de um dia fixo. Na série, vale para cada vez. */ lembrete?: TaskReminder;
+  /** Lugar da subtarefa entre as irmãs de mesma prioridade. */ ordem?: number;
   /** Vezes feitas ou puladas da série (datas absolutas). */ registros?: Registro[];
   /** Linha de uma vez da série (`id` = `serie@dia`); só existe na lista, nunca no estado. */
   vez?: { serie: string; dia: string; /** Título da série, com as variáveis. */ modelo: string };
@@ -58,13 +59,41 @@ export function rotuloTempo(d: Duracao): string {
   const u = UNIDADES.find((x) => x.un === d.un)!;
   return `${d.n} ${d.n === 1 ? u.um : u.varios}`;
 }
-/** Rápida: marcada à mão, ou estimativa em minutos ou horas que some até o limite (15 min). Dias, semanas e meses
-nunca são rápidos: não se convertem (1 dia pode ser de trabalho ou corrido). Ex.: 10 min → sim; 1 h → não; 1 dia → não. */
-export function ehRapida(t: { rapida?: boolean; tempo?: Duracao }, limite = 15): boolean {
+const UNIDADE_DO: Record<Unidade, EstimateUnit> = {
+  min: 'minute',
+  h: 'hour',
+  d: 'day',
+  sem: 'week',
+  mes: 'month',
+};
+/** Quanto tempo leva: o que se escreveu ou, sem isso, a soma das subtarefas (sem as canceladas). `completo`: nenhuma
+delas está sem estimativa. */
+export function tempoDe(t: Pick<Tarefa, 'tempo' | 'filhos'>): {
+  partes: Duracao[];
+  completo: boolean;
+} {
+  if (t.tempo) return { partes: [t.tempo], completo: true };
+  const fs = (t.filhos ?? []).filter((f) => statusDe(f) !== 'cancelled').map(tempoDe);
+  const partes = sumEstimates(
+    fs.flatMap((f) => f.partes.map((p) => ({ value: p.n, unit: UNIDADE_DO[p.un] }))),
+  ).map((p) => ({ n: p.value, un: UNIDADES.find((u) => UNIDADE_DO[u.un] === p.unit)!.un }));
+  return { partes, completo: fs.length > 0 && fs.every((f) => f.completo) };
+}
+/** "2 h 30 min", "1 dia 2 h"; vazio sem estimativa. */
+export const rotuloTempoDe = (t: Pick<Tarefa, 'tempo' | 'filhos'>) =>
+  tempoDe(t).partes.map(rotuloTempo).join(' ');
+/** Rápida: marcada à mão, ou tempo em minutos ou horas que some até o limite (15 min). Dias, semanas e meses
+nunca são rápidos: não se convertem (1 dia pode ser de trabalho ou corrido). Ex.: 10 min → sim; 1 h → não; 1 dia → não.
+A soma das subtarefas só vale com todas estimadas. */
+export function ehRapida(t: Pick<Tarefa, 'tempo' | 'filhos' | 'rapida'>, limite = 15): boolean {
   if (t.rapida) return true;
-  if (!t.tempo) return false;
-  const min = t.tempo.un === 'min' ? t.tempo.n : t.tempo.un === 'h' ? t.tempo.n * 60 : Infinity;
-  return min <= limite;
+  const { partes, completo } = tempoDe(t);
+  return (
+    completo &&
+    partes.length > 0 &&
+    partes.reduce((s, d) => s + (d.un === 'min' ? d.n : d.un === 'h' ? d.n * 60 : Infinity), 0) <=
+      limite
+  );
 }
 export type TipoNota = 'nota' | 'lembrete' | 'ideia' | 'duvida' | 'link';
 export interface Nota {
@@ -91,6 +120,46 @@ export const maeDe = (t: Tarefa, acima?: Tarefa): Tarefa =>
 /** A mãe direta de uma lista de mães, com o que herda das de cima. */
 export const maeHerdada = (maes: Tarefa[]): Tarefa | undefined =>
   maes.reduce<Tarefa | undefined>((acima, t) => maeDe(t, acima), undefined);
+
+/** As subtarefas na ordem em que aparecem: pela prioridade que vale e, nela, pelo lugar que se deu arrastando. `mae` já
+com o que herda. */
+export const filhosDe = (mae: Tarefa): Tarefa[] =>
+  [...(mae.filhos ?? [])].sort(
+    (a, b) =>
+      (a.prio ?? mae.prio ?? 9) - (b.prio ?? mae.prio ?? 9) ||
+      (a.ordem ?? Infinity) - (b.ordem ?? Infinity) ||
+      0,
+  );
+/** Leva a subtarefa para junto de uma irmã de mesma prioridade (`vizinha`) ou, com um número, tantos lugares para baixo. */
+export function moverIrma(
+  ts: Tarefa[],
+  id: string,
+  para: { vizinha: string } | { passo: number },
+): Tarefa[] {
+  const x = percorrer(ts).find((y) => y.t.id === id);
+  const mae = x && maeHerdada(x.maes);
+  if (!x || !mae) return ts;
+  const prio = (t: Tarefa) => t.prio ?? mae.prio;
+  const grupo = filhosDe(mae).filter((t) => prio(t) === prio(x.t));
+  const alvo =
+    'passo' in para
+      ? grupo.indexOf(x.t) + para.passo
+      : grupo.findIndex((t) => t.id === para.vizinha);
+  const novas = new Map(
+    reposition(
+      grupo.map((t) => ({ id: t.id, position: t.ordem ?? null })),
+      id,
+      alvo,
+    ).map((p) => [p.id, p.position]),
+  );
+  if (!novas.size) return ts;
+  const trocar = (t: Tarefa): Tarefa => ({
+    ...t,
+    ...(novas.has(t.id) && { ordem: novas.get(t.id) }),
+    ...(t.filhos && { filhos: t.filhos.map(trocar) }),
+  });
+  return ts.map((t) => (t.id === x.maes[0]!.id ? trocar(t) : t));
+}
 
 /** Progresso derivado (regra do DOMAIN §5.2): folhas concluídas / folhas sem as canceladas. */
 export function progDe(t: Tarefa): { feitas: number; total: number } | undefined {

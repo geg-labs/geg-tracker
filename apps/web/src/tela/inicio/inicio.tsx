@@ -628,6 +628,7 @@ export function Inicio({ larg, linhas, acoes, extras, forma, prefs }: PropsInici
     subEm: a.subEm,
     subFim: false,
     addSub: acoes.addSub,
+    mover: acoes.mover,
     fecharSub: () => a.setSubEm(null),
   };
   const p: P = {

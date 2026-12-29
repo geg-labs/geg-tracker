@@ -64,6 +64,8 @@ export interface TeclasLista {
   concluir: (id: string) => void;
   excluir: (id: string) => void;
   duplicar: (id: string) => void;
+  /** Troca a subtarefa de lugar com a irmã de cima (-1) ou de baixo (1). */
+  mover: (id: string, passo: number) => void;
   desfazer: () => void;
   refazer: () => void;
   /** Só onde há seleção. */
@@ -125,6 +127,10 @@ export function useTeclasLista(
     if (comando(ev)) {
       if (!id) return false;
       l.duplicar(id);
+      return true;
+    }
+    if (id && ev.altKey && !ev.metaKey && !ev.ctrlKey && /^Arrow(Up|Down)$/.test(ev.key)) {
+      l.mover(id, ev.key === 'ArrowDown' ? 1 : -1);
       return true;
     }
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return false;

@@ -139,6 +139,10 @@ function todayTasks(f: WidgetFacts): WidgetTask[] {
   const { today } = f;
   const week = weekOf(today, f.weekStart);
   const parents = new Set(f.tasks.map((t) => t.parentTaskId));
+  const byId = new Map(f.tasks.map((t) => [t.id, t]));
+  /** A própria prioridade ou a que vem da mãe (E34). */
+  const inherited = (t: (typeof f.tasks)[number] | undefined): number | null =>
+    t ? (t.priority ?? inherited(byId.get(t.parentTaskId ?? ''))) : null;
   const open: (WidgetTask & { rank: number; prio: number })[] = [];
   const done: WidgetTask[] = [];
   for (const t of f.tasks) {
@@ -165,7 +169,7 @@ function todayTasks(f: WidgetFacts): WidgetTask[] {
         ...line,
         done: false,
         rank: due === 'today' ? 0 : due ? 1 : 2,
-        prio: prio(t.priority),
+        prio: prio(inherited(t)),
       });
     else if (t.status === 'done' && t.completedDay === today && !parents.has(t.id))
       done.push({ ...line, done: true });

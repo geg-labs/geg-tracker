@@ -71,6 +71,8 @@ export const tasks = sqliteTable(
     priority: integer('priority'),
     estimateValue: real('estimate_value'),
     estimateUnit: text('estimate_unit', { enum: ['minute', 'hour', 'day', 'week', 'month'] }),
+    /** Lugar entre as irmãs de mesma prioridade; nulo = o da criação (`created_at`). */
+    sortOrder: real('sort_order'),
     isQuick: integer('is_quick', { mode: 'boolean' }).notNull().default(false),
     kind: text('kind', { enum: ['binary', 'quantity'] }).notNull(),
     unit: text('unit'),

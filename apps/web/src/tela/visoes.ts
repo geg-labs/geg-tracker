@@ -1,6 +1,7 @@
 /* Regras das visualizações, filtros, ordenação e modos (TAREFAS §4 e §5). Puro: sem React. */
 import {
   ehRapida,
+  filhosDe,
   maeDe,
   maeHerdada,
   percorrer,
@@ -145,7 +146,7 @@ export function montar(tarefas: Tarefa[], e: Entrada): { blocos: Bloco[]; total:
     // Filtro que acha subtarefa: as mães acima dela aparecem como contexto, abertas, só com o que foi encontrado.
     const buscar = (t: Tarefa, mae?: Tarefa): Linha[] => {
       if (ok(t, mae)) return [{ t, mae }];
-      const filhos = (t.filhos ?? []).flatMap((s) => buscar(s, maeDe(t, mae)));
+      const filhos = filhosDe(maeDe(t, mae)).flatMap((s) => buscar(s, maeDe(t, mae)));
       return filhos.length ? [{ t, mae, contexto: true, filhos }] : [];
     };
     linhas = tarefas.flatMap((t) => buscar(t));

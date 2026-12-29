@@ -221,6 +221,10 @@ export function useAcoesLinha({
         if (t && !t.filhos?.length) mudar(id, { status: pendente(t.status) ? 'done' : 'todo' });
       },
       excluir: acoesMenu.excluir,
+      mover: (id, passo) => {
+        acoes.mover(id, { passo });
+        requestAnimationFrame(() => focar(id));
+      },
       duplicar: (id) => {
         // A vez de uma tarefa que repete não se duplica, como no menu.
         if (!acharTarefa(tarefas, id)?.t.vez) acoesMenu.duplicar(id);

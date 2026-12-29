@@ -949,3 +949,5 @@ Pedido para o Android: abertura (splash) personalizada, com versões para escolh
 17. ~~**Ajustes de 2026-12-28**~~: a seta da subtarefa e o ícone da área giravam por uma regra de Objetivos que valia no app inteiro;
     criar e excluir área agora aparece na hora; ícones com busca (nome ou assunto), nome ao apontar e 45 desenhos novos, entre eles
     mãos orando, igreja e engrenagem (`tela/seletor-icone.tsx`, também nos hábitos).
+18. ~~**Subtarefas**~~ (pedido, 2026-12-29): prioridade da mãe por padrão, tempo da mãe como soma das filhas e arrastar entre as de
+    mesma prioridade (DOMAIN E34 a E36).

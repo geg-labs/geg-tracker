@@ -13,9 +13,10 @@ import { type Anim, type Coluna } from './controles';
 import { rotuloFechada, MESES, rotuloPrazo, type Bloco, type Linha } from './visoes';
 import {
   areaPorId,
+  filhosDe,
   maeDe,
   progDe,
-  rotuloTempo,
+  rotuloTempoDe,
   statusDe,
   type Area,
   type Prioridade,
@@ -34,6 +35,7 @@ import { SeletorPrio, type EstiloPrio } from './prioridade';
 import { IndicadorProg, type CorProg, type EstiloBarra, type NumProg } from './progresso';
 import { Ic, IconeDeArea, type EstiloIcone } from './icones';
 import { diaRel, rotuloRegra } from './repeticao';
+import { arrastavel, Pega } from './arrastar';
 import { NovaSub, useSegurar } from './menu-linha';
 
 export type Largura = 'celular' | 'desktop';
@@ -178,6 +180,8 @@ export type Ctx = {
   subEm: string | null;
   subFim: boolean;
   addSub: (paiId: string, titulo: string) => void;
+  /** Arrastar a subtarefa entre as irmãs de mesma prioridade; sem isto, não arrasta. */
+  mover?: (id: string, para: { vizinha: string }) => void;
   fecharSub: () => void;
 };
 
@@ -227,7 +231,17 @@ function MarcaVez({ t }: { t: Tarefa }) {
 const RECUO_MAX = 3;
 const recuo = (nivel: number) => Math.min(nivel, RECUO_MAX);
 
-export function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
+export function No({
+  l,
+  nivel,
+  c,
+  movel,
+}: {
+  l: Linha;
+  nivel: number;
+  c: Ctx;
+  /** Tem irmãs de mesma prioridade entre as quais mudar de lugar. */ movel?: boolean;
+}) {
   const { t, mae, contexto } = l;
   const { larg, prefs, mudar, abertos, alternar } = c;
   const area = areaPorId(t.area);
@@ -238,7 +252,10 @@ export function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
   const prog = progDe(t);
   const temFilhos = !!t.filhos?.length;
   const aberto = temFilhos && abertos.has(t.id) !== !!contexto;
-  const filhos: Linha[] = l.filhos ?? (t.filhos ?? []).map((f) => ({ t: f, mae: maeDe(t, mae) }));
+  const filhos: Linha[] =
+    l.filhos ?? filhosDe(maeDe(t, mae)).map((f) => ({ t: f, mae: maeDe(t, mae) }));
+  const prioDe = (f: Linha) => f.t.prio ?? f.mae?.prio;
+  const prio = t.prio ?? mae?.prio ?? null;
   const data = c.data && <DataLinha t={t} mae={mae} tipo={c.data} />;
   const ctx = contexto ? (
     <span className="ln-ctx">
@@ -270,6 +287,7 @@ export function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
       aoMudar={(x: Status) => mudar(t.id, { status: x })}
     />
   );
+  const arrasta = movel && !!c.mover && !c.selecionando;
   const seg = useSegurar((el) => c.abrirMenu(t.id, el));
   const celular = larg === 'celular';
   /** Mostra a lista de subtarefas: aberta, ou com o campo de nova subtarefa pedido pelo menu. */
@@ -287,7 +305,17 @@ export function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
     />
   );
   return (
-    <li className="no">
+    <li
+      className="no"
+      {...(arrasta &&
+        arrastavel(
+          t.id,
+          prio,
+          larg === 'celular',
+          (vizinha) => c.mover!(t.id, { vizinha }),
+          (el) => c.abrirMenu(t.id, el.querySelector<HTMLElement>('.ln')!),
+        ))}
+    >
       <div
         className="ln"
         data-id={t.id}
@@ -327,6 +355,7 @@ export function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
         }}
         onContextMenu={(ev) => {
           ev.preventDefault();
+          if (celular && arrasta) return; // segurar é do arrasto, que abre o menu ao soltar no lugar
           const tecl = ev.clientX === 0 && ev.clientY === 0;
           c.abrirMenu(
             t.id,
@@ -342,7 +371,7 @@ export function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
             c.abrirMenu(t.id, ev.currentTarget, undefined, undefined, true);
           }
         }}
-        {...(celular
+        {...(celular && !arrasta
           ? {
               onPointerDown: seg.onPointerDown,
               onPointerMove: seg.onPointerMove,
@@ -362,7 +391,7 @@ export function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
             <Icone nome="chev" tamanho={14} />
           </button>
         ) : (
-          <span className="ln-exp" />
+          <span className="ln-exp">{arrasta && !celular && <Pega />}</span>
         )}
         {prefs.status === 'compacto' && prefs.posCompacto === 'inicio' && (
           <span className="ln-status-c">{status}</span>
@@ -439,9 +468,7 @@ export function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
           <span className="ln-prog">{indicador}</span>
         )}
         {larg === 'desktop' && c.cols.has('tempo') && (
-          <span className="ln-tempo">
-            {t.tempo ? rotuloTempo(t.tempo) : t.rapida ? 'Rápida' : ''}
-          </span>
+          <span className="ln-tempo">{rotuloTempoDe(t) || (t.rapida ? 'Rápida' : '')}</span>
         )}
         {larg === 'desktop' && c.cols.has('plano') && (
           <span
@@ -475,6 +502,7 @@ export function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
           <SeletorPrio
             estilo={prefs.prio}
             valor={t.prio}
+            daMae={mae?.prio}
             titulo={t.titulo}
             aoMudar={(p: Prioridade) => mudar(t.id, { prio: p })}
           />
@@ -486,7 +514,16 @@ export function No({ l, nivel, c }: { l: Linha; nivel: number; c: Ctx }) {
       </div>
       {lista && (
         <ul aria-label={`Subtarefas de ${t.titulo}`}>
-          {aberto && filhos.map((f) => <No key={f.t.id} l={f} nivel={nivel + 1} c={c} />)}
+          {aberto &&
+            filhos.map((f) => (
+              <No
+                key={f.t.id}
+                l={f}
+                nivel={nivel + 1}
+                c={c}
+                movel={filhos.some((x) => x !== f && prioDe(x) === prioDe(f))}
+              />
+            ))}
           {podeSub && (
             <NovaSub
               mae={t}

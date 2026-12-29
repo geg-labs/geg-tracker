@@ -167,6 +167,21 @@ describe('tarefa-mãe com subtarefas', () => {
   });
 });
 
+describe('lugar da subtarefa (E36)', () => {
+  it('nulo ao criar; o que se manda fica, e só o dono muda', async () => {
+    const mae = await create(a, {});
+    const s1 = await create(a, { parentTaskId: mae });
+    const s2 = await create(a, { parentTaskId: mae, sortOrder: 2000 });
+    expect((await byId(a, s1))!.sortOrder).toBeNull();
+    expect((await byId(a, s2))!.sortOrder).toBe(2000);
+    expect((await a.json('PATCH', `/tasks/${s2}`, { sortOrder: 1500.5 })).status).toBe(200);
+    expect((await byId(a, s2))!.sortOrder).toBe(1500.5);
+    const b = await newClient('b');
+    expect((await b.json('PATCH', `/tasks/${s2}`, { sortOrder: 1 })).status).toBe(404);
+    expect((await byId(a, s2))!.sortOrder).toBe(1500.5);
+  });
+});
+
 describe('subtarefas em vários níveis (E26)', () => {
   /** Viagem › (Destino, Reservas › (Voo, Hotel)). */
   async function viagem() {

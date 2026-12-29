@@ -37,6 +37,7 @@ export function toDto(r: TaskRow): TaskDto {
       r.estimateValue != null && r.estimateUnit != null
         ? { value: r.estimateValue, unit: r.estimateUnit }
         : null,
+    sortOrder: r.sortOrder,
     isQuick: r.isQuick,
     kind: r.kind,
     status: r.status,
@@ -73,6 +74,7 @@ const MUTABLE = [
   'priority',
   'estimateValue',
   'estimateUnit',
+  'sortOrder',
   'isQuick',
   'status',
   'completedAt',

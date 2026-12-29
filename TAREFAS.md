@@ -140,7 +140,8 @@ A tabela lista **só tarefas**; objetivos mensais não são linhas (ficam na tel
   - subtarefas expansíveis (chevron à esquerda, só quando há subtarefas), **fechadas ao abrir a tela**;
   - recuo de 22 px por nível no desktop e 16 px no celular; para de crescer no 4º nível e, do 5º em diante, a
     linha mostra a marca do nível ("↳5"), para o título não ficar sem espaço.
-- **Ordenação global** (prioridade, prazo, pendência): age só no nível principal, nunca reordena as subtarefas.
+- **Ordenação global** (prioridade, prazo, pendência): age só no nível principal. As subtarefas vão sempre por prioridade e, na mesma
+  prioridade, na ordem em que foram arrastadas (DOMAIN E36).
 - **Filtro que encontra uma subtarefa**: a tarefa-mãe (e as de cima, em vários níveis) aparece **como contexto** (atenuada e marcada como tal),
   mesmo que ela própria não passe no filtro.
 - **Modo lista plana**: só as tarefas sem subtarefas, de qualquer nível, numa lista, ordenáveis por prioridade, prazo ou tempo de
@@ -228,8 +229,11 @@ preferência.
   - prioridade e status (concluir = status Concluída);
   - as mesmas propriedades editáveis também no detalhe.
 - **Organização**:
-  - sem reordenação manual (decisão do usuário, 8d): as subtarefas seguem o critério da lista (prioridade, prazo,
-    antiguidade); a ordem das tarefas dentro do objetivo fica na tela Mês;
+  - sem reordenação manual das tarefas de primeiro nível (8d). **Subtarefas** se arrastam entre as de mesma prioridade (pedido do
+    usuário, 2026-12-29), na lista e no detalhe: no computador, puxar a linha (seis pontos aparecem ao apontar); no celular, segurar e
+    mover, e soltar sem mover abre o menu;
+  - a subtarefa mostra a prioridade da mãe até ter a sua, e a mãe, a soma do tempo das subtarefas até ter o seu (DOMAIN E34 e E35);
+  - a ordem das tarefas dentro do objetivo fica na tela Mês;
   - criar tarefa rapidamente;
   - planejar para hoje, outro dia ou uma semana;
   - associar ou mover para um objetivo;
@@ -243,7 +247,7 @@ Pedido do usuário: atalhos conhecidos. A lista completa está no app (tecla **?
 
 - **Em qualquer tela**: N nova tarefa, / ou Ctrl+K buscar, 1 a 5 trocam de tela, Ctrl+, Configurações, Esc fecha ou volta, ? mostra os atalhos.
 - **Listas de Início e Tarefas**: ↑ ↓ andam, Enter abre, Espaço conclui ou reabre, → ← mostram e escondem subtarefas, Ctrl+D duplica,
-  Delete exclui, Ctrl+Z desfaz e Ctrl+Shift+Z (ou Ctrl+Y) refaz. Em Tarefas, X seleciona, Shift+↑ ↓ seleciona várias e Ctrl+A, todas.
+  Alt+↑ ↓ muda a subtarefa de lugar, Delete exclui, Ctrl+Z desfaz e Ctrl+Shift+Z (ou Ctrl+Y) refaz. Em Tarefas, X seleciona, Shift+↑ ↓ seleciona várias e Ctrl+A, todas.
 - No Mac, ⌘ no lugar de Ctrl. Tecla solta não vale enquanto se escreve nem com menu ou janela aberta.
 - **Desfazer** (`dados/historico.ts`) guarda só os campos que cada ação mudou, até 50 ações, e vale para o que se faz em Início e Tarefas
   desde que o app abriu. Não mexe em hábitos nem em objetivos: a tarefa de um objetivo muda junto com ele.

@@ -47,8 +47,9 @@ continua `category`).
 |---|---|
 | `title` | as notas ficam em `TaskNote` |
 | `category_id?` | área; opcional ("Sem área"). Subtarefa sempre na área da mãe: trocar a da mãe leva as subtarefas |
-| `priority?` | `0` Máxima · `1` Muito alta · `2` Alta · `3` Moderada · `4` Baixa; vazia = sem prioridade (ordenada depois do 4). Independente da prioridade do objetivo |
-| `estimate_value?`, `estimate_unit?` | estimativa como foi escrita: número + `minute`/`hour`/`day`/`week`/`month`, sem conversão; os dois juntos ou nenhum |
+| `priority?` | `0` Máxima · `1` Muito alta · `2` Alta · `3` Moderada · `4` Baixa; vazia = sem prioridade (ordenada depois do 4); na subtarefa, vazia = a da mãe (E34). Independente da prioridade do objetivo |
+| `estimate_value?`, `estimate_unit?` | estimativa como foi escrita: número + `minute`/`hour`/`day`/`week`/`month`, sem conversão; os dois juntos ou nenhum. Vazia numa mãe = a soma das subtarefas (E35) |
+| `sort_order?` | lugar da subtarefa entre as irmãs de mesma prioridade (E36); nulo = o da criação |
 | `is_quick` | rápida marcada à mão (ver "Rápida" abaixo) |
 | `kind` | `binary` (conclusão) ou `quantity` |
 | `unit?`, `target?` | apenas `quantity`; meta pode ser nula (só acompanhar) |
@@ -72,7 +73,11 @@ continua `category`).
 - **Planejar**: definir `planned_date` limpa `planned_week`; "só na semana" limpa `planned_date` (E16).
 - **Hierarquia**: níveis ilimitados (decisão do usuário, 2026-12-21; antes eram dois). Mover uma tarefa leva as
   subtarefas dela, e todas assumem a área da nova mãe; ela só não entra em si mesma nem numa descendente (E15).
-- **Sem ordem manual**: tarefas e subtarefas não guardam posição; a ordem vem do critério da lista.
+- **Herança e soma** (decisões do usuário, 2026-12-29), calculadas ao mostrar, nunca gravadas:
+  - a subtarefa sem prioridade usa a da mãe mais próxima que tenha uma; escolher outra vale só para ela (E34);
+  - a mãe sem estimativa mostra a soma das subtarefas, sem as canceladas; a que se escreve nela vale no lugar (E35).
+- **Ordem das subtarefas** (2026-12-29): pela prioridade e, entre as de mesma prioridade, pelo lugar em que o usuário as arrastou; sem
+  arrastar, pela criação (E36). Tarefas de primeiro nível não guardam posição: a ordem vem do critério da lista.
 - Alterar o `target` não reescreve o passado; os compromissos já assumidos em `GoalItem` não mudam.
 
 **Recorrência** (decisões do usuário, 2026-12-16 e 2026-12-17; E18–E25). `recurrence` =
@@ -541,6 +546,17 @@ Hotel (`todo`), Carro (`cancelled`).
 - "Pagar" toda sexta, um dia antes → 14 e 21/jan. A vez de 15/jan feita → só 21/jan.
 - "Ler", 30 páginas, segundas e quartas às 21:00: com 10 páginas hoje, ainda toca hoje; com 30, ou pulado, só na quarta.
 
+**E34 — Prioridade da subtarefa.** Mudança (1) › Caixas (–), Pintura (3) › Tinta (–).
+- Caixas → 1; Pintura → 3; Tinta → 3. A mãe passa a 0 → Caixas vira 0, as outras não mudam.
+
+**E35 — Tempo da mãe.** Subtarefas de 45 min, 1 h, 45 min e uma cancelada de 2 h → 2 h 30 min.
+- Com mais uma de 1 dia → 1 dia 2 h 30 min (dia não se converte). Escrever 3 h na mãe → 3 h.
+- Rápida pela soma só com todas estimadas: 5 min + 5 min → rápida; 5 min + sem estimativa → não.
+
+**E36 — Mudar de lugar.** Irmãs de mesma prioridade nas posições A 1000, B 2000, C 3000.
+- C entre A e B → C 1500, as outras não mudam. A para o fim → A 4000. C para o começo → C 0.
+- Sem espaço entre as vizinhas (A 1000, B 1000), C no meio → A 1000, C 2000, B 3000.
+
 ## 7. Fluxo de fechamento (dados)
 
 1. `PeriodReview` criado como `draft` na primeira abertura. As decisões ficam em `draft_data` e
@@ -573,7 +589,7 @@ Hotel (`todo`), Carro (`cancelled`).
   páginas", tendo lido 50 páginas entre 1 e 14/jan, conta as 50. Revisar se isso não refletir o uso real.
 - **Modelo da tela Tarefas (TAREFAS.md §9)**: implementado. Status de 5 estados, prioridade 0–4, status
   derivado da mãe (§4, E11), estimativa e rápida (E12), um objetivo mensal por tarefa (E14), área da subtarefa
-  (E15), semana planejada (E16) e sem ordem manual (§3 Task) deixaram de ser questões em aberto.
+  (E15), semana planejada (E16) e ordem (§3 Task) deixaram de ser questões em aberto.
 - **Criação rápida herda o contexto (aprovado na tela, TAREFAS.md §8, 8b)**: um único valor filtrado de área,
   objetivo, prioridade ou status pendente vira propriedade da tarefa nova; em Rápidas nasce rápida; em Prazos
   exige prazo; em Principais sem prioridade filtrada nasce com o nível mais brando dos configurados. Ex.:

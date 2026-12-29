@@ -28,6 +28,8 @@ import {
   pendingOccurrences,
   pace,
   periodWindow,
+  reposition,
+  sumEstimates,
   placeInDay,
   suggestDays,
   type DayFacts,
@@ -902,5 +904,49 @@ describe('E33 — Lembretes', () => {
     const ny = (day: string) => instantOf(day, '09:00', 'America/New_York');
     expect(ny('2027-03-13')).toBe(Date.parse('2027-03-13T09:00:00-05:00'));
     expect(ny('2027-03-14')).toBe(Date.parse('2027-03-14T09:00:00-04:00'));
+  });
+});
+
+describe('E35 — Tempo da mãe', () => {
+  const min = (value: number) => ({ value, unit: 'minute' as const });
+  it('minutos e horas se juntam; dias ficam à parte', () => {
+    const xs = [min(45), { value: 1, unit: 'hour' as const }, min(45)];
+    const junto = [{ value: 2, unit: 'hour' }, min(30)];
+    expect(sumEstimates(xs)).toEqual(junto);
+    expect(sumEstimates([...xs, { value: 1, unit: 'day' }])).toEqual([
+      { value: 1, unit: 'day' },
+      ...junto,
+    ]);
+    expect(sumEstimates([{ value: 0.5, unit: 'hour' }, min(30)])).toEqual([
+      { value: 1, unit: 'hour' },
+    ]);
+    expect(sumEstimates([])).toEqual([]);
+  });
+});
+
+describe('E36 — Mudar de lugar', () => {
+  const xs = (a: number | null, b: number | null, c: number | null) => [
+    { id: 'A', position: a },
+    { id: 'B', position: b },
+    { id: 'C', position: c },
+  ];
+  it('só a que se moveu muda, para entre as vizinhas', () => {
+    expect(reposition(xs(1000, 2000, 3000), 'C', 1)).toEqual([{ id: 'C', position: 1500 }]);
+    expect(reposition(xs(1000, 2000, 3000), 'A', 2)).toEqual([{ id: 'A', position: 4000 }]);
+    expect(reposition(xs(1000, 2000, 3000), 'C', 0)).toEqual([{ id: 'C', position: 0 }]);
+  });
+  it('sem espaço, ou com uma sem posição ao lado, numera todas', () => {
+    const todas = [
+      { id: 'A', position: 1000 },
+      { id: 'C', position: 2000 },
+      { id: 'B', position: 3000 },
+    ];
+    expect(reposition(xs(1000, 1000, 3000), 'C', 1)).toEqual(todas);
+    expect(reposition(xs(1000, null, null), 'C', 1)).toEqual(todas);
+  });
+  it('mesmo lugar ou fora da lista: nada', () => {
+    expect(reposition(xs(1, 2, 3), 'A', 0)).toEqual([]);
+    expect(reposition(xs(1, 2, 3), 'A', 3)).toEqual([]);
+    expect(reposition(xs(1, 2, 3), 'X', 0)).toEqual([]);
   });
 });

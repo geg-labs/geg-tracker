@@ -29,6 +29,7 @@ const GRUPOS: { nome: string; itens: [string, ...(string | string[])[]][] }[] = 
       ['Abrir a tarefa', 'Enter'],
       ['Concluir ou reabrir', 'Espaço'],
       ['Mostrar ou esconder subtarefas', '→', '←'],
+      ['Mudar a subtarefa de lugar', ['Alt', '↑'], ['Alt', '↓']],
       ['Duplicar', [CTRL, 'D']],
       ['Excluir', 'Delete'],
       ['Desfazer', [CTRL, 'Z']],

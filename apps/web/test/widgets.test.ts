@@ -36,6 +36,7 @@ function conta(semente: number, hoje: string) {
       title: `Tarefa ${tasks.length}`,
       priority: um([0, 1, 2, 3, 4, null]),
       estimate: null,
+      sortOrder: null,
       isQuick: false,
       kind: 'binary',
       status,

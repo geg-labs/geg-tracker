@@ -70,7 +70,13 @@ export function mover(
         const filhos = levar(t.filhos ?? []);
         return {
           ...t,
-          filhos: t.id === maeId ? [...filhos, ...pega.map((x) => comArea(x, t.area))] : filhos,
+          filhos:
+            t.id === maeId
+              ? [
+                  ...filhos,
+                  ...pega.map((x, i) => ({ ...comArea(x, t.area), ordem: Date.now() + i })),
+                ]
+              : filhos,
         };
       });
   const r = levar(ts);

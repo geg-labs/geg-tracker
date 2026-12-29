@@ -108,6 +108,7 @@ function tarefaDe(h: Hoje, t: TaskDto, notas: Nota[], registros: Registro[]): Ta
   if (t.isQuick) x.rapida = true;
   const tempo = tempoDe(t);
   if (tempo) x.tempo = tempo;
+  if (t.parentTaskId) x.ordem = t.sortOrder ?? t.createdAt;
   const plano = planoDe(h, t);
   if (plano) x.plano = plano;
   if (t.reminder) x.lembrete = t.reminder;
@@ -157,6 +158,7 @@ export function criacaoDe(h: Hoje, t: Tarefa, maeId: string | null): CreateTask 
     title: t.titulo,
     priority: t.prio,
     estimate: tempoPara(t.tempo),
+    ...(t.ordem != null && { sortOrder: t.ordem }),
     isQuick: !!t.rapida,
     status: t.filhos?.length ? 'todo' : t.status,
     plan: planoPara(h, t.plano),
@@ -188,6 +190,7 @@ export function patchDe(
   if (!b.filhos?.length && a.status !== b.status) p.status = b.status;
   if (maeB == null && (a.area || null) !== (b.area || null)) p.categoryId = b.area || null;
   if (!igual(a.tempo, b.tempo)) p.estimate = tempoPara(b.tempo);
+  if (a.ordem !== b.ordem) p.sortOrder = b.ordem ?? null;
   if (!!a.rapida !== !!b.rapida) p.isQuick = !!b.rapida;
   if (!igual(a.plano, b.plano)) p.plan = planoPara(h, b.plano);
   if (a.prazo !== b.prazo) p.deadline = abs(h, b.prazo);

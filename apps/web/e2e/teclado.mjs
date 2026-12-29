@@ -154,6 +154,90 @@ await tecla('Control+a', 'Delete');
 await p.waitForTimeout(1500);
 assert.equal(await daApi(A), undefined);
 
+passo('subtarefas: prioridade da mãe, soma do tempo e arrastar');
+await tecla('2');
+await p.getByRole('button', { name: 'Nova tarefa' }).first().click();
+await p.keyboard.type(`Mãe ${sufixo}`);
+await tecla('Enter', 'Escape');
+const M = `Mãe ${sufixo}`;
+await linha(M).locator('.ln-prio button').click();
+await p.getByRole('menuitemradio', { name: /Alta/ }).last().click();
+await linha(M).locator('.ln-abrir').focus();
+await tecla('Shift+F10');
+await p
+  .getByRole('button', { name: /Adicionar subtarefa/ })
+  .first()
+  .click();
+const partes = ['Um', 'Dois', 'Três'].map((x) => `${x} ${sufixo}`);
+for (const x of partes) {
+  await p.keyboard.type(x);
+  await tecla('Enter');
+}
+await tecla('Escape');
+const numero = (t) => linha(t).locator('.pr').innerText();
+const n0 = await numero(M);
+assert.match(n0, /\d/);
+for (const x of partes) assert.equal(await numero(x), n0);
+const ordem = () =>
+  p
+    .locator('.ln[data-nivel="1"] .ln-abrir')
+    .allInnerTexts()
+    .then((xs) => xs.map((x) => x.split(' ')[0]).join());
+assert.equal(await ordem(), 'Um,Dois,Três');
+const c3 = await linha('Três').boundingBox();
+const c1 = await linha('Um').boundingBox();
+await p.mouse.move(c3.x + 200, c3.y + c3.height / 2);
+await p.mouse.down();
+await p.mouse.move(c3.x + 200, c3.y - 10, { steps: 4 });
+await p.screenshot({ path: join(CAPTURAS, 'arrastar.png') });
+await p.mouse.move(c3.x + 200, c1.y + 4, { steps: 6 });
+await p.mouse.up();
+assert.equal(await ordem(), 'Três,Um,Dois');
+assert.equal(await p.locator('.dtc').count(), 0);
+await linha('Três').locator('.ln-abrir').focus();
+await p.waitForTimeout(100); // duas ações coladas contam como uma no desfazer
+await tecla('Alt+ArrowDown');
+assert.equal(await ordem(), 'Um,Três,Dois');
+assert.match(await foco(), /Três/);
+await tecla('Control+z');
+assert.equal(await ordem(), 'Três,Um,Dois');
+await p.waitForTimeout(1500);
+await p.reload();
+await p
+  .getByRole('tab', { name: 'Todas' })
+  .or(p.getByRole('button', { name: 'Todas' }))
+  .first()
+  .click();
+await linha(M).locator('button.ln-exp').click();
+assert.equal(await ordem(), 'Três,Um,Dois');
+// Com outra prioridade, sai do grupo; o tempo da mãe é a soma até ela ter o seu.
+for (const [t, v] of [
+  ['Um', '45'],
+  ['Dois', '50'],
+]) {
+  await linha(t).locator('.ln-abrir').click();
+  await p
+    .locator('.dtc')
+    .getByRole('button', { name: /^Tempo/ })
+    .click();
+  await p.getByRole('spinbutton', { name: 'Quanto tempo leva' }).fill(v);
+  await tecla('Enter', 'Escape');
+}
+await linha(M).locator('.ln-abrir').click();
+const tempo = p.locator('.dtc').getByRole('button', { name: /^Tempo/ });
+assert.match(await tempo.getAttribute('aria-label'), /1 h 35 min, soma das subtarefas/);
+await p.screenshot({ path: join(CAPTURAS, 'soma.png') });
+await tempo.click();
+await p.getByRole('button', { name: '2 h', exact: true }).click();
+assert.match(await tempo.getAttribute('aria-label'), /: 2 h$/);
+await p.getByText('Usar a soma das subtarefas').click();
+assert.match(await tempo.getAttribute('aria-label'), /1 h 35 min/);
+await tecla('Escape');
+assert.equal(await p.locator('.dtc').count(), 0);
+await linha(M).locator('.ln-abrir').focus();
+await tecla('Delete');
+await p.waitForTimeout(1500);
+
 passo('áreas: criar e excluir aparecem na hora, mesmo com a rede lenta');
 await p.route('**/api/v1/categories**', async (r) => {
   await new Promise((x) => setTimeout(x, 1200));

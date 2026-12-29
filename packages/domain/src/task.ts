@@ -132,3 +132,59 @@ export function moveUnder(
   if (parentAncestorIds.includes(taskId)) return { ok: false, reason: 'parent_is_descendant' };
   return { ok: true, categoryId: parent.categoryId };
 }
+
+export interface Estimate {
+  value: number;
+  unit: EstimateUnit;
+}
+
+/**
+ * Soma de estimativas (E35), do maior para o menor. Minutos e horas se juntam; dias, semanas e meses não se convertem,
+ * então cada unidade fica com a sua soma.
+ */
+export function sumEstimates(xs: readonly Estimate[]): Estimate[] {
+  const of = (u: EstimateUnit) => xs.reduce((n, x) => (x.unit === u ? n + x.value : n), 0);
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const minutes = round(of('hour') * 60 + of('minute'));
+  const parts: Estimate[] = [
+    { value: round(of('month')), unit: 'month' },
+    { value: round(of('week')), unit: 'week' },
+    { value: round(of('day')), unit: 'day' },
+    { value: Math.floor(minutes / 60), unit: 'hour' },
+    { value: round(minutes % 60), unit: 'minute' },
+  ];
+  return parts.filter((p) => p.value > 0);
+}
+
+export interface Positioned {
+  id: string;
+  /** Sem posição ainda (acabou de ser criada): vem depois das outras. */
+  position: number | null;
+}
+
+/**
+ * Posições novas para levar `id` ao lugar `to` entre as irmãs, dadas na ordem atual (E36). Em geral só a que se moveu
+ * muda, para um valor entre as vizinhas; sem espaço entre elas, todas são numeradas de novo.
+ */
+export function reposition(
+  siblings: readonly Positioned[],
+  id: string,
+  to: number,
+): { id: string; position: number }[] {
+  const from = siblings.findIndex((s) => s.id === id);
+  if (from < 0 || from === to || to < 0 || to >= siblings.length) return [];
+  const rest = siblings.filter((s) => s.id !== id);
+  const before = to > 0 ? rest[to - 1]!.position : -Infinity;
+  const after = to < rest.length ? rest[to]!.position : Infinity;
+  if (before != null && after != null) {
+    const position =
+      before === -Infinity
+        ? after - 1000
+        : after === Infinity
+          ? before + 1000
+          : (before + after) / 2;
+    if (position > before && position < after) return [{ id, position }];
+  }
+  const order = [...rest.slice(0, to), siblings[from]!, ...rest.slice(to)];
+  return order.map((s, i) => ({ id: s.id, position: (i + 1) * 1000 }));
+}

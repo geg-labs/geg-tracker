@@ -25,7 +25,7 @@ import {
   type Visao,
 } from './visoes';
 import { BotaoNova, Criar, type FormaAdd, type ModoCriar } from './criar';
-import { areaPorId, type Status, type Tarefa } from './dados';
+import { areaPorId, type Status, type Tarefa, moverIrma } from './dados';
 import { pendente, rotuloStatus } from './status';
 import { IconeEngrenagem } from './icones';
 import {
@@ -447,6 +447,7 @@ function Tela({
                 subEm,
                 subFim,
                 addSub: acoes.addSub,
+                mover: acoes.mover,
                 fecharSub: () => setSubEm(null),
               }}
             />
@@ -640,6 +641,7 @@ export function App({
     addSub: (paiId, titulo) => setLinhas((ts) => adicionarSub(ts, paiId, titulo)),
     excluir: (id) => setLinhas((ts) => remover(ts, id)),
     criar: (t) => setLinhas((ts) => [t, ...ts]),
+    mover: (id, para) => setLinhas((ts) => moverIrma(ts, id, para)),
   };
   const extras: AcoesTela = {
     duplicar: (id) => {

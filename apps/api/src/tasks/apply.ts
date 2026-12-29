@@ -104,6 +104,7 @@ export function applyUpdate(ws: Workset, r: TaskRow, patch: UpdateTask) {
     r.estimateValue = patch.estimate?.value ?? null;
     r.estimateUnit = patch.estimate?.unit ?? null;
   }
+  if (patch.sortOrder !== undefined) r.sortOrder = patch.sortOrder;
   if (patch.isQuick !== undefined) r.isQuick = patch.isQuick;
   if (patch.plan !== undefined) setPlan(ws, r, patch.plan);
   if (patch.targetDate !== undefined) r.targetDate = patch.targetDate;
@@ -142,6 +143,7 @@ export function newRow(ws: Workset, input: CreateTask): TaskRow {
     priority: input.priority ?? null,
     estimateValue: input.estimate?.value ?? null,
     estimateUnit: input.estimate?.unit ?? null,
+    sortOrder: input.sortOrder ?? null,
     isQuick: input.isQuick ?? false,
     kind: 'binary',
     unit: null,

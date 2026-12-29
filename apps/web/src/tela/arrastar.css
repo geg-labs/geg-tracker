@@ -1,0 +1,38 @@
+.ln-pega {
+  fill: var(--geg-texto-2);
+  opacity: 0;
+  cursor: grab;
+}
+.ln:hover .ln-pega {
+  opacity: 0.7;
+}
+[data-arrastando] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+[data-arrastando],
+[data-arrastando] * {
+  cursor: grabbing !important;
+}
+[data-arrastando] > [data-irma] {
+  transition: transform 140ms ease;
+}
+[data-anim='nenhuma'] [data-arrastando] > [data-irma] {
+  transition: none;
+}
+[data-arrastando] > [data-solta] {
+  position: relative;
+  z-index: 5;
+  transition: none;
+  border-radius: 10px;
+  background: var(--geg-superficie);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.26);
+}
+/* no celular, segurar não seleciona o texto */
+@media (pointer: coarse) {
+  [data-irma] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}

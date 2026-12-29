@@ -20,6 +20,7 @@ function dto(n: number, extra: Partial<TaskDto> = {}): TaskDto {
     title: `T${n}`,
     priority: null,
     estimate: null,
+    sortOrder: null,
     isQuick: false,
     kind: 'binary',
     status: 'todo',
@@ -146,8 +147,10 @@ describe('diferencas', () => {
     const { ts, movidas } = mover(funda, [id(2)], id(4));
     expect(movidas).toBe(1);
     expect(ts[1]!.filhos![0]!.filhos![0]!.id).toBe(id(3));
+    // Entra no fim da nova mãe.
+    const sortOrder = ts[1]!.filhos![0]!.ordem;
     expect(diferencas(H, funda, ts, new Set())).toEqual([
-      { tipo: 'mudar', ids: [id(2)], patch: { parentTaskId: id(4) } },
+      { tipo: 'mudar', ids: [id(2)], patch: { parentTaskId: id(4), sortOrder } },
     ]);
   });
 

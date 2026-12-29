@@ -61,6 +61,8 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
         p: 'Como divido uma tarefa em partes?',
         r: [
           'Abra a tarefa e toque em "Adicionar subtarefa". Quando todas as partes terminam, a tarefa fica concluída sozinha.',
+          'A subtarefa usa a prioridade da tarefa-mãe até você escolher outra, e o tempo da mãe é a soma das subtarefas até você escrever um.',
+          'Para mudar a ordem, arraste a subtarefa; no celular, segure e mova. Vale entre as de mesma prioridade.',
         ],
       },
       {

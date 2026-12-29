@@ -49,6 +49,8 @@ export const TaskDto = z.object({
   title: z.string(),
   priority: Priority.nullable(),
   estimate: Estimate.nullable(),
+  /** Lugar entre as irmãs de mesma prioridade; nulo = o da criação (`createdAt`). */
+  sortOrder: z.number().nullable(),
   isQuick: z.boolean(),
   kind: z.enum(['binary', 'quantity']),
   status: TaskStatus,
@@ -93,6 +95,7 @@ export const CreateTask = z.object({
   title: Title,
   priority: Priority.nullable().optional(),
   estimate: Estimate.nullable().optional(),
+  sortOrder: z.number().nullable().optional(),
   isQuick: z.boolean().optional(),
   status: TaskStatus.optional(),
   plan: PlanAction.optional(),
@@ -108,6 +111,7 @@ export const UpdateTask = z
     title: Title,
     priority: Priority.nullable(),
     estimate: Estimate.nullable(),
+    sortOrder: z.number().nullable(),
     isQuick: z.boolean(),
     categoryId: Id.nullable(),
     /** Mover: outra mãe, ou `null` para virar tarefa de primeiro nível. */

@@ -3,7 +3,7 @@ de uma série como uma linha (repeticao.ts). Onde a tarefa entra e o dia sugerid
 (`placeInDay`, `suggestDays`); aqui ficam a ordem, as sugestões de tempo livre e os textos. */
 import { placeInDay, suggestDays, type DayPlacement } from '@geg/domain';
 import { pendente } from '../status';
-import { ehRapida, percorrer, statusDe, type Plano, type Tarefa } from '../dados';
+import { ehRapida, maeHerdada, percorrer, statusDe, type Plano, type Tarefa } from '../dados';
 import { curto, maiuscula } from './datas';
 
 export interface Item {
@@ -16,7 +16,7 @@ export interface Item {
 export const achatar = (ts: Tarefa[]): Item[] =>
   percorrer(ts).map(({ t, maes }) => ({
     t: t.filhos?.length ? { ...t, status: statusDe(t) } : t,
-    mae: maes.at(-1),
+    mae: maeHerdada(maes),
   }));
 
 const diaPlano = (t: Tarefa) => (t.plano && 'dia' in t.plano ? t.plano.dia : null);
@@ -55,9 +55,8 @@ export interface Inicio {
   progresso: { feitas: number; total: number };
 }
 
-const prio = (t: Tarefa) => t.prio ?? 9;
-const porPrazo = (a: Item, b: Item) =>
-  (a.t.prazo ?? 999) - (b.t.prazo ?? 999) || prio(a.t) - prio(b.t);
+const prio = ({ t, mae }: Item) => t.prio ?? mae?.prio ?? 9;
+const porPrazo = (a: Item, b: Item) => (a.t.prazo ?? 999) - (b.t.prazo ?? 999) || prio(a) - prio(b);
 
 export function montarInicio(linhas: Tarefa[]): Inicio {
   const r: Inicio = {
@@ -89,14 +88,14 @@ export function montarInicio(linhas: Tarefa[]): Inicio {
     const livre =
       l.kind === 'none' || l.kind === 'week' || (l.kind === 'scheduled' && diaPlano(t) == null);
     if (livre && !t.vez && !t.filhos?.length && (semanaPlano(t) ?? 0) === 0)
-      r.sugestoes.push({ ...it, pontos: pontuar(t) });
+      r.sugestoes.push({ ...it, pontos: pontuar(t, it.mae) });
   }
   // No plano: primeiro o que vence hoje, depois as vencidas, depois a prioridade.
   const peso = (t: Tarefa) => (t.prazo === 0 ? 0 : t.prazo != null && t.prazo < 0 ? 1 : 2);
-  r.plano.sort((a, b) => peso(a.t) - peso(b.t) || prio(a.t) - prio(b.t));
-  r.vencem.sort((a, b) => prio(a.t) - prio(b.t));
+  r.plano.sort((a, b) => peso(a.t) - peso(b.t) || prio(a) - prio(b));
+  r.vencem.sort((a, b) => prio(a) - prio(b));
   r.replanejar.sort(porPrazo);
-  r.semDia.sort((a, b) => prio(a.t) - prio(b.t));
+  r.semDia.sort((a, b) => prio(a) - prio(b));
   r.sugestoes.sort((a, b) => b.pontos - a.pontos || (b.t.criada ?? 0) - (a.t.criada ?? 0));
   r.progresso = { feitas: doPlanoFeitas, total: doPlanoFeitas + r.plano.length };
   return r;
@@ -108,20 +107,21 @@ export function montarInicio(linhas: Tarefa[]): Inicio {
  * + min(dias desde a criação / 14, 3) + (planejada para a semana ? 2 : 0)
  * Ex.: prioridade 1, criada há 45 dias, na semana, sem prazo → 6 + 3 + 2 = 11.
  */
-export function pontuar(t: Tarefa): number {
+export function pontuar(t: Tarefa, mae?: Tarefa): number {
+  const p = t.prio ?? mae?.prio;
   const pontos =
-    (t.prio != null ? (4 - t.prio) * 2 : 0) +
+    (p != null ? (4 - p) * 2 : 0) +
     (t.prazo != null && t.prazo >= 0 && t.prazo <= 14 ? (14 - t.prazo) / 2 : 0) +
     Math.min((t.criada ?? 0) / 14, 3) +
     (semanaPlano(t) === 0 ? 2 : 0);
   return Math.round(pontos * 10) / 10;
 }
 
-/** Minutos para somar o dia: rápida 5, sem estimativa 15; dias, semanas e meses contam 2 h do dia. */
+/** Minutos para somar o dia: o tempo escrito ou, sem ele, o das subtarefas abertas; rápida 5, sem estimativa 15; dias, semanas e meses contam 2 h do dia. */
 export function minutos(t: Tarefa): number {
+  if (t.tempo) return t.tempo.un === 'min' ? t.tempo.n : t.tempo.un === 'h' ? t.tempo.n * 60 : 120;
   const fs = t.filhos?.filter((f) => pendente(statusDe(f)));
   if (fs?.length) return fs.reduce((s, f) => s + minutos(f), 0);
-  if (t.tempo) return t.tempo.un === 'min' ? t.tempo.n : t.tempo.un === 'h' ? t.tempo.n * 60 : 120;
   return ehRapida(t) ? 5 : 15;
 }
 export const carga = (xs: Item[]) => xs.reduce((s, x) => s + minutos(x.t), 0);

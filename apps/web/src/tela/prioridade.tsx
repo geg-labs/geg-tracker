@@ -61,6 +61,7 @@ export function tonsPrio(
   return r;
 }
 
+export const IGUAL_A_MAE = 'Igual à da tarefa-mãe';
 export type EstiloPrio = 'numero' | 'pilula';
 
 /** Número: quadrado tingido com o número (padrão, como no Notion) · Pílula: número + nome do nível. */
@@ -91,11 +92,13 @@ export function SeletorPrio({
   aoMudar,
   titulo,
   estilo,
+  daMae,
 }: {
   valor: Prioridade;
   aoMudar: (p: Prioridade) => void;
   titulo: string;
   estilo: EstiloPrio;
+  /** Subtarefa: a prioridade que vem da mãe enquanto ela não tem a sua. */ daMae?: Prioridade;
 }) {
   const opcoes: Opcao<Prioridade>[] = [
     ...NIVEIS.map((n) => ({
@@ -103,7 +106,12 @@ export function SeletorPrio({
       rotulo: n.rotulo,
       inicio: <IndicadorPrio p={n.p} />,
     })),
-    { v: null, rotulo: 'Sem prioridade', inicio: <IndicadorPrio p={null} />, separarAntes: true },
+    {
+      v: null,
+      rotulo: daMae == null ? 'Sem prioridade' : IGUAL_A_MAE,
+      inicio: <IndicadorPrio p={daMae ?? null} />,
+      separarAntes: true,
+    },
   ];
   return (
     <SeletorMenu
@@ -113,7 +121,7 @@ export function SeletorPrio({
       rotulo={`Prioridade de ${titulo}`}
       classe="pr-gatilho"
       alinhar="direita"
-      gatilho={<IndicadorPrio p={valor} estilo={estilo} />}
+      gatilho={<IndicadorPrio p={valor ?? daMae ?? null} estilo={estilo} />}
     />
   );
 }
