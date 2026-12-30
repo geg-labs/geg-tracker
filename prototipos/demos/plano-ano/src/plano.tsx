@@ -289,7 +289,7 @@ function PorObjetivo(q: P) {
                 <button type="button" className="mn-seta" aria-expanded={ab === id} aria-label={`${ab === id ? 'Fechar' : 'Abrir'} ${nome}`} onClick={() => setAb(ab === id ? null : id)}><Chev /></button>
                 <IcArea a={areaDe(tomDe(p, o))} tam={17} />
                 <span className="mn-tit">{nome}</span>
-                <Tira q={q} o={o} is={is} />
+                {ab !== id && <Tira q={q} o={o} is={is} />}
                 <Quanto q={q} o={o} aberto={ab === id} />
               </div>
               {ab === id && <div className="pa-dentro">{o?.meta ? <><Barras q={q} o={o} /><Falta q={q} o={o} /></> : <PassosEmLista q={q} o={o} is={is} />}</div>}
@@ -302,8 +302,9 @@ function PorObjetivo(q: P) {
   );
 }
 
-/* ---------- computador · as mesmas doze colunas para barras e passos, em três versões */
-export type Versao = 'A' | 'B' | 'C';
+/* ---------- computador · as mesmas doze colunas para barras e passos, só as bolas, com o nome ao apontar */
+export type Traco = 'reta' | 'cobrinha' | 'trilho' | 'pontos';
+export type Aberto = 'lista' | 'trimestres';
 const doMes = (p: Plano, i: Int) => `${MESES[i.m]}${p.guardado && i.ini && i.ini.m !== i.m ? `, era ${MESES[i.ini.m]!.toLowerCase()}` : ''}`;
 const Dica = ({ t, sub }: { t: string; sub: string }) => <span className="mn-dica pa-dica" aria-hidden="true"><b>{t}</b><span>{sub}</span></span>;
 /** Um círculo por passo. O adiado deixa um círculo tracejado; apontar para qualquer um dos dois acende o trecho entre eles. */
@@ -314,7 +315,7 @@ function Bolas({ q, o, is, abrir }: { q: P; o: ObjAno | null; is: Int[]; abrir: 
   const aponta = (i: Int) => ({ onMouseEnter: () => setLiga(i.id), onMouseLeave: () => setLiga(null) });
   return (
     <div className="pa-trilha" style={{ '--ate': ate } as CSSProperties} {...soltar(q, o ?? undefined)}>
-      {par && <span className="pa-liga" aria-hidden="true" style={{ left: `${(a / 12) * 100}%`, width: `${((b - a) / 12) * 100}%` }} />}
+      {par && <span className="pa-liga" aria-hidden="true" style={{ '--de': a / 12, '--a': b / 12 } as CSSProperties} />}
       {MESES.map((n, m) => {
         const xs = is.filter((i) => i.m === m), eram = foram.filter((i) => i.ini!.m === m), cabem = Math.max(0, 2 - eram.length);
         return (
@@ -329,7 +330,7 @@ function Bolas({ q, o, is, abrir }: { q: P; o: ObjAno | null; is: Int[]; abrir: 
     </div>
   );
 }
-/** Versão C: quatro colunas com os nomes inteiros. */
+/** Aberto em quatro colunas, com os nomes inteiros. */
 function Trimestres({ q, o, is }: { q: P; o: ObjAno | null; is: Int[] }) {
   return (
     <div className="pa-tri">
@@ -344,53 +345,32 @@ function Trimestres({ q, o, is }: { q: P; o: ObjAno | null; is: Int[] }) {
     </div>
   );
 }
-/** Versão B: as barras pequenas na linha do objetivo, com o valor ao apontar. */
-function BarrasPequenas({ q, o }: { q: P; o: ObjAno }) {
-  const { p, le } = q, is = doObj(p, o), max = Math.max(1, ...is.map((i) => Math.max(i.n ?? 0, le ? 0 : (i.feito ?? 0))));
-  return (
-    <div className="pa-mini">
-      {MESES.map((n, m) => {
-        const i = is.find((x) => x.m === m), ja = !le && p.hoje >= 0 && m <= p.hoje, v = i?.n ?? 0, f = i?.feito ?? 0;
-        return (
-          <span key={n} className="pa-bola" data-fim={m > 8 ? '' : undefined}>
-            <span className="pa-col" style={{ '--p': v / max, '--f': ja ? f / max : 0 } as CSSProperties}><i /><s /></span>
-            <Dica t={ja ? `${fmt(f)} de ${fmt(v)} ${o.un}` : v ? `${fmt(v)} ${o.un}` : 'Nada planejado'} sub={n} />
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-function LinhaDoAno({ versao, ...q }: P & { versao: Versao }) {
+function LinhaDoAno({ traco, aberto, ...q }: P & { traco: Traco; aberto: Aberto }) {
   const { p, le } = q, tom = useTom(), [trocados, setTrocados] = useState<string[]>([]), caixa = useRef<HTMLDivElement>(null);
-  /** Só as barras das versões A e C começam abertas. */
+  /** As barras começam abertas; os passos, só com a linha. */
   const alternar = (id: string) => setTrocados((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
   useLayoutEffect(() => { const e = caixa.current!; e.style.setProperty('--topo', getComputedStyle(e.closest('.pa')!).paddingTop); }, []);
   return (
     <>
-      <div ref={caixa} className="pa-tl" data-v={versao} style={{ '--h': p.hoje } as CSSProperties}>
+      <div ref={caixa} className="pa-tl" data-t={traco} style={{ '--h': p.hoje } as CSSProperties}>
         {p.hoje >= 0 && !le && <span className="pa-hoje" aria-hidden="true" />}
         <div className="pa-tl-meses">{MESES.map((n, m) => <span key={n} data-hoje={m === p.hoje ? '' : undefined}>{curto(m)}</span>)}</div>
         {faixasDe(p).map((o) => {
           const is = daFaixa(p, o), id = o?.id ?? 'soltas', nome = o?.titulo ?? 'Sem objetivo';
-          const ab = trocados.includes(id) !== (versao !== 'B' && !!o?.meta), abre = versao !== 'C' || !!o?.meta, trocar = () => abre && alternar(id);
+          const ab = trocados.includes(id) !== !!o?.meta, trocar = () => alternar(id);
           return (
             <section key={id} aria-label={nome} style={tom(tomDe(p, o))}>
-              <div className="mn-ln pa-cab" data-fixa={abre ? undefined : ''} onClick={(e) => !(e.target as HTMLElement).closest('button, .painel') && trocar()}>
-                {abre ? <button type="button" className="mn-seta" aria-expanded={ab} aria-label={`${ab ? 'Fechar' : 'Abrir'} ${nome}`} onClick={trocar}><Chev /></button> : <span />}
+              <div className="mn-ln pa-cab" onClick={(e) => !(e.target as HTMLElement).closest('button, .painel') && trocar()}>
+                <button type="button" className="mn-seta" aria-expanded={ab} aria-label={`${ab ? 'Fechar' : 'Abrir'} ${nome}`} onClick={trocar}><Chev /></button>
                 <IcArea a={areaDe(tomDe(p, o))} tam={17} />
                 <span className="mn-tit" title={nome}>{nome}</span>
-                <Quanto q={q} o={o} aberto={ab && versao !== 'B'} />
-                {o?.meta && versao !== 'B' ? <Falta q={q} o={o} /> : <span />}
+                <Quanto q={q} o={o} aberto={ab} />
+                {o?.meta ? <Falta q={q} o={o} /> : <span />}
               </div>
-              {versao === 'B' ? (
-                <>
-                  {o?.meta ? !ab && <BarrasPequenas q={q} o={o} /> : <Bolas q={q} o={o} is={is} abrir={trocar} />}
-                  {ab && <div className="pa-sob" data-meta={o?.meta ? '' : undefined}>{o?.meta ? <><p className="pa-exato">{resumo(q, o)}</p><Barras q={q} o={o} /><Falta q={q} o={o} /></> : <PassosEmLista q={q} o={o} is={is} />}</div>}
-                </>
-              ) : o?.meta ? (ab ? <Barras q={q} o={o} /> : <Tira q={q} o={o} is={is} />)
-                : versao === 'C' ? <Trimestres q={q} o={o} is={is} />
-                : <><Bolas q={q} o={o} is={is} abrir={trocar} />{ab && <PassosEmLista q={q} o={o} is={is} />}</>}
+              {/* aberto, o desenho fechado sai: a lista toma o lugar da linha */}
+              {o?.meta ? (ab ? <Barras q={q} o={o} /> : <Tira q={q} o={o} is={is} />)
+                : !ab ? <Bolas q={q} o={o} is={is} abrir={trocar} />
+                : aberto === 'lista' ? <PassosEmLista q={q} o={o} is={is} /> : <Trimestres q={q} o={o} is={is} />}
             </section>
           );
         })}
@@ -453,7 +433,7 @@ function useTopo() {
   return raiz;
 }
 const nada = () => {};
-export function PlanoAno({ p, mudar, celular, versao }: { p: Plano; mudar: P['mudar']; celular: boolean; versao: Versao }) {
+export function PlanoAno({ p, mudar, celular, traco, aberto }: { p: Plano; mudar: P['mudar']; celular: boolean; traco: Traco; aberto: Aberto }) {
   const [aba, setAba] = useState('plano'), [le, setLe] = useState(false);
   const [vistas, setVistas] = useState<string[]>([]), sobras = p.ints.filter((i) => p.hoje > 0 && i.m === p.hoje - 1 && !i.fora && !cumprido(i) && !vistas.includes(i.id));
   const raiz = useTopo();
@@ -478,7 +458,7 @@ export function PlanoAno({ p, mudar, celular, versao }: { p: Plano; mudar: P['mu
               {celular && <div className="pa-topo">{acao}</div>}
               {le && <p className="pa-aviso">Plano inicial, como você guardou.</p>}
               {!le && <Sobras {...q} xs={sobras} ver={(x) => setVistas((v) => [...v, x])} />}
-              {celular ? <PorObjetivo {...q} /> : <LinhaDoAno {...q} versao={versao} />}
+              {celular ? <PorObjetivo {...q} /> : <LinhaDoAno {...q} traco={traco} aberto={aberto} />}
             </>
           )}
         </div>

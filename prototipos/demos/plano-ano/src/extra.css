@@ -148,9 +148,6 @@
 .mn[data-larg='desktop'] .pa-val .mn-campo:is(:hover, :focus) { background: color-mix(in srgb, var(--geg-texto) 7%, transparent); }
 [data-larg='desktop'] .pa-cols li[data-s='faltou'] .pa-val > b { color: var(--geg-texto-2); }
 .pa-trilha { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); padding-top: 4px; }
-.pa-trilha::before, .pa-trilha::after { content: ''; position: absolute; left: 0; bottom: auto; height: 2px; margin-top: 7.5px; border-radius: 2px; }
-.pa-trilha::before { right: 0; background: var(--geg-contorno); }
-.pa-trilha::after { width: calc(var(--ate) * 100%); background: color-mix(in srgb, var(--cor) 55%, var(--geg-superficie)); }
 .pa-cel { position: relative; min-width: 0; min-height: 46px; padding-left: 7px; }
 .pa-cel .geg-menu-ancora { display: block; }
 .pa-pega { position: relative; z-index: 1; }
@@ -220,12 +217,9 @@
 .pa-res { display: inline-flex; align-items: baseline; gap: 9px; font-variant-numeric: tabular-nums; }
 .pa-res small { font-size: 12.5px; font-weight: 400; color: var(--geg-texto-2); }
 .mn .pa-tl .pa-cab { grid-template-columns: 16px 24px auto minmax(0, 1fr) auto; gap: 0 9px; }
-.mn .pa-tl .pa-cab[data-fixa] { cursor: default; background: none; }
 .pa-cab .pa-res { color: var(--geg-texto-2); }
 .pa-cab .pa-falta { margin: 0; }
-.pa-trilha::before, .pa-trilha::after { top: 6px; }
 .pa-trilha { padding-top: 6px; }
-.pa-liga { position: absolute; z-index: 1; top: 13px; height: 3px; margin-left: 15px; border-radius: 3px; background: var(--cor); }
 .pa-cel { display: flex; align-items: flex-start; gap: 3px; min-height: 24px; }
 .mn .pa-cel > * { margin-top: 0; }
 .pa-cel > .geg-menu-ancora { position: absolute; inset: 0; }
@@ -241,29 +235,7 @@
 .pa-bola:has([aria-expanded='true']) > .pa-dica { visibility: hidden; }
 .mn .pa-mais1 { position: relative; z-index: 2; padding: 0 3px; border: 0; background: var(--geg-superficie); color: var(--geg-texto-2); font: inherit; font-size: 12px; font-weight: 600; line-height: 17px; cursor: pointer; }
 .mn .pa-mais1:hover { color: var(--geg-texto); }
-/* B: uma linha por objetivo */
-.pa-tl[data-v='B'] { --lado: 306px; }
-[data-v='B'] .pa-tl-meses { padding-left: var(--lado); }
-[data-v='B'] .pa-hoje { left: calc(var(--lado) + (100% - var(--lado)) * var(--h) / 12); width: calc((100% - var(--lado)) / 12); }
-[data-v='B'] section { display: grid; grid-template-columns: var(--lado) minmax(0, 1fr); align-items: center; padding: 3px 0; }
-.mn [data-v='B'] .pa-cab { grid-template-columns: 16px 24px minmax(0, 1fr) auto; padding-right: 22px; min-height: 48px; }
-[data-v='B'] .pa-cab > :last-child:not(.pa-res) { display: none; }
-[data-v='B'] .pa-trilha { padding-top: 0; }
-[data-v='B'] .pa-trilha::before, [data-v='B'] .pa-trilha::after { top: 0; }
-[data-v='B'] .pa-trilha > .pa-liga { top: 7px; }
-[data-v='B'] .pa-cel { min-height: 17px; }
-.pa-mini { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); height: 30px; }
-.pa-mini .pa-bola { height: 100%; padding-left: 7px; }
-[data-larg='desktop'] .pa-mini .pa-col { display: block; width: 24px; }
-.pa-mini .pa-col > * { border-radius: 3px 3px 0 0; }
-.pa-sob { grid-column: 2; padding: 14px 0 16px; }
-.pa-exato { margin: 0 0 6px 8px; font-size: 13px; color: var(--geg-texto-2); }
-.pa-sob .pa-vert { margin-top: 0; }
-.mn[data-larg='desktop'] .pa-sob .pa-cols li { grid-template-rows: 62px 40px; }
-[data-larg='desktop'] .pa-sob .pa-cols .pa-val { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; line-height: 1.4; }
-.mn[data-larg='desktop'] .pa-sob .pa-cols .mn-campo { max-width: 56px; padding-block: 1px; }
-.pa-sob .pa-falta { margin: 6px 0 0 8px; }
-/* C: por trimestre */
+/* aberto por trimestre */
 .pa-tri { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 2px 0 6px; background: var(--geg-superficie); }
 .pa-tri ol { min-width: 0; padding: 0 14px 0 8px; }
 .pa-tri li { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: start; }
@@ -276,5 +248,19 @@
 .pa-tri li:has(.pa-tri-mais) { grid-template-columns: minmax(0, 1fr); }
 .mn .pa-tri-mais { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 0 0 36px; border: 0; background: none; color: var(--geg-texto-2); font: inherit; font-size: 13px; cursor: pointer; opacity: 0; transition: opacity 0.12s; }
 .pa-tri ol:hover .pa-tri-mais, .mn .pa-tri-mais:is(:focus-visible, [aria-expanded='true']) { opacity: 1; }
-[data-v='B'] section:has(.pa-sob[data-meta]) { align-items: start; }
-[data-v='C'] .pa-hoje { display: none; }
+
+/* ---------- rodada 5: quatro desenhos para a linha das bolas. Os três traços ocupam a largura toda e são recortados, para a onda não desencontrar */
+.pa-trilha { --alt: 2px; --meio: 14.5px; }
+.pa-trilha::before, .pa-trilha::after, .pa-liga { content: ''; position: absolute; inset: calc(var(--meio) - var(--alt) / 2) 0 auto; height: var(--alt); border-radius: 12px; pointer-events: none; }
+.pa-trilha::before { background: var(--geg-contorno); }
+.pa-trilha::after { background: color-mix(in srgb, var(--cor) 55%, var(--geg-superficie)); clip-path: inset(0 calc(100% - var(--ate) * 100%) 0 0); }
+.pa-liga { z-index: 1; --alt: 3px; background: var(--cor); clip-path: inset(0 calc(100% - var(--a) * 100% - 15px) 0 calc(var(--de) * 100% + 15px)); }
+[data-t='cobrinha'] :is(.pa-trilha, .pa-liga) { --alt: 10px; }
+[data-t='cobrinha'] .pa-trilha::before, [data-t='cobrinha'] .pa-trilha::after, [data-t='cobrinha'] .pa-liga { border-radius: 0; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M-10 5Q-5 -1 0 5T10 5T20 5T30 5' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E") 0 0 / calc(100% / 48) 100% repeat-x; }
+[data-t='cobrinha'] .pa-liga { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M-10 5Q-5 -1 0 5T10 5T20 5T30 5' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E"); }
+[data-t='trilho'] .pa-trilha { --alt: 25px; }
+[data-t='trilho'] .pa-trilha::before { background: color-mix(in srgb, var(--geg-texto) 5%, var(--geg-superficie)); }
+[data-t='trilho'] .pa-trilha::after { background: color-mix(in srgb, var(--cor) 16%, var(--geg-superficie)); }
+[data-t='trilho'] .pa-cel { min-height: 26px; }
+[data-t='pontos'] .pa-trilha::before, [data-t='pontos'] .pa-trilha::before, [data-t='pontos'] .pa-trilha::after { display: none; }
+[data-t='pontos'] .pa-cel:not(:has(.pa-bola))::before { content: ''; position: absolute; top: 6px; left: 13px; width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--geg-texto) 22%, var(--geg-superficie)); }

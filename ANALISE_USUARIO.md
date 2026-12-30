@@ -979,9 +979,10 @@ ajustar. Decidido com o usuário: ao chegar o mês, o planejado **não entra soz
 - **Escolhido** (rodada 1): no celular, **por objetivo**; no computador, **linha do tempo**, com barras nos objetivos de quantidade e
   passos nos outros, nas mesmas doze colunas. Sem a fileira de "+": no mês vazio, ele só aparece ao apontar.
 - **Adiado tem desenho próprio** (rodada 2): tracejado é sempre o plano inicial. O passo deixa um círculo onde estava; a barra que mudou mostra a altura antiga.
-- **Computador, em três versões** (rodada 4, **a escolher**): mostrar um texto por vez na linha não agradou. A: só os círculos, com o nome
-  ao apontar. B (recomendada): uma linha por objetivo, com o nome à esquerda e o ano à direita. C: passos em quatro trimestres, com o
-  nome inteiro.
+- **Computador: só as bolas, com o nome ao apontar** (preferido na rodada 4, entre três versões). O desenho da linha está **a escolher**
+  (rodada 5): 1 reta, 2 cobrinha, 3 trilho ou 4 só pontos (recomendada).
+- **Aberto não repete a linha** (rodada 5): a lista toma o lugar dela, no computador e no celular. No computador, em lista ou em quatro
+  trimestres (**a escolher**; recomendado: trimestres).
 - **Sem arco** (rodada 4): o adiado deixa só o círculo tracejado; apontar para ele ou para o novo acende o trecho entre os dois.
 - **Porcentagem no lugar do valor** (rodada 4): 117 de 400 km vira **29%**; o valor exato aparece ao apontar ou com o objetivo aberto.
 - **Decidir sem animação própria** (rodada 4): só as transições que o app já tem.
