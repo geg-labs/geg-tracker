@@ -980,7 +980,10 @@ ajustar. Decidido com o usuário: ao chegar o mês, o planejado **não entra soz
   passos nos outros, nas mesmas doze colunas. Sem a fileira de "+": no mês vazio, ele só aparece ao apontar.
 - **Adiado tem desenho próprio** (rodada 2): tracejado é sempre o plano inicial. O passo deixa um círculo onde estava e um arco até o
   mês novo; a barra que mudou mostra a altura antiga.
-- **Decidir o mês** (rodada 2, **a validar**): aceitar, ajustar ou descartar, com o item indo para a lista do mês. Proposta: aparece a
+- **Textos na linha do computador** (rodada 3): quando algum não cabe em duas linhas, ou há dois passos no mesmo mês, a linha mostra só
+  os círculos e **um texto inteiro por vez** (o do mês atual ou o que estiver sob o mouse). A seta do objetivo abre a lista completa.
+- **Mesmas peças do app** (rodada 3): linha de objetivo do Progresso, seções, marca de escolher e rodapé do Início.
+- **Decidir o mês** (interface aprovada na rodada 2; **quando aparece, a validar**): aceitar, ajustar ou descartar, com o item indo para a lista do mês. Proposta: aparece a
   partir do dia 25, no Início e em Objetivos, sem abrir sozinho, e fica até o mês ser fechado.
 - **Intenção do mês**: uma parte do número do objetivo (30 km) ou uma frase ("Publicar"); pode não ter objetivo do ano. Não cobra nada.
 - **Plano inicial**: guardado uma vez e nunca muda. "Ver o plano inicial" mostra como estava.

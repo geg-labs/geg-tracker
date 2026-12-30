@@ -20,7 +20,7 @@ export const OBJS: ObjAno[] = [
 const num = (o: string, ns: number[]): Int[] => ns.flatMap((n, m) => (n ? [{ id: novoId(), o, m, n }] : []));
 const txt = (o: string | null, m: number, t: string, area?: string): Int => ({ id: novoId(), o, m, txt: t, area });
 const frases = () => [
-  txt('portfolio', 0, 'Escolher os projetos'), txt('portfolio', 1, 'Escrever os textos'), txt('portfolio', 2, 'Publicar'),
+  txt('portfolio', 0, 'Escolher projetos'), txt('portfolio', 1, 'Escrever os textos'), txt('portfolio', 2, 'Publicar'),
   txt('portfolio', 5, 'Mostrar a cinco pessoas'),
   txt('familia', 1, 'Viagem para a praia'), txt('familia', 6, 'Férias juntos'), txt('familia', 11, 'Natal em casa'),
   txt('quarto', 3, 'Pintar as paredes'), txt('quarto', 5, 'Trocar a cama'),
@@ -40,7 +40,7 @@ export const ANDAMENTO = (): Plano => {
   const feito: Record<string, number[]> = { correr: [22, 31, 32, 18, 14], guardar: [800, 800, 1000, 1000, 600], ler: [1, 0, 2, 1, 0] };
   for (const i of ints) if (i.o && feito[i.o]) i.feito = feito[i.o]![i.m];
   const acha = (t: string) => ints.find((i) => i.txt === t)!;
-  acha('Escolher os projetos').feito = 1; acha('Escrever os textos').feito = 1; acha('Viagem para a praia').feito = 1;
+  acha('Escolher projetos').feito = 1; acha('Escrever os textos').feito = 1; acha('Viagem para a praia').feito = 1;
   acha('Publicar').m = 4;
   ints.find((i) => i.o === 'guardar' && i.m === 5)!.n = 700;
   ints.push({ id: novoId(), o: 'familia', m: 4, txt: 'Aniversário da avó', feito: 1, ini: null });
@@ -60,3 +60,19 @@ export const feitoDe = (p: Plano, o: ObjAno) => soma(doObj(p, o).map((i) => i.fe
 export const inicial = (p: Plano): Plano => ({
   ...p, hoje: -1, ints: p.ints.flatMap((i) => (i.ini ? [{ ...i, m: i.ini.m, n: i.ini.n, txt: i.ini.txt, fora: false, ini: i.ini }] : [])),
 });
+
+/** O pior caso, para ver se a tela aguenta: dez objetivos, textos longos, um passo em quase todo mês e dois no mesmo. */
+export const encher = (p: Plano): Plano => {
+  const g = p.guardado, add = (o: string, m: number, t: string, era = m): Int => ({ ...txt(o, m, t), feito: m < p.hoje && m !== 1 ? 1 : 0, ini: g ? { m: era, txt: t } : null });
+  const longos = ['Escolher os seis melhores projetos dos últimos três anos', 'Escrever os textos de apresentação e pedir a revisão de duas pessoas', 'Fotografar tudo de novo com luz natural', 'Montar a primeira versão do site', 'Corrigir o que as pessoas não entenderam', 'Publicar e avisar a rede de contatos', 'Mandar para cinco estúdios que admiro', 'Marcar três conversas', 'Atualizar com os trabalhos do semestre', 'Preparar a palestra do evento de design', 'Apresentar a palestra', 'Rever o ano e escolher o que sai'];
+  const objs: ObjAno[] = [
+    ...p.objs, { id: 'casa2', titulo: 'Juntar para a entrada do apartamento', area: 'financas', meta: 120000, un: 'reais' },
+    { id: 'ingles', titulo: 'Conduzir uma reunião inteira em inglês sem travar e sem precisar de legenda', area: 'estudos' },
+    { id: 'treino', titulo: 'Fazer 150 treinos', area: 'saude', meta: 150, un: 'treinos' },
+  ];
+  const novos = [
+    ...num('casa2', Array(12).fill(10000)), ...num('treino', [10, 12, 12, 13, 13, 13, 13, 13, 13, 13, 13, 12]),
+    ...['Fazer a prova de nível', 'Achar um professor', 'Conversar uma vez por semana', 'Assistir a uma série sem legenda', 'Apresentar algo curto para o time'].map((t, k) => add('ingles', k * 2 + 1, t)),
+  ].map((i): Int => ({ ...i, feito: i.n && i.m < p.hoje ? Math.round(i.n * (i.m % 2 ? 0.85 : 1.1)) : i.feito, ini: g ? { m: i.m, n: i.n, txt: i.txt } : null }));
+  return { ...p, objs, ints: [...p.ints.filter((i) => i.o !== 'portfolio'), ...longos.map((t, m) => add('portfolio', m, t)), add('portfolio', 7, 'Pedir duas cartas de recomendação', 5), ...novos] };
+};
