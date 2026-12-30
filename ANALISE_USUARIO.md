@@ -976,9 +976,14 @@ resto, em "Outras tarefas".
 Pedido: um esqueleto do ano, com os objetivos e o que se pretende fazer em cada mês, para acompanhar, comparar com o plano inicial e
 ajustar. Decidido com o usuário: ao chegar o mês, o planejado **não entra sozinho**; aparece à vista, para aceitar, ajustar ou descartar.
 
-- **Três versões** (`prototipos/demos/plano-ano`): A por objetivo, B por mês (recomendada), C linha do tempo. **Falta escolher.**
+- **Escolhido** (rodada 1): no celular, **por objetivo**; no computador, **linha do tempo**, com barras nos objetivos de quantidade e
+  passos nos outros, nas mesmas doze colunas. Sem a fileira de "+": no mês vazio, ele só aparece ao apontar.
+- **Adiado tem desenho próprio** (rodada 2): tracejado é sempre o plano inicial. O passo deixa um círculo onde estava e um arco até o
+  mês novo; a barra que mudou mostra a altura antiga.
+- **Decidir o mês** (rodada 2, **a validar**): aceitar, ajustar ou descartar, com o item indo para a lista do mês. Proposta: aparece a
+  partir do dia 25, no Início e em Objetivos, sem abrir sozinho, e fica até o mês ser fechado.
 - **Intenção do mês**: uma parte do número do objetivo (30 km) ou uma frase ("Publicar"); pode não ter objetivo do ano. Não cobra nada.
-- **Plano inicial**: guardado uma vez e nunca muda. O atual mostra "era março" ou "era 35 km"; "Ver o plano inicial" mostra como estava.
+- **Plano inicial**: guardado uma vez e nunca muda. "Ver o plano inicial" mostra como estava.
 - **Mês fechado conta o feito**. Ex. (400 km): 103 feitos até abril e 285 planejados de maio em diante → 388, faltam 12. O que faltou no
   mês pode passar para o atual, ser dividido até dezembro, diminuir a meta ou ficar como está.
 - **Propostas a confirmar** antes de ir para o app: essas regras no DOMAIN, e se o Plano fica no lugar da Linha do tempo atual.

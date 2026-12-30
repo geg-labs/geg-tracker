@@ -1,17 +1,16 @@
-/* O plano do ano dentro da aba Anual, em três formas. As peças (linha, barra, painel, campo) são as do app. */
-import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react';
+/* O plano do ano dentro da aba Anual: por objetivo no celular, linha do tempo no computador. As peças (linha, barra, painel, campo) são as do app. */
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react';
 import { Abas, Botao, Icone, Menu } from '@geg-labs/react';
 import { IcArea, Op, Painel } from '../../src/tela/controles';
 import { fmt, pct, unidade } from '../../src/tela/mes/contas';
-import { areaDe, Campo, Chev, Gat, Par, Trilho, useTom } from '../../src/tela/mes/pecas';
+import { areaDe, Campo, Chev, Gat, useTom } from '../../src/tela/mes/pecas';
 import { TopoPeriodo } from '../../src/tela/mes/periodo';
 import {
-  ateHoje, cumprido, distribuido, doObj, feitoDe, inicial, mudanca, novoId, total, type Int, type ObjAno, type Plano,
+  cumprido, distribuido, doObj, feitoDe, inicial, novoId, total, type Int, type ObjAno, type Plano,
 } from './dados';
 
 export const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const curto = (m: number) => MESES[m]!.slice(0, 3);
-export type Versao = 'A' | 'B' | 'C';
 interface P { /** Objetivos com algo a decidir do mês que fechou. */ pend?: (string | null)[]; p: Plano; mudar: (f: (p: Plano) => Plano) => void; celular: boolean; le: boolean }
 
 const objDe = (p: Plano, i: Int) => p.objs.find((o) => o.id === i.o);
@@ -22,7 +21,7 @@ const verbo = (o?: ObjAno) => o?.titulo.split(' ')[0] ?? '';
 const dizerSolto = (p: Plano, i: Int) => (i.n != null ? `${verbo(objDe(p, i))} ${dizer(p, i)}` : i.txt!);
 
 /* ---------- editar ou criar o que se pretende num mês */
-function Forma({ p, mudar, i, o, m, fechar }: P & { i?: Int; o?: ObjAno | null; m: number; fechar: () => void }) {
+function Forma({ p, mudar, i, o, m, fechar, larga }: P & { i?: Int; o?: ObjAno | null; m: number; fechar: () => void; larga?: boolean }) {
   const [dono, setDono] = useState<ObjAno | null | undefined>(i ? objDe(p, i) ?? null : o);
   const [mes, setMes] = useState(m);
   const [v, setV] = useState(i ? String(i.n ?? i.txt) : '');
@@ -47,7 +46,7 @@ function Forma({ p, mudar, i, o, m, fechar }: P & { i?: Int; o?: ObjAno | null; 
     fechar();
   };
   return (
-    <form className="pa-forma" onSubmit={(e) => { e.preventDefault(); salvar(); }}>
+    <form className="pa-forma" data-larga={larga ? '' : undefined} onSubmit={(e) => { e.preventDefault(); salvar(); }}>
       <label className="pa-campo">
         <span>{dono?.titulo ?? MESES[mes]}</span>
         <span className="pa-linha">
@@ -65,7 +64,7 @@ function Forma({ p, mudar, i, o, m, fechar }: P & { i?: Int; o?: ObjAno | null; 
       </div>
       </div>
       <div className="pa-fim">
-        {i && <Botao tamanho="pequeno" variante="fantasma" aoPressionar={() => { tirar(mudar, i); fechar(); }}>Tirar</Botao>}
+        {larga ? <Botao tamanho="pequeno" variante="fantasma" aoPressionar={fechar}>Cancelar</Botao> : i && <Botao tamanho="pequeno" variante="fantasma" aoPressionar={() => { tirar(mudar, i); fechar(); }}>Tirar</Botao>}
         <Botao tamanho="pequeno" aoPressionar={salvar}>Salvar</Botao>
       </div>
     </form>
@@ -75,48 +74,66 @@ function Forma({ p, mudar, i, o, m, fechar }: P & { i?: Int; o?: ObjAno | null; 
 const tirar = (mudar: P['mudar'], i: Int) =>
   mudar((x) => ({ ...x, ints: x.guardado && i.ini ? x.ints.map((y) => (y.id === i.id ? { ...y, fora: true } : y)) : x.ints.filter((y) => y.id !== i.id) }));
 
-function Mais({ q, o, m, nome }: { q: P; o?: ObjAno | null; m: number; nome?: string }) {
+/** O que mudou desde o plano inicial, sem frase: o mês ou o valor antigo riscado. */
+function Mudou({ p, i, sohMes }: { p: Plano; i: Int; sohMes?: boolean }) {
+  if (!p.guardado) return null;
+  if (!i.ini) return <span className="pa-novo" title="Entrou depois do plano inicial">novo</span>;
+  return (
+    <>
+      {i.ini.m !== i.m && (
+        <span className="pa-veio" title={`No plano inicial era ${MESES[i.ini.m]!.toLowerCase()}`}>
+          <Volta /><s>{curto(i.ini.m)}</s><span className="geg-oculto">, adiado de {MESES[i.ini.m]!.toLowerCase()}</span>
+        </span>
+      )}
+      {!sohMes && i.ini.n !== i.n && <s className="pa-era" title="No plano inicial">{fmt(i.ini.n ?? 0)}</s>}
+      {!sohMes && i.ini.txt !== i.txt && <s className="pa-era" title="No plano inicial">{i.ini.txt}</s>}
+    </>
+  );
+}
+const Volta = () => (
+  <svg viewBox="0 0 16 12" width="15" height="11" fill="none" stroke="currentColor" strokeWidth="1.600" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M1.500 10.500C2.500 3.500 9.500 1.500 13 8" /><path d="M9.800 8.200 13.200 8.600 14 5.200" />
+  </svg>
+);
+function Mais({ q, o, m, classe, alinhar, children }: { q: P; o?: ObjAno | null; m: number; classe: string; alinhar?: 'esquerda' | 'direita'; children: ReactNode }) {
   if (q.le) return null;
   return (
-    <Painel rotulo={`Adicionar em ${MESES[m]!.toLowerCase()}`} titulo={q.celular ? MESES[m] : undefined} largura={264} alinhar={m % 12 > 7 ? 'direita' : 'esquerda'} folha={q.celular}
-      gatilho={<Gat className="nb pa-mais" aria-label={`Adicionar em ${MESES[m]!.toLowerCase()}${o ? `, ${o.titulo}` : ''}`}><Icone nome="plus" tamanho={14} />{nome}</Gat>}>
+    <Painel rotulo="Adicionar ao plano" titulo={q.celular ? 'Adicionar ao plano' : undefined} largura={264} alinhar={alinhar ?? (m > 7 ? 'direita' : 'esquerda')} folha={q.celular}
+      gatilho={<Gat className={`nb ${classe}`} aria-label={`Adicionar em ${o?.titulo ?? 'sem objetivo'}, ${MESES[m]!.toLowerCase()}`}>{children}</Gat>}>
       {(fechar) => <Forma {...q} o={o} m={m} fechar={fechar} />}
     </Painel>
   );
 }
 const levar = (i: Int) => ({ draggable: true, onDragStart: (e: DragEvent) => e.dataTransfer.setData('text/plain', i.id) });
-const soltar = (q: P, m: number, o?: ObjAno) => q.le || m < q.p.hoje ? {} : {
+/** O mês vem da posição do mouse: o texto de um passo pode estar por cima do mês vizinho. */
+const soltar = (q: P, o?: ObjAno) => q.le ? {} : {
   onDragOver: (e: DragEvent) => e.preventDefault(),
   onDrop: (e: DragEvent) => {
     e.preventDefault();
-    const x = e.dataTransfer.getData('text/plain');
-    q.mudar((p) => ({ ...p, ints: p.ints.map((i) => (i.id === x && (!o || i.o === o.id) ? { ...i, m } : i)) }));
+    const x = e.dataTransfer.getData('text/plain'), r = e.currentTarget.getBoundingClientRect();
+    const m = Math.min(11, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * 12)));
+    if (m < q.p.hoje) return;
+    q.mudar((p) => ({ ...p, ints: p.ints.map((i) => (i.id === x && i.o === (o?.id ?? null) ? { ...i, m } : i)) }));
   },
 };
 
-/** Uma intenção: o texto, o feito quando o mês já veio, e o que mudou desde o começo. */
-function Intencao({ q, i, solto, arrasta, seco }: { q: P; i: Int; solto?: boolean; arrasta?: boolean; /** Sem a unidade. */ seco?: boolean }) {
-  const { p, celular, le } = q, un = seco ? '' : objDe(p, i)?.un, diz = seco && i.n != null ? fmt(i.n) : dizer(p, i);
-  const ja = !le && p.hoje >= 0 && i.m <= p.hoje, ok = ja && cumprido(i);
-  const mud = le ? null : mudanca(i, p.guardado, MESES, un);
-  const corpo = (
-    <>
-      <span className="pa-txt">
-        {ja && i.n != null ? `${solto ? `${verbo(objDe(p, i))} ` : ''}${fmt(i.feito ?? 0)} de ${diz}` : solto ? dizerSolto(p, i) : diz}
-        {ok && <Icone nome="check" tamanho={13} />}
-      </span>
-      {mud && <small>{mud}</small>}
-    </>
-  );
-  const sit = ok ? 'ok' : ja && i.m < p.hoje ? 'faltou' : undefined;
-  if (le || i.m < p.hoje) return <span className="pa-int" data-sit={sit}>{corpo}</span>;
+type Sit = 'ok' | 'faltou' | 'agora' | 'vem';
+const sitDe = ({ p, le }: P, i: Int): Sit => (le || p.hoje < 0 ? 'vem' : cumprido(i) ? 'ok' : i.m < p.hoje ? 'faltou' : i.m === p.hoje ? 'agora' : 'vem');
+const DITO: Record<Sit, string> = { ok: 'feito', faltou: 'não feito', agora: 'este mês', vem: '' };
+const No = ({ s }: { s: Sit | 'era' }) => <i className="pa-no" data-s={s}>{s === 'ok' && <Icone nome="check" tamanho={11} />}</i>;
+
+/** Um passo: o nó e o texto. Mês fechado não muda mais. */
+function Passo({ q, i, estilo }: { q: P; i: Int; estilo?: CSSProperties }) {
+  const { p, celular, le } = q, s = sitDe(q, i);
+  const corpo = <><No s={s} /><span className="pa-txt">{i.txt}{DITO[s] && <span className="geg-oculto">, {DITO[s]}</span>}{!le && <Mudou p={p} i={i} />}</span></>;
+  if (le || i.m < p.hoje) return <span className="pa-passo" data-s={s} style={estilo}>{corpo}</span>;
   const painel = (
-    <Painel rotulo={`Mudar ${dizerSolto(p, i)}`} titulo={celular ? 'Mudar o plano' : undefined} largura={264} alinhar={i.m % 12 > 7 ? 'direita' : 'esquerda'} folha={celular}
-      gatilho={<Gat className="nb pa-int" data-sit={sit} >{corpo}</Gat>}>
+    <Painel rotulo={`Mudar ${i.txt}`} titulo={celular ? 'Mudar o plano' : undefined} largura={264} alinhar={i.m > 7 ? 'direita' : 'esquerda'} folha={celular}
+      gatilho={<Gat className="nb pa-passo" data-s={s}>{corpo}</Gat>}>
       {(fechar) => <Forma {...q} i={i} m={i.m} fechar={fechar} />}
     </Painel>
   );
-  return arrasta && !celular ? <div className="pa-pega" {...levar(i)}>{painel}</div> : painel;
+  return celular ? painel : <div className="pa-pega" style={estilo} {...levar(i)}>{painel}</div>;
 }
 
 /* ---------- objetivo do ano */
@@ -149,17 +166,6 @@ function NovoObj({ mudar, celular }: P) {
     </Painel>
   );
 }
-/** À direita do nome: ao montar, quanto falta distribuir; durante o ano, o feito contra o planejado até hoje. */
-function Barra({ q: { p, le }, o }: { q: P; o: ObjAno }) {
-  const t = total(p, o), montar = p.hoje < 0 || le, v = montar ? distribuido(p, o) : feitoDe(p, o);
-  if (montar && !o.meta) return <span className="pa-quieto" />;
-  return (
-    <Trilho v={Math.min(1, v / t)} esp={montar ? undefined : ateHoje(p, o) / t} rotulo={`${pct(v / t)} de ${o.titulo}`}
-      dica={montar
-        ? <Par a="Nos meses" b={`${fmt(v)} de ${fmt(t)} ${o.un}`} tom="feito" />
-        : <><Par a="Feito" b={fmt(v)} tom="feito" /><Par a="Planejado até hoje" b={fmt(Math.round(ateHoje(p, o)))} tom="risco" /></>} />
-  );
-}
 function resumo({ p, le }: P, o: ObjAno, seco?: boolean) {
   if (p.hoje < 0 || le) {
     if (!o.meta) { const n = doObj(p, o).length; return `${n} ${n === 1 ? 'passo' : 'passos'}`; }
@@ -187,29 +193,16 @@ function Falta({ q, o }: { q: P; o: ObjAno }) {
   if (f <= 0 || q.le || q.pend?.includes(o.id)) return null;
   return (
     <p className="pa-falta">
-      {f === 1 ? 'Falta' : 'Faltam'} {fmt(f)} {unidade(f, o.un)} sem mês.
-      <button type="button" className="in-txt" onClick={() => repartir(q, o)}>Dividir nos meses livres</button>
+      {q.celular && `${f === 1 ? 'Falta' : 'Faltam'} ${fmt(f)} ${unidade(f, o.un)} sem mês.`}
+      <button type="button" className="in-txt" onClick={() => repartir(q, o)}>{q.p.hoje >= 0 ? `Dividir ${fmt(f)} ${unidade(f, o.un)} até dezembro` : 'Dividir nos meses livres'}</button>
     </p>
   );
 }
 
-/* ---------- A · por objetivo */
-function Doze({ q, o }: { q: P; o: ObjAno }) {
-  const { p, le } = q, is = doObj(p, o), max = Math.max(1, ...is.map((i) => Math.max(i.n ?? 0, i.feito ?? 0)));
-  if (!o.meta)
-    return (
-      <ul className="pa-mm">
-        {MESES.map((n, m) => {
-          const xs = is.filter((i) => i.m === m);
-          return (
-            <li key={n} data-hoje={m === p.hoje ? '' : undefined} data-foi={m < p.hoje ? '' : undefined}>
-              <b>{q.celular ? n : curto(m)}</b>
-              <span>{xs.map((i) => <Intencao key={i.id} q={q} i={i} />)}{m >= p.hoje && !xs.length && <Mais q={q} o={o} m={m} />}</span>
-            </li>
-          );
-        })}
-      </ul>
-    );
+/* ---------- os de quantidade: uma barra por mês. O tracejado é a altura que ela tinha no plano inicial. */
+function Barras({ q, o }: { q: P; o: ObjAno }) {
+  const { p, le, celular } = q, is = doObj(p, o);
+  const max = Math.max(1, ...is.map((i) => Math.max(i.n ?? 0, i.feito ?? 0, (!le && i.ini?.n) || 0)));
   const por = (m: number, v: string) =>
     q.mudar((x) => {
       const ja = x.ints.find((i) => i.o === o.id && i.m === m && !i.fora);
@@ -218,123 +211,140 @@ function Doze({ q, o }: { q: P; o: ObjAno }) {
   return (
     <ul className="pa-cols">
       {MESES.map((n, m) => {
-        const i = is.find((x) => x.m === m), ja = !le && p.hoje >= 0 && m <= p.hoje, mud = i && !le ? mudanca(i, p.guardado, MESES) : null;
+        const i = is.find((x) => x.m === m), ja = !le && p.hoje >= 0 && m <= p.hoje, era = !le && p.guardado && i?.ini && i.ini.n !== i.n ? i.ini.n! : null;
         return (
-          <li key={n} data-hoje={m === p.hoje ? '' : undefined}>
-            <span className="pa-col" style={{ '--p': (i?.n ?? 0) / max, '--f': ja ? (i?.feito ?? 0) / max : 0 } as CSSProperties} data-ja={ja ? '' : undefined}><i /><s /></span>
+          <li key={n} data-hoje={m === p.hoje ? '' : undefined} data-s={i ? sitDe(q, i) : undefined}>
+            <span className="pa-col" style={{ '--p': (i?.n ?? 0) / max, '--f': ja ? (i?.feito ?? 0) / max : 0, '--e': (era ?? 0) / max } as CSSProperties}><i /><s />{era != null && <em />}</span>
             <span className="pa-val">
               {ja && <b>{fmt(i?.feito ?? 0)}</b>}
               {le || m < p.hoje ? <span>{ja ? 'de ' : ''}{fmt(i?.n ?? 0)}</span> : (
                 <span>{ja ? 'de ' : ''}<Campo numero valor={i?.n ? String(i.n) : ''} dica="–" rotulo={`${o.titulo} em ${n.toLowerCase()}`} mudar={(v) => por(m, v)} /></span>
               )}
-              {mud && <small>{mud}</small>}
+              {era != null && celular && <s className="pa-era" title="No plano inicial">{fmt(era)}</s>}
             </span>
-            <span className="pa-mes">{q.celular ? n : curto(m)}</span>
+            {celular && <span className="pa-mes">{n}</span>}
           </li>
         );
       })}
     </ul>
   );
 }
-/** Os doze meses numa tira: altura é o planejado, cheio é o feito. */
-function Tira({ q, o }: { q: P; o: ObjAno }) {
-  const is = doObj(q.p, o), max = Math.max(1, ...is.map((i) => i.n ?? 1));
+/** Os doze meses numa tira, no celular fechado: barras para quantidade, nós para passos. */
+function Tira({ q, o, is }: { q: P; o: ObjAno | null; is: Int[] }) {
+  const max = Math.max(1, ...is.map((i) => i.n ?? 1));
   return (
-    <span className="pa-tira" aria-hidden="true">
+    <span className="pa-tira" data-nos={o?.meta ? undefined : ''} aria-hidden="true">
       {MESES.map((n, m) => {
-        const xs = is.filter((i) => i.m === m), pl = xs.reduce((s, i) => s + (i.n ?? 1), 0), ft = q.le ? 0 : xs.reduce((s, i) => s + Math.min(i.feito ?? 0, i.n ?? 1), 0);
-        return <i key={n} data-hoje={m === q.p.hoje ? '' : undefined} style={{ '--p': Math.min(1, pl / max), '--f': pl ? ft / pl : 0 } as CSSProperties} />;
+        const i = is.find((x) => x.m === m);
+        if (!o?.meta) return <i key={n} data-s={i ? sitDe(q, i) : undefined} />;
+        return <i key={n} style={{ '--p': (i?.n ?? 0) / max, '--f': i && !q.le ? Math.min(1, (i.feito ?? 0) / (i.n || 1)) : 0 } as CSSProperties} />;
       })}
     </span>
   );
 }
+const faixasDe = (p: Plano): (ObjAno | null)[] => [...p.objs, ...(p.ints.some((i) => !i.o && !i.fora) ? [null] : [])];
+const daFaixa = (p: Plano, o: ObjAno | null) => (o ? doObj(p, o) : p.ints.filter((i) => !i.o && !i.fora));
+const tomDe = (p: Plano, o: ObjAno | null) => ({ area: o?.area ?? p.ints.find((i) => !i.o)?.area ?? '' });
+/** Passos que saíram do mês em que estavam no plano inicial. */
+const adiados = ({ p, le }: P, is: Int[]) => (le || !p.guardado ? [] : is.filter((i) => i.ini && i.ini.m !== i.m));
+
+/* ---------- celular · por objetivo */
+function PassosEmLista({ q, o, is }: { q: P; o: ObjAno | null; is: Int[] }) {
+  const { p } = q, foram = adiados(q, is);
+  const ms = MESES.map((_, m) => m).filter((m) => is.some((i) => i.m === m) || foram.some((i) => i.ini!.m === m));
+  return (
+    <>
+      <ol className="pa-vert">
+        {ms.map((m) => (
+          <li key={m} data-hoje={m === p.hoje ? '' : undefined}>
+            <b>{curto(m)}</b>
+            <div>
+              {foram.filter((i) => i.ini!.m === m).map((i) => <span key={`e${i.id}`} className="pa-passo" data-s="era"><No s="era" /><span className="pa-txt">{i.ini!.txt}<span className="pa-foi"><Volta />{curto(i.m)}</span></span></span>)}
+              {is.filter((i) => i.m === m).map((i) => <Passo key={i.id} q={q} i={i} />)}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <Mais q={q} o={o} m={Math.max(0, p.hoje)} classe="ao-mais"><Icone nome="plus" tamanho={14} />Adicionar</Mais>
+    </>
+  );
+}
 function PorObjetivo(q: P) {
-  const tom = useTom(), [ab, setAb] = useState<string | null>('correr');
+  const { p } = q, tom = useTom(), [ab, setAb] = useState<string | null>('correr');
   return (
     <>
       <ul className="mn-lista pa-lista">
-        {q.p.objs.map((o) => (
-          <li key={o.id} style={tom(o)}>
-            <div className="mn-ln" onClick={(e) => !(e.target as HTMLElement).closest('button') && setAb(ab === o.id ? null : o.id)}>
-              <button type="button" className="mn-seta" aria-expanded={ab === o.id} aria-label={`${ab === o.id ? 'Fechar' : 'Abrir'} ${o.titulo}`} onClick={() => setAb(ab === o.id ? null : o.id)}><Chev /></button>
-              <IcArea a={areaDe(o)} tam={17} />
-              <span className="mn-tit">{o.titulo}</span>
-              <Tira q={q} o={o} />
-              <span className="mn-pct pa-res">{resumo(q, o)}</span>
-            </div>
-            {ab === o.id && <div className="pa-dentro"><Doze q={q} o={o} /><Falta q={q} o={o} /></div>}
-          </li>
-        ))}
-      </ul>
-      {!q.le && <NovoObj {...q} />}
-    </>
-  );
-}
-
-/* ---------- B · por mês */
-function PorMes(q: P) {
-  const { p } = q, tom = useTom(), [antes, setAntes] = useState(false);
-  const esconde = q.celular && p.hoje > 0 && !antes;
-  return (
-    <>
-      <ul className="pa-objs">
-        {p.objs.map((o) => (
-          <li key={o.id} style={tom(o)}><IcArea a={areaDe(o)} tam={16} /><span>{o.titulo}</span><Barra q={q} o={o} /><small>{resumo(q, o, true)}</small></li>
-        ))}
-      </ul>
-      {!q.le && <NovoObj {...q} />}
-      {esconde && <button type="button" className="in-txt pa-antes" onClick={() => setAntes(true)}>Ver janeiro a {MESES[p.hoje - 1]!.toLowerCase()}</button>}
-      <ol className="pa-ano">
-        {MESES.map((n, m) => {
-          if (esconde && m < p.hoje) return null;
-          const xs = p.ints.filter((i) => i.m === m && !i.fora), ok = xs.filter(cumprido).length, foi = !q.le && m < p.hoje;
+        {faixasDe(p).map((o) => {
+          const id = o?.id ?? 'soltas', nome = o?.titulo ?? 'Sem objetivo', is = daFaixa(p, o);
           return (
-            <li key={n} data-hoje={m === p.hoje ? '' : undefined} data-foi={foi ? '' : undefined} {...soltar(q, m)}>
-              <h3>{n}<small>{foi ? `${ok} de ${xs.length}` : xs.length > 5 ? `${xs.length}, mês cheio` : ''}</small></h3>
-              <ul>{xs.map((i) => <li key={i.id} style={tom({ area: areaInt(p, i).id })}><IcArea a={areaInt(p, i)} tam={15} /><Intencao q={q} i={i} solto arrasta /></li>)}</ul>
-              {m >= p.hoje && <Mais q={q} m={m} nome="Adicionar" />}
+            <li key={id} style={tom(tomDe(p, o))}>
+              <div className="mn-ln" onClick={(e) => !(e.target as HTMLElement).closest('button') && setAb(ab === id ? null : id)}>
+                <button type="button" className="mn-seta" aria-expanded={ab === id} aria-label={`${ab === id ? 'Fechar' : 'Abrir'} ${nome}`} onClick={() => setAb(ab === id ? null : id)}><Chev /></button>
+                <IcArea a={areaDe(tomDe(p, o))} tam={17} />
+                <span className="mn-tit">{nome}</span>
+                <Tira q={q} o={o} is={is} />
+                <span className="mn-pct pa-res">{o && resumo(q, o)}</span>
+              </div>
+              {ab === id && <div className="pa-dentro">{o?.meta ? <><Barras q={q} o={o} /><Falta q={q} o={o} /></> : <PassosEmLista q={q} o={o} is={is} />}</div>}
             </li>
           );
         })}
-      </ol>
+      </ul>
+      {!q.le && <NovoObj {...q} />}
     </>
   );
 }
 
-/* ---------- C · linha do tempo */
-function PorLinha(q: P) {
-  const { p } = q, tom = useTom();
-  const faixas: (ObjAno | null)[] = [...p.objs, null], rolo = useRef<HTMLDivElement>(null);
-  // No celular, abre com o mês passado à esquerda e o atual ao lado.
-  useEffect(() => { if (rolo.current) rolo.current.scrollLeft = Math.max(0, p.hoje - 1) * (rolo.current.scrollWidth / 12); }, [p.hoje]);
+/* ---------- computador · linha do tempo: as mesmas doze colunas para barras e passos */
+function Trilha({ q, o, is }: { q: P; o: ObjAno | null; is: Int[] }) {
+  const { p, le } = q, foram = adiados(q, is), ate = le || p.hoje < 0 ? 0 : (p.hoje + p.parte) / 12;
+  const cheio = (m: number) => is.some((i) => i.m === m) || foram.some((i) => i.ini!.m === m);
+  /** O texto usa os meses vazios à direita, até três colunas. */
+  const vao = (m: number) => { let n = 1; while (n < 3 && m + n < 12 && !cheio(m + n)) n++; return n; };
+  return (
+    <div className="pa-trilha" data-arco={foram.length ? '' : undefined} style={{ '--ate': ate } as CSSProperties} {...soltar(q, o ?? undefined)}>
+      {foram.map((i) => {
+        const [a, b] = [Math.min(i.ini!.m, i.m), Math.max(i.ini!.m, i.m)];
+        return (
+          <span key={i.id} className="pa-arco" style={{ left: `calc(${(a / 12) * 100}% + 15px)`, width: `${((b - a) / 12) * 100}%` }} data-volta={i.m < i.ini!.m ? '' : undefined} aria-hidden="true">
+            <svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 20C8 -4 92 -4 100 20" vectorEffect="non-scaling-stroke" /></svg>
+          </span>
+        );
+      })}
+      {MESES.map((n, m) => (
+        <div key={n} className="pa-cel">
+          {foram.filter((i) => i.ini!.m === m).map((i) => <span key={`e${i.id}`} className="pa-passo" data-s="era" title={`${i.ini!.txt}: era aqui no plano inicial`}><No s="era" /></span>)}
+          {is.filter((i) => i.m === m).map((i) => <Passo key={i.id} q={q} i={i} estilo={{ maxWidth: `${vao(m) * 100}%` }} />)}
+          {m >= p.hoje && !cheio(m) && <Mais q={q} o={o} m={m} classe="pa-vaga"><i><Icone nome="plus" tamanho={12} /></i></Mais>}
+        </div>
+      ))}
+    </div>
+  );
+}
+function LinhaDoAno(q: P) {
+  const { p, le } = q, tom = useTom(), caixa = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { const e = caixa.current!; e.style.setProperty('--topo', getComputedStyle(e.closest('.pa')!).paddingTop); }, []);
   return (
     <>
-      <div className="pa-tl" ref={rolo} role="region" aria-label="Plano do ano, mês a mês" tabIndex={0}>
-        <div className="pa-tl-dentro">
-          <div className="pa-tl-meses">{MESES.map((n, m) => <span key={n} data-hoje={m === p.hoje ? '' : undefined}>{curto(m)}</span>)}</div>
-          {faixas.map((o) => {
-            const is = o ? doObj(p, o) : p.ints.filter((i) => !i.o && !i.fora);
-            return (
-              <section key={o?.id ?? 'soltas'} style={o ? tom(o) : undefined}>
-                <h4>{o ? <><IcArea a={areaDe(o)} tam={16} />{o.titulo}<small>{resumo(q, o)}</small></> : 'Sem objetivo'}</h4>
-                <div className="pa-tl-fila">
-                  {MESES.map((n, m) => {
-                    const xs = is.filter((i) => i.m === m);
-                    return (
-                      <div key={n} data-hoje={m === p.hoje ? '' : undefined} {...soltar(q, m, o ?? undefined)}>
-                        {xs.map((i) => <Intencao key={i.id} q={q} i={i} arrasta seco />)}
-                        {m >= p.hoje && !(o?.meta && xs.length) && <Mais q={q} o={o} m={m} />}
-                      </div>
-                    );
-                  })}
-                </div>
-                {o && <Falta q={q} o={o} />}
-              </section>
-            );
-          })}
-        </div>
+      <div ref={caixa} className="pa-tl" style={{ '--h': p.hoje } as CSSProperties}>
+        {p.hoje >= 0 && !le && <span className="pa-hoje" aria-hidden="true" />}
+        <div className="pa-tl-meses">{MESES.map((n, m) => <span key={n} data-hoje={m === p.hoje ? '' : undefined}>{curto(m)}</span>)}</div>
+        {faixasDe(p).map((o) => {
+          const is = daFaixa(p, o);
+          return (
+            <section key={o?.id ?? 'soltas'} style={tom(tomDe(p, o))}>
+              <header>
+                <IcArea a={areaDe(tomDe(p, o))} tam={17} />
+                <h4>{o?.titulo ?? 'Sem objetivo'}</h4>
+                {o && <small>{resumo(q, o)}</small>}
+                {o?.meta ? <Falta q={q} o={o} /> : <Mais q={q} o={o} m={Math.max(0, p.hoje)} classe="pa-add" alinhar="esquerda"><Icone nome="plus" tamanho={15} /></Mais>}
+              </header>
+              {o?.meta ? <Barras q={q} o={o} /> : <Trilha q={q} o={o} is={is} />}
+            </section>
+          );
+        })}
       </div>
-      {!q.le && <NovoObj {...q} />}
+      {!le && <NovoObj {...q} />}
     </>
   );
 }
@@ -383,15 +393,18 @@ function Sobras({ xs, ver, ...q }: P & { xs: Int[]; ver: (id: string) => void })
 }
 
 /* ---------- a página */
-const FORMA = { A: PorObjetivo, B: PorMes, C: PorLinha };
+/** Só na demonstração: trocar de momento volta ao começo da tela. */
+function useTopo() {
+  const raiz = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { for (let e: HTMLElement | null = raiz.current?.querySelector('.pa') ?? null; e && !e.classList.contains('moldura'); e = e.parentElement) e.scrollTop = 0; }, []);
+  return raiz;
+}
 const nada = () => {};
-export function PlanoAno({ versao, p, mudar, celular }: { versao: Versao; p: Plano; mudar: P['mudar']; celular: boolean }) {
+export function PlanoAno({ p, mudar, celular }: { p: Plano; mudar: P['mudar']; celular: boolean }) {
   const [aba, setAba] = useState('plano'), [le, setLe] = useState(false);
   const [vistas, setVistas] = useState<string[]>([]), sobras = p.ints.filter((i) => p.hoje > 0 && i.m === p.hoje - 1 && !i.fora && !cumprido(i) && !vistas.includes(i.id));
-  // Só na demonstração: trocar de versão volta ao começo da tela.
-  const raiz = useRef<HTMLDivElement>(null);
-  useEffect(() => { for (let e: HTMLElement | null = raiz.current?.querySelector('.pa') ?? null; e && !e.classList.contains('moldura'); e = e.parentElement) e.scrollTop = 0; }, []);
-  const montar = p.hoje < 0, Forma3 = FORMA[versao], q: P = { p: le ? inicial(p) : p, mudar, celular, le, pend: sobras.map((i) => i.o) };
+  const raiz = useTopo();
+  const montar = p.hoje < 0, q: P = { p: le ? inicial(p) : p, mudar, celular, le, pend: sobras.map((i) => i.o) };
   const guardar = () => mudar((x) => ({ ...x, guardado: true, ints: x.ints.filter((i) => !i.fora).map((i) => ({ ...i, ini: { m: i.m, n: i.n, txt: i.txt } })) }));
   const acao = montar && !p.guardado
     ? <Botao tamanho="pequeno" aoPressionar={guardar}>Guardar o plano</Botao>
@@ -406,13 +419,13 @@ export function PlanoAno({ versao, p, mudar, celular }: { versao: Versao; p: Pla
             {!celular && aba === 'plano' && <span className="ab-fim">{acao}</span>}
           </div>
         </header>
-        <div className="tela-lista in-corpo pa" data-v={versao}>
+        <div className="tela-lista in-corpo pa">
           {aba !== 'plano' ? <p className="ao-vazio">Esta aba fica como já é no app.</p> : (
             <>
               {celular && <div className="pa-topo">{acao}</div>}
               {le && <p className="pa-aviso">Plano inicial, como você guardou.</p>}
               {!le && <Sobras {...q} xs={sobras} ver={(x) => setVistas((v) => [...v, x])} />}
-              <Forma3 {...q} />
+              {celular ? <PorObjetivo {...q} /> : <LinhaDoAno {...q} />}
             </>
           )}
         </div>
@@ -421,58 +434,93 @@ export function PlanoAno({ versao, p, mudar, celular }: { versao: Versao; p: Pla
   );
 }
 
-/* ---------- decidir o mês, com o que o plano do ano dizia ao lado */
+/* ---------- decidir o mês: o que o plano do ano dizia, e o mês se formando ao lado */
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Quem mudou de lugar desliza de onde estava, inclusive de uma lista para a outra. Usa offset, que ignora o movimento em curso. */
+function useVoo() {
+  const raiz = useRef<HTMLDivElement>(null), antes = useRef(new Map<string, [number, number]>());
+  useLayoutEffect(() => {
+    const agora = new Map<string, [number, number]>();
+    raiz.current?.querySelectorAll<HTMLElement>('[data-voo]').forEach((e) => {
+      const k = e.dataset.voo!, a = antes.current.get(k), b: [number, number] = [e.offsetLeft, e.offsetTop];
+      agora.set(k, b);
+      if (a && (a[0] !== b[0] || a[1] !== b[1]) && !calmo())
+        e.animate([{ transform: `translate(${a[0] - b[0]}px, ${a[1] - b[1]}px)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,.9,.24,1)' });
+    });
+    antes.current = agora;
+  });
+  return raiz;
+}
 export function DecidirMes({ p, mudar, celular }: { p: Plano; mudar: P['mudar']; celular: boolean }) {
-  const m = p.hoje + 1, nome = MESES[m]!.toLowerCase(), tom = useTom();
+  const m = p.hoje + 1, nome = MESES[m]!.toLowerCase(), tom = useTom(), raiz = useVoo(), topo = useTopo();
   const [dentro, setDentro] = useState<string[]>([]), [meus, setMeus] = useState(['Organizar as fotos do ano passado']), [t, setT] = useState('');
-  const xs = p.ints.filter((i) => i.m === m), faltam = xs.filter((i) => !dentro.includes(i.id) && !i.fora), q: P = { p, mudar, celular, le: false };
-  const linha = (i: Int, fim: ReactNode) => {
-    const mud = mudanca(i, p.guardado, MESES, objDe(p, i)?.un);
-    return (
-      <li key={i.id} style={tom({ area: areaInt(p, i).id })} data-fora={i.fora ? '' : undefined}>
-        <IcArea a={areaInt(p, i)} tam={16} />
-        <span>{dizerSolto(p, i)}<small>{[objDe(p, i)?.titulo, mud].filter(Boolean).join(' · ')}</small></span>
-        {fim}
-      </li>
-    );
+  const [marcando, setMarcando] = useState<string[]>([]), [ajuste, setAjuste] = useState<string | null>(null), [verFora, setVerFora] = useState(false), [pronto, setPronto] = useState(false);
+  const [chegando, setChegando] = useState(true);
+  useEffect(() => { const x = setTimeout(() => setChegando(false), 900); return () => clearTimeout(x); }, []);
+  const xs = p.ints.filter((i) => i.m === m), q: P = { p, mudar, celular, le: false };
+  const faltam = xs.filter((i) => !dentro.includes(i.id) && !i.fora), fora = xs.filter((i) => i.fora), no = dentro.map((d) => xs.find((i) => i.id === d && !i.fora)).filter((i) => !!i);
+  const feitos = xs.length - faltam.length;
+  /** O check se desenha, e só então a linha vai para o mês. */
+  const aceitar = (ids: string[]) => {
+    setAjuste(null); setMarcando(ids);
+    setTimeout(() => { setMarcando([]); setDentro((d) => [...d, ...ids.filter((x) => !d.includes(x))]); }, calmo() ? 0 : 260);
   };
-  const aceitar = (i: Int) => setDentro((d) => [...d, i.id]);
+  const texto = (i: Int) => <span className="dm-txt"><b>{dizerSolto(p, i)}<Mudou p={p} i={i} /></b><small>{objDe(p, i)?.titulo ?? 'Sem objetivo'}</small></span>;
+  const linha = (i: Int, k: number, fim: ReactNode, sit: string, baixo?: ReactNode) => (
+    <li key={i.id} data-voo={i.id} data-sit={sit} style={{ ...tom({ area: areaInt(p, i).id }), '--k': k } as CSSProperties}>
+      <div className="dm-ln"><span className="dm-ic"><IcArea a={areaInt(p, i)} tam={18} /></span>{texto(i)}{fim}</div>
+      {baixo}
+    </li>
+  );
+  const voltar = (i: Int) => { setPronto(false); setDentro((d) => d.filter((x) => x !== i.id)); if (i.fora) mudar((x) => ({ ...x, ints: x.ints.map((y) => (y.id === i.id ? { ...y, fora: false } : y)) })); };
   return (
-    <div className="tela in mn" data-larg={celular ? 'celular' : 'desktop'}>
+    <div ref={topo} className="tela in mn" data-larg={celular ? 'celular' : 'desktop'}>
       <div className="tela-princ">
-        <header className="in-topo"><div className="mn-titulo"><h2>Decidir {nome}</h2></div></header>
-        <div className="tela-lista in-corpo pa pa-dec">
-          <section className="pa-sobras">
-            <h3>O que você planejou para {nome} {faltam.length > 0 && <small>{faltam.length} para decidir</small>}</h3>
-            <ul>
-              {faltam.map((i) => linha(i, (
-                <span className="pa-tres">
-                  <button type="button" onClick={() => aceitar(i)}><Icone nome="check" tamanho={15} />Aceitar</button>
-                  <Painel rotulo={`Ajustar ${dizerSolto(p, i)}`} titulo={celular ? 'Ajustar' : undefined} largura={264} folha={celular} gatilho={<Gat className="nb">Ajustar</Gat>}>
-                    {(fechar) => <Forma {...q} i={i} m={m} mudar={(f) => { mudar(f); if (f(p).ints.find((x) => x.id === i.id)?.m === m && !f(p).ints.find((x) => x.id === i.id)?.fora) aceitar(i); }} fechar={fechar} />}
-                  </Painel>
-                  <button type="button" onClick={() => tirar(mudar, i)}>Descartar</button>
-                </span>
-              )))}
-              {!faltam.length && <li className="pa-quieto">Tudo decidido.</li>}
-            </ul>
-          </section>
-          <section className="pa-sobras">
-            <h3>{MESES[m]}</h3>
-            <ul>
-              {xs.filter((i) => dentro.includes(i.id) && !i.fora).map((i) => linha(i, <button type="button" className="in-txt" onClick={() => setDentro((d) => d.filter((x) => x !== i.id))}>Voltar</button>))}
-              {meus.map((x) => <li key={x}><IcArea a={areaDe({ area: 'casa' })} tam={16} /><span>{x}</span></li>)}
-            </ul>
-            <label className="mn-anotar"><Icone nome="plus" tamanho={16} />
-              <input aria-label={`Anotar objetivo para ${nome}`} placeholder={`Anotar um objetivo para ${nome}`} value={t} onChange={(e) => setT(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && t.trim()) { setMeus([...meus, t.trim()]); setT(''); } }} /></label>
-          </section>
-          {xs.some((i) => i.fora) && (
-            <section className="pa-sobras"><h3>Descartado</h3>
-              <ul>{xs.filter((i) => i.fora).map((i) => linha(i, <button type="button" className="in-txt" onClick={() => mudar((x) => ({ ...x, ints: x.ints.map((y) => (y.id === i.id ? { ...y, fora: false } : y)) }))}>Voltar</button>))}</ul></section>
-          )}
+        <header className="in-topo">
+          <div className="mn-titulo"><h2>Decidir {nome}</h2><span className="dm-conta"><b key={feitos}>{feitos}</b> de {xs.length}</span></div>
+          <div className="dm-barra" role="progressbar" aria-valuemin={0} aria-valuemax={xs.length} aria-valuenow={feitos} aria-label="Decididos"><i style={{ width: pct(xs.length ? feitos / xs.length : 1) }} /></div>
+        </header>
+        <div className="tela-lista in-corpo pa">
+          <div ref={raiz} className="dm" data-chegando={chegando ? '' : undefined}>
+            <section>
+              <header><h3>No plano do ano</h3>{faltam.length > 1 && <button type="button" className="in-txt" onClick={() => aceitar(faltam.map((i) => i.id))}>Aceitar todos</button>}</header>
+              <ul>
+                {faltam.map((i, k) => linha(i, k, (
+                  <span className="dm-acoes">
+                    <button type="button" aria-label={`Descartar ${dizerSolto(p, i)}`} title="Descartar" onClick={() => { setAjuste(null); tirar(mudar, i); }}><Icone nome="x" tamanho={17} /></button>
+                    <button type="button" aria-label={`Ajustar ${dizerSolto(p, i)}`} title="Ajustar" aria-expanded={ajuste === i.id} onClick={() => setAjuste(ajuste === i.id ? null : i.id)}><Icone nome="edit" tamanho={16} /></button>
+                    <button type="button" className="dm-sim" aria-label={`Aceitar ${dizerSolto(p, i)}`} title="Aceitar" onClick={() => aceitar([i.id])}><Certo /></button>
+                  </span>
+                ), marcando.includes(i.id) ? 'indo' : 'aberto', ajuste === i.id && (
+                  <div className="dm-ajuste"><div>
+                    <Forma {...q} larga i={i} m={m} fechar={() => setAjuste(null)}
+                      mudar={(f) => { mudar(f); if (f(p).ints.find((x) => x.id === i.id)?.m === m) aceitar([i.id]); }} />
+                  </div></div>
+                )))}
+              </ul>
+              {!faltam.length && <p className="dm-fim">Tudo decidido.</p>}
+              {fora.length > 0 && (
+                <div className="dm-fora">
+                  <button type="button" className="in-txt" aria-expanded={verFora} onClick={() => setVerFora(!verFora)}>{fora.length} {fora.length === 1 ? 'descartado' : 'descartados'}<Chev /></button>
+                  {verFora && <ul>{fora.map((i, k) => linha(i, k, <button type="button" className="in-txt" onClick={() => voltar(i)}>Voltar</button>, 'fora'))}</ul>}
+                </div>
+              )}
+            </section>
+            <section className="dm-mes">
+              <header><h3>{MESES[m]}</h3><small>{no.length + meus.length}</small></header>
+              <ul>
+                {meus.map((x, k) => <li key={x} data-voo={x} style={{ ...tom({ area: 'casa' }), '--k': k } as CSSProperties}><div className="dm-ln"><span className="dm-ic"><IcArea a={areaDe({ area: 'casa' })} tam={18} /></span><span className="dm-txt"><b>{x}</b></span></div></li>)}
+                {no.map((i, k) => linha(i, k, <button type="button" className="dm-volta" aria-label={`Tirar ${dizerSolto(p, i)} de ${nome}`} title="Voltar para decidir" onClick={() => voltar(i)}><Certo /></button>, 'dentro'))}
+              </ul>
+              <label className="mn-anotar" data-voo="anotar"><Icone nome="plus" tamanho={16} />
+                <input aria-label={`Anotar objetivo para ${nome}`} placeholder={`Anotar um objetivo para ${nome}`} value={t} onChange={(e) => setT(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && t.trim()) { setMeus([...meus, t.trim()]); setT(''); } }} /></label>
+              {!faltam.length && <div className="dm-pronto">{pronto ? <p role="status">{MESES[m]} está pronto. Começa no dia 1º.</p> : <Botao aoPressionar={() => setPronto(true)}>Fechar {nome}</Botao>}</div>}
+            </section>
+          </div>
         </div>
       </div>
     </div>
   );
 }
+const Certo = () => <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.500 10.500 8.500 14.500 15.500 6" pathLength={1} /></svg>;

@@ -56,19 +56,6 @@ export const vale = (i: Int) => (i.n != null ? i.n : 1);
 export const cumprido = (i: Int) => (i.feito ?? 0) >= vale(i);
 export const total = (p: Plano, o: ObjAno) => o.meta ?? Math.max(1, soma(doObj(p, o).map(vale)));
 export const feitoDe = (p: Plano, o: ObjAno) => soma(doObj(p, o).map((i) => i.feito ?? 0));
-/** O planejado até hoje, mês a mês. Ex.: 20 + 30 + 35 + 30 e 20 dias de maio (35) → 137,6 de 400 km. */
-export const ateHoje = (p: Plano, o: ObjAno) =>
-  soma(doObj(p, o).map((i) => vale(i) * (i.m < p.hoje ? 1 : i.m === p.hoje ? p.parte : 0)));
-/** Mudou desde o plano inicial: entrou, trocou de mês, de valor, ou saiu. */
-export function mudanca(i: Int, guardado: boolean, mes: string[], un = ''): string | null {
-  if (!guardado) return null;
-  if (!i.ini) return 'entrou depois';
-  const r = [];
-  if (i.ini.m !== i.m) r.push(`era ${mes[i.ini.m]!.toLowerCase()}`);
-  if (i.ini.n !== i.n) r.push(`era ${i.ini.n?.toLocaleString('pt-BR')} ${un}`.trim());
-  if (i.ini.txt !== i.txt) r.push(`era “${i.ini.txt}”`);
-  return r.join(', ') || null;
-}
 /** O plano como estava no começo. */
 export const inicial = (p: Plano): Plano => ({
   ...p, hoje: -1, ints: p.ints.flatMap((i) => (i.ini ? [{ ...i, m: i.ini.m, n: i.ini.n, txt: i.ini.txt, fora: false, ini: i.ini }] : [])),
