@@ -126,7 +126,7 @@ describe('Início: textos e contas', () => {
 
 describe('Escolher o que fazer hoje (DOMAIN §5.9)', () => {
   const vez = { serie: 's', dia: '2026-12-16' } as unknown as Tarefa['vez'];
-  it('E37: junta o que pode entrar no dia, cada tarefa uma vez', () => {
+  it('E37: mostra todas as que podem entrar no dia, cada uma num grupo só', () => {
     const e = paraEscolher(
       montarInicio([
         T('Remédio', { plano: { dia: 0 }, vez }),
@@ -135,16 +135,24 @@ describe('Escolher o que fazer hoje (DOMAIN §5.9)', () => {
         T('De ontem', { plano: { dia: -1 } }),
         T('Vez atrasada', { plano: { dia: -1 }, vez }),
         T('Da semana', { plano: { semana: 0 } }),
-        T('Amanhã', { plano: { dia: 1 } }),
         ...Array.from({ length: 8 }, (_, i) => T(`Solta ${i}`)),
+        T('Mãe', { filhos: [T('Filha')] }),
+        T('Prazo sábado', { prazo: 3 }),
+        T('Daqui a 5', { plano: { dia: 5 } }),
+        T('Amanhã', { plano: { dia: 1 }, prazo: 4 }),
+        T('Daqui a 20', { plano: { dia: 20 } }),
+        T('Semana que vem', { plano: { semana: 1 } }),
       ]),
     );
     expect(nomes(e.ja)).toEqual(['Remédio']);
     expect(nomes(e.vence)).toEqual(['Vence hoje']);
     expect(nomes(e.atras)).toEqual(['Vencida', 'De ontem']);
-    expect(e.ideias).toHaveLength(6);
-    expect(nomes(e.ideias)[0]).toBe('Da semana');
-    expect(new Set(nomes(e.ideias)).size).toBe(6);
+    expect(nomes(e.ideias).slice(0, 2)).toEqual(['Da semana', 'Prazo sábado']);
+    expect(e.ideias).toHaveLength(12);
+    expect(nomes(e.ideias)).toEqual(expect.arrayContaining(['Mãe', 'Filha', 'Solta 7']));
+    expect(nomes(e.amanha)).toEqual(['Amanhã']);
+    expect(nomes(e.proximos)).toEqual(['Daqui a 5']);
+    expect(nomes(e.depois)).toEqual(['Daqui a 20', 'Semana que vem']);
   });
   it('a que repete não conta como dia escolhido; a posta em hoje conta, mesmo feita', () => {
     const escolhido = (...ts: Tarefa[]) => diaEscolhido(montarInicio(ts));

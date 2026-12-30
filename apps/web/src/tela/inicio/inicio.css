@@ -217,6 +217,44 @@
   width: 32px;
   height: 32px;
 }
+.in .in-pergunta + * + .in-sec {
+  margin-top: 24px;
+}
+.in .in-outras {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--geg-texto-2);
+  cursor: pointer;
+}
+.in .in-outras:is(:hover, [aria-expanded='true']) {
+  color: var(--geg-texto);
+}
+.in-outras small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--geg-texto-2);
+}
+.in-outras small + small {
+  font-weight: 400;
+}
+.in-outras svg {
+  transition: transform var(--geg-mov-micro, 0.12s) ease;
+}
+.in-outras[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.in-outras + .in-sec {
+  margin-top: 8px;
+}
 .in-pe {
   position: sticky;
   z-index: 5;
@@ -591,6 +629,7 @@
   .in-dias li,
   .in-prog i,
   .in-mudou,
+  .in-outras svg,
   .in .in-marca,
   .in-rep::before {
     transition: none !important;

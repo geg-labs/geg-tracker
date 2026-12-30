@@ -360,13 +360,17 @@ primeiro que casar:
 - **Dia sugerido** ao replanejar (`suggestDays`): na ordem da lista, o primeiro dia em que os minutos cabem. Hoje até
   4 h; os sete dias seguintes só até a metade, 2 h, para sobrar espaço. Não coube em nenhum: o último. Sem estimativa
   conta 15 min; rápida, 5; dias, semanas e meses contam 2 h.
-- **Escolher o que fazer hoje** (`paraEscolher`, `diaEscolhido` em `tela/inicio/grupos.ts`): junta o que já está em hoje, o que vence
-  hoje, o que ficou para trás e até 6 ideias (as da semana sem dia, depois as de tempo livre). Escolher é planejar para hoje, na hora;
+- **Escolher o que fazer hoje** (`paraEscolher`, `diaEscolhido` em `tela/inicio/grupos.ts`): mostra **todas** as abertas, cada uma num
+  grupo só: já em hoje, vence hoje, ficou para trás, "Se couber" (as da semana sem dia e as sem dia planejado, por pontos), amanhã,
+  próximos dias (2 a 7) e mais para a frente. As que repetem só aparecem em hoje. Escolher é planejar para hoje, na hora;
   desmarcar devolve o dia que a tarefa tinha. Nada novo é gravado.
-  - Abre sozinha enquanto nenhuma tarefa foi posta em hoje, aberta ou feita. As que repetem entram sozinhas e não contam.
+  - Os três primeiros grupos vêm abertos; os outros ficam recolhidos em "Outras tarefas", que já abre se nada vence hoje nem ficou para trás.
+  - Abre sozinha enquanto nenhuma tarefa foi posta em hoje, aberta ou feita, e há algo nos grupos até "Se couber". As que repetem
+    entram sozinhas e não contam.
   - Fechada, só volta a abrir sozinha no dia seguinte (lembrado no aparelho).
-  - **E37.** Remédio que repete hoje, 1 que vence hoje, 1 vencida, 1 planejada para ontem, 1 na semana e 8 sem dia → abre, com
-    1 em hoje, 1 vence hoje, 2 para trás e 6 ideias (a da semana e 5 das 8).
+  - **E37.** Remédio que repete hoje, 1 que vence hoje, 1 vencida, 1 de ontem, 1 na semana, 8 sem dia, 1 mãe com 1 filha, 1 com prazo no
+    sábado, 1 para amanhã, 1 para daqui a 5 dias, 1 para daqui a 20 e 1 para a semana que vem → 1 em hoje, 1 vence hoje, 2 para trás,
+    12 em "Se couber" (a da semana primeiro), 1 amanhã, 1 nos próximos dias e 2 mais para a frente.
 
 ### 5.10 Como se planeja (Revisão)
 Tudo sai das datas e do `ActivityLog` (ação `plan`: o dia ou a semana de antes e o de depois). Nenhum contador é salvo.

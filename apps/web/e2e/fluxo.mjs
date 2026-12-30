@@ -446,7 +446,13 @@ passo('Escolher o dia: marca, devolve o dia que tinha, fecha e não reabre sozin
 if (!(await pronto.isVisible())) await p.getByRole('button', { name: 'Escolher tarefas' }).click();
 const marca = p.getByRole('button', { name: `Fazer ${doInicio} hoje` });
 const amanhaServidor = (await doServidor(p, doInicio)).plannedDate;
-assert.equal(await marca.count(), 0, 'a de amanhã não entra na escolha');
+const outras = p.getByRole('button', { name: /^Outras tarefas/ });
+if ((await outras.getAttribute('aria-expanded')) === 'false') await outras.click();
+assert.equal(
+  await p.getByRole('region', { name: 'Amanhã' }).locator(marca).count(),
+  1,
+  'a de amanhã também pode entrar',
+);
 await p.evaluate(
   (id) =>
     fetch(`/api/v1/tasks/${id}`, {

@@ -241,11 +241,19 @@ const guardarEscolhaVista = () => {
     // Sem armazenamento, a escolha só reabre ao voltar ao Início.
   }
 };
-const temOpcoes = (e: Escolha) => e.vence.length + e.atras.length + e.ideias.length > 0;
+const opcoesDe = (e: Escolha) => [
+  ...e.vence,
+  ...e.atras,
+  ...e.ideias,
+  ...e.amanha,
+  ...e.proximos,
+  ...e.depois,
+];
+const temOpcoes = (e: Escolha) => opcoesDe(e).length > 0;
 
 /** Escolher é pôr no plano de hoje; desmarcar devolve o dia que a tarefa tinha. */
 function Escolher({ p, e, fechar }: { p: P; e: Escolha; fechar: () => void }) {
-  const todas = [...e.ja, ...e.vence, ...e.atras, ...e.ideias];
+  const todas = [...e.ja, ...opcoesDe(e)];
   const antes = new Map(todas.map(({ t }) => [t.id, t.plano]));
   const noPlano = new Set(p.d.plano.map(({ t }) => t.id));
   const alternar = (t: Tarefa) => {
@@ -260,44 +268,71 @@ function Escolher({ p, e, fechar }: { p: P; e: Escolha; fechar: () => void }) {
       const x = vivas.get(t.id);
       return x && pendente(x.t.status) ? [x] : [];
     });
-  const grupos: [string, Item[]][] = [
+  const pendentes: [string, Item[]][] = [
     ['Já está em hoje', [...agora(e.ja), ...p.d.plano.filter(({ t }) => !antes.has(t.id))]],
     ['Vence hoje', agora(e.vence)],
     ['Ficou para trás', agora(e.atras)],
-    ['Se couber', agora(e.ideias)],
   ];
+  // O que está pendente vem aberto; o resto fica recolhido, para não disputar atenção com ele.
+  const outras: [string, Item[]][] = [
+    ['Se couber', agora(e.ideias)],
+    ['Amanhã', agora(e.amanha)],
+    ['Nos próximos dias', agora(e.proximos)],
+    ['Mais para a frente', agora(e.depois)],
+  ];
+  const [aberto, setAberto] = useState(() => !e.vence.length && !e.atras.length);
+  const dasOutras = outras.flatMap(([, xs]) => xs);
+  const nOutras = dasOutras.length;
+  const postas = dasOutras.filter(({ t }) => noPlano.has(t.id)).length;
   const n = p.d.plano.length;
-  const mexeu = [...e.vence, ...e.atras, ...e.ideias].some(({ t }) => noPlano.has(t.id));
+  const mexeu = opcoesDe(e).some(({ t }) => noPlano.has(t.id));
+  const grupo = ([titulo, xs]: [string, Item[]]) =>
+    xs.length > 0 && (
+      <Secao key={titulo} titulo={titulo}>
+        <Linhas
+          xs={xs}
+          p={p}
+          rotulo={titulo}
+          fim={(t) =>
+            !t.vez && (
+              <button
+                type="button"
+                className="in-mais in-marca"
+                aria-pressed={noPlano.has(t.id)}
+                aria-label={`Fazer ${t.titulo} hoje`}
+                title={noPlano.has(t.id) ? 'Tirar de hoje' : 'Fazer hoje'}
+                onClick={() => alternar(t)}
+              >
+                <Icone nome={noPlano.has(t.id) ? 'check' : 'plus'} tamanho={15} />
+              </button>
+            )
+          }
+        />
+        {titulo === 'Já está em hoje' && <NovaHoje p={p} />}
+      </Secao>
+    );
   return (
     <>
       <h3 className="in-pergunta">O que você quer fazer hoje?</h3>
-      {grupos.map(
-        ([titulo, xs]) =>
-          xs.length > 0 && (
-            <Secao key={titulo} titulo={titulo}>
-              <Linhas
-                xs={xs}
-                p={p}
-                rotulo={titulo}
-                fim={(t) =>
-                  !t.vez && (
-                    <button
-                      type="button"
-                      className="in-mais in-marca"
-                      aria-pressed={noPlano.has(t.id)}
-                      aria-label={`Fazer ${t.titulo} hoje`}
-                      title={noPlano.has(t.id) ? 'Tirar de hoje' : 'Fazer hoje'}
-                      onClick={() => alternar(t)}
-                    >
-                      <Icone nome={noPlano.has(t.id) ? 'check' : 'plus'} tamanho={15} />
-                    </button>
-                  )
-                }
-              />
-            </Secao>
-          ),
+      {!pendentes[0]![1].length && <NovaHoje p={p} />}
+      {pendentes.map(grupo)}
+      {nOutras > 0 && (
+        <button
+          type="button"
+          className="in-outras"
+          aria-expanded={aberto}
+          onClick={() => setAberto(!aberto)}
+        >
+          <Icone nome="chev" tamanho={14} />
+          Outras tarefas <small>{nOutras}</small>
+          {!aberto && postas > 0 && (
+            <small>
+              {postas} {postas === 1 ? 'escolhida' : 'escolhidas'}
+            </small>
+          )}
+        </button>
       )}
-      <NovaHoje p={p} />
+      {aberto && outras.map(grupo)}
       <footer className="in-pe">
         <p aria-live="polite">
           {n > 0 ? (
@@ -331,7 +366,11 @@ function Hoje({ p }: { p: P }) {
   // As listas ficam como estavam ao abrir: quem entra no dia não pula de lugar.
   const [escolha, setEscolha] = useState<Escolha | null>(() => {
     const e = paraEscolher(p.d);
-    return !diaEscolhido(p.d) && !escolhaVista() && temOpcoes(e) ? e : null;
+    return !diaEscolhido(p.d) &&
+      !escolhaVista() &&
+      e.vence.length + e.atras.length + e.ideias.length > 0
+      ? e
+      : null;
   });
   const eventos = <Eventos xs={eventosDe(agenda, diaAbs(0))} ate />;
   if (escolha)

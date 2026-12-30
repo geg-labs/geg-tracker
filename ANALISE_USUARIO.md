@@ -965,3 +965,8 @@ demonstração `prototipos/demos/escolher-dia` compara:
 **Escolhida a A**, no app desde 2026-12-29 (regras no DOMAIN §5.9). Abre sozinha só enquanto nada foi posto em hoje (as que repetem não
 contam), "Agora não" ou "Pronto" fecham até o dia seguinte e "Escolher tarefas", ao lado de "Plano de hoje", reabre. Escolher é o
 plano para hoje que já existe; nada novo é guardado sobre a tarefa. As que repetem não mudam de dia e ficam fora da escolha.
+
+Pedido em 2026-12-30: não mostrar só as principais. Saiu o limite de 6 ideias; a lista traz todas as abertas, inclusive as de outros
+dias, e "Nova tarefa" subiu para junto de hoje. No mesmo dia ele pediu
+para destacar as principais e recolher as outras, como incentivo a resolver o pendente: hoje, vence hoje e para trás ficam abertos; o
+resto, em "Outras tarefas".

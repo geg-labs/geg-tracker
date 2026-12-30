@@ -47,8 +47,12 @@ export interface Inicio {
   futuro: { it: Item; dia: number }[];
   /** Planejadas para esta semana, sem dia nem prazo à frente. */
   semDia: Item[];
+  /** Planejadas para uma semana à frente, sem dia. */
+  outraSemana: Item[];
   /** Para o tempo livre: abertas sem dia, da mais pontuada à menos. */
   sugestoes: Sugestao[];
+  /** Com subtarefas e sem data nenhuma: não cabem num tempo livre, mas dá para pôr num dia. */
+  maesSemDia: Sugestao[];
   /** Concluídas hoje, planejadas ou não (sem as mães, que seguem as subtarefas). */
   feitas: Item[];
   /** Do plano de hoje, quantas já foram feitas. */
@@ -65,7 +69,9 @@ export function montarInicio(linhas: Tarefa[]): Inicio {
     replanejar: [],
     futuro: [],
     semDia: [],
+    outraSemana: [],
     sugestoes: [],
+    maesSemDia: [],
     feitas: [],
     progresso: { feitas: 0, total: 0 },
   };
@@ -84,7 +90,9 @@ export function montarInicio(linhas: Tarefa[]): Inicio {
     else if (l.kind === 'due') r.vencem.push(it);
     else if (l.kind === 'replan') r.replanejar.push(it);
     else if (l.kind === 'scheduled') r.futuro.push({ it, dia: l.day });
-    else if (l.kind === 'week' && semanaPlano(t) === 0) r.semDia.push(it);
+    else if (l.kind === 'week') (semanaPlano(t) === 0 ? r.semDia : r.outraSemana).push(it);
+    else if (l.kind === 'none' && t.filhos?.length && !t.vez)
+      r.maesSemDia.push({ ...it, pontos: pontuar(t, it.mae) });
     const livre =
       l.kind === 'none' || l.kind === 'week' || (l.kind === 'scheduled' && diaPlano(t) == null);
     if (livre && !t.vez && !t.filhos?.length && (semanaPlano(t) ?? 0) === 0)
@@ -107,21 +115,32 @@ export interface Escolha {
   ja: Item[];
   vence: Item[];
   atras: Item[];
-  /** Desta semana sem dia e, depois, as sugestões do tempo livre. */
+  /** Desta semana sem dia e, depois, as sem dia, da mais pontuada à menos. */
   ideias: Item[];
+  amanha: Item[];
+  /** Planejadas para daqui a 2 a 7 dias. */
+  proximos: Item[];
+  /** Depois disso, e as das próximas semanas sem dia. */
+  depois: Item[];
 }
-const MAX_IDEIAS = 6;
 export function paraEscolher(d: Inicio): Escolha {
-  const soltas = (xs: Item[]) => xs.filter(({ t }) => !t.vez);
-  const naSemana = new Set(d.semDia.map(({ t }) => t.id));
+  const usadas = new Set<string>();
+  const novas = (xs: Item[]) =>
+    xs.filter(({ t }) => !t.vez && !usadas.has(t.id) && !!usadas.add(t.id));
+  const futuro = [...d.futuro].sort((a, b) => a.dia - b.dia);
+  const dias = (de: number, ate: number) =>
+    novas(futuro.filter((f) => f.dia >= de && f.dia <= ate).map((f) => f.it));
   return {
     ja: d.plano,
-    vence: soltas(d.vencem),
-    atras: soltas(d.replanejar),
-    ideias: [
-      ...soltas(d.semDia),
-      ...d.sugestoes.filter(({ t }) => !naSemana.has(t.id) && t.prazo !== 0 && !(t.prazo! < 0)),
-    ].slice(0, MAX_IDEIAS),
+    vence: novas(d.vencem),
+    atras: novas(d.replanejar),
+    ideias: novas([
+      ...d.semDia,
+      ...[...d.sugestoes, ...d.maesSemDia].sort((a, b) => b.pontos - a.pontos),
+    ]),
+    amanha: dias(1, 1),
+    proximos: dias(2, 7),
+    depois: [...dias(8, Infinity), ...novas(d.outraSemana)],
   };
 }
 /** Alguma tarefa já foi posta em hoje, feita ou não? As que repetem entram sozinhas e não contam. */
