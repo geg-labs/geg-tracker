@@ -1,0 +1,64 @@
+/* Percorre os fluxos na demonstração local. Uso: servir `local/` e passar a URL e a pasta das capturas. */
+const { chromium } = require('playwright');
+const [, , url, pasta] = process.argv;
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1640, height: 1000 } });
+  p.setDefaultTimeout(5000);
+  let falhas = 0;
+  const ok = (n, c) => { if (!c) falhas++; console.log(c ? 'ok   ' : 'FALHA', n); };
+  p.on('pageerror', (e) => ok(`erro na página: ${e.message}`, false));
+  const seg = async (n) => { await p.locator('.controles').getByText(n, { exact: true }).click(); await p.waitForTimeout(250); };
+  const foto = (n) => p.screenshot({ path: `${pasta}/pa-${n}.png`, fullPage: true });
+  try {
+    await p.goto(url); await p.waitForTimeout(500);
+    const d = p.locator('.pa').nth(1), c = p.locator('.pa').nth(0), pc = p.locator('.tela[data-larg=desktop]');
+    await seg('A · Objetivo');
+    await d.getByRole('button', { name: 'Dividir nos meses livres' }).click();
+    ok('A: 315 km em 9 meses, 35 em abril', (await d.getByLabel('Correr 400 km em abril').inputValue()) === '35');
+    ok('A: nada falta', (await d.locator('.pa-res').first().innerText()) === '400 km');
+    await seg('B · Mês');
+    await d.getByRole('button', { name: 'Adicionar em abril' }).click();
+    await d.getByRole('button', { name: 'Mais presença com a família' }).click();
+    await foto('forma');
+    await d.getByLabel('O que você pretende').fill('Almoço de Páscoa'); await d.getByRole('button', { name: 'Salvar' }).click();
+    ok('B: entrou em abril', (await d.locator('.pa-ano > li').nth(3).innerText()).includes('Almoço de Páscoa'));
+    const alvo = d.locator('.pa-ano > li').nth(4); await alvo.scrollIntoViewIfNeeded(); await d.getByText('Almoço de Páscoa').scrollIntoViewIfNeeded();
+    const de = await d.getByText('Almoço de Páscoa').boundingBox(), para = await alvo.boundingBox();
+    await p.mouse.move(de.x + 20, de.y + 8); await p.mouse.down(); await p.mouse.move(de.x + 40, de.y + 10, { steps: 4 });
+    await p.mouse.move(para.x + 60, para.y + 20, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(150);
+    ok('B: arrastou para maio', (await d.locator('.pa-ano > li').nth(4).innerText()).includes('Almoço de Páscoa'));
+    await d.getByRole('button', { name: 'Objetivo do ano' }).click();
+    await d.getByPlaceholder('Ex.: Correr 400 km').fill('Nadar 24 vezes'); await d.getByLabel('Número', { exact: true }).fill('24'); await d.getByRole('button', { name: 'Criar' }).click();
+    ok('B: objetivo novo', (await d.locator('.pa-objs').innerText()).includes('faltam 24'));
+    await pc.getByRole('button', { name: 'Guardar o plano' }).click();
+    ok('guardou', await pc.getByRole('button', { name: 'Ver o plano inicial' }).isVisible());
+    await c.getByRole('button', { name: 'Adicionar em janeiro' }).click(); await p.waitForTimeout(350); await foto('folha');
+    await p.locator('.folha').getByRole('button', { name: 'Pronto' }).click();
+    for (const v of ['A · Objetivo', 'C · Linha', 'B · Mês']) { await seg('Acompanhar'); await seg(v); await foto(`ano-${v[0]}`); }
+    await d.getByRole('button', { name: 'Decidir' }).first().click();
+    await p.getByRole('menuitem', { name: 'Dividir até dezembro' }).click();
+    ok('12 km em 8 meses: junho vai a 37', (await d.locator('.pa-ano > li').nth(5).innerText()).includes('Correr 37 km'));
+    await d.getByRole('button', { name: 'Decidir' }).first().click();
+    await p.getByRole('menuitem', { name: 'Passar para maio' }).click();
+    ok('pintar foi para maio', (await d.locator('.pa-ano > li').nth(4).innerText()).includes('Pintar as paredes'));
+    ok('nada mais a decidir', !(await d.getByText('O que faltou').count()));
+    await pc.getByRole('button', { name: 'Ver o plano inicial' }).click(); await foto('inicial');
+    ok('inicial: junho com 35 km', (await d.locator('.pa-ano > li').nth(5).innerText()).includes('Correr 35 km'));
+    ok('inicial: publicar em março', (await d.locator('.pa-ano > li').nth(2).innerText()).includes('Publicar'));
+    await seg('Decidir o mês');
+    const j = d.locator('.pa-sobras');
+    await j.first().getByRole('button', { name: 'Aceitar' }).first().click();
+    ok('aceitou: está em junho', (await j.nth(1).innerText()).includes('Correr 37 km'));
+    await j.first().getByRole('button', { name: 'Ajustar' }).first().click();
+    await d.getByLabel('Quantos reais').fill('900'); await d.getByRole('button', { name: 'Salvar' }).click();
+    ok('ajustou: 900 em junho', (await j.nth(1).innerText()).includes('Guardar 900 reais'));
+    await j.first().getByRole('button', { name: 'Descartar' }).first().click();
+    ok('descartou, com volta', (await j.nth(2).innerText()).includes('Ler 1 livro'));
+    await foto('decidir'); await seg('Escuro'); await foto('mes-escuro');
+    ok('sem rolagem lateral', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await p.setViewportSize({ width: 375, height: 800 }); await p.waitForTimeout(200);
+    await foto('375');
+    ok('página cabe em 375', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  } finally { await b.close(); }
+  process.exit(falhas ? 1 : 0);
+})().catch((e) => { console.error(e.message); process.exit(1); });

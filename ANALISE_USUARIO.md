@@ -970,3 +970,15 @@ Pedido em 2026-12-30: não mostrar só as principais. Saiu o limite de 6 ideias;
 dias, e "Nova tarefa" subiu para junto de hoje. No mesmo dia ele pediu
 para destacar as principais e recolher as outras, como incentivo a resolver o pendente: hoje, vence hoje e para trás ficam abertos; o
 resto, em "Outras tarefas".
+
+## Plano do ano, no protótipo (2026-12-30)
+
+Pedido: um esqueleto do ano, com os objetivos e o que se pretende fazer em cada mês, para acompanhar, comparar com o plano inicial e
+ajustar. Decidido com o usuário: ao chegar o mês, o planejado **não entra sozinho**; aparece à vista, para aceitar, ajustar ou descartar.
+
+- **Três versões** (`prototipos/demos/plano-ano`): A por objetivo, B por mês (recomendada), C linha do tempo. **Falta escolher.**
+- **Intenção do mês**: uma parte do número do objetivo (30 km) ou uma frase ("Publicar"); pode não ter objetivo do ano. Não cobra nada.
+- **Plano inicial**: guardado uma vez e nunca muda. O atual mostra "era março" ou "era 35 km"; "Ver o plano inicial" mostra como estava.
+- **Mês fechado conta o feito**. Ex. (400 km): 103 feitos até abril e 285 planejados de maio em diante → 388, faltam 12. O que faltou no
+  mês pode passar para o atual, ser dividido até dezembro, diminuir a meta ou ficar como está.
+- **Propostas a confirmar** antes de ir para o app: essas regras no DOMAIN, e se o Plano fica no lugar da Linha do tempo atual.
