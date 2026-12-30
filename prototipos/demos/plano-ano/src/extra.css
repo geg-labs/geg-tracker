@@ -277,3 +277,4 @@
 .mn .pa-tri-mais { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 0 0 36px; border: 0; background: none; color: var(--geg-texto-2); font: inherit; font-size: 13px; cursor: pointer; opacity: 0; transition: opacity 0.12s; }
 .pa-tri ol:hover .pa-tri-mais, .mn .pa-tri-mais:is(:focus-visible, [aria-expanded='true']) { opacity: 1; }
 [data-v='B'] section:has(.pa-sob[data-meta]) { align-items: start; }
+[data-v='C'] .pa-hoje { display: none; }
