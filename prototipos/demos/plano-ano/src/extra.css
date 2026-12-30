@@ -249,18 +249,28 @@
 .mn .pa-tri-mais { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 0 0 36px; border: 0; background: none; color: var(--geg-texto-2); font: inherit; font-size: 13px; cursor: pointer; opacity: 0; transition: opacity 0.12s; }
 .pa-tri ol:hover .pa-tri-mais, .mn .pa-tri-mais:is(:focus-visible, [aria-expanded='true']) { opacity: 1; }
 
-/* ---------- rodada 5: quatro desenhos para a linha das bolas. Os três traços ocupam a largura toda e são recortados, para a onda não desencontrar */
+/* ---------- a linha das bolas: fio reto, colorido até hoje, com um ponto em cada mês vazio */
 .pa-trilha { --alt: 2px; --meio: 14.5px; }
 .pa-trilha::before, .pa-trilha::after, .pa-liga { content: ''; position: absolute; inset: calc(var(--meio) - var(--alt) / 2) 0 auto; height: var(--alt); border-radius: 12px; pointer-events: none; }
 .pa-trilha::before { background: var(--geg-contorno); }
 .pa-trilha::after { background: color-mix(in srgb, var(--cor) 55%, var(--geg-superficie)); clip-path: inset(0 calc(100% - var(--ate) * 100%) 0 0); }
 .pa-liga { z-index: 1; --alt: 3px; background: var(--cor); clip-path: inset(0 calc(100% - var(--a) * 100% - 15px) 0 calc(var(--de) * 100% + 15px)); }
-[data-t='cobrinha'] :is(.pa-trilha, .pa-liga) { --alt: 10px; }
-[data-t='cobrinha'] .pa-trilha::before, [data-t='cobrinha'] .pa-trilha::after, [data-t='cobrinha'] .pa-liga { border-radius: 0; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M-10 5Q-5 -1 0 5T10 5T20 5T30 5' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E") 0 0 / calc(100% / 48) 100% repeat-x; }
-[data-t='cobrinha'] .pa-liga { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M-10 5Q-5 -1 0 5T10 5T20 5T30 5' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E"); }
-[data-t='trilho'] .pa-trilha { --alt: 25px; }
-[data-t='trilho'] .pa-trilha::before { background: color-mix(in srgb, var(--geg-texto) 5%, var(--geg-superficie)); }
-[data-t='trilho'] .pa-trilha::after { background: color-mix(in srgb, var(--cor) 16%, var(--geg-superficie)); }
-[data-t='trilho'] .pa-cel { min-height: 26px; }
-[data-t='pontos'] .pa-trilha::before, [data-t='pontos'] .pa-trilha::before, [data-t='pontos'] .pa-trilha::after { display: none; }
-[data-t='pontos'] .pa-cel:not(:has(.pa-bola))::before { content: ''; position: absolute; top: 6px; left: 13px; width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--geg-texto) 22%, var(--geg-superficie)); }
+.pa-cel:not(:has(.pa-bola))::before { content: ''; position: absolute; z-index: 1; top: 5px; left: 12px; width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--geg-texto) 24%, var(--geg-superficie)); }
+.pa-cel[data-passou]:not(:has(.pa-bola))::before { background: color-mix(in srgb, var(--cor) 60%, var(--geg-superficie)); }
+.pa-cel:has(.pa-vaga:is(:hover, :focus-visible, [aria-expanded='true']))::before { opacity: 0; }
+/* ---------- rodada 6: ver os nomes de uma vez */
+.mn .pa-cartao { top: calc(100% + 10px); bottom: auto; left: auto; translate: none; gap: 7px; width: max-content; max-width: 420px; padding: 12px 14px; opacity: 1; visibility: visible; }
+.mn .pa-cartao[data-cima] { top: auto; bottom: calc(100% + 6px); }
+.pa-cartao > span { display: flex; align-items: center; gap: 9px; font-size: 13px; line-height: 18px; color: var(--geg-texto); }
+.pa-cartao > span > i:first-child { width: 26px; font-style: normal; color: var(--geg-texto-2); }
+.pa-cartao .pa-no { width: 13px; height: 13px; border-width: 1.5px; box-shadow: none; }
+.pa-cartao .pa-no svg { width: 9px; height: 9px; color: var(--geg-superficie); }
+.pa-cartao [data-sobre] { font-weight: 650; }
+.pa-trilha:has([aria-expanded='true']) > .pa-cartao { display: none; }
+.mn .pa-tl-meses > button { min-height: 22px; padding: 0 0 0 8px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: default; }
+.mn .pa-tl-meses > button[data-hoje] { font-weight: 700; color: var(--geg-primaria); }
+.mn .pa-tl-meses > button:is(:hover, :focus-visible) { color: var(--geg-texto); }
+.mn .pa-cartao[data-mes] { top: calc(100% + 2px); }
+.pa-hoje[data-ver] { background: color-mix(in srgb, var(--geg-texto) 5%, transparent); }
+.ab-fim:has(> * + *) { display: flex; gap: 22px; }
+.pa-cartao > span > i { flex: none; }

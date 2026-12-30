@@ -52,7 +52,7 @@ const [, , url, pasta] = process.argv;
     // abrir a lista inteira, e o ano cheio com a altura sob controle
     await pc.getByRole('button', { name: 'Voltar ao atual' }).click();
     await d.getByRole('button', { name: 'Abrir Montar o portfólio' }).click();
-    ok('a seta abre a lista no computador', await faixa('Montar o portfólio').locator('.pa-vert').isVisible() && !(await faixa('Montar o portfólio').locator('.pa-trilha').count())); await foto('aberta');
+    ok('a seta abre em trimestres, no lugar da linha', await faixa('Montar o portfólio').locator('.pa-tri').isVisible() && !(await faixa('Montar o portfólio').locator('.pa-trilha').count())); await foto('aberta');
     ok('celular: aberto não repete a linha', (await c.locator('.pa-tira').count()) === (await c.locator('.pa-lista > li').count()) - 1);
     await seg('Ano cheio'); await seg('Acompanhar'); await p.waitForTimeout(150); await foto('cheio');
     const alt = await d.locator('.pa-trilha').evaluateAll((es) => es.map((e) => Math.round(e.getBoundingClientRect().height)));
@@ -60,19 +60,18 @@ const [, , url, pasta] = process.argv;
     const passa = await d.locator('.pa-tl').evaluate((t) => { const xs = []; t.querySelectorAll('.pa-cols li').forEach((l) => { const r = l.getBoundingClientRect(); l.querySelectorAll('.pa-val > *').forEach((v) => v.getBoundingClientRect().right > r.right + 1 && xs.push(l.innerText)); }); return xs; });
     ok(`ano cheio: nenhum número invade o mês vizinho (${passa.length})`, !passa.length);
     ok('ano cheio: agosto tem os dois passos', (await faixa('Montar o portfólio').locator('.pa-cel').nth(7).locator('.pa-no').count()) === 2);
-    for (const [v, rot] of [['reta', '1 · Reta'], ['cobrinha', '2 · Cobrinha'], ['trilho', '3 · Trilho'], ['pontos', '4 · Só pontos']]) {
-      await seg(rot); await d.getByRole('button', { name: 'Fechar Correr 400 km' }).scrollIntoViewIfNeeded();
-      await faixa('Montar o portfólio').locator('.pa-cel').nth(7).locator('.pa-no').first().hover(); await p.waitForTimeout(250);
-      await pc.screenshot({ path: `${pasta}/t-${v}.png` });
-      ok(`${v}: nome ao apontar`, (await faixa('Montar o portfólio').locator('.pa-dica').filter({ visible: true }).count()) === 1);
-    }
-    await seg('Abre em trimestres'); await d.getByRole('button', { name: 'Abrir Montar o portfólio' }).click();
-    ok('aberto em trimestres, sem repetir a linha', await faixa('Montar o portfólio').locator('.pa-tri').isVisible() && !(await faixa('Montar o portfólio').locator('.pa-trilha').count()));
-    await pc.screenshot({ path: `${pasta}/t-tri.png` });
+    const port = faixa('Montar o portfólio'), vista = (n) => pc.screenshot({ path: `${pasta}/n-${n}.png` });
+    await seg('2 · Objetivo inteiro'); await port.scrollIntoViewIfNeeded(); await port.locator('.pa-cel').nth(3).locator('.pa-no').hover(); await p.waitForTimeout(150); await vista('objetivo');
+    ok('objetivo inteiro: 13 passos, sem sair da tela', await port.locator('.pa-cartao').evaluate((e) => { const a = e.getBoundingClientRect(), t = e.closest('.pa').getBoundingClientRect(); return e.children.length === 13 && a.top >= t.top && a.bottom <= t.bottom && a.right <= t.right; }));
+    await seg('3 · Mês inteiro'); await d.getByRole('button', { name: 'Ver agosto' }).hover(); await p.waitForTimeout(150); await vista('mes');
+    ok('mês inteiro: passos e valores de agosto', await d.locator('.pa-cartao').innerText().then((t) => t.includes('Marcar três conversas') && t.includes('Correr 40 km')));
+    await seg('4 · Botão de nomes'); await pc.getByRole('button', { name: 'Mostrar nomes' }).click(); await vista('botao');
+    ok('botão: todos os de passos abertos', (await d.locator('.pa-tri').count()) === 5 && !(await d.locator('.pa-trilha').count()));
+    await pc.getByRole('button', { name: 'Esconder nomes' }).click();
     await d.getByRole('button', { name: 'Abrir Mais presença com a família' }).click();
     await faixa('Mais presença com a família').getByRole('button', { name: /Adicionar em .*outubro/ }).click(); await d.getByLabel('O que você pretende').fill('Trilha em família'); await d.getByRole('button', { name: 'Salvar' }).click();
     ok('trimestres: adiciona', await d.getByText('Trilha em família').isVisible());
-    await seg('Abre em lista'); await seg('1 · Reta');
+    await seg('1 · Um por vez');
     await seg('Ano normal'); await seg('Acompanhar');
     await d.getByRole('button', { name: 'Decidir' }).first().click(); await p.getByRole('menuitem', { name: 'Dividir até dezembro' }).click();
     // decidir o mês
