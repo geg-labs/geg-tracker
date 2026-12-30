@@ -978,10 +978,13 @@ ajustar. Decidido com o usuário: ao chegar o mês, o planejado **não entra soz
 
 - **Escolhido** (rodada 1): no celular, **por objetivo**; no computador, **linha do tempo**, com barras nos objetivos de quantidade e
   passos nos outros, nas mesmas doze colunas. Sem a fileira de "+": no mês vazio, ele só aparece ao apontar.
-- **Adiado tem desenho próprio** (rodada 2): tracejado é sempre o plano inicial. O passo deixa um círculo onde estava e um arco até o
-  mês novo; a barra que mudou mostra a altura antiga.
-- **Textos na linha do computador** (rodada 3): quando algum não cabe em duas linhas, ou há dois passos no mesmo mês, a linha mostra só
-  os círculos e **um texto inteiro por vez** (o do mês atual ou o que estiver sob o mouse). A seta do objetivo abre a lista completa.
+- **Adiado tem desenho próprio** (rodada 2): tracejado é sempre o plano inicial. O passo deixa um círculo onde estava; a barra que mudou mostra a altura antiga.
+- **Computador, em três versões** (rodada 4, **a escolher**): mostrar um texto por vez na linha não agradou. A: só os círculos, com o nome
+  ao apontar. B (recomendada): uma linha por objetivo, com o nome à esquerda e o ano à direita. C: passos em quatro trimestres, com o
+  nome inteiro.
+- **Sem arco** (rodada 4): o adiado deixa só o círculo tracejado; apontar para ele ou para o novo acende o trecho entre os dois.
+- **Porcentagem no lugar do valor** (rodada 4): 117 de 400 km vira **29%**; o valor exato aparece ao apontar ou com o objetivo aberto.
+- **Decidir sem animação própria** (rodada 4): só as transições que o app já tem.
 - **Mesmas peças do app** (rodada 3): linha de objetivo do Progresso, seções, marca de escolher e rodapé do Início.
 - **Decidir o mês** (interface aprovada na rodada 2; **quando aparece, a validar**): aceitar, ajustar ou descartar, com o item indo para a lista do mês. Proposta: aparece a
   partir do dia 25, no Início e em Objetivos, sem abrir sozinho, e fica até o mês ser fechado.
@@ -990,3 +993,13 @@ ajustar. Decidido com o usuário: ao chegar o mês, o planejado **não entra soz
 - **Mês fechado conta o feito**. Ex. (400 km): 103 feitos até abril e 285 planejados de maio em diante → 388, faltam 12. O que faltou no
   mês pode passar para o atual, ser dividido até dezembro, diminuir a meta ou ficar como está.
 - **Propostas a confirmar** antes de ir para o app: essas regras no DOMAIN, e se o Plano fica no lugar da Linha do tempo atual.
+
+## Tempo livre (ideia de 2026-12-30, ainda sem protótipo)
+
+Funcionalidade **opcional**, ligada nas Configurações, para ter menos indecisão no tempo livre e evitar ficar rolando o celular.
+
+- Uma lista de atividades de que a pessoa gosta (ex.: ler, tocar violão).
+- Uma tarefa pode ser marcada como de tempo livre.
+- Uma aba "Tempo livre" junta as duas coisas. Proposta: poucas sugestões por vez, em vez de uma lista comprida.
+- O Início já filtra sugestões pela duração ("Tempo livre?", 15 min, 30 min, 1 h); o protótipo precisa decidir se isso vira parte da aba.
+- **Em aberto**: onde a aba fica, e se fazer uma atividade fica registrado. Vem depois de fechar o plano do ano.

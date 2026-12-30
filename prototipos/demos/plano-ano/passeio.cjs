@@ -20,12 +20,12 @@ const [, , url, pasta] = process.argv;
     await d.getByRole('button', { name: 'Adicionar em Mais presença com a família, abril' }).click();
     await d.getByLabel('O que você pretende').fill('Almoço de Páscoa'); await d.getByRole('button', { name: 'Salvar' }).click();
     const fam = faixa('Mais presença com a família'), cel = (m) => fam.locator('.pa-cel').nth(m);
-    ok('entrou em abril', (await cel(3).innerText()).includes('Almoço de Páscoa'));
+    ok('entrou em abril', (await cel(3).textContent()).includes('Almoço de Páscoa'));
     await cel(3).scrollIntoViewIfNeeded();
-    const de = await cel(3).getByText('Almoço de Páscoa').boundingBox(), para = await cel(4).boundingBox();
-    await p.mouse.move(de.x + 20, de.y + 8); await p.mouse.down(); await p.mouse.move(de.x + 40, de.y + 10, { steps: 4 });
+    const de = await cel(3).locator('.pa-no').boundingBox(), para = await cel(4).boundingBox();
+    await p.mouse.move(de.x + 8, de.y + 8); await p.mouse.down(); await p.mouse.move(de.x + 40, de.y + 10, { steps: 4 });
     await p.mouse.move(para.x + 50, para.y + 20, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(150);
-    ok('arrastou para maio', (await cel(4).innerText()).includes('Almoço de Páscoa'));
+    ok('arrastou para maio', (await cel(4).textContent()).includes('Almoço de Páscoa'));
     await pc.getByRole('button', { name: 'Guardar o plano' }).click();
     ok('guardou', await pc.getByRole('button', { name: 'Ver o plano inicial' }).isVisible());
     // montar, no celular
@@ -35,17 +35,20 @@ const [, , url, pasta] = process.argv;
     ok('celular: entrou no portfólio', (await c.locator('.pa-vert').innerText()).includes('Comprar o domínio'));
     // acompanhar
     await seg('Acompanhar');
-    ok('adiado: círculo em março e arco até maio', (await faixa('Montar o portfólio').locator('.pa-cel').nth(2).locator('.pa-no[data-s=era]').count()) === 1 && (await faixa('Montar o portfólio').locator('.pa-arco').count()) === 1);
+    ok('adiado: círculo tracejado em março, sem arco', (await faixa('Montar o portfólio').locator('.pa-cel').nth(2).locator('.pa-no[data-s=era]').count()) === 1 && !(await d.locator('.pa-arco').count()));
+    await faixa('Montar o portfólio').locator('.pa-cel').nth(4).locator('.pa-no').hover(); await p.waitForTimeout(300); await foto('dica');
+    ok('apontar mostra o nome, o mês antigo e o trecho', (await faixa('Montar o portfólio').locator('.pa-dica').filter({ visible: true }).allInnerTexts()).join().includes('era março') && (await d.locator('.pa-liga').count()) === 1);
+    ok('% no lugar do valor: 117 de 400 é 29%', (await faixa('Correr 400 km').locator('.pa-res b').innerText()) === '29%' && (await c.locator('.pa-res b').first().innerText()) === '29%');
     await c.getByRole('button', { name: 'Abrir Montar o portfólio' }).click(); await foto('adiado');
     ok('celular: publicar aparece em março e maio', (await c.locator('.pa-vert').getByText('Publicar').count()) === 2);
     await d.getByRole('button', { name: 'Decidir' }).first().click(); await p.getByRole('menuitem', { name: 'Dividir até dezembro' }).click();
     ok('12 km em 8 meses: junho vai a 37', (await d.getByLabel('Correr 400 km em junho').inputValue()) === '37');
     await d.getByRole('button', { name: 'Decidir' }).first().click(); await p.getByRole('menuitem', { name: 'Passar para maio' }).click();
-    ok('pintar foi para maio', (await faixa('Reformar o quarto').locator('.pa-cel').nth(4).innerText()).includes('Pintar as paredes'));
+    ok('pintar foi para maio', (await faixa('Reformar o quarto').locator('.pa-cel').nth(4).textContent()).includes('Pintar as paredes'));
     ok('nada mais a decidir', !(await d.getByText('O que faltou').count()));
     await foto('depois');
     await pc.getByRole('button', { name: 'Ver o plano inicial' }).click();
-    ok('inicial: junho com 35 km, sem arcos', (await faixa('Correr 400 km').locator('.pa-cols li').nth(5).innerText()).includes('35') && !(await d.locator('.pa-arco').count()));
+    ok('inicial: junho com 35 km, sem adiados', (await faixa('Correr 400 km').locator('.pa-cols li').nth(5).innerText()).includes('35') && !(await d.locator('[data-s=era]').count()));
     // abrir a lista inteira, e o ano cheio com a altura sob controle
     await pc.getByRole('button', { name: 'Voltar ao atual' }).click();
     await d.getByRole('button', { name: 'Abrir Montar o portfólio' }).click();
@@ -53,18 +56,24 @@ const [, , url, pasta] = process.argv;
     await seg('Ano cheio'); await seg('Acompanhar'); await p.waitForTimeout(150); await foto('cheio');
     const alt = await d.locator('.pa-trilha').evaluateAll((es) => es.map((e) => Math.round(e.getBoundingClientRect().height)));
     ok(`ano cheio: linhas de até 120 px (${alt})`, Math.max(...alt) <= 120);
-    const vistos = await faixa('Montar o portfólio').locator('.pa-txt').evaluateAll((es) => es.filter((e) => getComputedStyle(e).visibility === 'visible').map((e) => [e.innerText, e.scrollWidth <= e.clientWidth + 1]));
-    ok(`ano cheio: um texto só, inteiro (${JSON.stringify(vistos)})`, vistos.length === 1 && vistos[0][1]);
     const passa = await d.locator('.pa-tl').evaluate((t) => { const xs = []; t.querySelectorAll('.pa-cols li').forEach((l) => { const r = l.getBoundingClientRect(); l.querySelectorAll('.pa-val > *').forEach((v) => v.getBoundingClientRect().right > r.right + 1 && xs.push(l.innerText)); }); return xs; });
     ok(`ano cheio: nenhum número invade o mês vizinho (${passa.length})`, !passa.length);
-    await d.getByRole('button', { name: /^Ver mais 1/ }).click();
-    ok('"+1" abre a lista', await faixa('Montar o portfólio').getByText('Pedir duas cartas de recomendação').first().isVisible());
+    ok('ano cheio: agosto tem os dois passos', (await faixa('Montar o portfólio').locator('.pa-cel').nth(7).locator('.pa-no').count()) === 2);
+    for (const [v, rot] of [['B', 'B · Uma linha'], ['C', 'C · Por trimestre']]) {
+      await seg(rot); await foto(`cheio${v}`);
+      const corta = await d.locator('.pa-tl').evaluate((t) => [...t.querySelectorAll('.pa-tri .pa-txt, .pa-cel, .pa-mini > *')].filter((e) => e.scrollWidth > e.clientWidth + 1 && !e.querySelector('.pa-dica')).length);
+      ok(`${v}: nada cortado no ano cheio`, !corta);
+      if (v === 'B') { await d.getByRole('button', { name: 'Abrir Correr 400 km' }).click(); await d.getByRole('button', { name: 'Abrir Montar o portfólio' }).click(); ok('B: abre campos e lista', await d.getByLabel('Correr 400 km em junho').isVisible() && await faixa('Montar o portfólio').locator('.pa-vert').isVisible()); await foto('abertaB'); }
+      else { await faixa('Mais presença com a família').getByRole('button', { name: /Adicionar em .*outubro/ }).click(); await d.getByLabel('O que você pretende').fill('Trilha em família'); await d.getByRole('button', { name: 'Salvar' }).click(); ok('C: adiciona no trimestre', await d.getByText('Trilha em família').isVisible()); }
+      await seg('Ano normal'); await foto(`normal${v}`); await seg('Ano cheio'); await seg('Acompanhar');
+    }
+    await seg('A · Só as bolas');
     await seg('Ano normal'); await seg('Acompanhar');
     await d.getByRole('button', { name: 'Decidir' }).first().click(); await p.getByRole('menuitem', { name: 'Dividir até dezembro' }).click();
     // decidir o mês
-    await seg('Decidir o mês'); await p.waitForTimeout(900);
+    await seg('Decidir o mês');
     const mes = d.locator('.dm-mes'), plano = d.locator('.dm > section').first();
-    await plano.getByRole('button', { name: 'Aceitar Correr 37 km' }).click(); await p.waitForTimeout(400); await foto('voando'); await p.waitForTimeout(500);
+    await plano.getByRole('button', { name: 'Aceitar Correr 37 km' }).click(); 
     ok('aceitou: está em junho', (await mes.innerText()).includes('Correr 37 km'));
     await plano.getByRole('button', { name: 'Ajustar Guardar 700 reais' }).click(); await p.waitForTimeout(350); await foto('ajuste');
     await d.getByLabel('Quantos reais').fill('900'); await d.getByRole('button', { name: 'Salvar' }).click(); await p.waitForTimeout(400);
@@ -75,6 +84,7 @@ const [, , url, pasta] = process.argv;
     ok('descartou, com volta', await plano.getByRole('button', { name: 'Descartados 1' }).isVisible());
     await plano.getByRole('button', { name: 'Aceitar todos' }).click(); await p.waitForTimeout(900);
     await d.getByRole('button', { name: 'Fechar junho' }).click();
+    ok('sem animação própria no decidir', await d.evaluate((e) => !e.getAnimations({ subtree: true }).some((a) => a instanceof CSSAnimation)));
     ok('fechou junho', await d.getByText('Junho está pronto').isVisible());
     await seg('Escuro'); await foto('mes-escuro'); await seg('Acompanhar'); await foto('ano-escuro');
     ok('sem rolagem lateral', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
