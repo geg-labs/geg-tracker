@@ -148,6 +148,13 @@ planRoutes.get('/', async (c) => {
       title: s.title,
       sortOrder: s.sortOrder,
       doneDay: s.doneDay,
+      month: s.month,
+      amount: s.amount,
+      initial: s.initial as GoalStepRow['initial'],
+      dropped: s.dropped,
+      settled: s.settled,
+      categoryId: s.categoryId,
+      monthGoalId: s.monthGoalId,
       deleted: false,
     })),
     planChanges: ps.map((p): PlanChangeRow => ({
@@ -205,7 +212,7 @@ async function check(db: Db, userId: string, b: Rows): Promise<void> {
     own(
       categories,
       [],
-      some([...b.trackers.map((t) => t.categoryId), ...b.goals.map((g) => g.categoryId)]),
+      some([...b.trackers, ...b.goals, ...b.steps].map((x) => x.categoryId ?? null)),
     ),
     own(tasks, [], some(b.items.map((i) => i.taskId))),
     own(
@@ -223,7 +230,7 @@ async function check(db: Db, userId: string, b: Rows): Promise<void> {
       some([
         ...b.goals.flatMap((g) => [g.parentGoalId, g.continuedFromId]),
         ...b.items.map((i) => i.goalId),
-        ...b.steps.map((s) => s.goalId),
+        ...b.steps.flatMap((s) => [s.goalId, s.monthGoalId ?? null]),
       ]),
     ),
     own(

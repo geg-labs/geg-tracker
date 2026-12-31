@@ -1,5 +1,5 @@
 /* Mês seguinte: ao longo do mês, um rascunho. Na hora de decidir, quatro etapas: dizer como foi o atual, trazer dele (que fecha sozinho quando termina), acertar as metas e agendar. */
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { Botao, Icone } from '@geg-labs/react';
 import { IcArea } from '../controles';
 import { Ic } from '../icones';
@@ -103,6 +103,7 @@ export function Seguinte({
   anotar,
   fora,
   setFora,
+  doPlano,
 }: {
   objs: Obj[];
   jan: Obj[];
@@ -119,6 +120,7 @@ export function Seguinte({
   anotar: (n: Notas) => void;
   /** Objetivos que não seguem. */ fora: string[];
   setFora: (ids: string[]) => void;
+  /** O que o plano do ano tem para o mês, a aceitar ou descartar. */ doPlano: ReactNode;
 }) {
   const tom = useTom();
   const [n, setN] = useState(0);
@@ -177,6 +179,12 @@ export function Seguinte({
       </ul>
     </section>
   );
+  const trazer = (
+    <div key="trazer">
+      {doPlano}
+      {fechar}
+    </div>
+  );
   const lista = (
     <Lista
       rotulo={`Objetivos de ${mesMin(1)}`}
@@ -191,6 +199,7 @@ export function Seguinte({
   if (!decidindo)
     return (
       <>
+        {doPlano}
         {lista}
         <Anotar
           criar={(titulo) =>
@@ -240,7 +249,7 @@ export function Seguinte({
         ))}
       </nav>
       <div key={n} className="sg-corpo">
-        {[<ComoFoi key="foi" notas={notas} anotar={anotar} />, fechar, metas, semana][n]}
+        {[<ComoFoi key="foi" notas={notas} anotar={anotar} />, trazer, metas, semana][n]}
       </div>
       {n < 3 && (
         <div className="sg-pe">

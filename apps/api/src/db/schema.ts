@@ -289,18 +289,32 @@ export const goalItems = sqliteTable(
   ],
 );
 
-/** Passos de um objetivo anual. `done_day` é a data de conclusão; o progresso deriva dela. */
+/**
+ * Passos de um objetivo anual e o plano do ano: em que mês cada um entra (`month`) e quanto do número cabe em cada
+ * mês (`amount`). `done_day` é a data de conclusão; o progresso deriva dela. Sem `goal_id`, é só daquele mês.
+ */
 export const goalSteps = sqliteTable(
   'goal_steps',
   {
     id: text('id').primaryKey(),
     userId: owner(),
-    goalId: text('goal_id')
-      .notNull()
-      .references(() => goals.id),
+    goalId: text('goal_id').references(() => goals.id),
     title: text('title').notNull(),
     sortOrder: integer('sort_order').notNull().default(0),
     doneDay: text('done_day'),
+    /** 'YYYY-MM' em que se pretende fazer. É intenção: nunca conta como feito. */
+    month: text('month'),
+    amount: real('amount'),
+    /** Como estava no plano inicial, guardado uma vez: JSON { month, amount, title }. */
+    initial: text('initial', { mode: 'json' }),
+    /** Saiu do plano, mas continua no inicial. */
+    dropped: integer('dropped', { mode: 'boolean' }).notNull().default(false),
+    /** O que faltou no mês fechado já foi decidido. */
+    settled: integer('settled', { mode: 'boolean' }).notNull().default(false),
+    /** Só sem objetivo do ano. */
+    categoryId: text('category_id').references(() => categories.id),
+    /** O objetivo do mês que nasceu dele. */
+    monthGoalId: text('month_goal_id').references(() => goals.id),
     deletedAt: integer('deleted_at'),
     ...timestamps,
   },

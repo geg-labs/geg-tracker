@@ -8,6 +8,25 @@ import type { Tarefa } from '../src/tela/dados';
 import { comLog, id, levar, marcarDia, pularDia, type Item, type Obj } from '../src/tela/mes/dados';
 import { FONTE, noMes, sequencia } from '../src/tela/mes/historico';
 import { feitoNoAno, porMes, type ObjAno } from '../src/tela/mes/anual';
+import {
+  aceitar,
+  aDecidir,
+  comNumero,
+  comPlanejado,
+  dizer,
+  guardarInicial,
+  inicial,
+  intsDe,
+  parteDe,
+  planejado,
+  planoVisto,
+  semMes,
+  sobras,
+  tirarInt,
+  type Esqueleto,
+  type Int,
+  type PlanoVisto,
+} from '../src/tela/mes/esqueleto';
 import { fluxo } from '../src/tela/mes/planejar';
 import { progressoObjetivo } from '../src/tela/mes/ritmo';
 import { definirHoje } from '../src/tela/visoes';
@@ -636,5 +655,190 @@ describe('como se planeja', () => {
       return Promise.resolve(vazio);
     });
     expect([ts, pedidos]).toEqual([[], [['2025-11-30', '2026-11-30']]]);
+  });
+});
+
+describe('plano do ano', () => {
+  const frase = (o: string | null, m: number | null, txt: string, x: Partial<Int> = {}): Int => ({
+    id: id(),
+    o,
+    m,
+    txt,
+    feito: false,
+    ini: null,
+    ...x,
+  });
+  type M = ReturnType<typeof mundo>;
+  const mudar = (m: M, k: 0 | 1, f: (e: Esqueleto) => Esqueleto) =>
+    m.d().setEsqueletos((x) => (k ? [x[0], f(x[1])] : [f(x[0]), x[1]]));
+  const ints = (m: M, k: 0 | 1, f: (xs: Int[]) => Int[]) =>
+    mudar(m, k, (e) => ({ ...e, ints: f(e.ints) }));
+  const visto = (m: M, k: 0 | 1 = 0) =>
+    planoVisto(k, m.d().anos[k], m.d().esqueletos[k], m.d().objs);
+
+  /** Montado em dezembro para o ano seguinte, com o plano inicial guardado. */
+  async function montado() {
+    const m = mundo('2026-12-30');
+    const correr = doAno(),
+      port = doAno({ titulo: 'Montar o portfólio', como: 'passos', meta: 0, un: '' });
+    m.d().setAnos(([a, b]) => [a, [...b, correr, port]]);
+    const doze = [20, 30, 35, 30, 35, 35, 40, 40, 35, 40, 35, 25];
+    ints(m, 1, (xs) => [
+      ...comPlanejado(xs, correr.id, doze),
+      frase(port.id, 0, 'Escolher projetos'),
+      frase(port.id, 2, 'Publicar'),
+      frase(null, 5, 'Renovar o passaporte', { area: AREA }),
+    ]);
+    mudar(m, 1, (e) => guardarInicial(e, m.d().anos[1]));
+    return { m, correr, port };
+  }
+
+  it('sobrevive a reabrir; o inicial fica quando o plano muda', async () => {
+    const { m: a, correr, port } = await montado();
+    let m = await reabrir(a);
+    expect(m.d().esqueletos[1].ints).toHaveLength(15);
+    expect(m.d().esqueletos[1].guardado).toEqual({
+      dia: '2026-12-30',
+      metas: { [correr.id]: 400 },
+    });
+    // Os passos do plano são os passos do objetivo.
+    expect(m.d().anos[1][1]!.passos.map((p) => p.titulo)).toEqual([
+      'Escolher projetos',
+      'Publicar',
+    ]);
+    ints(m, 1, (xs) =>
+      xs.flatMap((i) =>
+        i.txt === 'Publicar'
+          ? [{ ...i, m: 4 }]
+          : i.txt === 'Escolher projetos'
+            ? tirarInt([i], i)
+            : [i],
+      ),
+    );
+    // Mudar o nome pelo Progresso não mexe no mês nem no inicial.
+    m.d().setAnos(([a, b]) => [
+      a,
+      b.map((o) => ({ ...o, passos: o.passos.map((p) => ({ ...p, titulo: 'Publicar o site' })) })),
+    ]);
+    m = await reabrir(m, '2027-01-02');
+    const p = visto(m);
+    expect(intsDe(p, m.d().anos[0][1]!)).toMatchObject([
+      { txt: 'Publicar o site', m: 4, ini: { m: 2, txt: 'Publicar' } },
+    ]);
+    expect(m.d().anos[0][1]!.passos).toHaveLength(1);
+    const antes = inicial(p, m.d().esqueletos[0]);
+    expect(antes.ints.filter((i) => i.o === port.id).map((i) => [i.txt, i.m])).toEqual([
+      ['Escolher projetos', 0],
+      ['Publicar', 2],
+    ]);
+  });
+
+  it('nada muda, nada é gravado; excluir e desfazer volta igual', async () => {
+    const { m: a } = await montado();
+    const m = await reabrir(a);
+    m.d().setEsqueletos((x) => x);
+    await m.conta.enviar();
+    expect(m.enviadas).toEqual([]);
+    const antes = m.d().esqueletos;
+    ints(m, 1, () => []);
+    expect(m.d().esqueletos[1].ints).toEqual([]);
+    m.d().setEsqueletos(antes);
+    expect(new Set(m.d().esqueletos[1].ints)).toEqual(new Set(antes[1].ints));
+  });
+
+  it('mês fechado conta o feito, e o que faltou se divide', async () => {
+    const { m: a, correr } = await montado();
+    const m = await reabrir(a, '2027-02-10');
+    const anual = (feitos: number[]) =>
+      ({ ...visto(m), feitos: new Map([[correr.id, feitos]]) }) as PlanoVisto;
+    const p = anual([12, ...Array<number>(11).fill(0)]);
+    expect(semMes(p, correr)).toBe(8);
+    // "Escolher projetos" também ficou para trás.
+    expect(sobras(p).map((i) => i.n ?? i.txt)).toEqual([20, 'Escolher projetos']);
+    expect(sobras(anual([20, ...Array<number>(11).fill(0)])).map((i) => i.txt)).toEqual([
+      'Escolher projetos',
+    ]);
+    expect(planejado(p, correr)[1]).toBe(30);
+  });
+
+  it('nada entra sozinho; aceitar cria o objetivo do mês, ligado ao do ano', async () => {
+    const { m: a, correr } = await montado();
+    let m = await reabrir(a);
+    expect(m.d().jan).toEqual([]);
+    const [km, passo] = aDecidir(m.d().esqueletos[1], 0) as [Int, Int];
+    expect([dizer(m.d().anos[1], km), passo.txt]).toEqual(['Correr 20 km', 'Escolher projetos']);
+    for (const i of [km, passo]) {
+      const [lista, obj] = aceitar(m.d().jan, m.d().anos[1], i, false);
+      m.d().setJan(lista);
+      ints(m, 1, (xs) => xs.map((x) => (x.id === i.id ? { ...x, obj } : x)));
+    }
+    expect(aDecidir(m.d().esqueletos[1], 0)).toEqual([]);
+    m = await reabrir(m, '2027-01-05');
+    expect(m.d().objs.map((o) => [o.titulo, o.anual === correr.id])).toEqual([
+      ['Correr 20 km', true],
+      ['Escolher projetos', false],
+    ]);
+    // Correr no mês soma no ano, e cumprir o objetivo do mês cumpre o passo, sem gravar nada nele.
+    m.d().setObjs((xs) =>
+      xs.map((o) => ({
+        ...o,
+        itens: o.itens.map((i) =>
+          i.tipo === 'tarefa'
+            ? { ...comLog(i, [[5, 1]]), status: 'done' as const }
+            : comLog(i, [[5, 7]]),
+        ),
+      })),
+    );
+    expect(porMes(m.d().anos[0][0]!, m.d().objs)[0]).toBe(7);
+    expect(m.d().anos[0][1]!.passos[0]).toMatchObject({ mes: 0, viaMes: true });
+    expect(m.d().esqueletos[0].ints.find((i) => i.id === passo.id)).toMatchObject({
+      feito: true,
+      viaMes: true,
+    });
+    m.d().setAnos(([x, y]) => [x.map((o) => ({ ...o })), y]);
+    await m.conta.enviar();
+    expect(m.servidor.steps.find((s) => s.id === passo.id)!.doneDay).toBeNull();
+    // Excluir o objetivo do mês devolve o item para decidir.
+    m.d().setObjs((xs) => xs.filter((o) => o.anual !== correr.id));
+    expect(aDecidir(m.d().esqueletos[0], 0).map((i) => i.n)).toEqual([20]);
+  });
+
+  it('aceitar com o objetivo já no mês troca a meta, sem criar outro', () => {
+    const correr = doAno();
+    const i = frase(correr.id, 0, '', { n: 35 });
+    const ja = objetivo([quantidade({ titulo: 'Correr 28 km', compromisso: 28 })], {
+      titulo: 'Correr 28 km',
+      anual: correr.id,
+    });
+    const [lista, obj] = aceitar([ja], [correr], i, true);
+    expect(obj).toBe(ja.id);
+    expect(lista).toHaveLength(1);
+    expect(lista[0]).toMatchObject({
+      titulo: 'Correr 35 km',
+      itens: [{ titulo: 'Correr 35 km', compromisso: 35, antes: 28 }],
+    });
+  });
+
+  it('a parte de um mês leva o nome do objetivo', () => {
+    const parte = (x: Partial<ObjAno>, n: number) => parteDe(doAno(x), n);
+    expect(parte({}, 30)).toBe('Correr 30 km');
+    expect(parte({ titulo: 'Ler 12 livros', meta: 12, un: 'livros' }, 1)).toBe('Ler 1 livro');
+    expect(parte({ titulo: 'Guardar 12.000 reais', meta: 12000, un: 'reais' }, 1100)).toBe(
+      'Guardar 1.100 reais',
+    );
+    expect(parte({ titulo: 'Leitura', meta: 12, un: 'livros' }, 3)).toBe('Leitura: 3 livros');
+    expect(comNumero('Correr 4000 km', 400, 388, 'km')).toBeNull();
+  });
+
+  it('passo marcado sem mês aparece no mês em que foi feito, sem virar plano', async () => {
+    let m = mundo('2026-12-10');
+    m.d().setAnos([
+      [doAno({ como: 'passos', passos: [{ id: id(), titulo: 'Publicar', mes: 11 }] })],
+      [],
+    ]);
+    expect(m.d().esqueletos[0].ints).toMatchObject([{ m: 11, feito: true }]);
+    ints(m, 0, (xs) => xs.map((i) => ({ ...i, txt: 'Publicar o site' })));
+    m = await reabrir(m);
+    expect(m.servidor.steps[0]).toMatchObject({ month: null, doneDay: '2026-12-10' });
   });
 });

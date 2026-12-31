@@ -472,9 +472,17 @@ interface Acoes {
   ir: () => void;
   editar?: () => void;
   celular: boolean;
+  /** No lugar do caminho para a Revisão, no computador. */ fim?: ReactNode;
 }
 /** As abas da página, com Editar e o caminho para a Revisão no fim da linha. */
-export function LinhaAbas({ children, de, ir, editar, celular }: Acoes & { children: ReactNode }) {
+export function LinhaAbas({
+  children,
+  de,
+  ir,
+  editar,
+  celular,
+  fim,
+}: Acoes & { children: ReactNode }) {
   return (
     <div className="ab-lin">
       {children}
@@ -486,7 +494,7 @@ export function LinhaAbas({ children, de, ir, editar, celular }: Acoes & { child
                 Editar
               </button>
             )}
-            <IrRevisao de={de} ir={ir} />
+            {fim ?? <IrRevisao de={de} ir={ir} />}
           </>
         ) : (
           <Menu

@@ -127,7 +127,7 @@ export class Conta {
 
   dados(): Dados {
     const v = this.visao();
-    type Lista = 'objs' | 'jan' | 'soltos' | 'anos';
+    type Lista = 'objs' | 'jan' | 'soltos' | 'anos' | 'esqueletos';
     const troca =
       <K extends Lista>(k: K) =>
       (f: Visao[K] | ((x: Visao[K]) => Visao[K])) =>
@@ -142,6 +142,7 @@ export class Conta {
       setJan: troca('jan'),
       setSoltos: troca('soltos'),
       setAnos: troca('anos'),
+      setEsqueletos: troca('esqueletos'),
       setPlano: por('plano'),
       setPlanoJan: por('planoJan'),
       setNotas: por('notas'),

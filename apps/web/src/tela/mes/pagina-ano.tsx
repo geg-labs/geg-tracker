@@ -1,4 +1,4 @@
-/* Ano: os objetivos do ano, a linha do tempo dos mensais e as estatísticas. Fala de um ano só; comparar anos é da Revisão. */
+/* Ano: os objetivos do ano, o plano de cada mês e as estatísticas. Fala de um ano só; comparar anos é da Revisão. */
 import { useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { Botao, Icone } from '@geg-labs/react';
 import { IcArea, Janela, Painel } from '../controles';
@@ -7,7 +7,6 @@ import { GlifoStatus } from '../status';
 import {
   ANO_ATUAL,
   faixasDe,
-  faixasDeJaneiro,
   feitoNoAno,
   hojeEmMeses,
   mesPorExtenso,
@@ -42,20 +41,23 @@ import {
   Trilho,
   useTom,
 } from './pecas';
-import { LinhaDoTempo } from './tempo';
+import type { Esqueletos } from './esqueleto';
+import { PlanoDoAno } from './plano-ano';
 import './ano-pagina.css';
 
-export type Vista = 'objetivos' | 'tempo' | 'numeros';
+export type Vista = 'objetivos' | 'plano' | 'numeros';
 export interface Props {
   vista: Vista;
   aberto: string | null;
   setAberto: (id: string | null) => void;
   ano: number;
   objs: Obj[];
-  jan: Obj[];
   soltos: Item[];
   anos: Anos;
   setAnos: Dispatch<SetStateAction<Anos>>;
+  esqueletos: Esqueletos;
+  setEsqueletos: Dispatch<SetStateAction<Esqueletos>>;
+  /** Lugar do botão do Plano, na linha das abas. */ topo: HTMLElement | null;
   editando: boolean;
   celular: boolean;
   larg: 'celular' | 'desktop';
@@ -332,7 +334,7 @@ function Linha({
               <ul className="ao-lista" aria-label={`Passos de ${o.titulo}`}>
                 {o.passos.map((x) => (
                   <li key={x.id}>
-                    {edita || ano ? (
+                    {edita || ano || x.viaMes ? (
                       <GlifoStatus s={x.mes != null ? 'done' : 'todo'} tam={16} />
                     ) : (
                       <button
@@ -701,13 +703,22 @@ function Numeros({ p, fs }: { p: Props; fs: Faixa[] }) {
 }
 
 export function PaginaAno(p: Props) {
-  const { ano, objs, jan, anos, setAnos, editando, celular, avisar } = p,
+  const { ano, objs, anos, setAnos, editando, celular, avisar } = p,
     lista = anos[ano]!;
   const vista = editando ? 'objetivos' : p.vista,
     { aberto, setAberto } = p;
-  const fs = useMemo(
-    () => (ano ? faixasDeJaneiro(jan, lista) : faixasDe(objs, lista)),
-    [ano, jan, objs, lista],
+  const fs = useMemo(() => (ano ? [] : faixasDe(objs, lista)), [ano, objs, lista]);
+  const [recem, setRecem] = useState<string | null>(null);
+  const novo = (
+    <Novo
+      ano={ano}
+      celular={celular}
+      criar={(o) => {
+        por((xs) => [...xs, o]);
+        setAberto(o.id);
+        setRecem(o.id);
+      }}
+    />
   );
   const por = (f: (xs: ObjAno[]) => ObjAno[]) =>
     setAnos((x) => (ano ? [x[0], f(x[1])] : [f(x[0]), x[1]]));
@@ -722,8 +733,22 @@ export function PaginaAno(p: Props) {
     : [];
   return (
     <div className="ao">
-      {vista === 'tempo' ? (
-        <LinhaDoTempo fs={fs} p={p} />
+      {vista === 'plano' ? (
+        <>
+          <PlanoDoAno
+            k={ano ? 1 : 0}
+            objs={lista}
+            porObjs={por}
+            esq={p.esqueletos[ano ? 1 : 0]}
+            setEsq={(f) => p.setEsqueletos((x) => (ano ? [x[0], f(x[1])] : [f(x[0]), x[1]]))}
+            mensais={objs}
+            celular={celular}
+            topo={p.topo}
+            avisar={avisar}
+            recem={recem}
+          />
+          {novo}
+        </>
       ) : vista === 'numeros' ? (
         <Numeros p={p} fs={fs} />
       ) : (
@@ -749,14 +774,7 @@ export function PaginaAno(p: Props) {
               />
             ))}
           </ul>
-          <Novo
-            ano={ano}
-            celular={celular}
-            criar={(o) => {
-              por((xs) => [...xs, o]);
-              setAberto(o.id);
-            }}
-          />
+          {novo}
           {sobra.length > 0 && !editando && (
             <section className="ao-sobra" aria-label={`De ${ANO_ATUAL}`}>
               <h4>Ainda em aberto em {ANO_ATUAL}</h4>

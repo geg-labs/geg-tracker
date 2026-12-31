@@ -28,6 +28,7 @@ import { aparenciaNosWidgets, barras, NATIVO, ouvirAgenda, pedirAvisos } from '.
 import { App } from './tela/App';
 import type { Largura } from './tela/linhas';
 import { Habitos } from './tela/mes/habitos';
+import { horaDeDecidir, HoraDeDecidir } from './tela/mes/do-plano';
 import { MesNovo } from './tela/mes/mes';
 import { IrRevisao } from './tela/mes/pecas';
 import { REV, Revisao, type Ligar, type Rev } from './tela/mes/revisao';
@@ -288,6 +289,8 @@ export function Raiz() {
   }, [setTarefas]);
 
   const mudarRev = (m: Partial<Rev>) => setRev((r) => ({ ...r, ...m }));
+  /** O Início pediu para decidir o mês seguinte: Objetivos abre já nisso. */
+  const decidirJa = useRef(false);
   /** O que Hábitos, Objetivos e Revisão dividem; `ir` troca de tela. */
   const ligar = (ir: (d: Destino) => void): Ligar => ({
     dados: conta.current!.dados(),
@@ -295,6 +298,7 @@ export function Raiz() {
     mudar: mudarRev,
     chegou: () => void conta.current?.atualizar(2000),
     ir,
+    decidir: { ja: decidirJa.current, abriu: () => void (decidirJa.current = false) },
     abrir: (aba, ver) => {
       setRev((r) => ({ ...r, aba, ver: ver ? { ...r.ver, [aba]: ver } : r.ver }));
       ir('revisao');
@@ -376,6 +380,16 @@ export function Raiz() {
             </>
           }
           comInicio
+          noInicio={(ir) =>
+            horaDeDecidir(conta.current!.dados()) && (
+              <HoraDeDecidir
+                aoPressionar={() => {
+                  decidirJa.current = true;
+                  ir('mes');
+                }}
+              />
+            )
+          }
           noTitulo={(ir) => (
             <IrRevisao
               de="das tarefas"

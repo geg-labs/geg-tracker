@@ -18,6 +18,10 @@ import {
   isQuick,
   itemProgress,
   leavesOf,
+  plannedYear,
+  splitAmount,
+  spreadLeftover,
+  spreadMissing,
   logicalDay,
   monthlyGoalConflict,
   moveUnder,
@@ -948,5 +952,37 @@ describe('E36 — Mudar de lugar', () => {
     expect(reposition(xs(1, 2, 3), 'A', 0)).toEqual([]);
     expect(reposition(xs(1, 2, 3), 'A', 3)).toEqual([]);
     expect(reposition(xs(1, 2, 3), 'X', 0)).toEqual([]);
+  });
+});
+
+describe('E37 — Plano do ano: correr 400 km', () => {
+  const plan = [20, 30, 35, 30, 35, 35, 40, 40, 35, 40, 35, 25];
+  const done = [22, 31, 32, 18, 14];
+  const months = plan.map((planned, m) => ({ planned, done: done[m] ?? 0 }));
+  it('mês fechado conta o feito; os outros, o planejado', () => {
+    expect(plannedYear(months, -1)).toBe(400);
+    expect(plannedYear(months, 4)).toBe(388);
+    // Maio já passou do planejado: vale o feito.
+    expect(
+      plannedYear(
+        months.map((x, m) => (m === 4 ? { ...x, done: 41 } : x)),
+        4,
+      ),
+    ).toBe(394);
+  });
+  it('o que faltou em abril, dividido até dezembro', () => {
+    expect(spreadLeftover(plan, 12, 4)).toEqual([20, 30, 35, 30, 37, 37, 42, 42, 36, 41, 36, 26]);
+  });
+  it('o que não tem mês vai para os meses vazios', () => {
+    const so = [20, 30, 35, ...Array<null>(9).fill(null)];
+    expect(spreadMissing(so, 315, -1)).toEqual([20, 30, 35, ...Array<number>(9).fill(35)]);
+    // Sem mês vazio, entra em todos os que ainda vêm; em dezembro, só nele.
+    expect(spreadMissing(plan, 7, 4).slice(4)).toEqual([35, 36, 41, 41, 36, 41, 36, 26]);
+    expect(spreadMissing(plan, 7, 11)[11]).toBe(32);
+  });
+  it('partes iguais, e a sobra nas primeiras', () => {
+    expect(splitAmount(3, 9)).toEqual([1, 1, 1, 0, 0, 0, 0, 0, 0]);
+    expect(splitAmount(2.5, 2)).toEqual([1.25, 1.25]);
+    expect(splitAmount(5, 0)).toEqual([]);
   });
 });

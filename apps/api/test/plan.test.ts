@@ -83,6 +83,13 @@ describe('plano: hábitos, objetivos e revisão', () => {
       title: 'Passo',
       sortOrder: 0,
       doneDay: '2026-12-02',
+      month: '2026-03',
+      amount: null,
+      initial: { month: '2026-02', amount: null, title: 'Passo' },
+      dropped: false,
+      settled: true,
+      categoryId: null,
+      monthGoalId: month.id,
       deleted: false,
     };
     const review = {
@@ -117,6 +124,61 @@ describe('plano: hábitos, objetivos e revisão', () => {
     expect(p.steps).toEqual([step]);
     expect(p.entries).toEqual([e]);
     expect(p.reviews).toEqual([review]);
+  });
+
+  it('plano do ano: sem objetivo, por uma tela antiga e o plano inicial guardado', async () => {
+    const step = {
+      id: uuidv7(),
+      goalId: null,
+      title: 'Renovar o passaporte',
+      sortOrder: 0,
+      doneDay: null,
+      deleted: false,
+    };
+    const plano = {
+      month: '2027-06',
+      amount: 30,
+      initial: { month: '2027-05', amount: 20, title: '' },
+      dropped: true,
+      settled: true,
+      categoryId: null,
+      monthGoalId: null,
+    };
+    expect(await save(a, { steps: [{ ...step, ...plano }] })).toBe(204);
+    // Quem não conhece o plano muda o resto e não o apaga.
+    expect(await save(a, { steps: [{ ...step, title: 'Passaporte' }] })).toBe(204);
+    expect((await load(a)).steps).toEqual([{ ...step, ...plano, title: 'Passaporte' }]);
+    const review = {
+      id: uuidv7(),
+      periodType: 'year',
+      periodKey: '2027',
+      data: {
+        areas: {},
+        ended: [],
+        carried: {},
+        decided: false,
+        yearPlan: { day: '2026-12-31', targets: { [uuidv7()]: 400 } },
+      },
+    };
+    await save(a, { reviews: [review] });
+    expect((await load(a)).reviews).toEqual([review]);
+  });
+
+  it('plano do ano: não cita objetivo nem área de outra pessoa', async () => {
+    const b = await newClient('b');
+    const g = goal();
+    await save(b, { goals: [g] });
+    const step = {
+      id: uuidv7(),
+      goalId: null,
+      title: 'x',
+      sortOrder: 0,
+      doneDay: null,
+      month: '2027-01',
+      deleted: false,
+    };
+    expect(await save(a, { steps: [{ ...step, monthGoalId: g.id }] })).toBe(409);
+    expect(await save(a, { steps: [{ ...step, categoryId: uuidv7() }] })).toBe(409);
   });
 
   it('excluir tira da leitura e restaurar traz de volta', async () => {

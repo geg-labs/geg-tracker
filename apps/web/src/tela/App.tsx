@@ -597,6 +597,7 @@ export function App({
   mes,
   telas,
   noTitulo,
+  noInicio,
   destinoInicial,
 }: {
   larg: Largura;
@@ -619,6 +620,8 @@ export function App({
   telas?: ComponentProps<typeof Aparelho>['telas'];
   /** O que mais houver na linha do título de Tarefas (só nos protótipos). */
   noTitulo?: (ir: (d: Destino) => void) => ReactNode;
+  /** No alto de Hoje, no Início. */
+  noInicio?: (ir: (d: Destino) => void) => ReactNode;
   destinoInicial?: Destino;
 }) {
   const prefs = cfg.prefs as Prefs;
@@ -674,8 +677,9 @@ export function App({
         telas={telas}
         inicio={
           comInicio
-            ? () => (
+            ? (ir) => (
                 <Inicio
+                  noTopo={noInicio?.(ir)}
                   larg={larg}
                   linhas={linhas}
                   acoes={acoes}

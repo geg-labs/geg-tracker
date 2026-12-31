@@ -56,6 +56,7 @@ export interface PropsInicio {
   extras: AcoesTela;
   forma: FormaDetalhe | FormaDetalheCel;
   prefs: Prefs;
+  /** No alto de Hoje, quando houver. */ noTopo?: ReactNode;
 }
 
 type Parte = 'hoje' | 'semana' | 'replanejar' | 'tempo' | 'feitas';
@@ -763,7 +764,7 @@ function Tempo({ p }: { p: P }) {
 }
 
 /* ------------------------------------------------------------------ a tela */
-export function Inicio({ larg, linhas, acoes, extras, forma, prefs }: PropsInicio) {
+export function Inicio({ larg, linhas, acoes, extras, forma, prefs, noTopo }: PropsInicio) {
   // Ao entrar no Início, sempre em Hoje.
   const [parte, setParte] = useState<Parte>('hoje');
   // Aberto pelo aviso de uma tarefa: já com ela.
@@ -866,6 +867,7 @@ export function Inicio({ larg, linhas, acoes, extras, forma, prefs }: PropsInici
           />
         </header>
         <div className="tela-lista in-corpo" key={parte}>
+          {parte === 'hoje' && noTopo}
           {parte === 'hoje' && <Hoje key={diaAbs(0)} p={p} />}
           {parte === 'semana' && <Semana p={p} />}
           {parte === 'replanejar' && <Replanejar p={p} />}

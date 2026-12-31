@@ -105,7 +105,7 @@ export function Aparelho({
     ajuda: () => void,
   ) => ReactNode;
   /** Início (Hoje e Semana); sem ele, o destino mostra "em breve". */
-  inicio?: () => ReactNode;
+  inicio?: (ir: (d: Destino) => void) => ReactNode;
   /** Mês (protótipo); sem ele, "em breve". */
   mes?: ReactNode;
   /** Hábitos e Revisão (protótipos); recebem como ir a outro destino. Sem elas, "em breve". */
@@ -238,7 +238,7 @@ export function Aparelho({
   ) : destino === 'tarefas' ? (
     tarefas(() => setCaminho(['tarefas']), ir)
   ) : destino === 'inicio' && inicio ? (
-    <Fragment key={novas}>{inicio()}</Fragment>
+    <Fragment key={novas}>{inicio(ir)}</Fragment>
   ) : destino === 'mes' && mes ? (
     mes
   ) : (

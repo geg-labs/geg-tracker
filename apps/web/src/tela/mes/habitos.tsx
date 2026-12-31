@@ -52,6 +52,7 @@ import {
 } from './pecas';
 import { TopoPeriodo } from './periodo';
 import { Dia, ReguaDias } from './registrar';
+import type { Esqueletos } from './esqueleto';
 import type { Ligar } from './revisao';
 import './habitos.css';
 
@@ -66,6 +67,8 @@ export interface Dados {
   setJan: Troca<Obj[]>;
   anos: Anos;
   setAnos: Troca<Anos>;
+  /** O plano do ano, deste e do próximo. */ esqueletos: Esqueletos;
+  setEsqueletos: Troca<Esqueletos>;
   /** Dias agendados; no mês seguinte, dias da semana. `null`: nada agendado. */ plano: Plano | null;
   setPlano: (p: Plano | null) => void;
   planoJan: Plano | null;

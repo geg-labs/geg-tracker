@@ -14,3 +14,4 @@ export * from './progress/item';
 export * from './progress/goal';
 export * from './widgets';
 export * from './reminders';
+export * from './yearplan';

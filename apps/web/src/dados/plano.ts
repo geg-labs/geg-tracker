@@ -16,6 +16,7 @@ import {
   type EntryRow,
   type GoalItemRow,
   type GoalRow,
+  type GoalStepRow,
   type PlanDto,
   type ReviewData,
   type TargetRow,
@@ -24,10 +25,12 @@ import {
 import type { Status, Tarefa } from '../tela/dados';
 import type { NomeIconeArea } from '../tela/icones';
 import type { Plano } from '../tela/mes/agenda';
-import type { Anos, ObjAno } from '../tela/mes/anual';
+import type { Anos, ObjAno, Passo } from '../tela/mes/anual';
 import { ate, comLog, emMesInteiro, type Item, type Obj, type Registro } from '../tela/mes/dados';
 import type { Adiada, Criada, Feita, Fonte, NoPlano, Passado, Segue } from '../tela/mes/historico';
+import type { Esqueleto, Esqueletos, Int } from '../tela/mes/esqueleto';
 import type { Notas } from '../tela/mes/impacto';
+import { contam, progressoObjetivo } from '../tela/mes/ritmo';
 
 export interface Ctx {
   /** Dia lógico de hoje. */ dia: string;
@@ -41,6 +44,7 @@ export interface Visao {
   soltos: Item[];
   arquivados: Item[];
   anos: Anos;
+  esqueletos: Esqueletos;
   plano: Plano | null;
   planoJan: Plano | null;
   notas: Notas;
@@ -264,6 +268,60 @@ class Indice {
     return o;
   }
 
+  /** O mês em que o objetivo mensal que nasceu do passo foi cumprido; vale também o que o continuou. */
+  private mesCumprido(s: GoalStepRow): number | null {
+    let g = s.monthGoalId ? this.goals.get(s.monthGoalId) : undefined;
+    for (let k = 0; g && k < 24; k++) {
+      const o = this.objetivo(g);
+      if (contam(o.itens).length && progressoObjetivo(o) >= 1)
+        return Number(g.periodKey.slice(5)) - 1;
+      const { id } = g;
+      g = [...this.goals.values()].find((x) => x.continuedFromId === id);
+    }
+    return null;
+  }
+  /** Quando o passo foi feito: marcado, ou cumprido pelo objetivo do mês. */
+  private feitoEm(s: GoalStepRow): Pick<Passo, 'mes' | 'viaMes'> {
+    if (s.doneDay) return { mes: Number(s.doneDay.slice(5, 7)) - 1 };
+    const mes = this.mesCumprido(s);
+    return mes == null ? { mes } : { mes, viaMes: true };
+  }
+
+  /** O plano do ano: os passos e as partes do número, com o mês de cada um. */
+  esqueleto(ano: string): Esqueleto {
+    const mesNoAno = (k: string | null | undefined) =>
+      k?.startsWith(ano) ? Number(k.slice(5)) - 1 : null;
+    const ints = this.dto.steps.flatMap((s): Int[] => {
+      if (s.deleted) return [];
+      const g = s.goalId ? this.goals.get(s.goalId) : undefined;
+      if (s.goalId ? g?.periodKey !== ano : !(s.month ?? s.initial?.month)?.startsWith(ano))
+        return [];
+      if (g && (g.trackMode === 'number') !== (s.amount != null)) return [];
+      const f = this.feitoEm(s);
+      const i: Int = {
+        id: s.id,
+        o: s.goalId,
+        m: mesNoAno(s.month) ?? f.mes,
+        txt: s.title,
+        feito: f.mes != null,
+      };
+      const ini = s.initial,
+        mi = mesNoAno(ini?.month);
+      if (s.amount != null) i.n = s.amount;
+      if (s.categoryId) i.area = s.categoryId;
+      if (f.viaMes) i.viaMes = true;
+      if (ini && mi != null)
+        i.ini = { m: mi, txt: ini.title, ...(ini.amount != null ? { n: ini.amount } : {}) };
+      if (s.dropped) i.fora = true;
+      if (s.settled) i.visto = true;
+      if (s.monthGoalId && this.goals.has(s.monthGoalId)) i.obj = s.monthGoalId;
+      return [i];
+    });
+    const y = this.dto.reviews.find((r) => r.periodType === 'year' && r.periodKey === ano)?.data
+      .yearPlan;
+    return { guardado: y ? { dia: y.day, metas: y.targets } : null, ints };
+  }
+
   /** O objetivo do ano. Cada mês soma os registros dele e, nos meses fechados, os mensais na mesma unidade. */
   doAno(g: GoalRow): ObjAno {
     const gi = this.itensDe(g.id)[0];
@@ -292,13 +350,9 @@ class Indice {
       un,
       meses,
       passos: this.dto.steps
-        .filter((s) => s.goalId === g.id && !s.deleted)
+        .filter((s) => s.goalId === g.id && !s.deleted && !s.dropped && s.amount == null)
         .sort((a, b) => a.sortOrder - b.sortOrder)
-        .map((s) => ({
-          id: s.id,
-          titulo: s.title,
-          mes: s.doneDay ? Number(s.doneDay.slice(5, 7)) - 1 : null,
-        })),
+        .map((s) => ({ id: s.id, titulo: s.title, ...this.feitoEm(s) })),
     };
     if (g.motivation) o.motivo = g.motivation;
     if (g.continuedFromId) o.de = g.continuedFromId;
@@ -370,6 +424,7 @@ export function ver(dto: PlanDto, tarefas: Tarefa[], ctx: Ctx): Visao {
       x.objetivos(ano).map((g) => x.doAno(g)),
       x.objetivos(String(Number(ano) + 1)).map((g) => x.doAno(g)),
     ],
+    esqueletos: [x.esqueleto(ano), x.esqueleto(String(Number(ano) + 1))],
     plano: cheio(plano),
     planoJan: cheio(planoJan),
     notas,
@@ -957,11 +1012,12 @@ class Escrita {
     if (o.como !== 'passos') return;
     const ficam = new Set(o.passos.map((p) => p.id));
     for (const s of this.dto.steps)
-      if (s.goalId === o.id && !s.deleted && !ficam.has(s.id))
+      if (s.goalId === o.id && !s.deleted && !s.dropped && s.amount == null && !ficam.has(s.id))
         this.por('steps', { ...s, deleted: true });
     o.passos.forEach((p, sortOrder) => {
-      const era = this.achar('steps', p.id)?.doneDay;
-      const mes = p.mes == null ? null : `${ano}-${dd(p.mes + 1)}`;
+      const linha = this.achar('steps', p.id),
+        era = linha?.doneDay;
+      const mes = p.mes == null || p.viaMes ? null : `${ano}-${dd(p.mes + 1)}`;
       const doneDay =
         mes == null
           ? null
@@ -971,6 +1027,7 @@ class Escrita {
               ? this.ctx.dia
               : `${mes}-01`;
       this.por('steps', {
+        ...linha,
         id: p.id,
         goalId: o.id,
         title: p.titulo,
@@ -978,6 +1035,60 @@ class Escrita {
         doneDay,
         deleted: false,
       });
+    });
+  }
+  /** O plano do ano. Só muda o plano: a ordem dos passos e o dia em que foram feitos ficam, a não ser que mude aqui. */
+  esqueletos(depois: Esqueletos) {
+    const este = Number(this.ctx.dia.slice(0, 4));
+    depois.forEach((e, k) => {
+      const ano = String(este + k),
+        eram = this.antes.esqueletos[k as 0 | 1];
+      const chave = (m: number) => `${ano}-${dd(m + 1)}`;
+      const antes = new Map(eram.ints.map((i) => [i.id, i])),
+        ficam = new Set(e.ints.map((i) => i.id));
+      for (const i of eram.ints) {
+        const s = ficam.has(i.id) ? undefined : this.achar('steps', i.id);
+        if (s) this.por('steps', { ...s, deleted: true });
+      }
+      for (const i of e.ints) {
+        const s = this.achar('steps', i.id),
+          a = antes.get(i.id);
+        if (s && a && igual(a, i)) continue;
+        this.por('steps', {
+          id: i.id,
+          goalId: i.o,
+          title: i.txt,
+          sortOrder:
+            s?.sortOrder ??
+            this.dto.steps.reduce(
+              (m, x) => (x.goalId === i.o ? Math.max(m, x.sortOrder + 1) : m),
+              0,
+            ),
+          doneDay:
+            a && a.feito === i.feito
+              ? (s?.doneDay ?? null)
+              : i.feito
+                ? (s?.doneDay ?? this.ctx.dia)
+                : null,
+          // Passo feito sem mês aparece no mês em que foi feito, e isso não vira plano.
+          month: a && a.m === i.m ? (s?.month ?? null) : i.m == null ? null : chave(i.m),
+          amount: i.n ?? null,
+          initial: i.ini
+            ? { month: chave(i.ini.m), amount: i.ini.n ?? null, title: i.ini.txt }
+            : null,
+          dropped: !!i.fora,
+          settled: !!i.visto,
+          categoryId: i.o ? null : i.area || null,
+          monthGoalId: i.obj ?? null,
+          deleted: false,
+        });
+      }
+      if (igual(e.guardado, eram.guardado)) return;
+      const r = this.dto.reviews.find((y) => y.periodType === 'year' && y.periodKey === ano);
+      const data: ReviewData = { areas: {}, ended: [], carried: {}, decided: false, ...r?.data };
+      if (e.guardado) data.yearPlan = { day: e.guardado.dia, targets: e.guardado.metas };
+      else delete data.yearPlan;
+      this.por('reviews', { id: r?.id ?? uuidv7(), periodType: 'year', periodKey: ano, data });
     });
   }
   /** O número do ano tem os seus próprios registros, para o que não vem de um objetivo do mês. */
@@ -1047,6 +1158,7 @@ export function mudancas(
   if (m.jan) e.objetivos(m.jan, true);
   if (m.soltos) e.soltos(m.soltos);
   if (m.anos) e.anos(m.anos);
+  if (m.esqueletos) e.esqueletos(m.esqueletos);
   if (m.plano !== undefined) e.plano(m.plano, false);
   if (m.planoJan !== undefined) e.plano(m.planoJan, true);
   if (m.notas) e.notas(m.notas);

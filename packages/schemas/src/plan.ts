@@ -85,12 +85,31 @@ export const GoalItemRow = z
   })
   .refine((i) => (i.taskId == null) !== (i.trackerId == null), 'tarefa ou tracker, um só');
 
+const MonthKey = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+/** Um passo do objetivo do ano, ou a parte do número que cabe num mês. O plano é intenção: não conta como feito. */
 export const GoalStepRow = z.object({
   id: Id,
-  goalId: Id,
+  /** Nulo: só daquele mês, sem objetivo do ano. */
+  goalId: Id.nullable(),
   title: Title,
   sortOrder: z.number().int(),
   doneDay: Day.nullable(),
+  // Ausentes (telas antigas): ficam como estavam.
+  month: MonthKey.nullable().optional(),
+  amount: Quantity.nullable().optional(),
+  /** Como estava no plano inicial; guardado uma vez. */
+  initial: z
+    .object({ month: MonthKey, amount: Quantity.nullable(), title: Title })
+    .nullable()
+    .optional(),
+  /** Saiu do plano, mas continua no inicial. */
+  dropped: z.boolean().optional(),
+  /** O que faltou no mês fechado já foi decidido. */
+  settled: z.boolean().optional(),
+  /** Só sem objetivo do ano. */
+  categoryId: Id.nullable().optional(),
+  /** O objetivo do mês que nasceu dele. */
+  monthGoalId: Id.nullable().optional(),
   deleted: z.boolean(),
 });
 
@@ -104,6 +123,8 @@ export const ReviewData = z.object({
   carried: z.record(Id, z.enum(['rest', 'same'])).default({}),
   /** O mês seguinte já foi decidido. */
   decided: z.boolean().default(false),
+  /** Só no ano: quando o plano inicial foi guardado e a meta de cada objetivo naquele dia. */
+  yearPlan: z.object({ day: Day, targets: z.record(Id, Quantity) }).optional(),
 });
 
 export const ReviewRow = z.object({

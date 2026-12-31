@@ -11,6 +11,7 @@ export interface Passo {
   id: string;
   titulo: string;
   /** Mês em que foi feito, 0 é janeiro. */ mes: number | null;
+  /** Feito pelo objetivo do mês que nasceu dele, sem marcar aqui. */ viaMes?: boolean;
 }
 export type Como = 'numero' | 'passos' | 'direcao';
 export interface ObjAno {
@@ -102,29 +103,6 @@ export function faixasDe(objs: Obj[], lista: ObjAno[]): Faixa[] {
       else fs.push({ titulo: o.titulo, area: o.area, de: m, ate: m, v: o.v, dono });
     }
   return fs;
-}
-export const faixasDeJaneiro = (jan: Obj[], lista: ObjAno[]): Faixa[] =>
-  jan
-    .filter((o) => o.titulo.trim())
-    .map((o) => ({
-      titulo: o.titulo,
-      area: o.area,
-      de: 0,
-      ate: 0,
-      v: 0,
-      dono: donoDe(lista, o.anual)?.id,
-    }));
-/** Encaixa cada faixa na primeira fila livre. */
-export function filas(fs: Faixa[]): (Faixa & { fila: number })[] {
-  const livre: number[] = [];
-  return [...fs]
-    .sort((a, b) => a.de - b.de || b.ate - a.ate)
-    .map((f) => {
-      let n = livre.findIndex((x) => x < f.de);
-      if (n < 0) n = livre.length;
-      livre[n] = f.ate;
-      return { ...f, fila: n };
-    });
 }
 export const NOMES_MES = Array.from({ length: 12 }, (_, m) =>
   new Date(2026, m, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''),

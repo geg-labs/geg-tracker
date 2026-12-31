@@ -1,4 +1,4 @@
-/* Objetivos. Mensais: Progresso, Análise e Mês seguinte. Anuais: Progresso, Linha do tempo e Estatísticas. */
+/* Objetivos. Mensais: Progresso, Análise e Mês seguinte. Anuais: Progresso, Plano e Estatísticas. */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Abas, Botao } from '@geg-labs/react';
@@ -19,6 +19,7 @@ import { NovoObjetivo } from './objetivo';
 import { Agenda, type Plano } from './agenda';
 import type { MudarItem } from './registrar';
 import { Analise } from './analise';
+import { horaDeDecidir, HoraDeDecidir, NoPlanoDoAno } from './do-plano';
 import { Seguinte } from './seguinte';
 import './mes.css';
 
@@ -56,7 +57,7 @@ function Resumo({ objs }: { objs: Obj[] }) {
 type Parte = 'progresso' | 'analise' | 'seguinte';
 const DO_ANO: [Vista, string, NomeIconeApp][] = [
   ['objetivos', 'Progresso', 'alvo'],
-  ['tempo', 'Linha do tempo', 'cal'],
+  ['plano', 'Plano', 'cal'],
   ['numeros', 'Estatísticas', 'chart'],
 ];
 const PARTES: [Parte, string, NomeIconeApp][] = [
@@ -92,7 +93,7 @@ export function MesNovo({
       ligar.mudar({ mes: 0 });
       ligar.abrir('objetivos');
     };
-  const [parte, setParte] = useState<Parte>('progresso');
+  const [parte, setParte] = useState<Parte>(ligar.decidir?.ja ? 'seguinte' : 'progresso');
   const [anual, setAnual] = useState(false),
     [ano, setAno] = useState(0),
     [guardada, setVista] = useState<Vista>('objetivos'),
@@ -101,10 +102,15 @@ export function MesNovo({
     seguinte = !anual && parte === 'seguinte';
   /** Lugar dos botões da Análise, no cabeçalho. */
   const [barra, setBarra] = useState<HTMLElement | null>(null);
+  /** Lugar do botão do Plano, na linha das abas. */
+  const [doPlano, setDoPlano] = useState<HTMLElement | null>(null);
   const [tudo, setTudo] = useState(false);
   const [editando, setEditando] = useState(false);
   const [so, setSo] = useState<Situacao | null>(null);
-  const [decidindo, setDecidindo] = useState(false);
+  const [decidindo, setDecidindo] = useState(!!ligar.decidir?.ja);
+  const abriu = ligar.decidir?.abriu;
+  // Só na chegada: voltar a Objetivos depois abre no Progresso.
+  useEffect(() => abriu?.(), []);
   const [novos, setNovos] = useState<Set<string>>(() => new Set());
   const [aviso, setAviso] = useState<{ txt: string; desfazer: () => void; n: number } | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
@@ -115,6 +121,8 @@ export function MesNovo({
     const t = setTimeout(() => setAviso(null), 5000);
     return () => clearTimeout(t);
   }, [aviso]);
+  const avisar = (txt: string, desfazer: () => void) =>
+    setAviso((a) => ({ txt, desfazer, n: (a?.n ?? 0) + 1 }));
   const item: MudarItem = (oid, iid, f, txt) => {
     if (txt) setAviso((a) => ({ txt, desfazer: () => setObjs(objs), n: (a?.n ?? 0) + 1 }));
     setObjs((xs) =>
@@ -257,7 +265,13 @@ export function MesNovo({
                   </p>
                 )
               ) : decidindo ? null : (
-                <LinhaAbas de="dos objetivos" ir={revisar} celular={celular} editar={editar}>
+                <LinhaAbas
+                  de="dos objetivos"
+                  ir={revisar}
+                  celular={celular}
+                  editar={editar}
+                  fim={anual && vista === 'plano' ? <span ref={setDoPlano} /> : undefined}
+                >
                   {anual ? (
                     <Abas
                       key="ano"
@@ -305,6 +319,18 @@ export function MesNovo({
                 {celular && decidir && <div className="ob-decidir">{decidir}</div>}
                 {!anual && parte === 'progresso' && (
                   <>
+                    {!editando && horaDeDecidir(ligar.dados) && (
+                      <HoraDeDecidir
+                        aoPressionar={() => {
+                          arrumar();
+                          setParte('seguinte');
+                          setDecidindo(true);
+                        }}
+                      />
+                    )}
+                    {!editando && (
+                      <NoPlanoDoAno d={0} dados={ligar.dados} celular={celular} avisar={avisar} />
+                    )}
                     {!editando && objs.length > 0 && (
                       <div className="mn-topo">
                         <Resumo objs={objs} />
@@ -359,7 +385,6 @@ export function MesNovo({
                     setAberto={setDoAno}
                     ano={ano}
                     objs={objs}
-                    jan={anoSeguinte ? jan : []}
                     soltos={ligar.dados.soltos}
                     anos={anos}
                     setAnos={setAnos}
@@ -370,9 +395,10 @@ export function MesNovo({
                       setAnual(false);
                       setParte('progresso');
                     }}
-                    avisar={(txt, desfazer) =>
-                      setAviso((a) => ({ txt, desfazer, n: (a?.n ?? 0) + 1 }))
-                    }
+                    avisar={avisar}
+                    esqueletos={ligar.dados.esqueletos}
+                    setEsqueletos={ligar.dados.setEsqueletos}
+                    topo={doPlano}
                     emJaneiro={(o) => {
                       const antes = jan;
                       setJan((x) => [...x, o]);
@@ -398,6 +424,9 @@ export function MesNovo({
                 )}
                 {seguinte && (
                   <Seguinte
+                    doPlano={
+                      <NoPlanoDoAno d={1} dados={ligar.dados} celular={celular} avisar={avisar} />
+                    }
                     objs={objs}
                     jan={jan}
                     setJan={setJan}

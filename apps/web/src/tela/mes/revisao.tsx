@@ -61,6 +61,10 @@ export interface Ligar {
   mudar: (r: Partial<Rev>) => void;
   /** Abre uma parte, já com a medida e o filtro. */ abrir: (aba: AbaRevisao, ver?: Ver) => void;
   /** Vai a outra tela. */ ir: (d: Destino) => void;
+  /** Objetivos abre já decidindo o mês seguinte: veio do Início. */ decidir?: {
+    ja: boolean;
+    abriu: () => void;
+  };
   /** A Revisão abriu: traz o que mudou no servidor. */ chegou?: () => void;
 }
 
