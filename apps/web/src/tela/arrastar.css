@@ -3,8 +3,18 @@
   opacity: 0;
   cursor: grab;
 }
-.ln:hover .ln-pega {
+:is(.ln, .ar-linha):hover .ln-pega,
+:hover > .ln-pega--fora {
   opacity: 0.7;
+}
+:has(> .ln-pega--fora) {
+  position: relative;
+}
+.ln-pega--fora {
+  position: absolute;
+  top: 50%;
+  left: -7px;
+  translate: 0 -50%;
 }
 [data-arrastando] {
   user-select: none;

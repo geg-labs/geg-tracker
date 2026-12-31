@@ -27,6 +27,7 @@ import {
   metaDia,
   noDiaD,
   pularDia,
+  trocarLugar,
   type Item,
   type Obj,
 } from './dados';
@@ -37,7 +38,9 @@ import type { Anos } from './anual';
 import type { Plano } from './agenda';
 import type { Notas } from './impacto';
 import type { FormaMedida } from './medida';
+import { arrastarLinha, Pega } from '../arrastar';
 import {
+  acoesMover,
   Andamento,
   AnelItem,
   areaDe,
@@ -91,12 +94,13 @@ export interface Hab {
   o: Obj | null;
   area: string;
 }
-export const habitosDe = (d: Pick<Dados, 'objs' | 'soltos'>): Hab[] => [
-  ...d.objs.flatMap((o) =>
-    o.itens.filter((i) => i.tipo === 'habito').map((i) => ({ i, o, area: o.area })),
-  ),
-  ...d.soltos.map((i) => ({ i, o: null, area: i.area ?? '' })),
-];
+export const habitosDe = (d: Pick<Dados, 'objs' | 'soltos'>): Hab[] =>
+  [
+    ...d.objs.flatMap((o) =>
+      o.itens.filter((i) => i.tipo === 'habito').map((i) => ({ i, o, area: o.area })),
+    ),
+    ...d.soltos.map((i) => ({ i, o: null, area: i.area ?? '' })),
+  ].sort((a, b) => (a.i.ordemHab ?? 1e6) - (b.i.ordemHab ?? 1e6));
 
 function Fatos({ i, mes, verAno }: { i: Item; mes: number; verAno: () => void }) {
   const s = sequencia(i),
@@ -362,7 +366,11 @@ function EmLinha({
   abrir,
   ajustes,
   tirar,
+  irmaos,
+  mover,
 }: Linha & {
+  /** A lista inteira, para mover. */ irmaos: { id: string }[];
+  mover: (id: string, vizinha: string) => void;
   aberto: boolean;
   abrir: () => void;
   ajustes: ReactNode;
@@ -382,7 +390,7 @@ function EmLinha({
     <Dia i={i} d={sel} mudar={mudar} fechar={() => setSel(null)} />
   );
   return (
-    <li style={tom({ area: h.area })}>
+    <li style={tom({ area: h.area })} {...(!mes && arrastarLinha(i.id, celular, mover))}>
       <div
         className="mn-reg hb-lin"
         data-fechado={mes ? '' : undefined}
@@ -392,6 +400,7 @@ function EmLinha({
           ) && abrir()
         }
       >
+        {!mes && !celular && <Pega fora />}
         {mes ? (
           <span className="mn-ctl">
             <span className="mn-ic">
@@ -452,6 +461,7 @@ function EmLinha({
               />
             }
             itens={[
+              ...acoesMover(irmaos, i.id, mover),
               ...(i.livre
                 ? []
                 : [
@@ -666,22 +676,34 @@ function Ajustes({
         folha={celular}
         gatilho={
           <Gat
-            className="hb-ic"
-            aria-label={`Trocar o ícone de ${i.titulo}`}
-            title="Trocar o ícone"
+            className="hb-obj"
+            aria-label={`Ícone de ${i.titulo}: ${i.icone ? 'próprio' : 'o da área'}. Usar outro`}
           >
-            <IconeDeArea nome={iconeDe(i)} tamanho={18} estilo="contorno" />
+            <IconeDeArea nome={iconeDe(i)} tamanho={17} estilo="contorno" />
+            <span>{i.icone ? 'Trocar ícone' : 'Usar outro ícone'}</span>
           </Gat>
         }
       >
         {(f) => (
-          <SeletorIcone
-            valor={iconeDe(i)}
-            aoEscolher={(n) => {
-              por({ icone: n });
-              f();
-            }}
-          />
+          <>
+            {i.icone && (
+              <Op
+                inicio={<Icone nome="refresh" tamanho={15} />}
+                rotulo="Voltar ao da área"
+                aoPressionar={() => {
+                  por({ icone: undefined });
+                  f();
+                }}
+              />
+            )}
+            <SeletorIcone
+              valor={iconeDe(i)}
+              aoEscolher={(n) => {
+                por({ icone: n });
+                f();
+              }}
+            />
+          </>
         )}
       </Painel>,
     ],
@@ -760,10 +782,26 @@ export function Habitos({
     if (oid)
       setObjs((xs) =>
         xs.map((o) =>
-          o.id === oid ? { ...o, itens: [...o.itens, { ...h.i, area: undefined }] } : o,
+          o.id === oid
+            ? { ...o, itens: [...o.itens, { ...h.i, area: undefined, ordem: undefined }] }
+            : o,
         ),
       );
     else setSoltos((xs) => [...xs, { ...h.i, area: h.area }]);
+  };
+  /** O lugar na lista é do hábito, esteja ele num objetivo ou solto. */
+  const reordenar = (id: string, vizinha: string) => {
+    const lugar = new Map(
+      trocarLugar(
+        todos.map((h) => h.i),
+        id,
+        vizinha,
+      ).map((i, k) => [i.id, k]),
+    );
+    const em = (xs: Item[]) =>
+      xs.map((i) => (lugar.has(i.id) ? { ...i, ordemHab: lugar.get(i.id) } : i));
+    setObjs((xs) => xs.map((o) => ({ ...o, itens: em(o.itens) })));
+    setSoltos(em);
   };
   const tirar = (i: Item, como: 'arquivar' | 'excluir') => {
     setAviso((a) => ({
@@ -943,6 +981,8 @@ export function Habitos({
                       mudar={mudar(h.i.id)}
                       verAno={verAno(h.i.id)}
                       tirar={(como) => tirar(h.i, como)}
+                      irmaos={todos.map((x) => x.i)}
+                      mover={reordenar}
                       ajustes={
                         <Ajustes
                           h={h}

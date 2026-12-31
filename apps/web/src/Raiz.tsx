@@ -29,7 +29,8 @@ import { App } from './tela/App';
 import type { Largura } from './tela/linhas';
 import { Habitos } from './tela/mes/habitos';
 import { horaDeDecidir, HoraDeDecidir } from './tela/mes/do-plano';
-import { ordenarAnos, type OrdemAnos } from './tela/mes/anual';
+import { ordenarAnos } from './tela/mes/anual';
+import { naOrdem, type Ordem } from './tela/mes/dados';
 import { MesNovo } from './tela/mes/mes';
 import { IrRevisao } from './tela/mes/pecas';
 import { REV, Revisao, type Ligar, type Rev } from './tela/mes/revisao';
@@ -293,26 +294,33 @@ export function Raiz() {
   /** O Início pediu para decidir o mês seguinte: Objetivos abre já nisso. */
   const decidirJa = useRef(false);
   /** O que Hábitos, Objetivos e Revisão dividem; `ir` troca de tela. */
-  const ordemAnos = (cfg?.prefs.ordemAnos ?? 'prioridade') as OrdemAnos;
-  const ligar = (ir: (d: Destino) => void): Ligar => ({
-    dados: {
-      ...conta.current!.dados(),
-      anos: ordenarAnos(conta.current!.visao().anos, ordemAnos),
-    },
-    ordem: {
-      modo: ordemAnos,
-      mudar: (m) => setCfg((c) => (c ? { ...c, prefs: { ...c.prefs, ordemAnos: m } } : c)),
-    },
-    rev,
-    mudar: mudarRev,
-    chegou: () => void conta.current?.atualizar(2000),
-    ir,
-    decidir: { ja: decidirJa.current, abriu: () => void (decidirJa.current = false) },
-    abrir: (aba, ver) => {
-      setRev((r) => ({ ...r, aba, ver: ver ? { ...r.ver, [aba]: ver } : r.ver }));
-      ir('revisao');
-    },
+  const ordemDe = (k: 'ordemAnos' | 'ordemMes') => ({
+    modo: (cfg?.prefs[k] ?? 'prioridade') as Ordem,
+    mudar: (m: Ordem) => setCfg((c) => (c ? { ...c, prefs: { ...c.prefs, [k]: m } } : c)),
   });
+  const ligar = (ir: (d: Destino) => void): Ligar => {
+    const dados = conta.current!.dados(),
+      ordem = { ano: ordemDe('ordemAnos'), mes: ordemDe('ordemMes') },
+      doMes = ordem.mes.modo === 'manual' ? naOrdem : <T,>(xs: T[]) => xs;
+    return {
+      dados: {
+        ...dados,
+        objs: doMes(dados.objs),
+        jan: doMes(dados.jan),
+        anos: ordenarAnos(dados.anos, ordem.ano.modo),
+      },
+      ordem,
+      rev,
+      mudar: mudarRev,
+      chegou: () => void conta.current?.atualizar(2000),
+      ir,
+      decidir: { ja: decidirJa.current, abriu: () => void (decidirJa.current = false) },
+      abrir: (aba, ver) => {
+        setRev((r) => ({ ...r, aba, ver: ver ? { ...r.ver, [aba]: ver } : r.ver }));
+        ir('revisao');
+      },
+    };
+  };
 
   const sair = async () => {
     await conta.current?.enviar();

@@ -26,7 +26,15 @@ import type { Gosto, Status, Tarefa } from '../tela/dados';
 import type { NomeIconeArea } from '../tela/icones';
 import type { Plano } from '../tela/mes/agenda';
 import type { Anos, ObjAno, Passo } from '../tela/mes/anual';
-import { ate, comLog, emMesInteiro, type Item, type Obj, type Registro } from '../tela/mes/dados';
+import {
+  ate,
+  comLog,
+  emMesInteiro,
+  naOrdem,
+  type Item,
+  type Obj,
+  type Registro,
+} from '../tela/mes/dados';
 import type { Adiada, Criada, Feita, Fonte, NoPlano, Passado, Segue } from '../tela/mes/historico';
 import type { Esqueleto, Esqueletos, Int } from '../tela/mes/esqueleto';
 import type { Notas } from '../tela/mes/impacto';
@@ -178,7 +186,10 @@ class Indice {
       unidade: habito && !livre ? 'dias' : un,
     };
     if (t.icon) i.icone = t.icon as NomeIconeArea;
+    const daArea = (gi && this.goals.get(gi.goalId)?.categoryId) || t.categoryId;
+    if (habito && daArea) i.daArea = daArea;
     if (t.reminder) i.lembrete = t.reminder;
+    if (habito && t.sortOrder != null) i.ordemHab = t.sortOrder;
     if (pulos.length) i.pulos = pulos;
     if (desde > 1) i.desde = desde;
     if (gi?.originalCommitment != null) i.antes = gi.originalCommitment;
@@ -262,11 +273,17 @@ class Indice {
       titulo: g.title,
       area: g.categoryId ?? '',
       prio: g.priority,
-      itens: this.itensDe(g.id).flatMap((i) => this.doItem(i, g.periodKey) ?? []),
+      itens: naOrdem(
+        this.itensDe(g.id).flatMap((gi) => {
+          const i = this.doItem(gi, g.periodKey);
+          return i ? [gi.sortOrder == null ? i : { ...i, ordem: gi.sortOrder }] : [];
+        }),
+      ),
     };
     if (g.motivation) o.motivacao = g.motivation;
     if (g.parentGoalId) o.anual = g.parentGoalId;
     if (g.continuedFromId) o.continua = g.continuedFromId;
+    if (g.sortOrder != null) o.ordem = g.sortOrder;
     return o;
   }
 
@@ -730,6 +747,7 @@ class Escrita {
         parentGoalId: o.anual ?? null,
         continuedFromId: o.continua ?? null,
         trackMode: null,
+        sortOrder: o.ordem ?? null,
         createdAt: this.achar('goals', o.id)?.createdAt ?? this.ctx.agora,
         deleted: false,
       });
@@ -768,6 +786,7 @@ class Escrita {
       goalId: o.id,
       plan: gi?.plan ?? null,
       linkedAt: gi?.linkedAt ?? this.ctx.agora,
+      sortOrder: i.ordem ?? null,
       removed: false,
     };
     if (i.tipo === 'tarefa') {
@@ -865,6 +884,7 @@ class Escrita {
       icon: i.icone ?? null,
       step: num(habito ? i.porDia?.passo : i.passo) || null,
       reminder: 'lembrete' in i ? (i.lembrete ?? null) : (ex?.reminder ?? null),
+      sortOrder: i.ordemHab ?? ex?.sortOrder ?? null,
       createdAt: ex?.createdAt ?? (futuro ? this.inicioDe(mes) : this.ctx.agora),
       archivedAt: ex?.archivedAt ?? null,
       deleted: futuro ? false : (ex?.deleted ?? false),

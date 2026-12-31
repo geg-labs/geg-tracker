@@ -5,16 +5,21 @@ import { Conta, lerAntigas, lotes } from '../src/dados/conta';
 import { semLinhas, somaMes, type Linhas } from '../src/dados/plano';
 import { ErroApi } from '../src/dados/api';
 import type { Tarefa } from '../src/tela/dados';
-import { comLog, id, levar, marcarDia, pularDia, type Item, type Obj } from '../src/tela/mes/dados';
-import { FONTE, noMes, sequencia } from '../src/tela/mes/historico';
 import {
-  feitoNoAno,
-  porMes,
-  type ObjAno,
-  ordenarAnos,
+  comLog,
+  id,
+  levar,
+  marcarDia,
+  naOrdem,
+  pularDia,
   porNoLugar,
-  type OrdemAnos,
-} from '../src/tela/mes/anual';
+  type Item,
+  type Obj,
+  type Ordem,
+} from '../src/tela/mes/dados';
+import { habitosDe } from '../src/tela/mes/habitos';
+import { FONTE, noMes, sequencia } from '../src/tela/mes/historico';
+import { feitoNoAno, porMes, type ObjAno, ordenarAnos } from '../src/tela/mes/anual';
 import {
   aceitar,
   aDecidir,
@@ -479,7 +484,7 @@ describe('objetivos do ano', () => {
     let m = mundo('2026-12-05');
     m.d().setAnos([['A', 'B', 'C'].map((titulo) => doAno({ titulo })), []]);
     m.d().setAnos(([a, b]) => [a.map((o) => (o.titulo === 'C' ? { ...o, prio: 1 } : o)), b]);
-    const nomes = (modo: OrdemAnos) => ordenarAnos(m.d().anos, modo)[0].map((o) => o.titulo);
+    const nomes = (modo: Ordem) => ordenarAnos(m.d().anos, modo)[0].map((o) => o.titulo);
     expect([nomes('prioridade'), nomes('manual')]).toEqual([
       ['C', 'A', 'B'],
       ['A', 'B', 'C'],
@@ -493,6 +498,65 @@ describe('objetivos do ano', () => {
       ['B', 'C', 'A', 'Novo'],
       ['C', 'B', 'A', 'Novo'],
     ]);
+  });
+  it('objetivos do mês, itens e hábitos ficam onde foram arrastados', async () => {
+    let m = mundo('2026-12-05');
+    const [a, b, c] = ['A', 'B', 'C'].map((titulo) =>
+      objetivo([habito({ titulo: `h${titulo}` }), quantidade({ titulo: `q${titulo}` })], {
+        titulo,
+      }),
+    );
+    m.d().setObjs([a!, b!, c!]);
+    m.d().setObjs((xs) => porNoLugar(xs, c!.id, a!.id));
+    m.d().setObjs((xs) =>
+      xs.map((o) =>
+        o.id === c!.id ? { ...o, itens: porNoLugar(o.itens, o.itens[1]!.id, o.itens[0]!.id) } : o,
+      ),
+    );
+    m.d().setObjs((xs) =>
+      xs.map((o, k) => ({
+        ...o,
+        itens: o.itens.map((i) => (i.tipo === 'habito' ? { ...i, ordemHab: 2 - k } : i)),
+      })),
+    );
+    m = await reabrir(m);
+    const objs = naOrdem(m.d().objs);
+    expect(objs.map((o) => o.titulo)).toEqual(['C', 'A', 'B']);
+    expect(objs[0]!.itens.map((i) => i.titulo)).toEqual(['qC', 'hC']);
+    expect(habitosDe(m.d()).map((h) => h.i.titulo)).toEqual(['hB', 'hA', 'hC']);
+  });
+  it('item criado sem o número espera a meta, fora da conta do objetivo', async () => {
+    let m = mundo('2026-12-05');
+    const livro = quantidade({ titulo: 'Livro 1', unidade: 'páginas', compromisso: 0 });
+    m.d().setObjs([
+      objetivo([
+        habito({
+          compromisso: 10,
+          log: [
+            [1, 1],
+            [2, 1],
+          ],
+          feito: 2,
+        }),
+        livro,
+      ]),
+    ]);
+    m = await reabrir(m);
+    expect(progressoObjetivo(m.d().objs[0]!)).toBeCloseTo(0.2);
+    // Terminar o mês sem definir leva o item junto.
+    expect(levar(m.d().objs[0]!, 'resto').itens.map((i) => i.titulo)).toContain('Livro 1');
+    m.d().setObjs((xs) =>
+      xs.map((o) => ({
+        ...o,
+        itens: o.itens.map((i) =>
+          i.titulo === 'Livro 1' ? comLog({ ...i, compromisso: 300 }, [[5, 120]]) : i,
+        ),
+      })),
+    );
+    m = await reabrir(m);
+    // 20% e 40% → 30%.
+    expect(progressoObjetivo(m.d().objs[0]!)).toBeCloseTo(0.3);
+    expect(m.d().objs[0]!.itens[1]!.antes).toBeUndefined();
   });
   it('Pra mim guarda, muda e tira', async () => {
     let m = mundo('2026-12-05');

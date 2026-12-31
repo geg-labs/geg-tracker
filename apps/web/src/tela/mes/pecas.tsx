@@ -1,4 +1,3 @@
-import type { OrdemAnos } from './anual';
 import {
   useContext,
   useState,
@@ -12,17 +11,19 @@ import { Botao, BotaoIcone, Icone, Menu, useGeg } from '@geg-labs/react';
 import { tonsDaArea } from '../areas';
 import { IcArea, Op, Painel } from '../controles';
 import { AREAS, areaPorId, SEM_AREA, type Prioridade } from '../dados';
-import { Ic, IconeDeArea, type NomeIconeApp } from '../icones';
+import { Ic, IconeDeArea, type NomeIconeApp, type NomeIconeArea } from '../icones';
 import { janelaMes, progressoItem, type Situacao } from './ritmo';
 import { IndicadorPrio, SeletorPrio } from '../prioridade';
 import { GlifoStatus } from '../status';
 import { DIAS, HOJE, INICIO_SEMANA } from '../visoes';
-import { forte, metaDia, noDiaD, statusDoItem, tomDia, type Item } from './dados';
+import { forte, metaDia, noDiaD, statusDoItem, tomDia, type Item, type Ordem } from './dados';
 import { diasDoMes } from './historico';
 import { Agenda, diasDe } from './agenda';
 import { fmt, pct, unidade } from './contas';
 
 export const areaDe = (o: { area: string }) => areaPorId(o.area) ?? SEM_AREA;
+/** Criado sem o número, para definir depois: até lá, fica fora da conta do objetivo. */
+export const semMeta = (i: Item) => i.tipo === 'quantidade' && !i.compromisso;
 export const conta = (i: Item) =>
   i.subs
     ? `${i.feito} de ${i.compromisso} subtarefas`
@@ -30,7 +31,11 @@ export const conta = (i: Item) =>
       ? `${fmt(i.feito)} ${i.unidade}`
       : i.tipo === 'tarefa'
         ? ''
-        : `${fmt(i.feito)} de ${fmt(i.compromisso)} ${i.unidade ?? ''}`.trim();
+        : semMeta(i)
+          ? i.feito
+            ? `${fmt(i.feito)} ${i.unidade}, sem meta`
+            : 'Definir meta'
+          : `${fmt(i.feito)} de ${fmt(i.compromisso)} ${i.unidade ?? ''}`.trim();
 
 /** Cor da área: a do hover da linha (`--ln-hover`, como em Tarefas) e a das barras (`--cor`). */
 export function useTom() {
@@ -252,9 +257,14 @@ export function AnelItem({ i, tam = 30, acao }: { i: Item; tam?: number; acao?: 
           />
         )}
       </svg>
-      <IconeDeArea nome={iconeDe(i)} tamanho={Math.round(tam * 0.5)} estilo="contorno" />
+      {hab && <IconeDeArea nome={iconeDe(i)} tamanho={Math.round(tam * 0.5)} estilo="contorno" />}
       {acao && (
-        <svg className="mn-acao" viewBox="0 0 16 16" aria-hidden="true">
+        <svg
+          className="mn-acao"
+          data-fica={hab ? undefined : ''}
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+        >
           <path
             d={hab && !i.porDia ? 'M3.600 8.400l2.900 2.900 5.900-6.300' : 'M8 3.500v9M3.500 8h9'}
           />
@@ -263,11 +273,22 @@ export function AnelItem({ i, tam = 30, acao }: { i: Item; tam?: number; acao?: 
     </span>
   );
 }
+/** O ícone do hábito é o da área, como no resto do app; o próprio, só se a pessoa escolher um. */
+export const iconeDe = (i: Item): NomeIconeArea =>
+  i.icone ?? (i.tipo === 'habito' ? (areaPorId(i.daArea ?? i.area)?.icone ?? 'flame') : 'chart');
 /** O que o item é: a bolinha de Tarefas, ou o ícone do hábito ou do progresso. */
-export const iconeDe = (i: Item) => i.icone ?? (i.tipo === 'habito' ? 'flame' : 'chart');
+/** O anel de quem anda aos poucos: o mesmo ao escolher "Com progresso" e na linha do item. */
+export const Anelzinho = () => (
+  <svg className="md-anel" width="17" height="17" viewBox="0 0 17 17" aria-hidden="true">
+    <circle cx="8.5" cy="8.5" r="6.8" />
+    <path d="M8.5 1.7a6.8 6.8 0 0 1 6.5 8.8" />
+  </svg>
+);
 export const Marca = ({ i }: { i: Item }) =>
   i.tipo === 'tarefa' ? (
     <GlifoStatus s={statusDoItem(i)} tam={16} />
+  ) : i.tipo === 'quantidade' ? (
+    <Anelzinho />
   ) : (
     <span className="mn-ic">
       <IconeDeArea nome={iconeDe(i)} tamanho={16} estilo="contorno" />
@@ -330,9 +351,8 @@ export function Quanto({
         <span>{i.unidade}</span>
       </label>
       <p>
-        {n > 0
-          ? `Vai para ${fmt(i.feito + n)} de ${fmt(i.compromisso)}`
-          : `Está em ${fmt(i.feito)} de ${fmt(i.compromisso)}`}
+        {n > 0 ? 'Vai para' : 'Está em'} {fmt(i.feito + n)}
+        {i.compromisso > 0 && ` de ${fmt(i.compromisso)}`}
       </p>
       <Botao desativado={n <= 0} aoPressionar={enviar}>
         Registrar
@@ -479,6 +499,21 @@ export const MaisAcoes = ({
   />
 );
 
+/** Mover sem arrastar, no menu da linha: para o lugar da de cima ou da de baixo. */
+export const acoesMover = (
+  xs: { id: string }[],
+  id: string,
+  mover: (id: string, vizinha: string) => void,
+): ComponentProps<typeof Menu>['itens'] => {
+  const k = xs.findIndex((x) => x.id === id);
+  return (
+    [
+      ['Mover para cima', xs[k - 1]],
+      ['Mover para baixo', xs[k + 1]],
+    ] as const
+  ).flatMap(([rotulo, v]) => (v ? [{ rotulo, aoPressionar: () => mover(id, v.id) }] : []));
+};
+
 /** Atalho para a parte da Revisão que fala desta tela. */
 export const IrRevisao = ({ de, ir }: { de: string; ir: () => void }) => (
   <button type="button" className="ir-rev" aria-label={`Revisão ${de}`} onClick={ir}>
@@ -487,6 +522,10 @@ export const IrRevisao = ({ de, ir }: { de: string; ir: () => void }) => (
     <Icone nome="chev" tamanho={14} />
   </button>
 );
+export interface Ordenar {
+  modo: Ordem;
+  mudar: (m: Ordem) => void;
+}
 interface Acoes {
   de: string;
   ir: () => void;
@@ -495,13 +534,10 @@ interface Acoes {
     ligado: boolean;
     mudar: (x: boolean) => void;
   };
-  /** Como os objetivos do ano são ordenados. */ ordem?: {
-    modo: OrdemAnos;
-    mudar: (m: OrdemAnos) => void;
-  };
+  /** Como a lista de objetivos é ordenada. */ ordem?: Ordenar;
   /** No lugar do caminho para a Revisão, no computador. */ fim?: ReactNode;
 }
-const ORDENS: [OrdemAnos, string, string][] = [
+const ORDENS: [Ordem, string, string][] = [
   ['prioridade', 'Por prioridade', 'Ordenar por prioridade'],
   ['manual', 'Manual', 'Usar a minha ordem'],
 ];

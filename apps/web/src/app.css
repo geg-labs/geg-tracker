@@ -63,6 +63,11 @@ html:has(.app-raiz) {
 }
 
 /* Áreas (grupo das Configurações): ícone e nome editáveis no lugar */
+.ar-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .ar-linha {
   display: flex;
   flex-wrap: wrap;

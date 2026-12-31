@@ -174,6 +174,11 @@ Notas da tarefa em blocos, na ordem em que o usuário as deixou. Substituem o an
   - **tarefa quantitativa**: a quantidade assumida no período; padrão = `target − soma(entries antes do período)`;
   - **tracker**: dias cumpridos (ou o total, para `period_total`) assumidos; o padrão vem da meta vigente
     × dias elegíveis do período.
+- **Meta para depois** (2026-12-31): a quantidade pode entrar sem número (`commitment` 0). Ela já aceita registros, mas só entra na média
+  quando a meta for definida, e definir pela primeira vez não conta como ajuste. Ex.: hábito em 2 de 10 (20%) e "Livro 1" sem meta →
+  objetivo em 20%; definida em 300 páginas, com 120 lidas (40%) → 30%.
+- `sort_order?`: lugar do item no objetivo, para onde a pessoa arrastou; nulo = no fim, na ordem em que entrou. Objetivos (`goals`) e
+  hábitos (`trackers`) guardam o seu do mesmo jeito.
 - O compromisso é **editável** enquanto o período não foi revisado. `original_commitment` guarda o do começo ("ajustado de 10 para 6").
 - `plan?`: os dias combinados para o item (`{ "2027-01-05": 2 }`). É intenção, não registro: nunca entra no progresso.
 - Uma tarefa está em **no máximo um objetivo mensal por período** (decisão do usuário, E14), para a hierarquia da

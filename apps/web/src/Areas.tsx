@@ -11,6 +11,9 @@ import { EXTRAS_PALETA, PALETA, hexDaCor, nomeDaCor, tonsDaArea } from './tela/a
 import { Painel } from './tela/controles';
 import type { CorArea } from './tela/dados';
 import { IconeDeArea, type NomeIconeArea } from './tela/icones';
+import { arrastavel, Pega } from './tela/arrastar';
+import { trocarLugar } from './tela/mes/dados';
+import { acoesMover } from './tela/mes/pecas';
 import { SeletorIcone } from './tela/seletor-icone';
 
 /** Espera depois da última mudança antes de gravar. */
@@ -101,6 +104,8 @@ function LinhaArea({
   celular,
   salvar,
   excluir,
+  irmas,
+  mover,
   erro,
 }: {
   a: CategoryDto;
@@ -109,6 +114,8 @@ function LinhaArea({
   celular: boolean;
   salvar: (m: UpdateCategory) => void;
   excluir: () => void;
+  /** As do mesmo grupo, para mover. */ irmas: CategoryDto[];
+  mover: (id: string, vizinha: string) => void;
   erro?: string;
 }) {
   const forte = useForte();
@@ -127,7 +134,12 @@ function LinhaArea({
   };
   const arquivada = a.archivedAt != null;
   return (
-    <div className="ar-linha" data-arquivada={arquivada ? '' : undefined}>
+    <li
+      className="ar-linha"
+      data-arquivada={arquivada ? '' : undefined}
+      {...arrastavel(a.id, arquivada ? 1 : 0, celular, (de) => mover(a.id, de))}
+    >
+      {!celular && <Pega fora />}
       <Painel
         rotulo={`Ícone e cor de ${a.name}`}
         titulo={celular ? 'Ícone e cor' : undefined}
@@ -167,6 +179,7 @@ function LinhaArea({
       <Menu
         gatilho={<BotaoIcone icone="more" rotulo={`Mais ações de ${a.name}`} tamanhoIcone={18} />}
         itens={[
+          ...acoesMover(irmas, a.id, mover),
           {
             rotulo: arquivada ? 'Desarquivar' : 'Arquivar',
             icone: 'box',
@@ -180,7 +193,7 @@ function LinhaArea({
           {erro}
         </p>
       )}
-    </div>
+    </li>
   );
 }
 
@@ -323,20 +336,28 @@ export function GrupoAreas({
       (a, b) =>
         Number(a.archivedAt != null) - Number(b.archivedAt != null) || a.sortOrder - b.sortOrder,
     );
+  const mover = (id: string, vizinha: string) =>
+    trocarLugar(ordem, id, vizinha).forEach((a, sortOrder) => {
+      if (a.sortOrder !== sortOrder) salvar(a.id)({ sortOrder });
+    });
   return (
     <section className="cfg-grupo" aria-labelledby="cfg-areas">
       <h3 id="cfg-areas">Áreas</h3>
-      {ordem.map((a) => (
-        <LinhaArea
-          key={a.id}
-          a={a}
-          nova={nova === a.id}
-          celular={celular}
-          salvar={salvar(a.id)}
-          excluir={() => excluir(a.id)}
-          erro={erros[a.id]}
-        />
-      ))}
+      <ul className="ar-lista" aria-label="Áreas">
+        {ordem.map((a) => (
+          <LinhaArea
+            key={a.id}
+            a={a}
+            nova={nova === a.id}
+            celular={celular}
+            salvar={salvar(a.id)}
+            excluir={() => excluir(a.id)}
+            irmas={ordem.filter((x) => (x.archivedAt != null) === (a.archivedAt != null))}
+            mover={mover}
+            erro={erros[a.id]}
+          />
+        ))}
+      </ul>
       <div className="ar-nova">
         <Botao variante="fantasma" tamanho="pequeno" icone="plus" aoPressionar={criar}>
           Nova área

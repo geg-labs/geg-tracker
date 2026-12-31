@@ -104,6 +104,7 @@ planRoutes.get('/', async (c) => {
       icon: t.icon,
       step: t.step,
       reminder: (t.reminder as TrackerRow['reminder']) ?? null,
+      sortOrder: t.sortOrder,
       createdAt: t.createdAt,
       archivedAt: t.archivedAt,
       deleted: false,
@@ -148,6 +149,7 @@ planRoutes.get('/', async (c) => {
       originalCommitment: i.originalCommitment,
       plan: i.plan,
       linkedAt: i.linkedAt,
+      sortOrder: i.sortOrder,
       removed: false,
     })),
     steps: ss.map((s): GoalStepRow => ({

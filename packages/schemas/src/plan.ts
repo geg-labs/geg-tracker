@@ -20,6 +20,8 @@ export const TrackerRow = z.object({
   step: Quantity.nullable(),
   /** Só no hábito. Ausente (telas antigas): fica como estava. */
   reminder: HabitReminder.nullable().optional(),
+  /** Lugar na lista de hábitos. Ausente (telas antigas): fica como estava. */
+  sortOrder: z.number().int().nullable().optional(),
   /** Dia em que nasceu: antes dele não há o que cobrar. */
   createdAt: Instant,
   archivedAt: Instant.nullable(),
@@ -65,7 +67,7 @@ export const GoalRow = z
     continuedFromId: Id.nullable(),
     /** Só no anual. */
     trackMode: z.enum(['number', 'steps', 'direction']).nullable(),
-    /** Lugar na ordem manual, só no anual. Quem não manda (APK antigo) deixa como estava. */
+    /** Lugar na ordem manual. Quem não manda (APK antigo) deixa como estava. */
     sortOrder: z.number().int().nullable().optional(),
     createdAt: Instant,
     deleted: z.boolean(),
@@ -83,6 +85,8 @@ export const GoalItemRow = z
     originalCommitment: Quantity.nullable(),
     plan: z.record(Day, Quantity).nullable(),
     linkedAt: Instant,
+    /** Lugar dentro do objetivo. Ausente (telas antigas): fica como estava. */
+    sortOrder: z.number().int().nullable().optional(),
     removed: z.boolean(),
   })
   .refine((i) => (i.taskId == null) !== (i.trackerId == null), 'tarefa ou tracker, um só');

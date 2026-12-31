@@ -183,6 +183,8 @@ export const trackers = sqliteTable(
     step: real('step'),
     /** JSON `HabitReminder`: a que horas avisar, e em que dias da semana. */
     reminder: text('reminder', { mode: 'json' }),
+    /** Hábito: lugar na lista de hábitos; nulo vai para o fim. */
+    sortOrder: integer('sort_order'),
     archivedAt: integer('archived_at'),
     deletedAt: integer('deleted_at'),
     ...timestamps,
@@ -252,7 +254,7 @@ export const goals = sqliteTable(
     outcomeNote: text('outcome_note'),
     /** Só no anual: como ele anda. `number` tem um GoalItem próprio; `steps`, as linhas de `goal_steps`. */
     trackMode: text('track_mode', { enum: ['number', 'steps', 'direction'] }),
-    /** Lugar na ordem manual dos anuais; nulo vai para o fim, na ordem em que nasceu. */
+    /** Lugar na ordem manual; nulo vai para o fim, na ordem em que nasceu. */
     sortOrder: integer('sort_order'),
     deletedAt: integer('deleted_at'),
     ...timestamps,
@@ -282,6 +284,8 @@ export const goalItems = sqliteTable(
     plan: text('plan', { mode: 'json' }).$type<Record<string, number>>(),
     weight: real('weight').notNull().default(1),
     linkedAt: integer('linked_at').notNull(),
+    /** Lugar dentro do objetivo; nulo vai para o fim, na ordem em que entrou. */
+    sortOrder: integer('sort_order'),
     removedAt: integer('removed_at'),
     ...timestamps,
   },

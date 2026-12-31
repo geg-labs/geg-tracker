@@ -155,6 +155,7 @@ export function DoAnoEscolha({
             data-vazio={dono ? undefined : ''}
             aria-label={`${nome}: ${dono?.titulo ?? 'nenhum'}`}
           >
+            {dono && <small>Objetivo do ano</small>}
             <span>{dono?.titulo ?? `Ligar a um objetivo de ${ANO_ATUAL + ano}`}</span>
             <Icone nome="chevd" tamanho={13} />
           </Gat>

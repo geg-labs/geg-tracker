@@ -26,6 +26,7 @@ const PREFS = {
   anim: ['animations', { origem: 'on', nenhuma: 'off' }],
   nav: ['navTransition', { suave: 'smooth', cobrinha: 'snake' }],
   ordemAnos: ['yearGoalOrder', { prioridade: 'priority', manual: 'manual' }],
+  ordemMes: ['monthGoalOrder', { prioridade: 'priority', manual: 'manual' }],
   praMim: ['leisure', { nao: 'off', sim: 'on' }],
   navFundo: ['navHighlight', { cor: 'color', fundo: 'background' }],
 } as const satisfies Record<string, [keyof UserPreferences, Record<string, string>]>;

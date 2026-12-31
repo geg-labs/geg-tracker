@@ -35,7 +35,7 @@ import {
   type Int,
   type PlanoVisto,
 } from './esqueleto';
-import { arrastarObjetivo, Pega } from '../arrastar';
+import { arrastarLinha, Pega } from '../arrastar';
 import type { Prioridade } from '../dados';
 import { areaDe, Campo, Chev, Gat, Prio, useTom } from './pecas';
 import './plano-ano.css';
@@ -717,7 +717,7 @@ function PorObjetivo({ q, ab, setAb }: { q: Q; ab: string[]; setAb: (ids: string
           <li
             key={chave}
             style={tom(tomDe(p, o))}
-            {...(o && !q.le && arrastarObjetivo(o.id, true, q.mover))}
+            {...(o && !q.le && arrastarLinha(o.id, true, q.mover))}
           >
             <div
               className="mn-ln"
@@ -990,7 +990,7 @@ function LinhaDoAno({ q, ab, setAb }: { q: Q; ab: string[]; setAb: (ids: string[
             key={chave}
             aria-label={nome}
             style={tom(tomDe(p, o))}
-            {...(o && !le && arrastarObjetivo(o.id, false, q.mover))}
+            {...(o && !le && arrastarLinha(o.id, false, q.mover))}
           >
             <div
               className="mn-ln pa-cab"
@@ -1007,7 +1007,7 @@ function LinhaDoAno({ q, ab, setAb }: { q: Q; ab: string[]; setAb: (ids: string[
               >
                 <Chev />
               </button>
-              {o && !le && <Pega />}
+              {o && !le && <Pega fora />}
               <IcArea a={areaDe(tomDe(p, o))} tam={17} />
               <span className="mn-tit" title={nome}>
                 {nome}

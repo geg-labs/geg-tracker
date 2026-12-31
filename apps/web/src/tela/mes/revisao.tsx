@@ -1,5 +1,4 @@
 /* Revisão, rodada 3: compara meses, áreas e hábitos entre si. O que é de um hábito ou de um dia só fica na página dele. */
-import type { OrdemAnos } from './anual';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Abas, Icone } from '@geg-labs/react';
 import { IcArea } from '../controles';
@@ -34,6 +33,7 @@ import type { Destino } from '../app-shell';
 import { anual, janelasDeAno } from './anos';
 import { DentroDaArea, ListaAreas, TopoArea } from './areas';
 import { rotuloAba, Trilho, useTom, type IconeAba } from './pecas';
+import type { Ordenar } from './pecas';
 import { TituloPeriodo, TopoPeriodo, type Alcance } from './periodo';
 import { Adiadas, Fluxo, PassamDeMes, PlanoDoDia } from './planejar';
 import { Semana } from './semana';
@@ -66,10 +66,7 @@ export interface Ligar {
     ja: boolean;
     abriu: () => void;
   };
-  /** Como os objetivos do ano são ordenados. */ ordem?: {
-    modo: OrdemAnos;
-    mudar: (m: OrdemAnos) => void;
-  };
+  /** Como os objetivos do ano e do mês são ordenados. */ ordem?: Record<'ano' | 'mes', Ordenar>;
   /** A Revisão abriu: traz o que mudou no servidor. */ chegou?: () => void;
 }
 

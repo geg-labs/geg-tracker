@@ -23,6 +23,7 @@ const shape = {
   leisure: z.enum(['off', 'on']),
   /** Como os objetivos do ano são ordenados. */
   yearGoalOrder: z.enum(['priority', 'manual']),
+  monthGoalOrder: z.enum(['priority', 'manual']),
   // Prioridade e status
   priorityDisplay: z.enum(['number', 'pill']),
   statusDisplay: z.enum(['pill', 'compact']),
@@ -70,6 +71,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   navHighlight: 'color',
   leisure: 'off',
   yearGoalOrder: 'priority',
+  monthGoalOrder: 'priority',
   priorityDisplay: 'number',
   statusDisplay: 'compact',
   compactStatusPosition: 'start',

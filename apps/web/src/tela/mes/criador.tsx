@@ -5,16 +5,15 @@ import { Botao, Icone } from '@geg-labs/react';
 import { ComJanela, Op, Painel } from '../controles';
 import { Chip } from '../criar';
 import type { HabitReminder } from '@geg/schemas';
-import type { Tarefa } from '../dados';
+import { areaPorId, type Tarefa } from '../dados';
 import { useProps, type IdProp } from '../detalhe';
 import { OpsLembreteHabito, resumoHabito } from '../lembrete';
-import { IconeDeArea, type NomeIconeArea } from '../icones';
-import { SeletorIcone } from '../seletor-icone';
+import { IconeDeArea } from '../icones';
 import { janelaMes } from './ritmo';
 import { GlifoStatus } from '../status';
 import { id, type Item } from './dados';
-import { Anelzinho, Como, lerMedida, Num, type FormaMedida, type Medida } from './medida';
-import { Gat } from './pecas';
+import { Como, lerMedida, Num, type FormaMedida, type Medida } from './medida';
+import { Anelzinho, Gat } from './pecas';
 
 /** Os botões de propriedade de Tarefas, com os mesmos menus. */
 export function Props({
@@ -104,12 +103,11 @@ export function Criador({
   /** `undefined`: ainda não escolheu, vale o que estiver escrito no nome. */
   const [m, setM] = useState<Medida | null | undefined>(undefined);
   const [freq, setFreq] = useState(() => porSemana(5, restam));
-  const [icone, setIcone] = useState<NomeIconeArea>('flame');
   const [lembrete, setLembrete] = useState<HabitReminder | undefined>(undefined);
   const { dia } = janelaMes();
   const med = m !== undefined ? m : (!hab && lerMedida(t.titulo)) || null;
   const mudar = (c: Partial<Tarefa>) => setT((x) => ({ ...x, ...c }));
-  const pronto = !!t.titulo.trim() && (!med || med.livre || med.meta > 0);
+  const pronto = !!t.titulo.trim() && (!med || med.livre || med.meta > 0 || !hab);
   const enviar = () => {
     const titulo = t.titulo.trim();
     if (!titulo) return fechar();
@@ -134,7 +132,6 @@ export function Criador({
             livre: true,
             compromisso: med.meta,
             unidade: med.un || 'vezes',
-            icone,
             porDia: { meta: 0, un: med.un || 'vezes', passo: med.passo },
           }
         : hab
@@ -143,7 +140,6 @@ export function Criador({
               tipo: 'habito',
               compromisso: Math.min(freq || 1, restam),
               unidade: 'dias',
-              icone,
               porDia: med ?? undefined,
             }
           : med
@@ -178,7 +174,11 @@ export function Criador({
       <div className="cr-campo">
         <span className="cr-mais">
           {hab ? (
-            <IconeDeArea nome={icone} tamanho={16} estilo="contorno" />
+            <IconeDeArea
+              nome={areaPorId(t.area)?.icone ?? 'flame'}
+              tamanho={16}
+              estilo="contorno"
+            />
           ) : med ? (
             <Anelzinho />
           ) : (
@@ -282,29 +282,6 @@ export function Criador({
               }
             >
               {() => <OpsLembreteHabito r={lembrete} aoMudar={setLembrete} />}
-            </Painel>
-            <Painel
-              rotulo="Ícone"
-              titulo="Ícone"
-              largura={300}
-              alinhar="esquerda"
-              folha={celular}
-              gatilho={
-                <Gat className="cr-chip">
-                  <IconeDeArea nome={icone} tamanho={13} estilo="contorno" />
-                  Ícone
-                </Gat>
-              }
-            >
-              {(f) => (
-                <SeletorIcone
-                  valor={icone}
-                  aoEscolher={(n) => {
-                    setIcone(n);
-                    f();
-                  }}
-                />
-              )}
             </Painel>
           </>
         )}

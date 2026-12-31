@@ -1042,3 +1042,14 @@ Funcionalidade **opcional**, ligada nas Configurações, para ter menos indecis�
   o ícone da área, e quantos passos cada mês tem; o nome aparece ao passar o mouse, e tocar no ícone volta com o objetivo aberto. Fica
   lembrado no aparelho.
 - A janela não rola nem "puxa" mais além do fim: só a lista rola.
+
+## Padronizar o app (2026-12-31)
+
+Pedido do usuário: o mesmo componente se comporta igual em toda tela (hover, mover, bordas), com variáveis reutilizáveis.
+
+- **Mover**: objetivos do mês e do mês seguinte, itens, passos do ano, hábitos e áreas arrastam como as subtarefas, com a mesma peça
+  (`tela/arrastar.tsx`), e têm "Mover para cima" e "Mover para baixo" no "…". Objetivos do mês têm a sua ordem, por prioridade ou manual.
+  Tarefas de primeiro nível seguem o critério escolhido na lista.
+- **Meta para depois**: o item com progresso pode ser criado só com o nome; a linha mostra "Definir meta" (DOMAIN §3, GoalItem).
+- **Hábito usa o ícone da área**, e a criação não pergunta mais. "Usar outro ícone" fica nos ajustes do hábito. Os que tinham a chama, que
+  era o padrão antigo, passam para o da área; os que tinham outro ícone escolhido continuam com ele.

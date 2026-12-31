@@ -22,7 +22,9 @@ import {
   type Registro,
 } from './dados';
 import { diasDoMes } from './historico';
+import { arrastarLinha, Pega } from '../arrastar';
 import {
+  acoesMover,
   AnelItem,
   Calendario,
   Campo,
@@ -34,6 +36,7 @@ import {
   Par,
   Quanto,
   Regua,
+  semMeta,
   Trilho,
   useTom,
 } from './pecas';
@@ -283,11 +286,10 @@ function Ajustar({
   tirar: () => void;
   fechar: () => void;
 }) {
+  /** A de quando o painel abriu. Definir pela primeira vez não é mudança: não há antiga para guardar. */
+  const [orig] = useState(i.antes ?? i.compromisso);
   const meta = (n: number) =>
-    mudar((y) => {
-      const orig = y.antes ?? y.compromisso;
-      return { ...y, compromisso: n, antes: n === orig ? undefined : orig };
-    });
+    mudar((y) => ({ ...y, compromisso: n, antes: !orig || n === orig ? undefined : orig }));
   return (
     <form
       className="pa-forma"
@@ -315,7 +317,8 @@ function Ajustar({
           <span className="pa-linha">
             <Campo
               numero
-              exige={!i.livre}
+              exige={i.tipo === 'habito' && !i.livre}
+              dica={i.tipo === 'habito' ? undefined : 'Quanto'}
               foco={!celular}
               classe="mn-meta"
               valor={i.compromisso ? String(i.compromisso) : ''}
@@ -365,12 +368,14 @@ export function LinhaRegistro({
   celular,
   item,
   tirar,
+  mover,
 }: {
   i: Item;
   o: Obj;
   celular: boolean;
   item: MudarItem;
   tirar: () => void;
+  mover: (id: string, vizinha: string) => void;
 }) {
   const tom = useTom()(o);
   const [aberta, setAberta] = useState(false);
@@ -384,7 +389,7 @@ export function LinhaRegistro({
       (x) => comLog(x, [...x.log, [dia, n]]),
       i.porDia && !i.livre
         ? `${i.titulo}: ${fmt(noDiaD(i, dia) + n)} de ${fmt(alvo)} ${i.porDia.un} hoje`
-        : `${i.titulo}: ${fmt(i.feito + n)} de ${fmt(i.compromisso)} ${i.unidade}`,
+        : `${i.titulo}: ${fmt(i.feito + n)}${i.compromisso ? ` de ${fmt(i.compromisso)}` : ''} ${i.unidade}`,
     );
   const plano = useContext(Agenda),
     devendo = faltas(i, plano);
@@ -411,7 +416,7 @@ export function LinhaRegistro({
       ? `${fmt(noDiaD(i, dia))} de ${fmt(alvo)} ${i.porDia.un}`.length
       : conta(i).length;
   const d = detalhe(i),
-    pede = !simples && !i.subs && v < 1 && v < esperado(i) && (
+    pede = !simples && !i.subs && i.compromisso > 0 && v < 1 && v < esperado(i) && (
       <span key="r">{d.cabe ? `pede ${ritmoQueFalta(i)}` : 'não cabe mais no mês'}</span>
     );
   const nome = (
@@ -453,7 +458,7 @@ export function LinhaRegistro({
       conta(i)
     );
   return (
-    <li style={tom}>
+    <li style={tom} {...arrastarLinha(i.id, celular, mover)}>
       <div
         className="mn-reg"
         data-tipo={i.tipo}
@@ -462,6 +467,7 @@ export function LinhaRegistro({
         data-conta-longa={letras > 24 ? '' : undefined}
         style={{ '--conta': letras } as CSSProperties}
       >
+        {!celular && <Pega fora />}
         {i.subs ? (
           <button
             type="button"
@@ -553,7 +559,7 @@ export function LinhaRegistro({
         )}
         {i.tipo === 'habito' ? (
           <ReguaDias i={i} mudar={celular ? undefined : mudar} />
-        ) : simples ? (
+        ) : simples || semMeta(i) ? (
           <span className="mn-sem" />
         ) : (
           <Trilho
@@ -591,7 +597,10 @@ export function LinhaRegistro({
         {!celular && (
           <MaisAcoes
             nome={i.titulo}
-            acoes={[{ rotulo: 'Remover do objetivo', icone: 'x', aoPressionar: tirar }]}
+            acoes={[
+              ...acoesMover(o.itens, i.id, mover),
+              { rotulo: 'Remover do objetivo', icone: 'x', aoPressionar: tirar },
+            ]}
           />
         )}
       </div>

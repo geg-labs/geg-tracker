@@ -135,7 +135,9 @@ const textos = (celular: boolean): Grupo[] => [
       {
         p: 'Como mudo ou paro um hábito?',
         r: [
-          'Abra o hábito: o nome, a meta, o objetivo, o lembrete e o ícone mudam ali mesmo.',
+          'Abra o hábito: o nome, a meta, o objetivo e o lembrete mudam ali mesmo.',
+          'O ícone é o da área. Para um só dele, abra o hábito e toque em "Usar outro ícone".',
+          'Para mudar a ordem, arraste a linha; no celular, segure e mova.',
           'Para parar sem perder o histórico, use "Arquivar", nos três pontos. Ele fica em "Arquivados", no fim da lista.',
         ],
       },
@@ -168,6 +170,8 @@ const textos = (celular: boolean): Grupo[] => [
         r: [
           'Abra o objetivo: o nome, o motivo, a área e a prioridade mudam ali mesmo.',
           'Toque na conta de um item, como "7 de 20 dias", para mudar a meta. Vale a nova, e a antiga fica guardada.',
+          'Um item com progresso pode ser criado sem o número: toque em "Definir meta" quando souber. Até lá, ele não entra na porcentagem.',
+          'Para mudar a ordem de objetivos e itens, arraste a linha; no celular, segure e mova.',
           'Para excluir, use os três pontos na linha do objetivo.',
         ],
       },

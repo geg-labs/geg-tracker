@@ -607,7 +607,7 @@
 .hb-folha {
   padding: 0 6px 10px;
 }
-.hb[data-larg='celular'] .mn-criador {
+.mn.hb[data-larg='celular'] .mn-criador {
   margin: 8px 0;
 }
 [data-larg='celular'] .hb-ajustes dl > div {

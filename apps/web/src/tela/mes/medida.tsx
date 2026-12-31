@@ -5,7 +5,7 @@ import { Icone } from '@geg-labs/react';
 import { Op, Painel } from '../controles';
 import { GlifoStatus } from '../status';
 import { fmt } from './contas';
-import { Gat } from './pecas';
+import { Anelzinho, Gat } from './pecas';
 
 export interface Medida {
   meta: number;
@@ -111,7 +111,7 @@ export function Numero({
       <Num
         v={m.meta}
         foco={foco}
-        dica={m.livre ? 'sem total' : dia ? '30' : '12'}
+        dica={m.livre ? 'sem total' : dia ? '30' : 'a definir'}
         rotulo={m.livre ? 'Total no mês' : dia ? 'Meta do dia' : 'Meta'}
         por={(meta) => por({ ...m, meta })}
       />
@@ -288,11 +288,5 @@ export const Tons = () => (
     ].map(([x, y, o]) => (
       <rect key={`${x}${y}`} x={x} y={y} width="6" height="6" rx="1.800" opacity={o} />
     ))}
-  </svg>
-);
-export const Anelzinho = () => (
-  <svg className="md-anel" width="17" height="17" viewBox="0 0 17 17" aria-hidden="true">
-    <circle cx="8.5" cy="8.5" r="6.8" />
-    <path d="M8.5 1.7a6.8 6.8 0 0 1 6.5 8.8" />
   </svg>
 );

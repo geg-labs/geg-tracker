@@ -4,7 +4,8 @@ import { Icone } from '@geg-labs/react';
 import { IcArea } from '../controles';
 import { contam, progressoItem, progressoObjetivo, type Situacao } from './ritmo';
 import { Adicionar } from './criador';
-import type { Item, Obj } from './dados';
+import { porNoLugar, type Item, type Obj } from './dados';
+import { arrastarLinha, arrastavel, Pega } from '../arrastar';
 import { detalhe, esperado, fmt, media, pct } from './contas';
 import { mesMin } from './historico';
 import type { FormaMedida } from './medida';
@@ -12,6 +13,7 @@ import { LinhaRegistro, type MudarItem } from './registrar';
 import { DoAno } from './anual';
 import { DoAnoEscolha, DoAnoIcone } from './do-ano';
 import {
+  acoesMover,
   areaDe,
   Campo,
   Chev,
@@ -22,11 +24,13 @@ import {
   NOME,
   Par,
   Prio,
+  semMeta,
   SeletorArea,
   Trilho,
   useTom,
 } from './pecas';
 
+type Mover = (id: string, vizinha: string) => void;
 export type Por = (f: (x: Obj[]) => Obj[]) => void;
 export const idealDe = (o: Obj) => media(contam(o.itens).map(esperado));
 /** Situação do objetivo, com os mesmos números da barra: feito contra o ideal de hoje.
@@ -54,39 +58,45 @@ const Conta = ({ o }: { o: Obj }) => (
 /** Um item do mês seguinte: nome, meta e unidade se editam ali mesmo. */
 function LinhaItem({
   i,
+  o,
+  celular,
   mudar,
   tirar,
+  mover,
 }: {
   i: Item;
+  o: Obj;
+  celular: boolean;
   mudar: (f: (i: Item) => Item) => void;
   tirar: () => void;
+  mover: Mover;
 }) {
   const contavel = i.tipo !== 'tarefa',
     meta = (n: number) => mudar((y) => ({ ...y, compromisso: n, antes: undefined }));
   const partes: ReactNode[] = [];
-  if (contavel)
-    partes.push(
-      <span key="m">
+  const numero = contavel && (
+    <span className="mn-it-meta">
+      <Campo
+        numero
+        valor={i.compromisso ? String(i.compromisso) : ''}
+        rotulo={`Meta de ${i.titulo}`}
+        dica={semMeta(i) ? 'Definir' : undefined}
+        mudar={(x) => meta(Number(x))}
+      />{' '}
+      {i.livre ? (
+        i.unidade
+      ) : i.tipo === 'habito' ? (
+        'dias'
+      ) : (
         <Campo
-          numero
-          valor={i.compromisso ? String(i.compromisso) : ''}
-          rotulo={`Meta de ${i.titulo}`}
-          mudar={(x) => meta(Number(x))}
-        />{' '}
-        {i.livre ? (
-          i.unidade
-        ) : i.tipo === 'habito' ? (
-          'dias'
-        ) : (
-          <Campo
-            valor={i.unidade ?? ''}
-            rotulo={`Unidade de ${i.titulo}`}
-            mudar={(unidade) => mudar((x) => ({ ...x, unidade }))}
-          />
-        )}
-      </span>,
-    );
-  else if (conta(i)) partes.push(`${i.compromisso} subtarefas`);
+          valor={i.unidade ?? ''}
+          rotulo={`Unidade de ${i.titulo}`}
+          mudar={(unidade) => mudar((x) => ({ ...x, unidade }))}
+        />
+      )}
+    </span>
+  );
+  if (!contavel && conta(i)) partes.push(`${i.compromisso} subtarefas`);
   if (i.base && contavel) {
     const b = i.base,
       sug = Math.max(1, Math.round(detalhe(b).previsto));
@@ -105,7 +115,7 @@ function LinhaItem({
     );
   }
   return (
-    <li className="mn-item">
+    <li className="mn-item" {...arrastavel(i.id, 0, celular, (v) => mover(i.id, v))}>
       <Marca i={i} />
       <span className="mn-it-nome">
         <span>
@@ -124,12 +134,15 @@ function LinhaItem({
           </small>
         )}
       </span>
-      <span />
-      <span className="mn-ip" />
+      {numero || <span />}
       <MaisAcoes
         nome={i.titulo}
-        acoes={[{ rotulo: 'Remover do objetivo', icone: 'x', aoPressionar: tirar }]}
+        acoes={[
+          ...acoesMover(o.itens, i.id, mover),
+          { rotulo: 'Remover do objetivo', icone: 'x', aoPressionar: tirar },
+        ]}
       />
+      {!celular && <Pega fora />}
     </li>
   );
 }
@@ -145,6 +158,7 @@ export function Lista({
   item,
   avisar,
   tudo,
+  mover,
 }: {
   objs: Obj[];
   por: Por;
@@ -156,6 +170,7 @@ export function Lista({
   /** Registrar no objetivo aberto. */ item?: MudarItem;
   /** O que saiu, com Desfazer. */ avisar?: (txt: string) => void;
   /** Todos abertos. */ tudo?: boolean;
+  /** Arrastado para o lugar de outro. */ mover: Mover;
 }) {
   const tom = useTom();
   const [abertos, setAbertos] = useState<Set<string>>(() => new Set());
@@ -181,8 +196,15 @@ export function Lista({
           });
         const mudarI = (iid: string, f: (i: Item) => Item) =>
           mudarO(o.id, (x) => ({ ...x, itens: x.itens.map((y) => (y.id === iid ? f(y) : y)) }));
+        const moverI: Mover = (x, de) =>
+          mudarO(o.id, (y) => ({ ...y, itens: porNoLugar(y.itens, x, de) }));
         return (
-          <li key={o.id} style={tom(o)} data-aberto={ab ? '' : undefined}>
+          <li
+            key={o.id}
+            style={tom(o)}
+            data-aberto={ab ? '' : undefined}
+            {...arrastarLinha(o.id, celular, mover)}
+          >
             <div
               className="mn-ln"
               onClick={(e) =>
@@ -200,6 +222,7 @@ export function Lista({
               >
                 <Chev />
               </button>
+              {!celular && <Pega fora />}
               {edita ? (
                 <SeletorArea
                   area={o.area}
@@ -254,6 +277,7 @@ export function Lista({
                   <MaisAcoes
                     nome={o.titulo}
                     acoes={[
+                      ...acoesMover(objs, o.id, mover),
                       {
                         rotulo: 'Excluir',
                         icone: 'trash',
@@ -302,9 +326,18 @@ export function Lista({
                         celular={celular}
                         item={item}
                         tirar={tirar}
+                        mover={moverI}
                       />
                     ) : (
-                      <LinhaItem key={i.id} i={i} mudar={(f) => mudarI(i.id, f)} tirar={tirar} />
+                      <LinhaItem
+                        key={i.id}
+                        i={i}
+                        o={o}
+                        celular={celular}
+                        mudar={(f) => mudarI(i.id, f)}
+                        tirar={tirar}
+                        mover={moverI}
+                      />
                     );
                   })}
                 </ul>

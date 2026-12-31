@@ -26,7 +26,7 @@ import {
 } from './anual';
 import { fmt, pct, unidade } from './contas';
 import { Props as Chips, tarefaVazia } from './criador';
-import { id, type Item, type Obj } from './dados';
+import { id, trocarLugar, type Item, type Obj } from './dados';
 import { Explorar, L_AREAS, medidoresArea, mesesDoAno, type Ver } from './explorar';
 import { habitosDe } from './habitos';
 import { ANO, FONTE, mesMin, nomeMes, noMes, sequencia, textoSeq } from './historico';
@@ -42,10 +42,11 @@ import {
   SeletorArea,
   Trilho,
   useTom,
+  acoesMover,
 } from './pecas';
 import type { Esqueletos } from './esqueleto';
 import { PlanoDoAno } from './plano-ano';
-import { arrastarObjetivo, Pega } from '../arrastar';
+import { arrastarLinha, arrastavel, Pega } from '../arrastar';
 import './ano-pagina.css';
 
 export type Vista = 'objetivos' | 'plano' | 'numeros';
@@ -139,7 +140,7 @@ function Linha({
   fs: Faixa[];
   aberto: boolean;
   abrir: () => void;
-  /** O de cima e o de baixo. */ vizinhos: (string | undefined)[];
+  /** A lista inteira, para mover. */ vizinhos: ObjAno[];
   mudar: (f: (o: ObjAno) => ObjAno, aviso?: string) => void;
   tirar: () => void;
   p: Props;
@@ -187,10 +188,12 @@ function Linha({
           : [],
     });
   };
+  const moverPasso = (x: string) => (de: string) =>
+    mudar((y) => ({ ...y, passos: trocarLugar(y.passos, x, de) }));
   const vindo = vivos(o, objs),
     somar = o.como === 'numero' && !vindo.length && !ano;
   return (
-    <li style={tom(o)} {...arrastarObjetivo(o.id, celular, p.mover)}>
+    <li style={tom(o)} {...arrastarLinha(o.id, celular, p.mover)}>
       <div
         className="mn-ln"
         onClick={(e) =>
@@ -208,7 +211,7 @@ function Linha({
         >
           <Chev />
         </button>
-        {!celular && <Pega />}
+        {!celular && <Pega fora />}
         {editaNome ? (
           <SeletorArea
             area={o.area}
@@ -258,17 +261,7 @@ function Linha({
             <MaisAcoes
               nome={o.titulo}
               acoes={[
-                ...(['Mover para cima', 'Mover para baixo'] as const).flatMap((rotulo, k) => {
-                  const v = vizinhos[k];
-                  return v
-                    ? [
-                        {
-                          rotulo,
-                          aoPressionar: () => p.mover(o.id, v),
-                        },
-                      ]
-                    : [];
-                }),
+                ...acoesMover(vizinhos, o.id, p.mover),
                 { rotulo: 'Excluir', icone: 'trash', perigo: true, aoPressionar: tirar },
               ]}
             />
@@ -359,7 +352,8 @@ function Linha({
             {o.como === 'passos' && (
               <ul className="ao-lista" aria-label={`Passos de ${o.titulo}`}>
                 {o.passos.map((x) => (
-                  <li key={x.id}>
+                  <li key={x.id} {...arrastavel(x.id, 0, celular, moverPasso(x.id))}>
+                    {!celular && <Pega fora />}
                     {ano || x.viaMes ? (
                       <GlifoStatus s={x.mes != null ? 'done' : 'todo'} tam={16} />
                     ) : (
@@ -790,13 +784,13 @@ export function PaginaAno(p: Props) {
       ) : (
         <>
           <ul className="mn-lista" aria-label={`Objetivos de ${ANO_ATUAL + ano}`}>
-            {lista.map((o, k) => (
+            {lista.map((o) => (
               <Linha
                 key={o.id}
                 o={o}
                 fs={fs}
                 p={p}
-                vizinhos={[lista[k - 1]?.id, lista[k + 1]?.id]}
+                vizinhos={lista}
                 aberto={aberto === o.id}
                 abrir={() => setAberto(aberto === o.id ? null : o.id)}
                 mudar={(f, aviso) => {

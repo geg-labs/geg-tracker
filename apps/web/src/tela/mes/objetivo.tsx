@@ -9,7 +9,7 @@ import { id, type Item, type Obj } from './dados';
 import { DoAno } from './anual';
 import { DoAnoEscolha } from './do-ano';
 import type { FormaMedida } from './medida';
-import { Campo, Marca } from './pecas';
+import { Campo, Marca, semMeta } from './pecas';
 
 const resumo = (i: Item) =>
   i.tipo === 'tarefa'
@@ -18,7 +18,9 @@ const resumo = (i: Item) =>
       ? `${fmt(i.compromisso)} ${i.unidade} no mês`
       : i.tipo === 'habito'
         ? `${i.porDia ? `${fmt(i.porDia.meta)} ${i.porDia.un} por dia, ` : ''}${i.compromisso} dias no mês`
-        : `${fmt(i.compromisso)} ${i.unidade}`;
+        : semMeta(i)
+          ? `${i.unidade}, meta a definir`
+          : `${fmt(i.compromisso)} ${i.unidade}`;
 export function NovoObjetivo({
   celular,
   forma,

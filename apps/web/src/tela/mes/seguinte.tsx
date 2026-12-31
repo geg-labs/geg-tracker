@@ -73,6 +73,7 @@ export function Seguinte({
   objs,
   jan,
   setJan,
+  mover,
   medida,
   decidindo,
   celular,
@@ -90,6 +91,7 @@ export function Seguinte({
   objs: Obj[];
   jan: Obj[];
   setJan: Dispatch<SetStateAction<Obj[]>>;
+  /** Arrastado para o lugar de outro. */ mover: (id: string, vizinha: string) => void;
   medida: FormaMedida;
   decidindo: boolean;
   celular: boolean;
@@ -174,6 +176,7 @@ export function Seguinte({
       forma={medida}
       objs={jan}
       por={setJan}
+      mover={mover}
       celular={celular}
       novos={novos}
     />

@@ -6,7 +6,8 @@ import './arrastar.css';
 const LIMIAR = 5;
 const SEGURAR = 450;
 /** Onde o mouse já faz outra coisa. */
-const FORA = 'input, label, [role=menu], [role=dialog], .st-ancora, .ln-prio, button.ln-exp';
+const FORA =
+  'input, textarea, label, [role=menu], [role=dialog], .st-ancora, .ln-prio, button.ln-exp, .rg-caixa, .painel, .folha';
 
 const listas = new WeakSet<Element>();
 let solta: HTMLElement | null = null;
@@ -149,8 +150,8 @@ export function arrastavel(
   };
 }
 
-/** O objetivo inteiro anda, puxado só pela linha do nome: dentro dele o arrasto é dos passos. */
-export function arrastarObjetivo(
+/** Objetivo, item, passo ou hábito: anda inteiro, puxado só pela primeira linha; o que abre embaixo cuida de si. */
+export function arrastarLinha(
   id: string,
   celular: boolean,
   mover: (id: string, vizinha: string) => void,
@@ -159,14 +160,20 @@ export function arrastarObjetivo(
   return {
     ...a,
     onPointerDown: (e: PE<HTMLElement>) => {
-      if ((e.target as HTMLElement).closest('.mn-ln')) a.onPointerDown(e);
+      if (e.currentTarget.firstElementChild!.contains(e.target as Node)) a.onPointerDown(e);
     },
   };
 }
 
-/** Seis pontos no lugar da seta: aparecem ao apontar a linha que se pode arrastar. */
-export const Pega = () => (
-  <svg className="ln-pega" viewBox="0 0 10 16" width="8" height="13" aria-hidden="true">
+/** Seis pontos que aparecem ao apontar a linha que se pode arrastar. `fora`: na margem, sem ocupar coluna. */
+export const Pega = ({ fora }: { fora?: boolean }) => (
+  <svg
+    className={fora ? 'ln-pega ln-pega--fora' : 'ln-pega'}
+    viewBox="0 0 10 16"
+    width="8"
+    height="13"
+    aria-hidden="true"
+  >
     {[3, 8, 13].flatMap((y) =>
       [2.5, 7.5].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.2" />),
     )}

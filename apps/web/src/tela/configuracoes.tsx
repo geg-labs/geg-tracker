@@ -490,6 +490,7 @@ export function Configuracoes({
     | 'navFundo'
     | 'praMim'
     | 'ordemAnos'
+    | 'ordemMes'
     | 'barra'
     | 'cabecalhos'
     | 'corProg'

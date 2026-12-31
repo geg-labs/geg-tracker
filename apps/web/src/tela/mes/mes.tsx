@@ -4,11 +4,11 @@ import { createPortal } from 'react-dom';
 import { Abas, Botao } from '@geg-labs/react';
 import { Ic, type NomeIconeApp } from '../icones';
 import { janelaMes, progressoObjetivo, type Situacao } from './ritmo';
-import { porPrio, type Obj } from './dados';
+import { porNoLugar, porPrio, type Obj, type Ordem } from './dados';
 import { media, pct } from './contas';
 import { LinhaAbas, NOME, Par, rotuloAba, Trilho } from './pecas';
 import { TituloPeriodo, TopoPeriodo, type Alcance } from './periodo';
-import { DoAno, porNoLugar, type Anos } from './anual';
+import { DoAno, type Anos } from './anual';
 import { ANO, diasDoMes, mesMin, nomeMes } from './historico';
 import { PaginaAno, type Vista } from './pagina-ano';
 import type { Ligar } from './revisao';
@@ -156,6 +156,28 @@ export function MesNovo({
     setSo(null);
     setAviso(null);
   };
+  /** Arrastar numa lista por prioridade passa a lista para a ordem da pessoa. */
+  const reordenar = (qual: 'ano' | 'mes', mover: () => void, voltar: () => void) => {
+    const o = ligar.ordem?.[qual];
+    mover();
+    if (o?.modo !== 'prioridade') return;
+    o.mudar('manual');
+    avisar('Agora na sua ordem', () => {
+      voltar();
+      o.mudar('prioridade');
+    });
+  };
+  const daVez = ligar.ordem?.[anual ? 'ano' : 'mes'];
+  const ordem = daVez && {
+    modo: daVez.modo,
+    mudar: (m: Ordem) => {
+      if (m === 'prioridade') arrumar();
+      daVez.mudar(m);
+    },
+  };
+  const ordenavel = anual
+    ? vista !== 'numeros' && anos[ano]!.length > 1
+    : parte !== 'analise' && (seguinte ? jan : objs).length > 1;
   const criar = (por: typeof setObjs) => (o: Obj) => {
     setSo(null);
     por((x) => [...x, o]);
@@ -264,9 +286,7 @@ export function MesNovo({
                       ? { ligado: compacto, mudar: verCompacto }
                       : undefined
                   }
-                  ordem={
-                    anual && vista !== 'numeros' && anos[ano]!.length > 1 ? ligar.ordem : undefined
-                  }
+                  ordem={ordenavel ? ordem : undefined}
                   fim={anual && vista === 'plano' ? <span ref={setDoPlano} /> : undefined}
                 >
                   {anual ? (
@@ -355,6 +375,13 @@ export function MesNovo({
                     <Lista
                       key={`v${tudo}`}
                       tudo={tudo}
+                      mover={(x, y) =>
+                        reordenar(
+                          'mes',
+                          () => setObjs(() => porNoLugar(objs, x, y)),
+                          () => setObjs(objs),
+                        )
+                      }
                       item={item}
                       rotulo={`Objetivos de ${mesMin(0)}`}
                       modo="ver"
@@ -382,19 +409,19 @@ export function MesNovo({
                     soltos={ligar.dados.soltos}
                     anos={anos}
                     setAnos={setAnos}
-                    mover={(x, y) => {
-                      const mudou = ligar.ordem?.modo === 'prioridade';
-                      setAnos(
-                        (v) =>
-                          v.map((xs, k) => (k === ano ? porNoLugar(anos[k]!, x, y) : xs)) as Anos,
-                      );
-                      if (!mudou) return;
-                      ligar.ordem!.mudar('manual');
-                      avisar('Agora na sua ordem', () => {
-                        setAnos(anos);
-                        ligar.ordem!.mudar('prioridade');
-                      });
-                    }}
+                    mover={(x, y) =>
+                      reordenar(
+                        'ano',
+                        () =>
+                          setAnos(
+                            (v) =>
+                              v.map((xs, k) =>
+                                k === ano ? porNoLugar(anos[k]!, x, y) : xs,
+                              ) as Anos,
+                          ),
+                        () => setAnos(anos),
+                      )
+                    }
                     celular={celular}
                     larg={larg}
                     verMes={() => {
@@ -438,6 +465,13 @@ export function MesNovo({
                     objs={objs}
                     jan={jan}
                     setJan={setJan}
+                    mover={(x, y) =>
+                      reordenar(
+                        'mes',
+                        () => setJan(() => porNoLugar(jan, x, y)),
+                        () => setJan(jan),
+                      )
+                    }
                     medida={medida}
                     decidindo={decidindo}
                     notas={ligar.dados.notas}

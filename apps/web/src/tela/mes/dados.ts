@@ -38,15 +38,39 @@ export interface Item extends ItemObjetivo {
   /** Mês seguinte: o mesmo item no mês atual, para sugerir a meta. */ base?: Item;
   /** Dia do mês em que entrou: o ritmo conta daí. */ desde?: number;
   /** Meta trocada no meio do mês: vale a nova, guarda a antiga. */ antes?: number;
+  /** Lugar dentro do objetivo, depois de arrastado. */ ordem?: number;
+  /** Hábito: a área de onde vem o ícone, quando ele não tem um próprio. */ daArea?: string;
+  /** Hábito: lugar na lista de hábitos. */ ordemHab?: number;
 }
 export interface Obj extends Omit<Objetivo, 'itens'> {
   itens: Item[];
   /** O objetivo do ano de que este faz parte. */ anual?: string;
   /** Como veio do mês anterior. */ leva?: Leva;
+  /** Lugar na ordem manual. */ ordem?: number;
 }
 
 export const porPrio = <T extends { prio?: Prioridade }>(xs: T[]) =>
   [...xs].sort((a, b) => (a.prio ?? 9) - (b.prio ?? 9));
+/** Como uma lista de objetivos é ordenada. */
+export type Ordem = 'prioridade' | 'manual';
+/** A ordem que a pessoa arrastou; o que nunca foi movido fica no fim, como já estava. */
+export const naOrdem = <T extends { ordem?: number }>(xs: T[]) =>
+  [...xs].sort((a, b) => (a.ordem ?? 1e6) - (b.ordem ?? 1e6));
+/** Põe um no lugar de outro, na ordem que está na tela. Ex.: A, B, C com C no lugar de A → C, A, B. */
+export function trocarLugar<T extends { id: string }>(xs: T[], id: string, de: string): T[] {
+  const k = xs.findIndex((o) => o.id === de),
+    x = xs.find((o) => o.id === id);
+  if (!x || k < 0) return xs;
+  const ys = xs.filter((o) => o !== x);
+  ys.splice(k, 0, x);
+  return ys;
+}
+/** O mesmo, guardando o lugar de cada um. */
+export const porNoLugar = <T extends { id: string; ordem?: number }>(
+  xs: T[],
+  id: string,
+  de: string,
+): T[] => trocarLugar(xs, id, de).map((o, ordem) => ({ ...o, ordem }));
 /** Troca os registros e refaz a soma. */
 export const comLog = (i: Item, log: Registro[]): Item => ({
   ...i,
@@ -128,7 +152,9 @@ export const levar = (o: Obj, leva: 'resto' | 'igual'): Obj => ({
   continua: o.id,
   leva,
   itens: o.itens
-    .filter((i) => leva === 'igual' || i.tipo === 'habito' || i.feito < i.compromisso)
+    .filter(
+      (i) => leva === 'igual' || i.tipo === 'habito' || !i.compromisso || i.feito < i.compromisso,
+    )
     .map((i) => {
       const inteiro = leva === 'igual' || i.tipo === 'habito',
         tarefa = i.tipo === 'tarefa';
@@ -142,7 +168,7 @@ export const levar = (o: Obj, leva: 'resto' | 'igual'): Obj => ({
           ? emMesInteiro(i.compromisso, i.desde, janelaMes().dias, janelaMes(1).dias)
           : inteiro
             ? i.compromisso
-            : Math.round((i.compromisso - i.feito) * 100) / 100;
+            : Math.max(0, Math.round((i.compromisso - i.feito) * 100) / 100);
       // O hábito é o mesmo de um mês para o outro, e a tarefa por terminar também. O que se conta começa do zero.
       const ref = i.tipo === 'habito' || (tarefa && !inteiro) ? (i.ref ?? i.id) : undefined;
       // O nome acompanha a meta: "Correr 60 km" com 32 feitos vira "Correr 28 km".

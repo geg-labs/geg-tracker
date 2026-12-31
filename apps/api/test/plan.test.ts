@@ -19,6 +19,7 @@ const tracker = (p: object = {}) => ({
   icon: 'book',
   step: null,
   reminder: { at: '21:00', weekdays: [1, 3] },
+  sortOrder: null,
   createdAt: at,
   archivedAt: null,
   deleted: false,
@@ -58,6 +59,7 @@ const item = (goalId: string, p: object) => ({
   originalCommitment: null,
   plan: null,
   linkedAt: at,
+  sortOrder: null,
   removed: false,
   ...p,
 });
@@ -124,6 +126,28 @@ describe('plano: hábitos, objetivos e revisão', () => {
     expect(p.steps).toEqual([step]);
     expect(p.entries).toEqual([e]);
     expect(p.reviews).toEqual([review]);
+  });
+
+  it('guarda o lugar do objetivo, do item e do hábito, e uma tela antiga não o apaga', async () => {
+    const t = tracker(),
+      g = goal(),
+      i = item(g.id, { trackerId: t.id });
+    const sortOrder = 2;
+    expect(
+      await save(a, {
+        trackers: [{ ...t, sortOrder }],
+        goals: [{ ...g, sortOrder }],
+        items: [{ ...i, sortOrder }],
+      }),
+    ).toBe(204);
+    const antiga = <T extends object>(x: T) => ({ ...x, sortOrder: undefined });
+    expect(await save(a, { trackers: [antiga(t)], goals: [antiga(g)], items: [antiga(i)] })).toBe(
+      204,
+    );
+    const p = await load(a);
+    const de = (xs: { id: string; sortOrder?: number | null }[], id: string) =>
+      xs.find((x) => x.id === id)?.sortOrder;
+    expect([de(p.trackers, t.id), de(p.goals, g.id), de(p.items, i.id)]).toEqual([2, 2, 2]);
   });
 
   it('plano do ano: sem objetivo, por uma tela antiga e o plano inicial guardado', async () => {

@@ -71,6 +71,13 @@
       "when": 1798691297794,
       "tag": "0009_complete_revanche",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798742772298,
+      "tag": "0010_sloppy_scrambler",
+      "breakpoints": true
     }
   ]
 }
