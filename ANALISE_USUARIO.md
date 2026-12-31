@@ -999,7 +999,7 @@ ajustar. Decidido com o usuário: ao chegar o mês, o planejado **não entra soz
 - **Decidi ao levar para o app**: passo sem mês aparece em "Sem mês"; em "O que faltou", o passo também pode ser "Já foi feito"; se janeiro já
   tem um objetivo do mesmo anual, aceitar troca a meta dele em vez de criar outro; o mês que já começou também mostra o que falta decidir.
 
-## Tempo livre (ideia de 2026-12-30, ainda sem protótipo)
+## Tempo livre (ideia de 2026-12-30; protótipo em 2026-12-31)
 
 Funcionalidade **opcional**, ligada nas Configurações, para ter menos indecisão no tempo livre e evitar ficar rolando o celular.
 
@@ -1007,4 +1007,9 @@ Funcionalidade **opcional**, ligada nas Configurações, para ter menos indecis�
 - Uma tarefa pode ser marcada como de tempo livre.
 - Uma aba "Tempo livre" junta as duas coisas. Proposta: poucas sugestões por vez, em vez de uma lista comprida.
 - O Início já filtra sugestões pela duração ("Tempo livre?", 15 min, 30 min, 1 h); o protótipo precisa decidir se isso vira parte da aba.
-- **Em aberto**: onde a aba fica, e se fazer uma atividade fica registrado. Vem depois de fechar o plano do ano.
+- **Rodada 1** (`prototipos/demos/tempo-livre`), na aba "Tempo livre" que já existe no Início:
+  - **A, três sugestões** (recomendada): diz quanto tempo tem e vêm três, com "Ver outras"; **B, uma de cada vez**; **C, a lista toda**, com
+    "Escolher por mim".
+  - Nas três: primeiro o que não se faz há mais tempo; marcar que fez uma atividade só a manda para o fim da fila, uma tarefa sai.
+  - A lista começa por ideias comuns para tocar. Uma tarefa entra pelas "Outras tarefas que cabem" (no app, também pelo menu dela).
+- **Em aberto**: qual versão; se o dia em que se fez fica registrado (proposta: sim, só para variar as sugestões, sem meta nem cobrança).
