@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -p .",
     "test": "vitest run",
-    "e2e": "node e2e/fluxo.mjs && node e2e/plano.mjs && node e2e/teclado.mjs"
+    "e2e": "node e2e/fluxo.mjs && node e2e/plano.mjs && node e2e/ano.mjs && node e2e/teclado.mjs"
   },
   "dependencies": {
     "@capacitor/core": "^9.2.1",

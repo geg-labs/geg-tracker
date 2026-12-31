@@ -182,7 +182,7 @@ export function Seguinte({
   const trazer = (
     <div key="trazer">
       {doPlano}
-      {fechar}
+      {objs.length > 0 && fechar}
     </div>
   );
   const lista = (

@@ -955,7 +955,7 @@ describe('E36 — Mudar de lugar', () => {
   });
 });
 
-describe('E37 — Plano do ano: correr 400 km', () => {
+describe('E38 — Plano do ano: correr 400 km', () => {
   const plan = [20, 30, 35, 30, 35, 35, 40, 40, 35, 40, 35, 25];
   const done = [22, 31, 32, 18, 14];
   const months = plan.map((planned, m) => ({ planned, done: done[m] ?? 0 }));

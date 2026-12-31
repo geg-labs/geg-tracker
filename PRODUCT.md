@@ -71,6 +71,8 @@ Espiritual, Profissional, Acadêmico, Saúde, Relacionamento, Financeiro.
 ## 5. Objetivos
 
 - **Anuais**: direções e resultados do ano. Podem originar mensais, sem obrigação de gerar um por mês.
+- **Plano do ano**: o que se pretende em cada mês para cada anual. Nada entra no mês sozinho: chegando a hora, a pessoa aceita, ajusta ou
+  descarta, e compara o ano com o plano inicial.
 - **Mensais**: compromissos do mês, com título, descrição, **motivação** ("por que quero isso?"),
   categoria, prioridade, itens vinculados, progresso, status e resultado.
 - Origem de um mensal: derivado de um anual, continuação de um mês anterior, ou espontâneo.

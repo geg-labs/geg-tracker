@@ -92,7 +92,7 @@ async function abrir(tela, { dia, vazio } = {}) {
           [...m.querySelectorAll('.mn *')]
             .filter(
               (x) =>
-                !x.closest('.mn-dica, .mn-balao, .ex-mets, .nm-faixa, .tl') &&
+                !x.closest('.mn-dica, .mn-balao, .ex-mets, .nm-faixa') &&
                 x.getBoundingClientRect().right > m.getBoundingClientRect().right + 1,
             )
             .map((x) => String(x.className.baseVal ?? x.className) || x.tagName),

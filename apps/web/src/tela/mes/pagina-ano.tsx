@@ -734,21 +734,19 @@ export function PaginaAno(p: Props) {
   return (
     <div className="ao">
       {vista === 'plano' ? (
-        <>
-          <PlanoDoAno
-            k={ano ? 1 : 0}
-            objs={lista}
-            porObjs={por}
-            esq={p.esqueletos[ano ? 1 : 0]}
-            setEsq={(f) => p.setEsqueletos((x) => (ano ? [x[0], f(x[1])] : [f(x[0]), x[1]]))}
-            mensais={objs}
-            celular={celular}
-            topo={p.topo}
-            avisar={avisar}
-            recem={recem}
-          />
-          {novo}
-        </>
+        <PlanoDoAno
+          k={ano ? 1 : 0}
+          objs={lista}
+          porObjs={por}
+          esq={p.esqueletos[ano ? 1 : 0]}
+          setEsq={(f) => p.setEsqueletos((x) => (ano ? [x[0], f(x[1])] : [f(x[0]), x[1]]))}
+          mensais={objs}
+          celular={celular}
+          topo={p.topo}
+          avisar={avisar}
+          recem={recem}
+          novo={novo}
+        />
       ) : vista === 'numeros' ? (
         <Numeros p={p} fs={fs} />
       ) : (

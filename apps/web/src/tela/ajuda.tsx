@@ -183,6 +183,21 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
           'Ao editar um objetivo do mês, ligue-o ao do ano para ele contar.',
         ],
       },
+      {
+        p: 'Como planejo o ano mês a mês?',
+        r: [
+          'Em Objetivos, no ano, abra a aba Plano. Escreva quanto fazer em cada mês ou adicione passos.',
+          'Quando estiver bom, toque em "Guardar o plano". Ele fica guardado para você comparar depois.',
+          'Mudar o plano durante o ano não muda o inicial.',
+        ],
+      },
+      {
+        p: 'O que eu planejei entra no mês sozinho?',
+        r: [
+          'Não. A partir do dia 25, "Decidir" aparece no Início e em Objetivos.',
+          'Na etapa "Trazer", aceite, ajuste ou descarte cada coisa.',
+        ],
+      },
     ],
   },
   {

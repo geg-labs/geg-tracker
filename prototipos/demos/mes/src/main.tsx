@@ -14,6 +14,7 @@ import type { Item, Obj } from '../../src/tela/mes/dados';
 import { IrRevisao } from '../../src/tela/mes/pecas';
 import { REV, Revisao, type Ligar, type Rev } from '../../src/tela/mes/revisao';
 import type { Anos } from '../../src/tela/mes/anual';
+import { semPlano, type Esqueletos } from '../../src/tela/mes/esqueleto';
 import type { Plano } from '../../src/tela/mes/agenda';
 import { AMOSTRA, ANOS, DEZEMBRO, JANEIRO, NOTAS, PLANO, SOLTOS } from './amostra';
 import type { Config } from '../../src/tela/configuracoes';
@@ -57,8 +58,9 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
   /** A Revisão guarda aba, mês, medida e filtro: os atalhos chegam na parte certa. */
   const [rev, setRev] = useState<Rev>(REV);
   const [anos, setAnos] = useState<Anos>(ANOS);
+  const [esqueletos, setEsqueletos] = useState<Esqueletos>([semPlano(), semPlano()]);
   const dados: Dados = {
-    objs, setObjs, soltos, setSoltos, jan, setJan, anos, setAnos, plano, setPlano, planoJan, setPlanoJan, notas, setNotas, fora, setFora, decidido, setDecidido, arquivados,
+    objs, setObjs, soltos, setSoltos, jan, setJan, anos, setAnos, esqueletos, setEsqueletos, plano, setPlano, planoJan, setPlanoJan, notas, setNotas, fora, setFora, decidido, setDecidido, arquivados,
     tirar: (i, como) => { if (como === 'arquivar') setArquivados((xs) => [...xs, i]); },
     voltar: (i) => { setArquivados((xs) => xs.filter((x) => x.id !== i.id)); setSoltos((xs) => [...xs.filter((x) => x.id !== i.id), i]); },
   };

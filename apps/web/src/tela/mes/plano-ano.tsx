@@ -942,7 +942,7 @@ function LinhaDoAno({ q, ab, setAb }: { q: Q; ab: string[]; setAb: (ids: string[
 }
 
 /* ------------------------------------------------------------------ o mês que fechou com algo faltando */
-type Acao = 'passar' | 'dividir' | 'meta' | 'deixar';
+type Acao = 'feito' | 'passar' | 'dividir' | 'meta' | 'deixar';
 function Sobras({ q, xs, agir }: { q: Q; xs: Int[]; agir: (i: Int, como: Acao) => void }) {
   const { p } = q,
     tom = useTom();
@@ -980,6 +980,9 @@ function Sobras({ q, xs, agir }: { q: Q; xs: Int[]; agir: (i: Int, como: Acao) =
                     </Gat>
                   }
                   itens={[
+                    ...(i.n == null
+                      ? [{ rotulo: 'Já foi feito', aoPressionar: () => agir(i, 'feito') }]
+                      : []),
                     {
                       rotulo: `Passar para ${mesPorExtenso(p.hoje)}`,
                       aoPressionar: () => agir(i, 'passar'),
@@ -1024,6 +1027,7 @@ export function PlanoDoAno({
   topo,
   avisar,
   recem,
+  novo,
 }: {
   /** 0 é este ano; 1, o próximo. */ k: 0 | 1;
   objs: ObjAno[];
@@ -1035,6 +1039,7 @@ export function PlanoDoAno({
   /** Lugar do botão no cabeçalho, no computador. */ topo: HTMLElement | null;
   avisar: (txt: string, desfazer: () => void) => void;
   /** O objetivo que acabou de ser criado aparece aberto. */ recem: string | null;
+  /** Criar um objetivo do ano. */ novo: ReactNode;
 }) {
   const [le, setLe] = useState(false),
     [abertos, setAbertos] = useState<string[]>([]);
@@ -1060,6 +1065,8 @@ export function PlanoDoAno({
     setEsq((e) => {
       const vistos = e.ints.map((x) => (x.id === i.id ? { ...x, visto: true } : x));
       if (como === 'deixar' || como === 'meta') return { ...e, ints: vistos };
+      if (como === 'feito')
+        return { ...e, ints: e.ints.map((x) => (x.id === i.id ? { ...x, feito: true } : x)) };
       // A frase muda de mês e volta a valer inteira.
       if (i.n == null || !o)
         return {
@@ -1084,6 +1091,7 @@ export function PlanoDoAno({
       );
     }
     const dito = {
+      feito: 'Marcado como feito',
       passar: `Foi para ${mesPorExtenso(h)}`,
       dividir: 'Dividido até dezembro',
       meta: 'A meta do ano diminuiu',
@@ -1109,7 +1117,7 @@ export function PlanoDoAno({
       Guardar o plano
     </Botao>
   ) : null;
-  if (!objs.length && !esq.ints.length) return null;
+  if (!objs.length && !esq.ints.length) return novo;
   const partes = { q, ab: abertos, setAb: setAbertos };
   return (
     <div className="pa" data-le={ve ? '' : undefined}>
@@ -1123,6 +1131,7 @@ export function PlanoDoAno({
           Adicionar ao plano
         </Mais>
       )}
+      {!ve && novo}
     </div>
   );
 }

@@ -19,6 +19,8 @@
   margin-bottom: 26px;
 }
 .mn .pa-solto {
+  gap: 11px;
+  margin-left: -3px;
   margin-top: 4px;
 }
 /* mudar ou criar */
@@ -723,7 +725,10 @@
 .pa-trilha:has([aria-expanded='true']) > .pa-cartao {
   display: none;
 }
-/* aberto por trimestre */
+/* aberto por trimestre: as colunas já não são os meses, e a faixa de hoje some */
+.pa-tl section:has(.pa-tri) {
+  background: var(--geg-superficie);
+}
 .pa-tri {
   position: relative;
   display: grid;

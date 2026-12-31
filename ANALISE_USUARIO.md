@@ -971,7 +971,7 @@ dias, e "Nova tarefa" subiu para junto de hoje. No mesmo dia ele pediu
 para destacar as principais e recolher as outras, como incentivo a resolver o pendente: hoje, vence hoje e para trás ficam abertos; o
 resto, em "Outras tarefas".
 
-## Plano do ano, no protótipo (2026-12-30)
+## Plano do ano, no app (2026-12-31)
 
 Pedido: um esqueleto do ano, com os objetivos e o que se pretende fazer em cada mês, para acompanhar, comparar com o plano inicial e
 ajustar. Decidido com o usuário: ao chegar o mês, o planejado **não entra sozinho**; aparece à vista, para aceitar, ajustar ou descartar.
@@ -988,13 +988,16 @@ ajustar. Decidido com o usuário: ao chegar o mês, o planejado **não entra soz
   aparece só ao apontar para ela.
 - **Decidir sem animação própria** (rodada 4): só as transições que o app já tem.
 - **Mesmas peças do app** (rodada 3): linha de objetivo do Progresso, seções, marca de escolher e rodapé do Início.
-- **Decidir o mês** (interface aprovada na rodada 2; **quando aparece, a validar**): aceitar, ajustar ou descartar, com o item indo para a lista do mês. Proposta: aparece a
+- **Decidir o mês** (interface aprovada na rodada 2): aceitar, ajustar ou descartar, com o item indo para a lista do mês. Aparece a
   partir do dia 25, no Início e em Objetivos, sem abrir sozinho, e fica até o mês ser fechado.
 - **Intenção do mês**: uma parte do número do objetivo (30 km) ou uma frase ("Publicar"); pode não ter objetivo do ano. Não cobra nada.
 - **Plano inicial**: guardado uma vez e nunca muda. "Ver o plano inicial" mostra como estava.
 - **Mês fechado conta o feito**. Ex. (400 km): 103 feitos até abril e 285 planejados de maio em diante → 388, faltam 12. O que faltou no
   mês pode passar para o atual, ser dividido até dezembro, diminuir a meta ou ficar como está.
-- **Propostas a confirmar** antes de ir para o app: essas regras no DOMAIN, e se o Plano fica no lugar da Linha do tempo atual.
+- **No app** (2026-12-31, "pode subir"): regras no DOMAIN §5.13; a aba **Plano** ficou no lugar da Linha do tempo. No computador **tudo começa
+  recolhido**, também os de quantidade; só o objetivo recém-criado já vem aberto, para distribuir.
+- **Decidi ao levar para o app**: passo sem mês aparece em "Sem mês"; em "O que faltou", o passo também pode ser "Já foi feito"; se janeiro já
+  tem um objetivo do mesmo anual, aceitar troca a meta dele em vez de criar outro; o mês que já começou também mostra o que falta decidir.
 
 ## Tempo livre (ideia de 2026-12-30, ainda sem protótipo)
 

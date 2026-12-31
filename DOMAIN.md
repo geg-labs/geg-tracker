@@ -155,7 +155,7 @@ Notas da tarefa em blocos, na ordem em que o usuário as deixou. Substituem o an
 | `period_type`, `period_key` | `month` + `2026-01`, ou `year` + `2026` |
 | `category_id?`, `priority?` | prioridade como a da tarefa (0–4 ou vazia), independente dela: não sobrescreve a das tarefas |
 | `parent_goal_id?` | mensal derivado de anual |
-| `track_mode?` | só no anual: `number` (número a alcançar), `steps` (etapas em `goal_steps`: título, ordem, dia em que terminou) ou `direction` (rumo, sem conta) |
+| `track_mode?` | só no anual: `number` (número a alcançar), `steps` (etapas em `goal_steps`) ou `direction` (rumo, sem conta) |
 | `continued_from_id?` | objetivo do período anterior que este continua (cadeia) |
 | `status` | `planned` / `active` / `closed` |
 | `outcome?`, `outcome_note?` | ao fechar: `achieved` / `partial` / `not_achieved` / `abandoned` |
@@ -185,6 +185,7 @@ ainda não aplicadas), `notes?`, `completed_at?`, `auto_closed` (bool).
 
 `draft_data`, hoje: `areas` (como foi cada área: 1 mal, 2 normal, 3 bem), `ended` (objetivos que não seguem), `carried` (o que veio do
 mês anterior: `rest`, só o que faltava, ou `same`, tudo de novo) e `decided` (o mês seguinte já foi decidido).
+Na revisão do ano, `yearPlan` guarda o dia do plano inicial e a meta de cada objetivo naquele dia (§5.13).
 
 ### GoalSnapshot
 `goal_id`, `review_id`, `period_progress`, `cumulative_progress`, `items` (JSON com o progresso por item:
@@ -404,6 +405,22 @@ datas e dos registros, então mudar o prazo leva o aviso junto e concluir o tira
   mesmo dia duas vezes. "Em 1 hora" só adia aquele aviso, no aparelho.
 - Quem avisa é o app Android (ARCHITECTURE §8); o site só marca.
 
+### 5.13 Plano do ano
+O que se pretende em cada mês. É intenção, não registro: nunca entra no progresso. Regra pura em `packages/domain/src/yearplan.ts`.
+- Cada linha de `goal_steps` é um **passo** (`title`) ou uma **parte do número** do objetivo (`amount`), com o mês em `month` (vazio: ainda
+  sem mês). Pode não ter objetivo do ano: é só daquele mês, e aí tem área própria (`category_id`).
+- **Plano inicial**: ao guardar, cada linha com mês copia mês, valor e texto para `initial`, e a revisão do ano guarda o dia e as metas.
+  Acontece uma vez e não muda mais. O que sai do plano depois fica marcado (`dropped`) e continua no inicial; o que entra depois é "novo".
+- **Quanto já tem mês**: mês fechado conta o feito; os seguintes, o planejado; o de hoje, o maior dos dois (E38).
+- **O que faltou num mês** aparece no mês seguinte, para passar para ele, dividir até dezembro (soma aos meses já planejados), diminuir a
+  meta ou deixar como está (`settled`). O passo pode também ser marcado como feito.
+- **Decidir o mês**: o planejado não vira objetivo do mês sozinho. Aceitar cria o objetivo do mês e o liga (`month_goal_id`), ou, se o mês
+  já tem um objetivo do mesmo anual na mesma unidade, troca a meta dele e guarda a antiga. Ajustar muda o valor e aceita; descartar tira do
+  plano. Excluir o objetivo do mês devolve o item para decidir.
+- **Passo cumprido pelo mês**: fica feito quando o objetivo do mês que nasceu dele, ou o que o continuou, chega a 100%. É derivado, não
+  gravado; `done_day` é só o que a pessoa marcou.
+- A linha "Decidir <mês>" aparece no Início e em Objetivos **do dia 25** até o mês ser decidido, se houver objetivos no mês ou algo no plano.
+
 ## 6. Exemplos de referência (viram testes)
 
 **E1 — Continuação com tarefas.** Objetivo de dez com 4 tarefas binárias. Em dez, concluo "Selecionar
@@ -567,6 +584,11 @@ Hotel (`todo`), Carro (`cancelled`).
 **E36 — Mudar de lugar.** Irmãs de mesma prioridade nas posições A 1000, B 2000, C 3000.
 - C entre A e B → C 1500, as outras não mudam. A para o fim → A 4000. C para o começo → C 0.
 - Sem espaço entre as vizinhas (A 1000, B 1000), C no meio → A 1000, C 2000, B 3000.
+
+**E38 — Plano do ano.** Correr 400 km: 20, 30, 35, 30, 35, 35, 40, 40, 35, 40, 35, 25. Em maio, feitos 22, 31, 32, 18 e 14 até agora.
+- Antes do ano: 400 com mês. Em maio: 103 feitos até abril + 285 planejados → 388, faltam 12. Com 41 já feitos em maio → 394.
+- Dividir os 12 que faltaram em abril até dezembro: 2 a mais de maio a agosto, 1 a mais de setembro a dezembro.
+- Só o primeiro trimestre planejado (85): os 315 restantes, nos 9 meses vazios → 35 em cada.
 
 ## 7. Fluxo de fechamento (dados)
 
