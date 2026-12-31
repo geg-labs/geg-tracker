@@ -3,17 +3,17 @@ import { useState, type Dispatch, type ReactNode, type SetStateAction } from 're
 import { Botao, Icone } from '@geg-labs/react';
 import { IcArea } from '../controles';
 import { Ic } from '../icones';
-import { janelaMes, progressoObjetivo } from './ritmo';
+import { progressoObjetivo } from './ritmo';
 import { SeletorMenu, type Opcao } from '../status';
-import { AgendaSemana, semanas, vezes, type Plano } from './agenda';
-import { pct, um } from './contas';
+import { AgendaSemana, type Plano } from './agenda';
+import { pct } from './contas';
 import { id, levar, type Leva, type Obj } from './dados';
-import { diasDoMes, mesMin, nomeMes } from './historico';
+import { mesMin, nomeMes } from './historico';
 import { ComoFoi, type Notas } from './impacto';
 import { Lista } from './lista';
 import type { FormaMedida } from './medida';
 import { NovoObjetivo } from './objetivo';
-import { areaDe, Par, Trilho, useTom } from './pecas';
+import { areaDe, Trilho, useTom } from './pecas';
 
 const LEVA: Opcao<Leva | 'decidir'>[] = [
   { v: 'resto', rotulo: 'Continuar o que falta', inicio: <Ic nome="seta" tamanho={15} /> },
@@ -23,39 +23,21 @@ const LEVA: Opcao<Leva | 'decidir'>[] = [
 ];
 const CURTO = { resto: 'Continuar', igual: 'Repetir', nao: 'Encerrar', decidir: 'Decidir' };
 
-/** Vezes por semana que janeiro pede, ao lado do que dezembro teve. Ex.: 12 treinos em 31 dias → 2,7 por semana. */
+/** O tamanho do mês que se decide, ao lado do que termina. Ex.: 31 itens em janeiro, 12 em dezembro. */
 function Carga({ jan, dez }: { jan: Obj[]; dez: Obj[] }) {
-  const linhas = jan.flatMap((o) =>
-    o.itens.map((i) => ({ i, n: vezes(i, i.compromisso, diasDoMes(1).dias) / semanas() })),
-  );
-  const pede = linhas.reduce((s, x) => s + x.n, 0);
-  const fez =
-    dez.flatMap((o) => o.itens).reduce((s, i) => s + new Set(i.log.map((x) => x[0])).size, 0) /
-    (janelaMes().dia / 7);
-  const max = Math.max(pede, fez, 1) * 1.1;
+  const [novo, atual] = [jan, dez].map((os) => os.reduce((s, o) => s + o.itens.length, 0));
+  if (!novo) return null;
   return (
-    <div className="mn-res mn-carga">
-      <div>
+    <p className="mn-carga">
+      <span>
+        <b>{novo}</b> {novo === 1 ? 'item' : 'itens'} em {mesMin(1)}
+      </span>
+      {!!atual && (
         <span>
-          <b>{Math.round(pede)}</b> registros por semana
+          <b>{atual}</b> em {mesMin(0)}
         </span>
-        <span>
-          <b>{Math.round(fez)}</b> em {mesMin(0)}
-        </span>
-      </div>
-      <Trilho
-        v={pede / max}
-        esp={fez / max}
-        rotulo={`${nomeMes(1)} pede ${um(pede)} vezes por semana; ${mesMin(0)} teve ${um(fez)}`}
-        dica={
-          <>
-            {linhas.map(({ i, n }) => (
-              <Par key={i.id} a={i.titulo} b={um(n)} />
-            ))}
-          </>
-        }
-      />
-    </div>
+      )}
+    </p>
   );
 }
 

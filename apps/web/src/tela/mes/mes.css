@@ -173,6 +173,7 @@
   left: 50%;
   translate: -50%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3px;
   min-width: 190px;
   max-width: 290px;
@@ -213,7 +214,14 @@
   justify-content: space-between;
   gap: 16px;
 }
+.mn-par > b {
+  flex: none;
+}
+.mn-res .mn-dica b {
+  font-size: inherit;
+}
 .mn-par > span {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1709,9 +1717,18 @@
 }
 
 /* mês seguinte */
-.mn-carga {
-  max-width: none;
+.mn .mn-carga {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
   margin: 14px 0 6px;
+  color: var(--geg-texto-2);
+  font-variant-numeric: tabular-nums;
+}
+.mn-carga b {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--geg-texto);
 }
 .mn-fixa {
   cursor: default;

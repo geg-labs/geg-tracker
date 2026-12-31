@@ -643,7 +643,7 @@ cenário e o mês seguinte precisam servir para algo.
   sugerir de novo. "Agendar" marca os dias em Registrar e em Progresso, com Desfazer. Por item (recomendado) × por dia.
 - **Mês seguinte**, em etapas (recomendado) × numa página: 1 o que vai para janeiro, por objetivo (continuar o que falta,
   repetir igual, encerrar); 2 metas, com o que dezembro teve ao lado e uma meta sugerida quando o ritmo ficou longe (4 de
-  12 no dia 16 → "Usar 7"), e a carga por semana dos dois meses; 3 os dias da semana de cada item.
+  12 no dia 16 → "Usar 7"), e quantos itens cada mês tem (a carga por semana saiu em 2026-12-31: era estimativa e não se entendia); 3 os dias da semana de cada item.
 
 **No app, quando aprovado**: cada dia agendado vira uma tarefa planejada (Início e Tarefas); falta decidir o que acontece
 quando o dia passa sem registro. Segue em aberto a regra do esperado para tarefa sem data (rodada 4).
