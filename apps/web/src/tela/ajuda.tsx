@@ -150,10 +150,18 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
       {
         p: 'Como crio um objetivo?',
         r: [
-          `Em Objetivos, ${editar} e depois em "Novo objetivo".`,
+          'Em Objetivos, toque em "Novo objetivo", no fim da lista.',
           'Escreva o que quer alcançar.',
           'Adicione o que faz parte: tarefas, tarefas com progresso (correr 12 km) e hábitos.',
           'Toque em "Criar objetivo".',
+        ],
+      },
+      {
+        p: 'Como mudo um objetivo do mês?',
+        r: [
+          'Abra o objetivo: o nome, o motivo, a área e a prioridade mudam ali mesmo.',
+          'Toque na conta de um item, como "7 de 20 dias", para mudar a meta. Vale a nova, e a antiga fica guardada.',
+          'Para excluir, use os três pontos na linha do objetivo.',
         ],
       },
       {
@@ -189,13 +197,14 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
           'Em Objetivos, toque no título da página para trocar o mês pelo ano.',
           'Crie o objetivo e escolha como acompanhar: um número, passos ou só a direção.',
           'Abra o objetivo para mudar o nome, a meta e os passos. Arraste para pôr na sua ordem, ou ordene por prioridade.',
-          'Ao editar um objetivo do mês, ligue-o ao do ano para ele contar.',
+          'Abra um objetivo do mês e ligue-o ao do ano para ele contar.',
         ],
       },
       {
         p: 'Como planejo o ano mês a mês?',
         r: [
           'Em Objetivos, no ano, abra a aba Plano. Escreva quanto fazer em cada mês ou adicione passos.',
+          'Para pôr mais de um no mesmo mês, toque no que já está lá e em "Outro".',
           'Ao adicionar, marque quantos meses quiser: o mesmo entra em cada um.',
           'Para ver só as bolas e onde o ano está cheio, use "Ver compacto", no alto.',
           'Quando estiver bom, toque em "Guardar o plano". Ele fica guardado para você comparar depois.',

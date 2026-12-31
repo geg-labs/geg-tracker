@@ -138,7 +138,8 @@ async function ordenar(tela, { p, B, foto }) {
       .locator('.ao .mn-lista > li > .mn-ln')
       .evaluateAll((ls) =>
         ls.map(
-          (l) => l.querySelector('.mn-tit input')?.value ?? l.querySelector('.mn-tit').innerText,
+          (l) =>
+            l.querySelector('.mn-tit .mn-campo')?.value ?? l.querySelector('.mn-tit').innerText,
         ),
       );
   const [KM, SITE] = ['Correr 400 km', 'Montar o portfólio'];
@@ -285,7 +286,16 @@ async function montar(tela) {
     });
     assert.deepEqual(tapado, [], 'nada passa por cima do painel');
     await x.foto('mudar');
-    await p.keyboard.press('Escape');
+    // Mais um no mesmo mês, sem passar por outro.
+    await p.getByText('Outro em janeiro').click();
+    await p.getByLabel('O que você pretende').fill('Pedir opiniões');
+    await p.locator('.pa-forma').getByRole('button', { name: 'Salvar' }).click();
+    await ate(() => dto.steps.some((y) => y.title === 'Pedir opiniões' && y.month === '2027-01'));
+    await p.locator('.pa-pega button').nth(1).click();
+    await B('Tirar').click();
+    await ate(
+      () => !dto.steps.some((y) => y.title === 'Pedir opiniões' && !y.dropped && !y.deleted),
+    );
   }
   await B('Guardar o plano').click();
   await B('Ver o plano inicial').waitFor();
@@ -325,7 +335,12 @@ async function montar(tela) {
   x = await abrir(tela, '2027-01-04', dto);
   ({ p, B } = x);
   await x.ir('Objetivos');
-  await p.getByText('Correr 34 km').locator('visible=true').first().waitFor();
+  await p
+    .getByText('Correr 34 km')
+    .or(p.getByLabel('Nome de Correr 34 km'))
+    .locator('visible=true')
+    .first()
+    .waitFor();
   assert.equal(await p.getByRole('region', { name: 'No plano do ano' }).count(), 0);
   await x.foto('janeiro');
   await x.fechar();

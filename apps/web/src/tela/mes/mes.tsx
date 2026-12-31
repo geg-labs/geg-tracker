@@ -122,7 +122,6 @@ export function MesNovo({
     }
   };
   const [tudo, setTudo] = useState(false);
-  const [editando, setEditando] = useState(false);
   const [so, setSo] = useState<Situacao | null>(null);
   const [decidindo, setDecidindo] = useState(!!ligar.decidir?.ja);
   const abriu = ligar.decidir?.abriu;
@@ -177,14 +176,7 @@ export function MesNovo({
       n: (a?.n ?? 0) + 1,
     }));
   };
-  const rascunhoVivo = seguinte && !decidido,
-    editar =
-      !anual && parte === 'progresso'
-        ? () => {
-            arrumar();
-            setEditando(true);
-          }
-        : undefined;
+  const rascunhoVivo = seguinte && !decidido;
   /** O mês seguinte só é do outro ano em dezembro. */
   const anoSeguinte = ANO === 11 ? 1 : 0;
   const irMes = (m: number) => {
@@ -231,24 +223,12 @@ export function MesNovo({
           <div className="tela-princ">
             <header className="in-topo">
               <div className="mn-titulo">
-                {editando || decidindo ? (
-                  <h2>
-                    {editando ? 'Editar' : 'Decidir'} {mesMin(editando ? 0 : 1)}
-                  </h2>
+                {decidindo ? (
+                  <h2>Decidir {mesMin(1)}</h2>
                 ) : (
                   <TituloPeriodo nome="Objetivos" a={alcance} celular={celular} />
                 )}
-                {editando ? (
-                  <Botao
-                    tamanho="pequeno"
-                    aoPressionar={() => {
-                      arrumar();
-                      setEditando(false);
-                    }}
-                  >
-                    Pronto
-                  </Botao>
-                ) : decidindo ? (
+                {decidindo ? (
                   <button
                     type="button"
                     className="in-txt"
@@ -274,16 +254,11 @@ export function MesNovo({
                   </>
                 )}
               </div>
-              {editando ? (
-                <p className="mn-aviso">
-                  O mês já começou: se você mudar uma meta, vale a nova, e a antiga fica guardada.
-                </p>
-              ) : decidindo ? null : (
+              {decidindo ? null : (
                 <LinhaAbas
                   de="dos objetivos"
                   ir={revisar}
                   celular={celular}
-                  editar={editar}
                   compacto={
                     anual && vista === 'plano' && anos[ano]!.length
                       ? { ligado: compacto, mudar: verCompacto }
@@ -322,7 +297,7 @@ export function MesNovo({
             </header>
             <div
               className="tela-lista in-corpo"
-              key={editando ? 'ed' : decidindo ? 'dec' : anual ? `ano${vista}` : parte}
+              key={decidindo ? 'dec' : anual ? `ano${vista}` : parte}
             >
               <DoAno
                 value={{
@@ -341,7 +316,7 @@ export function MesNovo({
                 {celular && decidir && <div className="ob-decidir">{decidir}</div>}
                 {!anual && parte === 'progresso' && (
                   <>
-                    {!editando && horaDeDecidir(ligar.dados) && (
+                    {horaDeDecidir(ligar.dados) && (
                       <HoraDeDecidir
                         aoPressionar={() => {
                           arrumar();
@@ -350,10 +325,8 @@ export function MesNovo({
                         }}
                       />
                     )}
-                    {!editando && (
-                      <NoPlanoDoAno d={0} dados={ligar.dados} celular={celular} avisar={avisar} />
-                    )}
-                    {!editando && objs.length > 0 && (
+                    <NoPlanoDoAno d={0} dados={ligar.dados} celular={celular} avisar={avisar} />
+                    {objs.length > 0 && (
                       <div className="mn-topo">
                         <Resumo objs={objs} />
                         <div className="mn-filtros" role="group" aria-label="Filtrar por situação">
@@ -380,23 +353,22 @@ export function MesNovo({
                       </div>
                     )}
                     <Lista
-                      key={editando ? 'e' : `v${tudo}`}
-                      tudo={tudo && !editando}
+                      key={`v${tudo}`}
+                      tudo={tudo}
                       item={item}
                       rotulo={`Objetivos de ${mesMin(0)}`}
-                      modo={editando ? 'editar' : 'ver'}
+                      modo="ver"
+                      avisar={(txt) => avisar(txt, () => setObjs(objs))}
                       objs={com.filter((x) => !filtro || x.sit === filtro).map((x) => x.o)}
                       por={setObjs}
                       forma={medida}
                       celular={celular}
                       novos={novos}
                     />
-                    {!editando && !objs.length && (
+                    {!objs.length && (
                       <p className="ao-vazio">Nenhum objetivo em {mesMin(0)} ainda.</p>
                     )}
-                    {(editando || !objs.length) && (
-                      <NovoObjetivo forma={medida} criar={criar(setObjs)} celular={celular} />
-                    )}
+                    <NovoObjetivo forma={medida} criar={criar(setObjs)} celular={celular} />
                   </>
                 )}
                 {anual && (

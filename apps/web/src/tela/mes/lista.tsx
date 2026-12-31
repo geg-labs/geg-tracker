@@ -1,22 +1,15 @@
-/* A lista de objetivos. É a mesma em Progresso (ver), em Editar e em Mês seguinte: só muda o que se pode tocar. */
+/* A lista de objetivos. É a mesma em Progresso, onde se registra, e em Mês seguinte, onde só se acertam as metas. Nas duas, tudo se edita ali mesmo. */
 import { useContext, useState, type ReactNode } from 'react';
 import { Icone } from '@geg-labs/react';
 import { IcArea } from '../controles';
-import {
-  contam,
-  janelaMes,
-  progressoItem,
-  progressoObjetivo,
-  ritmoItem,
-  type Situacao,
-} from './ritmo';
-import { Agenda, faltas, diasDe, nomeDia, textoFaltas } from './agenda';
+import { contam, progressoItem, progressoObjetivo, type Situacao } from './ritmo';
 import { Adicionar } from './criador';
-import { janelaDe, type Item, type Obj } from './dados';
-import { detalhe, esperado, fmt, media, pct, ritmoQueFalta } from './contas';
+import type { Item, Obj } from './dados';
+import { detalhe, esperado, fmt, media, pct } from './contas';
 import { mesMin } from './historico';
 import type { FormaMedida } from './medida';
 import { LinhaRegistro, type MudarItem } from './registrar';
+import { DoAno } from './anual';
 import { DoAnoEscolha, DoAnoIcone } from './do-ano';
 import {
   areaDe,
@@ -58,40 +51,27 @@ const Conta = ({ o }: { o: Obj }) => (
   </>
 );
 
+/** Um item do mês seguinte: nome, meta e unidade se editam ali mesmo. */
 function LinhaItem({
   i,
-  edita,
-  plano,
   mudar,
   tirar,
 }: {
   i: Item;
-  edita: boolean;
-  plano: boolean;
   mudar: (f: (i: Item) => Item) => void;
   tirar: () => void;
 }) {
-  const r = ritmoItem(i, janelaDe(i)),
-    d = detalhe(i);
-  const v = progressoItem(i),
-    contavel = i.tipo !== 'tarefa';
-  const meta = (x: string) =>
-    mudar((y) => {
-      const n = Number(x);
-      const orig = y.antes ?? y.compromisso;
-      return { ...y, compromisso: n, antes: plano || n === orig ? undefined : orig };
-    });
-  const agenda = useContext(Agenda);
+  const contavel = i.tipo !== 'tarefa',
+    meta = (n: number) => mudar((y) => ({ ...y, compromisso: n, antes: undefined }));
   const partes: ReactNode[] = [];
-  if (edita && contavel)
+  if (contavel)
     partes.push(
       <span key="m">
-        {!plano && `${fmt(i.feito)} de `}
         <Campo
           numero
           valor={i.compromisso ? String(i.compromisso) : ''}
           rotulo={`Meta de ${i.titulo}`}
-          mudar={meta}
+          mudar={(x) => meta(Number(x))}
         />{' '}
         {i.livre ? (
           i.unidade
@@ -106,23 +86,8 @@ function LinhaItem({
         )}
       </span>,
     );
-  else if (conta(i)) partes.push(plano ? `${i.compromisso} subtarefas` : conta(i));
-  if (i.antes != null)
-    partes.push(
-      edita ? (
-        <span key="a">
-          era {fmt(i.antes)}{' '}
-          <button type="button" className="nb mn-volta" onClick={() => meta(String(i.antes))}>
-            Voltar
-          </button>
-        </span>
-      ) : (
-        `ajustado de ${fmt(i.antes)}`
-      ),
-    );
-  else if (!edita && i.compromisso > 0 && r.situacao === 'abaixo')
-    partes.push(d.cabe ? `pede ${ritmoQueFalta(i)}` : 'não cabe mais no mês');
-  if (plano && i.base && contavel) {
+  else if (conta(i)) partes.push(`${i.compromisso} subtarefas`);
+  if (i.base && contavel) {
     const b = i.base,
       sug = Math.max(1, Math.round(detalhe(b).previsto));
     partes.push(
@@ -131,7 +96,7 @@ function LinhaItem({
         {i.tipo === 'habito' && b.feito > 0 && sug < i.compromisso * 0.85 && (
           <>
             {' '}
-            <button type="button" className="nb mn-volta" onClick={() => meta(String(sug))}>
+            <button type="button" className="nb mn-volta" onClick={() => meta(sug)}>
               Usar {fmt(sug)}
             </button>
           </>
@@ -139,29 +104,16 @@ function LinhaItem({
       </span>,
     );
   }
-  const devendo = plano || edita ? [] : faltas(i, agenda);
-  if (devendo.length)
-    partes.push(
-      <span key="d" className="mn-atras">
-        {textoFaltas(devendo)}
-      </span>,
-    );
-  const prox = diasDe(agenda, i.id).find((x) => x > janelaMes().dia);
-  if (!edita && prox && !devendo.length) partes.push(`próximo ${nomeDia(prox)}`);
   return (
     <li className="mn-item">
       <Marca i={i} />
       <span className="mn-it-nome">
         <span>
-          {edita ? (
-            <Campo
-              valor={i.titulo}
-              rotulo={`Nome de ${i.titulo}`}
-              mudar={(titulo) => mudar((x) => ({ ...x, titulo }))}
-            />
-          ) : (
-            i.titulo
-          )}
+          <Campo
+            valor={i.titulo}
+            rotulo={`Nome de ${i.titulo}`}
+            mudar={(titulo) => mudar((x) => ({ ...x, titulo }))}
+          />
           <Extras i={i} />
         </span>
         {partes.length > 0 && (
@@ -172,36 +124,12 @@ function LinhaItem({
           </small>
         )}
       </span>
-      {!plano && (contavel || i.subs) ? (
-        <Trilho
-          v={v}
-          esp={contavel ? esperado(i) : undefined}
-          rotulo={conta(i)}
-          dica={
-            contavel && (
-              <>
-                <Par a="Feito" b={`${fmt(i.feito)} ${i.unidade}`} tom="feito" />
-                <Par
-                  a="Ideal hoje"
-                  b={`${fmt(Math.round(esperado(i) * i.compromisso * 10) / 10)} ${i.unidade}`}
-                  tom="risco"
-                />
-              </>
-            )
-          }
-        />
-      ) : (
-        <span />
-      )}
-      <span className="mn-ip" data-txt={contavel || i.subs ? undefined : ''}>
-        {plano ? '' : contavel || i.subs ? pct(v) : v ? 'feita' : 'a fazer'}
-      </span>
-      {edita && (
-        <MaisAcoes
-          nome={i.titulo}
-          acoes={[{ rotulo: 'Remover do objetivo', icone: 'x', aoPressionar: tirar }]}
-        />
-      )}
+      <span />
+      <span className="mn-ip" />
+      <MaisAcoes
+        nome={i.titulo}
+        acoes={[{ rotulo: 'Remover do objetivo', icone: 'x', aoPressionar: tirar }]}
+      />
     </li>
   );
 }
@@ -215,32 +143,34 @@ export function Lista({
   novos,
   rotulo,
   item,
+  avisar,
   tudo,
 }: {
   objs: Obj[];
   por: Por;
-  modo: 'ver' | 'editar' | 'plano';
+  modo: 'ver' | 'plano';
   forma: FormaMedida;
   celular: boolean;
   novos: Set<string>;
   rotulo: string;
   /** Registrar no objetivo aberto. */ item?: MudarItem;
+  /** O que saiu, com Desfazer. */ avisar?: (txt: string) => void;
   /** Todos abertos. */ tudo?: boolean;
 }) {
   const tom = useTom();
-  const [abertos, setAbertos] = useState<Set<string>>(
-    () => new Set(modo === 'editar' && objs[0] ? [objs[0].id] : []),
-  );
+  const [abertos, setAbertos] = useState<Set<string>>(() => new Set());
   const [fechados, setFechados] = useState<Set<string>>(() => new Set());
   const plano = modo === 'plano';
   const mudarO = (oid: string, f: (o: Obj) => Obj) =>
     por((xs) => xs.map((o) => (o.id === oid ? f(o) : o)));
+  const comAnuais = useContext(DoAno).lista.length > 0;
   return (
     <ul className="mn-lista" aria-label={rotulo} data-modo={modo}>
       {objs.map((o) => {
         const novo = novos.has(o.id);
         const ab = novo ? !fechados.has(o.id) : abertos.has(o.id) !== !!tudo;
-        const edita = modo !== 'ver';
+        /** No celular, o primeiro toque abre; aberto, o nome e a área editam ali mesmo. */
+        const edita = plano || !celular || ab;
         const sit = situacao(o);
         const v = progressoObjetivo(o);
         const abrir = () =>
@@ -257,7 +187,7 @@ export function Lista({
               className="mn-ln"
               onClick={(e) =>
                 !(e.target as HTMLElement).closest(
-                  'button, input, .painel, .geg-menu, .mn-dica, [role=listbox], [role=menu]',
+                  'button, input, .painel, .geg-menu, .folha, .folha-veu, .mn-dica, [role=listbox], [role=menu]',
                 ) && abrir()
               }
             >
@@ -284,6 +214,8 @@ export function Lista({
                 <span>
                   {edita ? (
                     <Campo
+                      exige={!plano}
+                      quebra={celular && !plano}
                       valor={o.titulo}
                       rotulo={`Nome de ${o.titulo}`}
                       mudar={(titulo) => mudarO(o.id, (x) => ({ ...x, titulo }))}
@@ -293,7 +225,7 @@ export function Lista({
                   )}
                   {plano && !celular && o.continua && <small>continua</small>}
                 </span>
-                {!edita && <DoAnoIcone o={o} celular={celular} />}
+                {!plano && !(celular && ab) && <DoAnoIcone o={o} celular={celular} />}
               </span>
               {plano ? (
                 <span className="mn-qtd">
@@ -313,13 +245,11 @@ export function Lista({
               )}
               <span className="mn-pct">
                 {!plano && (sit === 'cumprido' ? <Icone nome="check" tamanho={16} /> : pct(v))}
-                {edita && (
-                  <Prio
-                    p={o.prio}
-                    titulo={o.titulo}
-                    mudar={(prio) => mudarO(o.id, (x) => ({ ...x, prio }))}
-                  />
-                )}
+                <Prio
+                  p={o.prio}
+                  titulo={o.titulo}
+                  mudar={(prio) => mudarO(o.id, (x) => ({ ...x, prio }))}
+                />
                 {edita && (
                   <MaisAcoes
                     nome={o.titulo}
@@ -328,7 +258,10 @@ export function Lista({
                         rotulo: 'Excluir',
                         icone: 'trash',
                         perigo: true,
-                        aoPressionar: () => por((xs) => xs.filter((x) => x.id !== o.id)),
+                        aoPressionar: () => {
+                          avisar?.(`${o.titulo} saiu do mês`);
+                          por((xs) => xs.filter((x) => x.id !== o.id));
+                        },
                       },
                     ]}
                   />
@@ -337,61 +270,57 @@ export function Lista({
             </div>
             {ab && (
               <div className="mn-dentro">
-                {edita ? (
-                  <p>
-                    <Campo
-                      valor={o.motivacao ?? ''}
-                      dica="Por que isso importa?"
-                      rotulo={`Motivo de ${o.titulo}`}
-                      mudar={(motivacao) => mudarO(o.id, (x) => ({ ...x, motivacao }))}
-                    />
-                  </p>
-                ) : (
-                  o.motivacao && <p>{o.motivacao}</p>
-                )}
-                {edita && (
+                <p>
+                  <Campo
+                    valor={o.motivacao ?? ''}
+                    dica="Por que isso importa?"
+                    rotulo={`Motivo de ${o.titulo}`}
+                    mudar={(motivacao) => mudarO(o.id, (x) => ({ ...x, motivacao }))}
+                  />
+                </p>
+                {(plano || comAnuais) && (
                   <DoAnoEscolha
                     o={o}
                     celular={celular}
                     mudar={(anual) => mudarO(o.id, (x) => ({ ...x, anual }))}
                   />
                 )}
-                <ul data-reg={item && !edita ? '' : undefined}>
-                  {o.itens.map((i) =>
-                    item && !edita ? (
-                      <LinhaRegistro key={i.id} i={i} o={o} celular={celular} item={item} />
-                    ) : (
-                      <LinhaItem
+                <ul data-reg={item ? '' : undefined}>
+                  {o.itens.map((i) => {
+                    const tirar = () => {
+                      avisar?.(`${i.titulo} saiu do objetivo`);
+                      mudarO(o.id, (x) => ({
+                        ...x,
+                        itens: x.itens.filter((y) => y.id !== i.id),
+                      }));
+                    };
+                    return item ? (
+                      <LinhaRegistro
                         key={i.id}
                         i={i}
-                        edita={edita}
-                        plano={plano}
-                        mudar={(f) => mudarI(i.id, f)}
-                        tirar={() =>
-                          mudarO(o.id, (x) => ({
-                            ...x,
-                            itens: x.itens.filter((y) => y.id !== i.id),
-                          }))
-                        }
+                        o={o}
+                        celular={celular}
+                        item={item}
+                        tirar={tirar}
                       />
-                    ),
-                  )}
+                    ) : (
+                      <LinhaItem key={i.id} i={i} mudar={(f) => mudarI(i.id, f)} tirar={tirar} />
+                    );
+                  })}
                 </ul>
-                {edita && (
-                  <div className="mn-pe">
-                    <Adicionar
-                      area={o.area}
-                      celular={celular}
-                      forma={forma}
-                      criar={(i) =>
-                        mudarO(o.id, (x) => ({
-                          ...x,
-                          itens: [...x.itens, plano ? { ...i, desde: undefined } : i],
-                        }))
-                      }
-                    />
-                  </div>
-                )}
+                <div className="mn-pe">
+                  <Adicionar
+                    area={o.area}
+                    celular={celular}
+                    forma={forma}
+                    criar={(i) =>
+                      mudarO(o.id, (x) => ({
+                        ...x,
+                        itens: [...x.itens, plano ? { ...i, desde: undefined } : i],
+                      }))
+                    }
+                  />
+                </div>
               </div>
             )}
           </li>

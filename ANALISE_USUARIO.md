@@ -1033,7 +1033,9 @@ Funcionalidade **opcional**, ligada nas Configurações, para ter menos indecis�
 - **Ordem** por prioridade ou manual (ícone Ordenar; no celular, nos três pontos). Arrastar um objetivo, nas duas abas, passa para a manual,
   com Desfazer. Na ordem por prioridade, os empatados seguem a manual.
 - **Sem modo Editar nos anuais**: nome, área, motivo, meta e passos editam ali mesmo em Progresso; excluir e mover ficam no "…". No celular,
-  o primeiro toque abre o objetivo, e aí o nome edita. Os mensais continuam com Editar até o usuário confirmar o mesmo para eles.
+  o primeiro toque abre o objetivo, e aí o nome edita. Os mensais seguem o mesmo (confirmado): a meta de um item muda
+  ao tocar na conta dele, e "Era X" com Voltar aparece só depois de mudar. Hábitos continua com Editar.
+- **Mais de um no mesmo mês, no Plano**: tocar no que já está lá mostra "Outro em abril", que abre um novo com o mês marcado.
 - **Novo objetivo do ano** só em Progresso; no Plano aparece apenas quando o ano ainda está vazio.
 - **Plano compacto** (pedido do usuário): botão ao lado de Ordenar (no celular, nos três pontos). Uma linha fina por objetivo, só com as bolas e
   o ícone da área, e quantos passos cada mês tem; o nome aparece ao passar o mouse, e tocar no ícone volta com o objetivo aberto. Fica

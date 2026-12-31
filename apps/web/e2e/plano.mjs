@@ -180,7 +180,6 @@ ok = salvo();
 await B(`${HAB} hoje`).click();
 await ok;
 await x.ir('Objetivos');
-if (!(await B('Novo objetivo').count())) await B('Editar', { exact: true }).click();
 await B('Novo objetivo').click();
 await p.getByLabel('Nome do objetivo').fill(OBJ);
 await p.locator('.janela').getByRole('button', { name: 'Tarefa', exact: true }).click();
@@ -194,7 +193,7 @@ await ok;
 await p.reload();
 await x.ir('Objetivos');
 await B(`Abrir ${OBJ}`).click();
-await p.getByText(`Tarefa ${s}`).locator('visible=true').first().waitFor();
+await p.getByLabel(`Nome de Tarefa ${s}`).waitFor();
 await x.foto('objetivo');
 assert.ok(
   await p.evaluate(
@@ -231,7 +230,23 @@ await Promise.all(
 
 passo('excluir o que foi criado');
 await x.ir('Objetivos');
-await B('Editar', { exact: true }).click();
+// Direto na lista: nome, e um item que sai e volta com Desfazer.
+await B(`Abrir ${OBJ}`).click();
+ok = salvo();
+await p.getByLabel(`Nome de Ler 10 páginas ${s}`).fill(`Ler 12 páginas ${s}`);
+await ok;
+await B(`Mais ações de Tarefa ${s}`).click();
+ok = salvo();
+await p.getByRole('menuitem', { name: 'Remover do objetivo' }).click();
+await ok;
+ok = salvo();
+await B('Desfazer').click();
+await ok;
+await p.reload();
+await x.ir('Objetivos');
+await B(`Abrir ${OBJ}`).click();
+await p.getByLabel(`Nome de Ler 12 páginas ${s}`).waitFor();
+await p.getByLabel(`Nome de Tarefa ${s}`).waitFor();
 await B(`Mais ações de ${OBJ}`).click();
 ok = salvo();
 await p.getByRole('menuitem', { name: 'Excluir' }).click();

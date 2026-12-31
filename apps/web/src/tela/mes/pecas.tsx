@@ -5,6 +5,8 @@ import {
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
+  type ChangeEvent,
+  type KeyboardEvent,
 } from 'react';
 import { Botao, BotaoIcone, Icone, Menu, useGeg } from '@geg-labs/react';
 import { tonsDaArea } from '../areas';
@@ -349,6 +351,7 @@ export function Campo({
   foco,
   numero,
   exige,
+  quebra,
 }: {
   valor: string;
   mudar: (v: string) => void;
@@ -358,30 +361,37 @@ export function Campo({
   foco?: boolean;
   numero?: boolean;
   /** Não fica em branco: apagar tudo e sair traz de volta o que estava. */ exige?: boolean;
+  /** Nome comprido desce de linha em vez de cortar. */ quebra?: boolean;
 }) {
   const [vazio, setVazio] = useState(false);
-  return (
+  const comum = {
+    className: `mn-campo ${classe}`,
+    'aria-label': rotulo,
+    placeholder: dica,
+    autoFocus: foco,
+    value: vazio ? '' : valor,
+    onBlur: () => setVazio(false),
+    onKeyDown: (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      if (e.key === 'Enter' || e.key === 'Escape') {
+        e.preventDefault();
+        e.currentTarget.blur();
+      }
+    },
+    onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const x = e.target.value,
+        v = numero ? x.replace(/\D/g, '') : x.replace(/\n/g, ' '),
+        nada = !!exige && (numero ? !Number(v) : !v.trim());
+      setVazio(nada);
+      if (!nada) mudar(v);
+    },
+  };
+  return quebra ? (
+    <textarea {...comum} rows={1} />
+  ) : (
     <input
-      className={`mn-campo ${classe}`}
-      aria-label={rotulo}
-      placeholder={dica}
-      autoFocus={foco}
-      value={vazio ? '' : valor}
-      onBlur={() => setVazio(false)}
+      {...comum}
       inputMode={numero ? 'decimal' : undefined}
       onFocus={numero ? (e) => e.target.select() : undefined}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === 'Escape') {
-          e.preventDefault();
-          e.currentTarget.blur();
-        }
-      }}
-      onChange={(e) => {
-        const v = numero ? e.target.value.replace(/\D/g, '') : e.target.value,
-          nada = !!exige && (numero ? !Number(v) : !v.trim());
-        setVazio(nada);
-        if (!nada) mudar(v);
-      }}
     />
   );
 }

@@ -1,6 +1,7 @@
 /* Registrar um item no objetivo aberto: o controle à esquerda, os dias ou a barra, e a conta. */
 import { useContext, useState, type CSSProperties } from 'react';
-import { Painel } from '../controles';
+import { Icone } from '@geg-labs/react';
+import { Op, Painel } from '../controles';
 import type { Status } from '../dados';
 import { janelaMes, progressoItem } from './ritmo';
 import { AtalhosStatus, SeletorStatus, StatusDerivado } from '../status';
@@ -24,10 +25,12 @@ import { diasDoMes } from './historico';
 import {
   AnelItem,
   Calendario,
+  Campo,
   Chev,
   conta,
   Extras,
   Gat,
+  MaisAcoes,
   Par,
   Quanto,
   Regua,
@@ -266,16 +269,108 @@ function CalendarioDias({
   );
 }
 
+/** Nome e meta do item, abertos pela conta (no celular, também pelo nome da tarefa). Mudar a meta vale para o mês todo, e a antiga fica guardada. */
+function Ajustar({
+  i,
+  celular,
+  mudar,
+  tirar,
+  fechar,
+}: {
+  i: Item;
+  celular: boolean;
+  mudar: (f: (x: Item) => Item) => void;
+  tirar: () => void;
+  fechar: () => void;
+}) {
+  const meta = (n: number) =>
+    mudar((y) => {
+      const orig = y.antes ?? y.compromisso;
+      return { ...y, compromisso: n, antes: n === orig ? undefined : orig };
+    });
+  return (
+    <form
+      className="pa-forma"
+      onSubmit={(e) => {
+        e.preventDefault();
+        fechar();
+      }}
+    >
+      {celular && (
+        <label className="pa-campo">
+          <span>Nome</span>
+          <span className="pa-linha">
+            <Campo
+              exige
+              valor={i.titulo}
+              rotulo={`Nome de ${i.titulo}`}
+              mudar={(titulo) => mudar((x) => ({ ...x, titulo }))}
+            />
+          </span>
+        </label>
+      )}
+      {i.tipo !== 'tarefa' && (
+        <div className="pa-campo">
+          <span>Meta do mês</span>
+          <span className="pa-linha">
+            <Campo
+              numero
+              exige={!i.livre}
+              foco={!celular}
+              classe="mn-meta"
+              valor={i.compromisso ? String(i.compromisso) : ''}
+              rotulo={`Meta de ${i.titulo}`}
+              mudar={(x) => meta(Number(x))}
+            />
+            {i.livre ? (
+              i.unidade
+            ) : i.tipo === 'habito' ? (
+              'dias'
+            ) : (
+              <Campo
+                exige
+                valor={i.unidade ?? ''}
+                rotulo={`Unidade de ${i.titulo}`}
+                mudar={(unidade) => mudar((x) => ({ ...x, unidade }))}
+              />
+            )}
+          </span>
+          {i.antes != null && (
+            <span>
+              Era {fmt(i.antes)}.{' '}
+              <button type="button" className="nb mn-volta" onClick={() => meta(i.antes!)}>
+                Voltar
+              </button>
+            </span>
+          )}
+        </div>
+      )}
+      {celular && (
+        <Op
+          inicio={<Icone nome="x" tamanho={15} />}
+          rotulo="Remover do objetivo"
+          aoPressionar={() => {
+            fechar();
+            tirar();
+          }}
+        />
+      )}
+    </form>
+  );
+}
+
 export function LinhaRegistro({
   i,
   o,
   celular,
   item,
+  tirar,
 }: {
   i: Item;
   o: Obj;
   celular: boolean;
   item: MudarItem;
+  tirar: () => void;
 }) {
   const tom = useTom()(o);
   const [aberta, setAberta] = useState(false);
@@ -322,7 +417,16 @@ export function LinhaRegistro({
   const nome = (
     <>
       <span className="mn-tit">
-        {i.titulo}
+        {celular ? (
+          i.titulo
+        ) : (
+          <Campo
+            exige
+            valor={i.titulo}
+            rotulo={`Nome de ${i.titulo}`}
+            mudar={(titulo) => mudar((x) => ({ ...x, titulo }))}
+          />
+        )}
         <Extras i={i} />
       </span>
       {(pede || agenda) && (
@@ -334,6 +438,20 @@ export function LinhaRegistro({
     </>
   );
   const anel = <AnelItem i={i} acao />;
+  const ajustar = (fechar: () => void) => (
+    <Ajustar i={i} celular={celular} mudar={mudar} tirar={tirar} fechar={fechar} />
+  );
+  const quanto =
+    i.porDia && !i.livre ? (
+      <>
+        <b>
+          {fmt(noDiaD(i, dia))} de {fmt(alvo)} {i.porDia.un}
+        </b>
+        <small>{conta(i)}</small>
+      </>
+    ) : (
+      conta(i)
+    );
   return (
     <li style={tom}>
       <div
@@ -421,6 +539,15 @@ export function LinhaRegistro({
           >
             {() => <CalendarioDias i={i} tom={tom} mudar={mudar} />}
           </Painel>
+        ) : i.tipo === 'tarefa' && celular ? (
+          <Painel
+            rotulo={`Mudar ${i.titulo}`}
+            titulo="Mudar"
+            folha
+            gatilho={<Gat className="mn-nome mn-abre">{nome}</Gat>}
+          >
+            {ajustar}
+          </Painel>
         ) : (
           <span className="mn-nome">{nome}</span>
         )}
@@ -441,19 +568,32 @@ export function LinhaRegistro({
             }
           />
         )}
-        <span className="mn-conta" key={i.feito}>
+        <span className="mn-conta">
           {simples && !celular && <AtalhosStatus s={st} titulo={i.titulo} aoMudar={por} />}
-          {i.porDia && !i.livre ? (
-            <>
-              <b>
-                {fmt(noDiaD(i, dia))} de {fmt(alvo)} {i.porDia.un}
-              </b>
-              <small>{conta(i)}</small>
-            </>
+          {i.tipo === 'tarefa' ? (
+            quanto
           ) : (
-            conta(i)
+            <Painel
+              rotulo={`Meta de ${i.titulo}`}
+              titulo={celular ? 'Mudar' : undefined}
+              largura={230}
+              folha={celular}
+              gatilho={
+                <Gat className="nb mn-quanto" aria-label={`Mudar a meta de ${i.titulo}`}>
+                  {quanto}
+                </Gat>
+              }
+            >
+              {ajustar}
+            </Painel>
           )}
         </span>
+        {!celular && (
+          <MaisAcoes
+            nome={i.titulo}
+            acoes={[{ rotulo: 'Remover do objetivo', icone: 'x', aoPressionar: tirar }]}
+          />
+        )}
       </div>
       {aberta && (
         <ul className="mn-subs">

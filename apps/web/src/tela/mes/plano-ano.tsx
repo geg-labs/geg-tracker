@@ -74,6 +74,7 @@ export function Forma({
   m,
   fechar,
   larga,
+  outro,
 }: {
   objs: ObjAno[];
   hoje: number;
@@ -83,6 +84,7 @@ export function Forma({
   m: number | null;
   fechar: () => void;
   /** Aberta na própria linha, e não num painel. */ larga?: boolean;
+  /** Pôr mais um no mesmo mês. */ outro?: () => void;
 }) {
   const [dono, setDono] = useState<ObjAno | null>(
     i ? (objs.find((x) => x.id === i.o) ?? null) : (o ?? null),
@@ -186,6 +188,20 @@ export function Forma({
           aoPressionar={() => {
             por((xs) => xs.map((x) => (x.id === i.id ? { ...x, feito: !x.feito } : x)));
             fechar();
+          }}
+        />
+      )}
+      {outro && (
+        <Op
+          inicio={<Icone nome="plus" tamanho={15} />}
+          rotulo={`Outro em ${mesPorExtenso(m!)}`}
+          aoPressionar={() => {
+            // O texto já mudado não se perde; o mês marcado aqui só vale ao salvar.
+            if (i && vale && !num) {
+              const txt = v.trim();
+              por((xs) => xs.map((x) => (x.id === i.id ? { ...x, txt } : x)));
+            }
+            outro();
           }}
         />
       )}
@@ -311,6 +327,23 @@ function Mais({
   );
 }
 
+/** O que já está no mês e, num toque, mais um nele. */
+function MudarOuMais({ q, i, fechar }: { q: Q; i: Int; fechar: () => void }) {
+  const { p } = q,
+    [outro, setOutro] = useState(false);
+  const comum = { objs: p.objs, hoje: p.hoje, por: q.por, m: i.m, fechar };
+  return outro ? (
+    <Forma key="outro" {...comum} o={objDe(p, i) ?? null} />
+  ) : (
+    <Forma
+      key="este"
+      {...comum}
+      i={i}
+      outro={i.m != null && i.m >= p.hoje ? () => setOutro(true) : undefined}
+    />
+  );
+}
+
 /* ------------------------------------------------------------------ um passo */
 type Sit = 'ok' | 'faltou' | 'agora' | 'vem';
 const sitDe = ({ p, le }: Q, i: Int): Sit =>
@@ -382,7 +415,7 @@ function Passo({
         </Gat>
       }
     >
-      {(fechar) => <Forma objs={p.objs} hoje={p.hoje} por={q.por} i={i} m={i.m} fechar={fechar} />}
+      {(fechar) => <MudarOuMais q={q} i={i} fechar={fechar} />}
     </Painel>
   );
   return bola ? (

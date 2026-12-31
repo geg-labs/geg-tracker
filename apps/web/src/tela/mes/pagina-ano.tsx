@@ -223,6 +223,7 @@ function Linha({
           {editaNome ? (
             <Campo
               exige
+              quebra={celular}
               valor={o.titulo}
               rotulo={`Nome de ${o.titulo}`}
               mudar={(titulo) => mudar((x) => ({ ...x, titulo }))}
