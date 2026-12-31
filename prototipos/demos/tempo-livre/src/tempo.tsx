@@ -1,4 +1,4 @@
-/* Lazer: o que se quer fazer para curtir, separado das tarefas, em três versões e dois lugares. As peças são as do Início. */
+/* Na aba Tempo livre: o que se quer fazer por gosto e as tarefas que cabem, em três arranjos. As peças são as do Início. */
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Abas, Botao, Icone } from '@geg-labs/react';
 import { Op, Painel } from '../../src/tela/controles';
@@ -9,25 +9,27 @@ import { duracao } from '../../src/tela/inicio/grupos';
 import { Gat } from '../../src/tela/mes/pecas';
 import '../../src/tela/inicio/inicio.css';
 
+/** A: uma seção embaixo da outra. B: lado a lado no computador. C: o título troca entre as duas. */
 export type Versao = 'A' | 'B' | 'C';
-/** Aba própria no Início, ou junto das tarefas em Tempo livre. */
-export type Lugar = 'aba' | 'junto';
 export interface Coisa {
   id: string;
   nome: string;
   icone: NomeIconeArea;
   /** Quanto leva; vazio é qualquer tempo. */ min?: number;
   /** Feito uma vez, sai. Sem isso, fica para a próxima. */ uma?: boolean;
+  /** Uma tarefa comum. */ tarefa?: boolean;
+  /** Tarefa que também aparece em Pra mim. */ gosto?: boolean;
   /** Dias desde a última vez; vazio é nunca. */ ha?: number;
 }
 let n = 0;
 const c = (nome: string, icone: NomeIconeArea, min?: number, ha?: number, uma?: boolean): Coisa => ({ id: `c${++n}`, nome, icone, min, ha, uma });
+const t = (nome: string, icone: NomeIconeArea, min: number, gosto?: boolean): Coisa => ({ ...c(nome, icone, min, undefined, true), tarefa: true, gosto });
 export const EXEMPLO = (): Coisa[] => [
   c('Ler um livro', 'book', 30, 2), c('Tocar violão', 'music', 30, 12), c('Caminhar no parque', 'arvore', 60, 6), c('Desenhar', 'lapis', 15, 20),
   c('Ligar para um amigo', 'conversa', 15, 9), c('Cozinhar algo novo', 'comida', 60), c('Ver um filme', 'filme', 120, 4), c('Montar o quebra-cabeça', 'ideia', undefined, 30),
-  c('Conhecer o café novo do centro', 'cafe', 60, undefined, true), c('Assistir ao documentário sobre o mar', 'tv', 60, undefined, true), c('Montar uma playlist de viagem', 'fone', 15, undefined, true),
+  c('Conhecer o café novo do centro', 'cafe', 60, undefined, true),
+  t('Trocar a lâmpada da varanda', 'home', 15), t('Escolher as fotos da viagem', 'img', 30, true), t('Pesquisar curso de inglês', 'idioma', 30), t('Plantar os temperos', 'planta', 60, true), t('Limpar o armazenamento do computador', 'computador', 45),
 ];
-const TAREFAS = (): Coisa[] => [c('Trocar a lâmpada da varanda', 'home', 15, undefined, true), c('Pesquisar curso de inglês', 'idioma', 30, undefined, true), c('Limpar o armazenamento do computador', 'computador', 45, undefined, true)];
 const IDEIAS: [string, NomeIconeArea, number?][] = [['Ler', 'book', 30], ['Ouvir música', 'fone', 15], ['Caminhar', 'corrida', 30], ['Cozinhar', 'comida', 60], ['Desenhar', 'lapis', 15], ['Ligar para alguém', 'conversa', 15], ['Jogar', 'jogo'], ['Ver um filme', 'filme', 120]];
 
 /** Primeiro o que faz mais tempo que não aparece; a cada três, uma das que se faz uma vez só. */
@@ -46,9 +48,12 @@ function Tempos({ min, setMin, rotulo = 'Quanto tempo você tem', todos = 'Qualq
     </div>
   );
 }
-interface P { xs: Coisa[]; por: (f: (xs: Coisa[]) => Coisa[]) => void; fiz: (x: Coisa) => void; celular: boolean }
+interface P { nome: string; xs: Coisa[]; por: (f: (xs: Coisa[]) => Coisa[]) => void; fiz: (x: Coisa) => void; avisar: (t: string) => void; celular: boolean }
 
 function Forma({ x, p, fechar }: { x?: Coisa; p: P; fechar: () => void }) {
+  return x?.tarefa ? <Op inicio={<Icone nome="heart" tamanho={15} />} rotulo={p.nome} marcado={!!x.gosto} aoPressionar={() => { p.por((xs) => xs.map((y) => (y.id === x.id ? { ...y, gosto: !y.gosto } : y))); fechar(); }} /> : <FormaGosto x={x} p={p} fechar={fechar} />;
+}
+function FormaGosto({ x, p, fechar }: { x?: Coisa; p: P; fechar: () => void }) {
   const [v, setV] = useState<Coisa>(x ?? { id: '', nome: '', icone: 'star' }), [ic, setIc] = useState(false);
   const mudar = (m: Partial<Coisa>) => setV({ ...v, ...m });
   if (ic) return <SeletorIcone valor={v.icone} aoEscolher={(icone) => { mudar({ icone }); setIc(false); }} />;
@@ -72,131 +77,94 @@ function Forma({ x, p, fechar }: { x?: Coisa; p: P; fechar: () => void }) {
   );
 }
 const Editar = ({ x, p, children }: { x?: Coisa; p: P; children: ReactNode }) => (
-  <Painel rotulo={x ? `Mudar ${x.nome}` : 'Adicionar à lista'} titulo={p.celular ? (x ? 'Mudar' : 'Adicionar') : undefined} largura={300} folha={p.celular} gatilho={children as never}>
+  <Painel rotulo={x ? `Mudar ${x.nome}` : 'Adicionar à lista'} titulo={p.celular ? (x ? 'Mudar' : 'Adicionar') : undefined} largura={x?.tarefa ? 200 : 300} alinhar="esquerda" folha={p.celular} gatilho={children as never}>
     {(f) => <Forma x={x} p={p} fechar={f} />}
   </Painel>
 );
 /** A linha: o círculo marca que fez, o nome abre para mudar. */
-const Linha = ({ x, p, fim }: { x: Coisa; p: P; fim?: ReactNode }) => (
+const Linha = ({ x, p, fim, marca }: { x: Coisa; p: P; fim?: ReactNode; /** Mostra que também é de gosto. */ marca?: boolean }) => (
   <li>
     <button type="button" className="tl-ok" aria-label={`Fiz: ${x.nome}`} title="Fiz" onClick={() => p.fiz(x)}><GlifoStatus s="todo" tam={18} /></button>
     <IconeDeArea nome={x.icone} tamanho={17} estilo="contorno" />
     <Editar x={x} p={p}><Gat className="nb tl-tit">{x.nome}</Gat></Editar>
+    {marca && x.gosto && <span className="tl-marca" title={p.nome}><Icone nome="heart" tamanho={13} /></span>}
     {x.min != null && <small>{duracao(x.min)}</small>}
     {fim}
   </li>
 );
 const Mais = ({ p }: { p: P }) => <Editar p={p}><Gat className="nb tl-mais"><Icone nome="plus" tamanho={15} />Adicionar</Gat></Editar>;
-function Secao({ titulo, q, lado, children }: { titulo: string; q?: number; lado?: ReactNode; children: ReactNode }) {
-  return <section className="in-sec" aria-label={titulo}><header><h3>{titulo}{!!q && <small>{q}</small>}</h3>{lado}</header>{children}</section>;
-}
-function Recolhida({ titulo, q, children }: { titulo: string; q: number; children: ReactNode }) {
-  const [ab, setAb] = useState(false);
-  return (
-    <>
-      <button type="button" className="in-outras" aria-expanded={ab} onClick={() => setAb(!ab)}><Icone nome="chev" tamanho={14} />{titulo} <small>{q}</small></button>
-      {ab && children}
-    </>
-  );
-}
-/** Começar do zero: escolher entre ideias comuns é mais fácil que lembrar. */
-function Comecar({ p }: { p: P }) {
-  return (
-    <>
-      <h3 className="in-pergunta">O que você gosta de fazer para relaxar?</h3>
-      <ul className="tl-ideias">
-        {IDEIAS.map(([nome, icone, min]) => {
-          const tem = p.xs.some((x) => x.nome === nome);
-          return <li key={nome}><IconeDeArea nome={icone} tamanho={17} estilo="contorno" /><span>{nome}</span>
-            <button type="button" className="in-mais in-marca" aria-pressed={tem} aria-label={`Gosto de ${nome.toLowerCase()}`} onClick={() => p.por((xs) => (tem ? xs.filter((x) => x.nome !== nome) : [...xs, c(nome, icone, min)]))}><Icone nome={tem ? 'check' : 'plus'} tamanho={15} /></button></li>;
-        })}
-      </ul>
-      <Mais p={p} />
-    </>
-  );
-}
-
-/* ------------------------------------------------------------------ as versões */
-const Trocar = ({ on, children }: { on: () => void; children: ReactNode }) => <button type="button" className="in-txt tl-trocar" onClick={on}><Icone nome="refresh" tamanho={15} />{children}</button>;
 const Nada = ({ children }: { children: ReactNode }) => <p className="in-nada">{children}</p>;
 
-function Tres({ p, min }: { p: P; min: number | null }) {
-  const [de, setDe] = useState(0), f = fila(p.xs, min), k = f.length ? de % f.length : 0;
-  const tres = [...f, ...f].slice(k, k + Math.min(3, f.length));
-  if (!f.length) return <Nada>Nada da sua lista cabe nesse tempo.</Nada>;
-  return <><ul className="tl-lista" key={`${k}${min}`}>{tres.map((x) => <Linha key={x.id} x={x} p={p} />)}</ul>{f.length > 3 && <Trocar on={() => setDe(k + 3)}>Ver outras</Trocar>}</>;
+/* ------------------------------------------------------------------ as duas partes */
+/** O cabeçalho leva tudo o que é da seção: trocar as três e ver a lista inteira. */
+function Cab({ titulo, girar, girarNome, lado }: { titulo: ReactNode; girar?: () => void; girarNome?: string; lado?: ReactNode }) {
+  return <header className="tl-cab">{titulo}{girar && <button type="button" className="in-mais" aria-label={girarNome} title={girarNome} onClick={girar}><Icone nome="refresh" tamanho={15} /></button>}{lado}</header>;
 }
-function Uma({ p, min }: { p: P; min: number | null }) {
-  const [de, setDe] = useState(0), [indo, setIndo] = useState<string | null>(null), f = fila(p.xs, min);
-  const x = p.xs.find((y) => y.id === indo) ?? f[de % (f.length || 1)];
-  if (!x) return <Nada>Nada da sua lista cabe nesse tempo.</Nada>;
-  const vai = x.id === indo;
+const Txt = ({ on, children }: { on: () => void; children: ReactNode }) => <button type="button" className="in-txt tl-lado" onClick={on}>{children}</button>;
+
+function PraMim({ p, min, titulo, vazio }: { p: P; min: number | null; titulo: ReactNode; vazio: boolean }) {
+  const [de, setDe] = useState(0), [todas, setTodas] = useState(false), [comecando, setComecando] = useState(vazio);
+  const minhas = p.xs.filter((x) => !x.tarefa || x.gosto);
+  if (comecando) {
+    const k = (de * 4) % IDEIAS.length;
+    return (
+      <section className="in-sec" aria-label={p.nome}>
+        <Cab titulo={titulo} girar={() => setDe(de + 1)} girarNome="Outras ideias" lado={minhas.some((x) => !x.tarefa) && <Txt on={() => setComecando(false)}>Pronto</Txt>} />
+        <p className="in-nada tl-per">O que você gosta de fazer?</p>
+        <ul className="tl-ideias" key={k}>
+          {IDEIAS.slice(k, k + 4).map(([nome, icone, m]) => {
+            const tem = p.xs.some((x) => x.nome === nome);
+            return <li key={nome}><IconeDeArea nome={icone} tamanho={17} estilo="contorno" /><span>{nome}</span><button type="button" className="in-mais in-marca" aria-pressed={tem} aria-label={`Gosto de ${nome.toLowerCase()}`} onClick={() => p.por((xs) => (tem ? xs.filter((x) => x.nome !== nome) : [...xs, c(nome, icone, m)]))}><Icone nome={tem ? 'check' : 'plus'} tamanho={15} /></button></li>;
+          })}
+        </ul>
+        <Mais p={p} />
+      </section>
+    );
+  }
+  const f = fila(minhas, min), k = f.length ? de % f.length : 0, tres = [...f, ...f].slice(k, k + Math.min(3, f.length)), sobra = f.length > 3;
   return (
-    <div className="tl-uma" key={x.id}>
-      <IconeDeArea nome={x.icone} tamanho={34} estilo="contorno" />
-      <h3>{x.nome}</h3>
-      <small>{vai ? 'Bom proveito.' : x.min != null ? duracao(x.min) : 'O tempo que quiser'}</small>
-      <div>
-        <Botao variante="fantasma" aoPressionar={() => (vai ? setIndo(null) : setDe(de + 1))}>{vai ? 'Voltar' : 'Outra'}</Botao>
-        <Botao aoPressionar={() => { if (vai) { p.fiz(x); setIndo(null); } else setIndo(x.id); }}>{vai ? 'Fiz' : 'Vou fazer'}</Botao>
-      </div>
-    </div>
+    <section className="in-sec" aria-label={p.nome}>
+      <Cab titulo={titulo} girar={sobra && !todas ? () => setDe(k + 3) : undefined} girarNome="Ver outras três" lado={sobra && <Txt on={() => setTodas(!todas)}>{todas ? 'Ver só três' : <>Ver todas <small>{f.length}</small></>}</Txt>} />
+      {f.length ? <ul className="tl-lista" key={todas ? 'todas' : k}>{(todas ? f : tres).map((x) => <Linha key={x.id} x={x} p={p} />)}</ul> : <Nada>Nada da sua lista cabe nesse tempo.</Nada>}
+      {(todas || !sobra) && <Mais p={p} />}
+    </section>
   );
 }
-function Tudo({ p, min }: { p: P; min: number | null }) {
-  const [sorte, setSorte] = useState<string | null>(null), f = fila(p.xs, min);
-  const bloco = (titulo: string, xs: Coisa[], lado?: ReactNode) => xs.length > 0 && <Secao titulo={titulo} lado={lado}><ul className="tl-lista" data-sorte={sorte ? '' : undefined}>{xs.map((x) => <div key={x.id} data-ela={x.id === sorte ? '' : undefined}><Linha x={x} p={p} /></div>)}</ul></Secao>;
-  const sortear = () => { const o = f.filter((x) => x.id !== sorte); setSorte(o[Math.floor(Math.random() * o.length)]?.id ?? null); };
+function Tarefas({ p, min, titulo }: { p: P; min: number | null; titulo: ReactNode }) {
+  const ts = p.xs.filter((x) => x.tarefa && (min == null || x.min! <= min));
   return (
-    <>
-      {bloco('Sempre que der', f.filter((x) => !x.uma), f.length > 1 && <Trocar on={sortear}>Escolher por mim</Trocar>)}
-      {bloco('Quero fazer uma vez', f.filter((x) => x.uma))}
-      {!f.length && <Nada>Nada da sua lista cabe nesse tempo.</Nada>}
-      <Mais p={p} />
-    </>
+    <section className="in-sec" aria-label="Tarefas">
+      <Cab titulo={titulo} />
+      {ts.length ? <ul className="tl-lista">{ts.map((x) => <Linha key={x.id} x={x} p={p} marca fim={<button type="button" className="in-mais" aria-label={`Pôr ${x.nome} no plano de hoje`} title="Pôr no plano de hoje" onClick={() => p.avisar('Entrou no plano de hoje')}><Icone nome="plus" tamanho={16} /></button>} />)}</ul> : <Nada>Nenhuma tarefa cabe nesse tempo.</Nada>}
+    </section>
   );
 }
 
-const PARTES = [['hoje', 'Hoje', 'sun'], ['semana', 'Semana', 'cal'], ['replanejar', 'Replanejar', 'refresh'], ['tempo', 'Tempo livre', 'timer'], ['lazer', 'Lazer', 'heart'], ['feitas', 'Feitas', 'check']] as const;
-/** Como já é no app: as tarefas que cabem no tempo que se tem. */
-function Tarefas({ min }: { min: number | null }) {
-  const [ts] = useState(TAREFAS), xs = ts.filter((x) => min == null || x.min! <= min);
-  return <ul className="tl-lista">{xs.map((x) => <li key={x.id}><GlifoStatus s="todo" tam={18} /><IconeDeArea nome={x.icone} tamanho={17} estilo="contorno" /><span className="tl-tit">{x.nome}</span><small>{duracao(x.min!)}</small><button type="button" className="in-mais" aria-label={`Pôr ${x.nome} no plano de hoje`} title="Pôr no plano de hoje"><Icone nome="plus" tamanho={16} /></button></li>)}</ul>;
-}
-export function Lazer({ nome: nomeDela, versao, lugar, celular, vazio }: { nome: string; versao: Versao; lugar: Lugar; celular: boolean; vazio: boolean }) {
-  const [xs, setXs] = useState<Coisa[]>(() => (vazio ? [] : EXEMPLO())), [min, setMin] = useState<number | null>(null), [oque, setOque] = useState<'tarefas' | 'lazer'>('lazer');
-  const [comecando, setComecando] = useState(vazio), [parte, setParte] = useState<string>(lugar === 'aba' ? 'lazer' : 'tempo'), [aviso, setAviso] = useState<{ txt: string; volta: () => void; n: number } | null>(null);
-  const avisar = (txt: string, volta: () => void) => setAviso({ txt, volta, n: (aviso?.n ?? 0) + 1 });
-  const p: P = { xs, por: setXs, celular, fiz: (x) => { setXs((ys) => (x.uma ? ys.filter((y) => y.id !== x.id) : ys.map((y) => (y.id === x.id ? { ...y, ha: 0 } : y)))); avisar(x.uma ? 'Feito, saiu da lista' : 'Feito', () => setXs(xs)); } };
-  const minha = <ul className="tl-lista">{xs.map((x) => <Linha key={x.id} x={x} p={p} />)}</ul>;
-  const lazer = comecando ? (
-    <><Comecar p={p} />{xs.length > 0 && <div className="tl-fim"><Botao tamanho="pequeno" aoPressionar={() => setComecando(false)}>Pronto</Botao></div>}</>
-  ) : (
-    <>
-      <Tempos min={min} setMin={setMin} />
-      {versao === 'A' ? <Tres p={p} min={min} /> : versao === 'B' ? <Uma p={p} min={min} /> : <Tudo p={p} min={min} />}
-      {versao !== 'C' && <Recolhida titulo="Minha lista" q={xs.length}>{minha}<Mais p={p} /></Recolhida>}
-    </>
-  );
-  const tempo = <><Tempos min={min} setMin={setMin} /><Tarefas min={min} /></>;
-  const partes = PARTES.filter(([v]) => v !== 'lazer' || lugar === 'aba').map(([v, nome, ic]) => [v, v === 'lazer' ? nomeDela : nome, ic] as const);
+const PARTES = [['hoje', 'Hoje', 'sun'], ['semana', 'Semana', 'cal'], ['replanejar', 'Replanejar', 'refresh'], ['tempo', 'Tempo livre', 'timer'], ['feitas', 'Feitas', 'check']] as const;
+export function TempoLivre({ nome, versao, celular, vazio }: { nome: string; versao: Versao; celular: boolean; vazio: boolean }) {
+  const [xs, setXs] = useState<Coisa[]>(() => (vazio ? EXEMPLO().filter((x) => x.tarefa).map((x) => ({ ...x, gosto: false })) : EXEMPLO())), [min, setMin] = useState<number | null>(null), [ve, setVe] = useState<'mim' | 'tarefas'>('mim');
+  const [parte, setParte] = useState<string>('tempo'), [aviso, setAviso] = useState<{ txt: string; volta?: () => void; n: number } | null>(null);
+  const avisar = (txt: string, volta?: () => void) => setAviso({ txt, volta, n: (aviso?.n ?? 0) + 1 });
+  const p: P = { nome, xs, por: setXs, celular, avisar, fiz: (x) => { setXs((ys) => (x.uma ? ys.filter((y) => y.id !== x.id) : ys.map((y) => (y.id === x.id ? { ...y, ha: 0 } : y)))); avisar(x.tarefa ? 'Concluída' : 'Feito', () => setXs(xs)); } };
+  const troca = <div className="tl-oque" role="group" aria-label="O que mostrar">{([['mim', nome], ['tarefas', 'Tarefas']] as const).map(([v, r]) => <button key={v} type="button" aria-pressed={ve === v} onClick={() => setVe(v)}>{r}</button>)}</div>;
+  const mim = (tit: ReactNode) => <PraMim p={p} min={min} vazio={vazio} titulo={tit} />, tar = (tit: ReactNode) => <Tarefas p={p} min={min} titulo={tit} />;
   return (
     <div className="tela in" data-larg={celular ? 'celular' : 'desktop'} style={{ '--recuo-titulo': '22px' } as CSSProperties}>
       <div className="tela-princ">
         <header className="in-topo">
           <h2>Quarta, 30 de dezembro</h2>
-          <Abas rotulo="Partes do Início" valor={parte} aoMudar={(v) => setParte(v)} abas={partes.map(([v, nome, ic]) => ({ valor: v, rotulo: (celular ? <span className="in-aba"><Icone nome={ic} tamanho={18} /><span className={v === parte ? 'in-aba-nome' : 'geg-oculto'}>{nome}</span></span> : <span className="in-aba">{nome}</span>) as unknown as string }))} />
+          <Abas rotulo="Partes do Início" valor={parte} aoMudar={(v) => setParte(v)} abas={PARTES.map(([v, r, ic]) => ({ valor: v, rotulo: (celular ? <span className="in-aba"><Icone nome={ic} tamanho={18} /><span className={v === parte ? 'in-aba-nome' : 'geg-oculto'}>{r}</span></span> : <span className="in-aba">{r}</span>) as unknown as string }))} />
         </header>
         <div className="tela-lista in-corpo tl">
-          {parte === 'lazer' ? lazer : parte !== 'tempo' ? <Nada>Esta parte continua como está no app.</Nada> : lugar === 'aba' ? tempo : (
+          {parte !== 'tempo' ? <Nada>Esta parte continua como está no app.</Nada> : (
             <>
-              <div className="tl-oque" role="group" aria-label="O que mostrar">{(['tarefas', 'lazer'] as const).map((v) => <button key={v} type="button" aria-pressed={oque === v} onClick={() => setOque(v)}>{v === 'lazer' ? nomeDela : 'Tarefas'}</button>)}</div>
-              {oque === 'lazer' ? lazer : tempo}
+              <Tempos min={min} setMin={setMin} />
+              {versao === 'C' ? (ve === 'mim' ? mim(troca) : tar(troca)) : <div className="tl-duas" data-lado={versao === 'B' && !celular ? '' : undefined}>{mim(<h3>{nome}</h3>)}{tar(<h3>Tarefas</h3>)}</div>}
             </>
           )}
         </div>
       </div>
-      {aviso && <div key={aviso.n} className="aviso-acao" role="status"><span>{aviso.txt}</span><Botao variante="fantasma" tamanho="pequeno" aoPressionar={() => { aviso.volta(); setAviso(null); }}>Desfazer</Botao></div>}
+      {aviso && <div key={aviso.n} className="aviso-acao" role="status"><span>{aviso.txt}</span>{aviso.volta && <Botao variante="fantasma" tamanho="pequeno" aoPressionar={() => { aviso.volta!(); setAviso(null); }}>Desfazer</Botao>}</div>}
     </div>
   );
 }

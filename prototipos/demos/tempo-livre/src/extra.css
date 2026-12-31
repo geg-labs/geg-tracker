@@ -35,23 +35,23 @@
 .in .tl-ok { display: grid; place-items: center; flex: none; width: 30px; height: 44px; margin-left: -6px; padding: 0; border: 0; background: none; cursor: pointer; }
 .tl-ok + svg { margin-left: -2px; }
 .tl-ok:hover .st-glifo { color: var(--geg-primaria); }
-.in .in-txt.tl-trocar { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-top: 6px; border: 0; background: none; color: var(--geg-texto-2); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-.in .in-txt.tl-trocar:hover { color: var(--geg-texto); }
-.in-sec .in-txt.tl-trocar { min-height: 32px; margin: 0; }
 .in .tl-mais { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 0 0 1px; border: 0; background: none; color: var(--geg-texto-2); font: inherit; font-size: 14px; cursor: pointer; }
 .in .tl-mais:hover { color: var(--geg-texto); }
-.tl-oque { display: flex; gap: 18px; margin: -4px 0 10px; }
-.in .tl-oque button { min-height: 34px; padding: 0; border: 0; background: none; color: var(--geg-texto-2); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+/* o cabeçalho da seção: título, trocar as três, ver a lista inteira */
+.in .tl-cab { display: flex; align-items: center; justify-content: flex-start; gap: 4px; min-height: 38px; }
+.in .tl-cab h3, .in .tl-oque button { font-size: 16px; font-weight: 700; }
+.in .tl-lado { margin-left: auto; min-height: 36px; border: 0; background: none; color: var(--geg-texto-2); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.in .tl-lado:hover { color: var(--geg-texto); }
+.tl-lado small { margin-left: 3px; font-size: 13px; font-weight: 600; color: var(--geg-texto-2); }
+.tl-oque { display: flex; gap: 16px; margin-right: 4px; }
+.in .tl-oque button { min-height: 36px; padding: 0; border: 0; background: none; color: var(--geg-texto-2); font-family: inherit; cursor: pointer; }
 .in .tl-oque button:is(:hover, [aria-pressed='true']) { color: var(--geg-texto); }
-.tl-uma { display: grid; justify-items: center; gap: 6px; padding: 44px 0 36px; text-align: center; }
-.tl-uma > svg { margin-bottom: 8px; color: var(--geg-primaria-texto); }
-.in .tl-uma h3 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.25; }
-.tl-uma small { min-height: 20px; font-size: 14px; color: var(--geg-texto-2); }
-.tl-uma > div { display: flex; gap: 8px; margin-top: 18px; }
-.tl-lista[data-sorte] > div { opacity: 0.45; }
-.tl-lista[data-sorte] > div[data-ela], .tl-lista[data-sorte] > div:hover { opacity: 1; }
+.tl-duas > .in-sec + .in-sec { margin-top: 28px; }
+.tl-duas[data-lado] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+.tl-duas[data-lado] > .in-sec + .in-sec { margin-top: 0; }
+.tl-marca { display: inline-flex; flex: none; color: var(--geg-primaria-texto); }
+.tl .tl-per { margin: 0; }
 .tl-ideias span { flex: 1; }
-.tl .in-pergunta { margin-bottom: 6px; }
 .tl-forma { display: grid; gap: 12px; padding: 8px; }
 .tl-nome { display: flex; align-items: center; gap: 4px; border-radius: 9px; background: color-mix(in srgb, var(--geg-texto) 5%, transparent); }
 .tl-nome:focus-within { outline: 2px solid var(--geg-foco); outline-offset: -1px; }

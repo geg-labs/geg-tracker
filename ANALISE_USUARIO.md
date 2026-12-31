@@ -1016,4 +1016,8 @@ Funcionalidade **opcional**, ligada nas Configurações, para ter menos indecis�
   tarefas que cabem; o Lazer é separado e não mistura tarefas. Um item pode ser de sempre ("Ler um livro") ou de uma vez só ("Conhecer o café
   novo"). Duas opções de lugar: **aba própria** no Início (recomendada) ou dentro de Tempo livre, trocando entre as duas.
 - **Nome**: o usuário não gosta de "Lazer". Na demonstração, para comparar: **Curtir** (recomendado), Por gosto e Pra mim.
-- **Em aberto**: qual versão, onde fica e o nome; se o dia em que se fez fica registrado (proposta: sim, só para variar as sugestões, sem meta nem cobrança).
+- **Rodada 3**: escolhidos **mesma aba** (Tempo livre) e **três sugestões**. Uma tarefa pode ser marcada; aí aparece como tarefa normal **e** na
+  seção, com um coração, e concluir tira das duas. "Ver outras" virou um ícone ao lado do título, e "Minha lista" virou "Ver todas" na mesma
+  linha: a própria lista cresce. Três posições para comparar: **uma embaixo da outra** (recomendada), lado a lado no computador, troca no título.
+- **Nomes para comparar**: Pra mim (o preferido até aqui), Meu momento, Me faz bem, Respiro, Só porque sim.
+- **Em aberto**: a posição e o nome; se o dia em que se fez fica registrado (proposta: sim, só para variar as sugestões, sem meta nem cobrança).
