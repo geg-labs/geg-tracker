@@ -10,6 +10,7 @@ import {
   type CSSProperties,
   type KeyboardEvent as KE,
   type ReactNode,
+  useContext,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { BotaoIcone, Dica, Icone, Menu, Segmentado, useGeg } from '@geg-labs/react';
@@ -56,7 +57,7 @@ import { diaAbs, hojeIso, resumoRegra, rotuloRegra } from './repeticao';
 import { IndicadorPrio, NIVEIS, tonsPrio, IGUAL_A_MAE } from './prioridade';
 import { arrastavel } from './arrastar';
 import { IndicadorProg } from './progresso';
-import { ComJanela, Glifo, Grupo, IcArea, Op, Painel, useTons } from './controles';
+import { ComJanela, ComPraMim, Glifo, Grupo, IcArea, Op, Painel, useTons } from './controles';
 import {
   DIAS,
   HOJE,
@@ -574,7 +575,20 @@ function Mostrar({ d, n }: { d: D; c: Ctx; n?: ReactNode }) {
 }
 
 /** Blocos: propriedades agrupadas pelo que respondem (agora · quando · onde), em blocos tocáveis. */
-function EstiloBlocos({ por, alvo, c }: { por: Record<IdProp, D>; alvo: D; c: Ctx }) {
+function EstiloBlocos({
+  por,
+  alvo,
+  c,
+  t,
+  mudar,
+}: {
+  por: Record<IdProp, D>;
+  alvo: D;
+  c: Ctx;
+  t: Tarefa;
+  mudar: (campo: Partial<Tarefa>) => void;
+}) {
+  const praMim = useContext(ComPraMim);
   const grupos: [string, D[]][] = [
     ['Agora', [por.status, por.prio]],
     [
@@ -612,6 +626,24 @@ function EstiloBlocos({ por, alvo, c }: { por: Record<IdProp, D>; alvo: D; c: Ct
                 </span>
               </Campo>
             ))}
+            {nome === 'Onde' && praMim && (
+              <button
+                type="button"
+                className="db-bloco dt-pramim"
+                aria-pressed={!!t.lazer}
+                aria-label="Pra mim"
+                title={t.lazer ? 'Tirar de Pra mim' : 'Mostrar em Pra mim, em Tempo livre'}
+                onClick={() => mudar({ lazer: !t.lazer })}
+              >
+                <span className="db-rot">
+                  <Icone nome="heart" tamanho={13} />
+                  Pra mim
+                </span>
+                <span className="db-val">
+                  {t.lazer ? 'Sim' : <span className="db-def">Não</span>}
+                </span>
+              </button>
+            )}
           </div>
         </section>
       ))}
@@ -1240,7 +1272,7 @@ export function Detalhe({
       <Titulo valor={t.titulo} modelo={t.vez?.modelo} aoMudar={(titulo) => m({ titulo })} />
 
       <div className="dt-props-box">
-        <EstiloBlocos por={por} alvo={alvo} c={c} />
+        <EstiloBlocos por={por} alvo={alvo} c={c} t={t} mudar={m} />
       </div>
 
       {!t.repete && (

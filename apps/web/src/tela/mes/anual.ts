@@ -1,6 +1,7 @@
 /* Objetivos do ano. O progresso vem só do que é do próprio objetivo: um número (que os meses vão somando) ou passos. Os
 objetivos mensais ligados a ele aparecem como resumo, sem entrar na conta, para nada ser contado duas vezes. */
 import { createContext } from 'react';
+import type { Prioridade } from '../dados';
 import { HOJE } from '../visoes';
 import { id, type Obj } from './dados';
 import { ANO, ANO_ATUAL, diasDoMes } from './historico';
@@ -18,6 +19,7 @@ export interface ObjAno {
   id: string;
   titulo: string;
   area: string;
+  prio?: Prioridade;
   motivo?: string;
   como: Como;
   meta: number;

@@ -19,6 +19,8 @@ const shape = {
   navTransition: z.enum(['smooth', 'snake']),
   /** Destaque do item ativo na navegação: só a cor, ou cor e fundo (acessibilidade: não depende só da cor). */
   navHighlight: z.enum(['color', 'background']),
+  /** A seção Pra mim, na aba Tempo livre. */
+  leisure: z.enum(['off', 'on']),
   // Prioridade e status
   priorityDisplay: z.enum(['number', 'pill']),
   statusDisplay: z.enum(['pill', 'compact']),
@@ -64,6 +66,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   animations: 'on',
   navTransition: 'smooth',
   navHighlight: 'color',
+  leisure: 'off',
   priorityDisplay: 'number',
   statusDisplay: 'compact',
   compactStatusPosition: 'start',

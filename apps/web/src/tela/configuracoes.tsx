@@ -357,6 +357,10 @@ export function Configuracoes({
       { v: 'suave', rotulo: 'Suave', padrao: true, previa: <EsqNav troca="suave" /> },
       { v: 'cobrinha', rotulo: 'Cobrinha', previa: <EsqNav troca="cobrinha" /> },
     ],
+    praMim: [
+      { v: 'nao', rotulo: 'Desligado', padrao: true },
+      { v: 'sim', rotulo: 'Ligado' },
+    ],
     navFundo: [
       { v: 'cor', rotulo: 'Só a cor', padrao: true, previa: <EsqNav /> },
       { v: 'fundo', rotulo: 'Cor e fundo', previa: <EsqNav fundo /> },
@@ -484,6 +488,7 @@ export function Configuracoes({
     | 'anim'
     | 'nav'
     | 'navFundo'
+    | 'praMim'
     | 'barra'
     | 'cabecalhos'
     | 'corProg'
@@ -583,6 +588,24 @@ export function Configuracoes({
               valor={P.navFundo}
               aoMudar={pref('navFundo')}
               opcoes={o.navFundo}
+            />
+          </Linha>
+        </section>
+      )}
+
+      {geral && (
+        <section className="cfg-grupo" aria-labelledby="cfg-inicio">
+          <h3 id="cfg-inicio">Início</h3>
+          <Linha
+            titulo="Pra mim"
+            texto="Em Tempo livre, sugere coisas que você gosta de fazer, ao lado das tarefas que cabem. Uma tarefa também pode ser marcada para aparecer lá."
+            resumo={atual(o.praMim, P.praMim)}
+          >
+            <Escolhas
+              rotulo="Pra mim"
+              valor={P.praMim}
+              aoMudar={pref('praMim')}
+              opcoes={o.praMim}
             />
           </Linha>
         </section>

@@ -1,5 +1,6 @@
 /* Componente 7: controles da tela Tarefas (variante A escolhida; rodada de interação com opções). */
 import {
+  createContext,
   cloneElement,
   forwardRef,
   useEffect,
@@ -245,16 +246,20 @@ export function Janela({
   const ancora = useRef<HTMLSpanElement>(null);
   const caixa = useRef<HTMLDivElement>(null);
   const [alvo, setAlvo] = useState<HTMLElement | null>(null);
+  /** De onde a janela foi aberta: o foco volta para lá. */
+  const antes = useRef<HTMLElement | null>(null);
   const id = useId();
   useLayoutEffect(() => {
+    antes.current = document.activeElement as HTMLElement | null;
     const a = ancora.current;
     setAlvo((a?.closest('.aparelho') ?? a?.closest('.moldura')) as HTMLElement | null);
   }, []);
   useEffect(() => {
     if (!alvo) return;
-    const antes = document.activeElement as HTMLElement | null;
-    caixa.current?.focus({ preventScroll: true });
-    return () => antes?.focus({ preventScroll: true });
+    // Um campo com `autoFocus` já ficou com o foco.
+    if (!caixa.current?.contains(document.activeElement))
+      caixa.current?.focus({ preventScroll: true });
+    return () => antes.current?.focus({ preventScroll: true });
   }, [alvo]);
   const tecla = (e: KE) => {
     if (e.key === 'Escape') {
@@ -314,6 +319,9 @@ export function ComJanela({
     </>
   );
 }
+
+/** A seção Pra mim (Tempo livre) está ligada: as tarefas podem ser marcadas. */
+export const ComPraMim = createContext(false);
 
 /** Linha de opção (filtro, ordem, visualização): visual à esquerda, texto, extra, marca à direita. */
 export function Op({

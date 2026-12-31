@@ -382,4 +382,12 @@ describe('isolamento entre usuários', () => {
     const row = await getDb(env.DB).select().from(tasks).get();
     expect(row?.title).toBe('t');
   });
+
+  it('marca a tarefa para Pra mim, e quem não manda o campo não muda nada', async () => {
+    const id = await create(a, { title: 'Plantar os temperos' });
+    expect((await byId(a, id))?.leisure).toBe(false);
+    await a.json('PATCH', `/tasks/${id}`, { leisure: true });
+    await a.json('PATCH', `/tasks/${id}`, { title: 'Plantar temperos' });
+    expect(await byId(a, id)).toMatchObject({ title: 'Plantar temperos', leisure: true });
+  });
 });

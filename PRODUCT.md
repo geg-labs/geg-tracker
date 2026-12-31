@@ -83,6 +83,9 @@ Espiritual, Profissional, Acadêmico, Saúde, Relacionamento, Financeiro.
   (ex.: "das 8 aulas restantes, me comprometo com 5 este mês"). O padrão é o restante.
 - Objetivos de meses futuros podem ser criados a qualquer momento como **planejados**.
 
+**Pra mim** (opcional, desligado por padrão): uma lista do que a pessoa gosta de fazer, sugerida três por vez em Tempo livre, sem meta nem
+cobrança. Uma tarefa pode ser marcada e aparecer lá também (DOMAIN §5.14).
+
 ## 6. Fechamento mensal (diferencial central)
 
 Experiência guiada, salva como rascunho e retomável. O mês termina pelo calendário — os números ficam

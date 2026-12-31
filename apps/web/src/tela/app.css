@@ -2635,6 +2635,16 @@ details.prefs[open] {
 .db-bloco[aria-expanded='true'] {
   background: var(--db-hover);
 }
+button.dt-pramim {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dt-pramim[aria-pressed='true'] .db-rot svg {
+  fill: currentColor;
+  color: var(--geg-primaria-texto);
+}
 .db-rot {
   display: flex;
   align-items: center;

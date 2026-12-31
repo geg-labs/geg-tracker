@@ -12,6 +12,7 @@ import {
 import { createPortal } from 'react-dom';
 import { Abas, Botao, BotaoIcone, Icone, Menu } from '@geg-labs/react';
 import { IcArea, Op, Painel } from '../controles';
+import type { Gosto } from '../dados';
 import { IconeDeArea } from '../icones';
 import { SeletorIcone } from '../seletor-icone';
 import { janelaMes } from './ritmo';
@@ -69,6 +70,8 @@ export interface Dados {
   setAnos: Troca<Anos>;
   /** O plano do ano, deste e do próximo. */ esqueletos: Esqueletos;
   setEsqueletos: Troca<Esqueletos>;
+  /** Pra mim, na aba Tempo livre. */ gostos: Gosto[];
+  setGostos: Troca<Gosto[]>;
   /** Dias agendados; no mês seguinte, dias da semana. `null`: nada agendado. */ plano: Plano | null;
   setPlano: (p: Plano | null) => void;
   planoJan: Plano | null;

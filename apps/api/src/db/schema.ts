@@ -95,6 +95,8 @@ export const tasks = sqliteTable(
     recurrence: text('recurrence', { mode: 'json' }),
     /** JSON `TaskReminder`: a que horas avisar, contando de qual data. */
     reminder: text('reminder', { mode: 'json' }),
+    /** Aparece também em Pra mim (DOMAIN.md §5.14). */
+    leisure: integer('leisure', { mode: 'boolean' }).notNull().default(false),
     archivedAt: integer('archived_at'),
     deletedAt: integer('deleted_at'),
     ...timestamps,
@@ -319,6 +321,23 @@ export const goalSteps = sqliteTable(
     ...timestamps,
   },
   (t) => [index('goal_steps_goal_idx').on(t.goalId, t.sortOrder)],
+);
+
+/** O que se quer fazer por gosto (DOMAIN.md §5.14). */
+export const leisureItems = sqliteTable(
+  'leisure_items',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    name: text('name').notNull(),
+    icon: text('icon'),
+    minutes: integer('minutes'),
+    once: integer('once', { mode: 'boolean' }).notNull().default(false),
+    lastDay: text('last_day'),
+    deletedAt: integer('deleted_at'),
+    ...timestamps,
+  },
+  (t) => [index('leisure_items_user_idx').on(t.userId)],
 );
 
 export const periodReviews = sqliteTable(

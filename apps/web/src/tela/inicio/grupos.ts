@@ -19,6 +19,18 @@ export const achatar = (ts: Tarefa[]): Item[] =>
     mae: maeHerdada(maes),
   }));
 
+/** As abertas marcadas para Pra mim, ou dentro de uma marcada. Da que repete, só a vez que já chegou. */
+export const minhas = (ts: Tarefa[]): Tarefa[] =>
+  percorrer(ts)
+    .filter(
+      ({ t, maes }) =>
+        !t.filhos?.length &&
+        pendente(t.status) &&
+        [t, ...maes].some((x) => x.lazer) &&
+        (!t.vez || (t.prazo ?? diaPlano(t) ?? 0) <= 0),
+    )
+    .map(({ t }) => t);
+
 const diaPlano = (t: Tarefa) => (t.plano && 'dia' in t.plano ? t.plano.dia : null);
 const semanaPlano = (t: Tarefa) => (t.plano && 'semana' in t.plano ? t.plano.semana : null);
 

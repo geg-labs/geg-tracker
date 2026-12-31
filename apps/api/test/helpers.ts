@@ -13,6 +13,7 @@ export async function resetDb() {
     'activity_log',
     'goal_snapshots',
     'period_reviews',
+    'leisure_items',
     'goal_steps',
     'goal_items',
     'goals',

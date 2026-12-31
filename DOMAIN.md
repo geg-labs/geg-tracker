@@ -49,6 +49,7 @@ continua `category`).
 | `category_id?` | área; opcional ("Sem área"). Subtarefa sempre na área da mãe: trocar a da mãe leva as subtarefas |
 | `priority?` | `0` Máxima · `1` Muito alta · `2` Alta · `3` Moderada · `4` Baixa; vazia = sem prioridade (ordenada depois do 4); na subtarefa, vazia = a da mãe (E34). Independente da prioridade do objetivo |
 | `estimate_value?`, `estimate_unit?` | estimativa como foi escrita: número + `minute`/`hour`/`day`/`week`/`month`, sem conversão; os dois juntos ou nenhum. Vazia numa mãe = a soma das subtarefas (E35) |
+| `leisure` | marcada para aparecer também em Pra mim (§5.14) |
 | `sort_order?` | lugar da subtarefa entre as irmãs de mesma prioridade (E36); nulo = o da criação |
 | `is_quick` | rápida marcada à mão (ver "Rápida" abaixo) |
 | `kind` | `binary` (conclusão) ou `quantity` |
@@ -421,6 +422,19 @@ O que se pretende em cada mês. É intenção, não registro: nunca entra no pro
   gravado; `done_day` é só o que a pessoa marcou.
 - A linha "Decidir <mês>" aparece no Início e em Objetivos **do dia 25** até o mês ser decidido, se houver objetivos no mês ou algo no plano.
 
+### 5.14 Pra mim
+Opcional (preferência `leisure`, desligada por padrão). Coisas que se quer fazer por gosto, sugeridas em Tempo livre, no Início. Regra pura em
+`packages/domain/src/leisure.ts` (`leisureQueue`).
+
+- Um item (`leisure_items`) tem nome, ícone, quanto leva (`minutes`; vazio cabe em qualquer tempo), se é de **uma vez só** (`once`) e o dia da
+  última vez (`last_day`). Não tem meta, sequência nem histórico, e não entra em nenhuma conta: o dia só serve para variar as sugestões.
+- **Ordem**: primeiro o que não se faz há mais tempo (nunca feito antes de todos); a cada três, um é dos que se fazem uma vez só. Empate: a
+  ordem da lista (E39). Aparecem três por vez.
+- **Fiz**: grava o dia de hoje e o item vai para o fim; o de uma vez só sai da lista.
+- **Tarefa marcada** (`tasks.leisure`): continua uma tarefa como as outras e aparece também aqui enquanto está aberta, como as de uma vez só.
+  Marcar a mãe traz as subtarefas abertas, não a mãe. Da que repete, só a vez que já chegou. Com um tempo escolhido, vale a mesma regra das
+  tarefas que cabem (sem estimativa, não entra).
+
 ## 6. Exemplos de referência (viram testes)
 
 **E1 — Continuação com tarefas.** Objetivo de dez com 4 tarefas binárias. Em dez, concluo "Selecionar
@@ -589,6 +603,12 @@ Hotel (`todo`), Carro (`cancelled`).
 - Antes do ano: 400 com mês. Em maio: 103 feitos até abril + 285 planejados → 388, faltam 12. Com 41 já feitos em maio → 394.
 - Dividir os 12 que faltaram em abril até dezembro: 2 a mais de maio a agosto, 1 a mais de setembro a dezembro.
 - Só o primeiro trimestre planejado (85): os 315 restantes, nos 9 meses vazios → 35 em cada.
+
+**E39 — Pra mim.** Hoje é 31/12. Ler (30 min, feito em 28/12), violão (30 min, 18/12), cozinhar (1 h, nunca), quebra-cabeça (livre, 1º/12);
+de uma vez só: café novo (1 h) e playlist (15 min).
+- Qualquer tempo → cozinhar, quebra-cabeça, **café novo**, violão, ler, **playlist**.
+- Com 30 min → quebra-cabeça, violão, **playlist**, ler.
+- Cozinhei hoje → quebra-cabeça, violão, **café novo**…; cozinhar vai para depois de ler.
 
 ## 7. Fluxo de fechamento (dados)
 

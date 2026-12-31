@@ -37,10 +37,20 @@ export interface Tarefa {
   /** Notas com modelo (proposta): cada bloco tem um tipo que muda o ícone e o tom. */ notas?: Nota[];
   /** Regra de repetição (série). Ver repeticao.ts. */ repete?: Regra;
   /** Hora de avisar, contada de uma das datas ou de um dia fixo. Na série, vale para cada vez. */ lembrete?: TaskReminder;
+  /** Aparece também em Pra mim, na aba Tempo livre. */ lazer?: boolean;
   /** Lugar da subtarefa entre as irmãs de mesma prioridade. */ ordem?: number;
   /** Vezes feitas ou puladas da série (datas absolutas). */ registros?: Registro[];
   /** Linha de uma vez da série (`id` = `serie@dia`); só existe na lista, nunca no estado. */
   vez?: { serie: string; dia: string; /** Título da série, com as variáveis. */ modelo: string };
+}
+/** Algo que se quer fazer por gosto (Pra mim, na aba Tempo livre). Não é tarefa. */
+export interface Gosto {
+  id: string;
+  nome: string;
+  icone: NomeIconeArea;
+  /** Quanto leva, em minutos; sem ele, cabe em qualquer tempo. */ min?: number;
+  /** Feito uma vez, sai da lista. */ uma?: boolean;
+  /** Dia da última vez (`YYYY-MM-DD`). */ ultimo?: string;
 }
 export type Unidade = 'min' | 'h' | 'd' | 'sem' | 'mes';
 export interface Duracao {

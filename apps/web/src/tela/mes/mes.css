@@ -1277,6 +1277,24 @@
 .ob-itens li > :first-child {
   justify-self: center;
 }
+.ob-itens .mn-campo {
+  width: 100%;
+  margin: 0 -8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 8px;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.ob-itens .mn-campo:is(:hover, :focus) {
+  background: color-mix(in srgb, var(--geg-texto) 4%, transparent);
+}
+.ob-itens .mn-campo:focus {
+  box-shadow: 0 0 0 1px var(--geg-foco);
+}
 .ob-itens small {
   font-size: 12.5px;
   color: var(--geg-texto-2);
@@ -2247,6 +2265,26 @@
   align-items: center;
   margin-left: auto;
 }
+/* o título troca entre mês e ano */
+.mn .nm-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+}
+.nm-titulo svg {
+  flex: none;
+  color: var(--geg-texto-2);
+}
+.mn .nm-titulo:hover {
+  background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
+}
 .mn .nm-seta {
   display: grid;
   place-items: center;
@@ -2797,18 +2835,6 @@
   color: var(--geg-texto);
   cursor: pointer;
 }
-.pd-seg {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-}
-.pd .pd-seg button {
-  min-height: 36px;
-  border-radius: 9px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--geg-texto-2);
-}
 .pd-ano {
   display: flex;
   align-items: center;
@@ -2853,9 +2879,6 @@
 .pd button[aria-pressed='true'] {
   background: color-mix(in srgb, var(--geg-texto) 9%, transparent) !important;
   font-weight: 700;
-}
-.pd .pd-seg [aria-pressed='true'] {
-  color: var(--geg-texto);
 }
 /* fechamento: como foi cada área */
 .cf {

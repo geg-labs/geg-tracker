@@ -9,6 +9,7 @@ import {
   type GoalItemRow,
   type GoalRow,
   type GoalStepRow,
+  type LeisureRow,
   type PlanChangeRow,
   type PlanDto,
   type TargetRow,
@@ -27,6 +28,7 @@ import {
   goalItems,
   goals,
   goalSteps,
+  leisureItems,
   periodReviews,
   tasks,
   trackers,
@@ -47,7 +49,7 @@ planRoutes.onError((err, c) => {
 planRoutes.get('/', async (c) => {
   const db = getDb(c.env.DB);
   const u = c.get('user').id;
-  const [ts, gs, es, os, is, ss, rs, ps] = await db.batch([
+  const [ts, gs, es, os, is, ss, rs, ls, ps] = await db.batch([
     db
       .select()
       .from(trackers)
@@ -74,6 +76,11 @@ planRoutes.get('/', async (c) => {
       .where(and(eq(goalSteps.userId, u), isNull(goalSteps.deletedAt)))
       .orderBy(goalSteps.sortOrder, goalSteps.id),
     db.select().from(periodReviews).where(eq(periodReviews.userId, u)),
+    db
+      .select()
+      .from(leisureItems)
+      .where(and(eq(leisureItems.userId, u), isNull(leisureItems.deletedAt)))
+      .orderBy(leisureItems.createdAt, leisureItems.id),
     db
       .select({ taskId: activityLog.entityId, at: activityLog.at, changes: activityLog.changes })
       .from(activityLog)
@@ -157,6 +164,16 @@ planRoutes.get('/', async (c) => {
       monthGoalId: s.monthGoalId,
       deleted: false,
     })),
+    leisure: ls.map((l): LeisureRow => ({
+      id: l.id,
+      name: l.name,
+      icon: l.icon,
+      minutes: l.minutes,
+      once: l.once,
+      lastDay: l.lastDay,
+      createdAt: l.createdAt,
+      deleted: false,
+    })),
     planChanges: ps.map((p): PlanChangeRow => ({
       taskId: p.taskId,
       at: p.at,
@@ -179,6 +196,7 @@ type Owned =
   | typeof tasks
   | typeof goalItems
   | typeof goalSteps
+  | typeof leisureItems
   | typeof entries;
 
 /** Donos dos ids que já existem. */
@@ -246,6 +264,11 @@ async function check(db: Db, userId: string, b: Rows): Promise<void> {
     own(
       goalSteps,
       b.steps.map((s) => s.id),
+      [],
+    ),
+    own(
+      leisureItems,
+      b.leisure.map((l) => l.id),
       [],
     ),
   ]);
@@ -335,6 +358,19 @@ planRoutes.post('/batch', body(PlanBatch), async (c) => {
         .insert(entries)
         .values({ ...set, userId, createdAt })
         .onConflictDoUpdate({ target: entries.id, set, setWhere: eq(entries.userId, userId) }),
+    );
+  }
+  for (const { deleted, createdAt, ...l } of b.leisure) {
+    const set = { ...l, deletedAt: gone(deleted), updatedAt: now };
+    stmts.push(
+      db
+        .insert(leisureItems)
+        .values({ ...set, userId, createdAt })
+        .onConflictDoUpdate({
+          target: leisureItems.id,
+          set,
+          setWhere: eq(leisureItems.userId, userId),
+        }),
     );
   }
   for (const { id, data, ...r } of b.reviews) {

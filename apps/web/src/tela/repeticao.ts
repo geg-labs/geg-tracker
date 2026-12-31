@@ -85,6 +85,7 @@ const DA_SERIE = [
   'alvo',
   'descricao',
   'lembrete',
+  'lazer',
 ] as const;
 const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 

@@ -111,6 +111,14 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
           'No Início, abra "Tempo livre" e diga quanto tempo você tem. Aparecem as tarefas que cabem nele, e o + leva uma delas para hoje.',
         ],
       },
+      {
+        p: 'Dá para receber ideias do que fazer por gosto?',
+        r: [
+          'Sim. Em Configurações, no grupo Início, ligue "Pra mim". Em Tempo livre aparecem três coisas da sua lista, primeiro as que você não faz há mais tempo.',
+          'Toque no círculo quando fizer. O que é "uma vez só" sai da lista; o resto volta para o fim da fila.',
+          'Para uma tarefa aparecer lá também, abra a tarefa e toque em "Pra mim", ou use o menu dela.',
+        ],
+      },
     ],
   },
   {
@@ -178,7 +186,7 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
       {
         p: 'Como crio objetivos para o ano?',
         r: [
-          'Em Objetivos, toque no nome do mês e escolha "Anual".',
+          'Em Objetivos, toque no título da página para trocar o mês pelo ano.',
           'Crie o objetivo e escolha como acompanhar: um número, passos ou só a direção.',
           'Ao editar um objetivo do mês, ligue-o ao do ano para ele contar.',
         ],
@@ -213,7 +221,7 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
       },
       {
         p: 'Como vejo o ano inteiro?',
-        r: ['Toque no nome do mês, no alto da tela, e escolha "Anual".'],
+        r: ['Toque no título "Revisão" para trocar o mês pelo ano, e outra vez para voltar.'],
       },
     ],
   },

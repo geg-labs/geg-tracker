@@ -45,7 +45,8 @@ export interface Obj extends Omit<Objetivo, 'itens'> {
   /** Como veio do mês anterior. */ leva?: Leva;
 }
 
-export const porPrio = (xs: Obj[]) => [...xs].sort((a, b) => (a.prio ?? 9) - (b.prio ?? 9));
+export const porPrio = <T extends { prio?: Prioridade }>(xs: T[]) =>
+  [...xs].sort((a, b) => (a.prio ?? 9) - (b.prio ?? 9));
 /** Troca os registros e refaz a soma. */
 export const comLog = (i: Item, log: Registro[]): Item => ({
   ...i,

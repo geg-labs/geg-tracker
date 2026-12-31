@@ -243,6 +243,28 @@ describe('plano: hábitos, objetivos e revisão', () => {
     expect(await save(a, { entries: Array.from({ length: 201 }, () => entry(t.id)) })).toBe(400);
   });
 
+  it('Pra mim: guarda, muda e tira, só para quem é dono', async () => {
+    const b = await newClient('b');
+    const l = {
+      id: uuidv7(),
+      name: 'Tocar violão',
+      icon: 'music',
+      minutes: 30,
+      once: false,
+      lastDay: null,
+      createdAt: at,
+      deleted: false,
+    };
+    expect(await save(a, { leisure: [l] })).toBe(204);
+    expect((await load(a)).leisure).toEqual([l]);
+    expect((await load(b)).leisure).toEqual([]);
+    expect(await save(b, { leisure: [{ ...l, name: 'meu' }] })).toBe(409);
+    await save(a, { leisure: [{ ...l, lastDay: '2026-12-31' }] });
+    expect((await load(a)).leisure).toEqual([{ ...l, lastDay: '2026-12-31' }]);
+    await save(a, { leisure: [{ ...l, deleted: true }] });
+    expect((await load(a)).leisure).toEqual([]);
+  });
+
   it('exige sessão', async () => {
     const { app } = await import('../src/app');
     const { env } = await import('cloudflare:workers');

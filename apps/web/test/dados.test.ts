@@ -35,6 +35,7 @@ function dto(n: number, extra: Partial<TaskDto> = {}): TaskDto {
     deadline: null,
     recurrence: null,
     reminder: null,
+    leisure: false,
     archivedAt: null,
     createdAt: n,
     updatedAt: n,

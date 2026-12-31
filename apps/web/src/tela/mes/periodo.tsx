@@ -1,7 +1,9 @@
-/* O período da página, à direita do título: as setas andam um passo e o nome abre a escolha de mês ou ano. */
+/* O período da página, à direita do título: as setas andam um passo e o nome abre a escolha do mês (ou do
+ano). Mês ou ano, quem troca é o título. */
 import { useState } from 'react';
 import { Icone } from '@geg-labs/react';
 import { Painel } from '../controles';
+import { Ic } from '../icones';
 import { NOMES_MES } from './anual';
 import { ANO, ANO_ATUAL, nomeMes } from './historico';
 import { Gat, Seta } from './pecas';
@@ -27,27 +29,6 @@ function Escolha({ a, fechar }: { a: Alcance; fechar: () => void }) {
   const anos = Array.from({ length: a.anos[1] - a.anos[0] + 1 }, (_, k) => a.anos[0] + k);
   return (
     <div className="pd">
-      {a.irAno && (
-        <div className="pd-seg" role="group" aria-label="Ver por">
-          {(
-            [
-              ['Mensal', false],
-              ['Anual', true],
-            ] as const
-          ).map(([t, x]) => (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={anual === x}
-              onClick={() => {
-                if (x !== anual) (x ? a.irAno! : a.irMes)(x ? a.ano : a.mes);
-              }}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-      )}
       {anual ? (
         <div className="pd-grade">
           {anos.map((n) => (
@@ -106,6 +87,35 @@ function Escolha({ a, fechar }: { a: Alcance; fechar: () => void }) {
         </>
       )}
     </div>
+  );
+}
+
+/** O título da página troca entre o mês e o ano num clique, sem menu. */
+export function TituloPeriodo({
+  nome,
+  a,
+  celular,
+}: {
+  nome: string;
+  a: Alcance;
+  celular: boolean;
+}) {
+  const { anual } = a,
+    [este, outro] = anual ? ['do ano', 'mês'] : ['do mês', 'ano'];
+  return (
+    <h2>
+      <button
+        type="button"
+        className="nb nm-titulo"
+        aria-label={`${nome} ${este}`}
+        title={`Ver o ${outro}`}
+        onClick={() => (anual ? a.irMes(a.mes) : a.irAno!(a.ano))}
+      >
+        {nome}
+        {!celular && ` ${este}`}
+        <Ic nome="trocar" tamanho={17} />
+      </button>
+    </h2>
   );
 }
 

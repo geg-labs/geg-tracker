@@ -1,0 +1,192 @@
+/* Pra mim ao lado das tarefas; sem largura para as duas, uma embaixo da outra */
+.pm-lado-a-lado {
+  container-type: inline-size;
+}
+.pm-duas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+.in .pm-duas > .in-sec {
+  margin-top: 0;
+}
+@container (min-width: 720px) {
+  .pm-duas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+  }
+}
+/* em meia largura, o lugar de data e progresso vazios fica para o nome */
+.pm-duas .ln :is(.ln-prog, .ln-data):empty {
+  display: none;
+}
+.pm-duas .ln:is(:hover, :focus-within):has(.ln-data:empty) .ln-titulo {
+  padding-right: 64px;
+}
+.in .pm-cab {
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 36px;
+}
+.in .pm-duas .in-sec > header {
+  min-height: 36px;
+}
+.in .pm-lado {
+  margin-left: auto;
+  min-height: 36px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--geg-texto-2);
+}
+.in .pm-lado:hover {
+  color: var(--geg-texto);
+}
+.pm-lado small {
+  margin-left: 3px;
+  font-size: 13px;
+}
+.in .pm-per {
+  margin: 0;
+}
+.in :where(.pm-ok, .pm-tit, .pm-mais),
+.pm-forma :where(.pm-nome > button, .pm-tempos button) {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* a mesma altura e o mesmo passo da linha de tarefa */
+.pm-ln {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 14.5px;
+}
+/* o círculo, o ícone e o nome ficam na mesma coluna dos da tarefa */
+.pm-ln:has(> .pm-ok) {
+  padding-left: 21px;
+}
+.pm-lista > :not(:last-child) {
+  border-bottom: 1px solid color-mix(in srgb, var(--geg-contorno) 70%, transparent);
+}
+.pm-lista + .geg-menu-ancora .pm-mais {
+  padding-left: 25px;
+}
+.pm-ideias + .geg-menu-ancora .pm-mais {
+  padding-left: 2px;
+}
+[data-larg='celular'] .pm-ln {
+  min-height: 46px;
+}
+.pm-ln > svg {
+  flex: none;
+  width: 20px;
+  color: var(--geg-texto-2);
+}
+.pm-ln .geg-menu-ancora {
+  flex: 1;
+  min-width: 0;
+}
+.in .pm-tit {
+  flex: 1;
+  width: 100%;
+  min-height: 40px;
+}
+.in span.pm-tit {
+  display: flex;
+  align-items: center;
+  cursor: default;
+}
+.pm-ln small {
+  flex: none;
+  font-size: 13px;
+  color: var(--geg-texto-2);
+  font-variant-numeric: tabular-nums;
+}
+.in .pm-ok {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 40px;
+}
+.pm-ok:hover .st-glifo {
+  color: var(--geg-primaria);
+}
+.in .pm-mais {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding-left: 4px;
+  font-size: 14px;
+  color: var(--geg-texto-2);
+}
+.in .pm-mais:hover {
+  color: var(--geg-texto);
+}
+.pm-forma {
+  display: grid;
+  gap: 12px;
+  padding: 8px;
+}
+.pm-nome {
+  display: flex;
+  align-items: center;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--geg-texto) 5%, transparent);
+}
+.pm-nome:focus-within {
+  outline: 2px solid var(--geg-foco);
+  outline-offset: -1px;
+}
+.pm-nome > button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.pm-nome input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px 0 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14.5px;
+}
+.pm-rot {
+  font-size: 13px;
+  color: var(--geg-texto-2);
+}
+.pm-tempos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.pm-forma .pm-tempos button {
+  min-height: 34px;
+  padding: 0 9px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--geg-texto-2);
+}
+.pm-forma .pm-tempos button[aria-pressed='true'] {
+  background: var(--geg-neutro-tonal);
+  color: var(--geg-texto);
+}
+.pm-fim {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}

@@ -14,6 +14,7 @@ import {
   type Coluna,
   type EstadoControles,
   type OpcoesInteracao,
+  ComPraMim,
 } from './controles';
 import {
   SEM_FILTRO,
@@ -598,6 +599,7 @@ export function App({
   telas,
   noTitulo,
   noInicio,
+  gostos,
   destinoInicial,
 }: {
   larg: Largura;
@@ -622,6 +624,8 @@ export function App({
   noTitulo?: (ir: (d: Destino) => void) => ReactNode;
   /** No alto de Hoje, no Início. */
   noInicio?: (ir: (d: Destino) => void) => ReactNode;
+  /** Pra mim, na aba Tempo livre; só aparece se estiver ligada nas Configurações. */
+  gostos?: ComponentProps<typeof Inicio>['gostos'];
   destinoInicial?: Destino;
 }) {
   const prefs = cfg.prefs as Prefs;
@@ -658,6 +662,7 @@ export function App({
     substituir: (f) => setLinhas(f),
     historia,
   };
+  const praMim = !!gostos && cfg.prefs.praMim === 'sim';
   const celular = larg === 'celular';
   const opc: OpcoesInteracao = {
     seletor: 'folha',
@@ -667,70 +672,73 @@ export function App({
   };
   const forma: FormaDetalhe | FormaDetalheCel = celular ? 'pagina' : cfg.formaD;
   return (
-    <div className="app-raiz" data-anim={prefs.anim}>
-      <Aparelho
-        larg={larg}
-        destinoInicial={destinoInicial}
-        transicao={prefs.nav === 'cobrinha' ? 'cobrinha' : 'suave'}
-        destaque={prefs.navFundo === 'fundo' ? 'neutro' : 'cor'}
-        mes={mes}
-        telas={telas}
-        inicio={
-          comInicio
-            ? (ir) => (
-                <Inicio
-                  noTopo={noInicio?.(ir)}
-                  larg={larg}
-                  linhas={linhas}
-                  acoes={acoes}
-                  forma={forma}
-                  extras={extras}
-                  prefs={prefs}
-                />
-              )
-            : undefined
-        }
-        configuracoes={(voltar, escopo, outra, origem, ajuda) =>
-          escopo === 'ajuda' ? (
-            <Ajuda celular={celular} voltar={voltar} origem={origem} />
-          ) : (
-            <Configuracoes
-              cfg={cfg}
-              mudar={mudar}
-              voltar={voltar}
-              Amostra={Amostra}
-              celular={celular}
-              extra={areas}
-              sair={sair}
-              escopo={escopo}
-              outra={outra}
-              ajuda={ajuda}
-              origem={origem}
+    <ComPraMim.Provider value={praMim}>
+      <div className="app-raiz" data-anim={prefs.anim}>
+        <Aparelho
+          larg={larg}
+          destinoInicial={destinoInicial}
+          transicao={prefs.nav === 'cobrinha' ? 'cobrinha' : 'suave'}
+          destaque={prefs.navFundo === 'fundo' ? 'neutro' : 'cor'}
+          mes={mes}
+          telas={telas}
+          inicio={
+            comInicio
+              ? (ir) => (
+                  <Inicio
+                    noTopo={noInicio?.(ir)}
+                    gostos={praMim ? gostos : undefined}
+                    larg={larg}
+                    linhas={linhas}
+                    acoes={acoes}
+                    forma={forma}
+                    extras={extras}
+                    prefs={prefs}
+                  />
+                )
+              : undefined
+          }
+          configuracoes={(voltar, escopo, outra, origem, ajuda) =>
+            escopo === 'ajuda' ? (
+              <Ajuda celular={celular} voltar={voltar} origem={origem} />
+            ) : (
+              <Configuracoes
+                cfg={cfg}
+                mudar={mudar}
+                voltar={voltar}
+                Amostra={Amostra}
+                celular={celular}
+                extra={areas}
+                sair={sair}
+                escopo={escopo}
+                outra={outra}
+                ajuda={ajuda}
+                origem={origem}
+              />
+            )
+          }
+          tarefas={(abrirConfig, ir) => (
+            <Tela
+              key={`${larg}|${forma}`}
+              larg={larg}
+              opc={opc}
+              forma={forma}
+              add={celular ? cfg.addC : cfg.addD}
+              abrirConfig={abrirConfig}
+              noTitulo={noTitulo?.(ir)}
+              prefs={prefs}
+              tarefas={linhas}
+              acoes={acoes}
+              extras={extras}
+              subFim={cfg.subFim}
+              caixaHover={cfg.caixaHover}
+              cols={cfg.cols}
+              alternarCol={alternarCol}
+              principais={principais}
+              mudarPrincipais={mudarPrincipais}
             />
-          )
-        }
-        tarefas={(abrirConfig, ir) => (
-          <Tela
-            key={`${larg}|${forma}`}
-            larg={larg}
-            opc={opc}
-            forma={forma}
-            add={celular ? cfg.addC : cfg.addD}
-            abrirConfig={abrirConfig}
-            noTitulo={noTitulo?.(ir)}
-            prefs={prefs}
-            tarefas={linhas}
-            acoes={acoes}
-            extras={extras}
-            subFim={cfg.subFim}
-            caixaHover={cfg.caixaHover}
-            cols={cfg.cols}
-            alternarCol={alternarCol}
-            principais={principais}
-            mudarPrincipais={mudarPrincipais}
-          />
-        )}
-      />
-    </div>
+          )}
+        />
+      </div>
+    </ComPraMim.Provider>
   );
 }

@@ -36,6 +36,7 @@ const vazio = () => ({
   goals: [],
   items: [],
   steps: [],
+  leisure: [],
   reviews: [],
 });
 
@@ -100,12 +101,8 @@ async function abrir(tela, dia, dto) {
     aba: (nome) => p.locator('.in-topo').getByRole('tab', { name: nome }).click(),
     async plano(proximo) {
       await this.ir('Objetivos');
-      await p.locator('.nm-nome').click();
-      await p
-        .getByRole('group', { name: 'Ver por' })
-        .getByRole('button', { name: 'Anual' })
-        .click();
-      await p.keyboard.press('Escape');
+      const t = p.locator('.nm-titulo');
+      if ((await t.getAttribute('aria-label')).endsWith('do mês')) await t.click();
       if (proximo) await B('Próximo ano').locator('visible=true').click();
       await this.aba('Plano');
     },

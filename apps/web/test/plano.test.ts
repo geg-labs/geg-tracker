@@ -467,6 +467,27 @@ describe('objetivos do ano', () => {
     const o = m.d().anos[0][0]!;
     expect(porMes(o, m.d().objs).slice(9)).toEqual([0, 30, 8]);
   });
+  it('a prioridade fica guardada e ordena, sem a linha pular enquanto se edita', async () => {
+    let m = mundo('2026-12-05');
+    m.d().setAnos([[doAno({ titulo: 'A' }), doAno({ titulo: 'B' })], []]);
+    m.d().setAnos(([a, b]) => [a.map((o) => (o.titulo === 'B' ? { ...o, prio: 1 } : o)), b]);
+    expect(m.d().anos[0].map((o) => o.titulo)).toEqual(['A', 'B']);
+    m = await reabrir(m);
+    expect(m.d().anos[0].map((o) => [o.titulo, o.prio])).toEqual([
+      ['B', 1],
+      ['A', undefined],
+    ]);
+  });
+  it('Pra mim guarda, muda e tira', async () => {
+    let m = mundo('2026-12-05');
+    const g = { id: id(), nome: 'Ler', icone: 'book' as const, min: 30 };
+    const cafe = { id: id(), nome: 'Café novo', icone: 'cafe' as const, uma: true };
+    m.d().setGostos([g, cafe]);
+    m.d().setGostos((xs) => xs.map((x) => (x.id === g.id ? { ...x, ultimo: '2026-12-05' } : x)));
+    m.d().setGostos((xs) => xs.filter((x) => x.id !== cafe.id));
+    m = await reabrir(m);
+    expect(m.d().gostos).toEqual([{ ...g, ultimo: '2026-12-05' }]);
+  });
   it('passos guardam o mês, e o do ano seguinte continua o deste', async () => {
     let m = mundo('2026-12-05');
     const p = (titulo: string) => ({ id: id(), titulo, mes: null });

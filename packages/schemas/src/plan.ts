@@ -134,6 +134,21 @@ export const ReviewRow = z.object({
   data: ReviewData,
 });
 
+/** Algo que se quer fazer por gosto, na aba Tempo livre. Não é tarefa: não tem data, prioridade nem atraso. */
+export const LeisureRow = z.object({
+  id: Id,
+  name: Title,
+  icon: z.string().trim().max(40).nullable(),
+  /** Quanto leva; vazio cabe em qualquer tempo. */
+  minutes: z.number().int().positive().max(1440).nullable(),
+  /** Feito uma vez, sai da lista. */
+  once: z.boolean(),
+  /** Dia da última vez. Só serve para variar as sugestões. */
+  lastDay: Day.nullable(),
+  createdAt: Instant,
+  deleted: z.boolean(),
+});
+
 /** Linhas a gravar, no máximo 200 por vez, num único batch atômico. */
 export const PlanBatch = z
   .object({
@@ -144,6 +159,7 @@ export const PlanBatch = z
     items: z.array(GoalItemRow).default([]),
     steps: z.array(GoalStepRow).default([]),
     reviews: z.array(ReviewRow).default([]),
+    leisure: z.array(LeisureRow).default([]),
   })
   .strict()
   .refine((b) => Object.values(b).reduce((s, xs) => s + xs.length, 0) <= 200, 'até 200 linhas');
@@ -165,6 +181,7 @@ export interface PlanDto {
   items: GoalItemRow[];
   steps: GoalStepRow[];
   reviews: ReviewRow[];
+  leisure: LeisureRow[];
   planChanges?: PlanChangeRow[];
 }
 
@@ -176,4 +193,5 @@ export type GoalItemRow = z.infer<typeof GoalItemRow>;
 export type GoalStepRow = z.infer<typeof GoalStepRow>;
 export type ReviewData = z.infer<typeof ReviewData>;
 export type ReviewRow = z.infer<typeof ReviewRow>;
+export type LeisureRow = z.infer<typeof LeisureRow>;
 export type PlanBatch = z.input<typeof PlanBatch>;

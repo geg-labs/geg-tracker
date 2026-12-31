@@ -380,6 +380,10 @@ export function Raiz() {
             </>
           }
           comInicio
+          gostos={{
+            xs: conta.current!.visao().gostos,
+            por: (f) => conta.current!.dados().setGostos(f),
+          }}
           noInicio={(ir) =>
             horaDeDecidir(conta.current!.dados()) && (
               <HoraDeDecidir

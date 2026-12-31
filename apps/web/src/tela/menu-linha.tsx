@@ -4,13 +4,20 @@ Itens: selecionar (8d), adicionar subtarefa, duplicar, abrir e excluir (com desf
 (decisão do usuário, 8e): fica no detalhe e na barra de lote. O objetivo fica no detalhe e na tela de objetivos.
 Celular: o menu abre **junto da tarefa** (abaixo, ou acima se não couber), com a tarefa **destacada sobre um véu**. */
 import { CampoData } from './calendario';
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as KE } from 'react';
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as KE,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Icone } from '@geg-labs/react';
 import type { NomeIcone } from '@geg-labs/core';
 import { uuidv7 } from '@geg/schemas';
 import { type Plano, type Tarefa } from './dados';
-import { Op } from './controles';
+import { ComPraMim, Op } from './controles';
 import { dataCurta, deIso, iso } from './detalhe';
 import { rotuloPrazo } from './visoes';
 import { observarEncaixe } from './encaixe';
@@ -37,6 +44,7 @@ export interface AcoesMenu {
   /** Vez de tarefa que repete: pular esta vez e encerrar a repetição (hoje é a última). */
   pular: (id: string) => void;
   encerrar: (id: string) => void;
+  /** Marca ou tira de Pra mim. */ praMim: (id: string) => void;
 }
 
 const RAPIDOS: { r: string; i: NomeIcone; p: Plano }[] = [
@@ -120,6 +128,7 @@ export function OpcoesPlano({
 }
 
 function Acoes({ t, a, feito }: { t: Tarefa; a: AcoesMenu; feito: (f: () => void) => () => void }) {
+  const praMim = useContext(ComPraMim);
   return (
     <>
       <div className="grp">
@@ -156,6 +165,14 @@ function Acoes({ t, a, feito }: { t: Tarefa; a: AcoesMenu; feito: (f: () => void
           rotulo="Abrir"
           aoPressionar={feito(() => a.abrir(t.id))}
         />
+        {praMim && (
+          <Op
+            inicio={<Icone nome="heart" tamanho={16} />}
+            rotulo="Pra mim"
+            marcado={!!t.lazer}
+            aoPressionar={feito(() => a.praMim(t.id))}
+          />
+        )}
         {a.selecionar && (
           <Op
             inicio={<Icone nome="check" tamanho={16} />}

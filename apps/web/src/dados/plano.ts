@@ -22,7 +22,7 @@ import {
   type TargetRow,
   type TrackerRow,
 } from '@geg/schemas';
-import type { Status, Tarefa } from '../tela/dados';
+import type { Gosto, Status, Tarefa } from '../tela/dados';
 import type { NomeIconeArea } from '../tela/icones';
 import type { Plano } from '../tela/mes/agenda';
 import type { Anos, ObjAno, Passo } from '../tela/mes/anual';
@@ -50,6 +50,7 @@ export interface Visao {
   notas: Notas;
   fora: string[];
   decidido: boolean;
+  /** Pra mim, na aba Tempo livre. */ gostos: Gosto[];
 }
 export type Linhas = Omit<PlanDto, 'planChanges'>;
 export const semLinhas = (): Linhas => ({
@@ -60,6 +61,7 @@ export const semLinhas = (): Linhas => ({
   items: [],
   steps: [],
   reviews: [],
+  leisure: [],
 });
 
 /* ------------------------------------------------------------------ datas */
@@ -354,6 +356,7 @@ class Indice {
         .sort((a, b) => a.sortOrder - b.sortOrder)
         .map((s) => ({ id: s.id, titulo: s.title, ...this.feitoEm(s) })),
     };
+    if (g.priority != null) o.prio = g.priority;
     if (g.motivation) o.motivo = g.motivation;
     if (g.continuedFromId) o.de = g.continuedFromId;
     return o;
@@ -430,6 +433,16 @@ export function ver(dto: PlanDto, tarefas: Tarefa[], ctx: Ctx): Visao {
     notas,
     fora: rev?.ended ?? [],
     decidido: rev?.decided ?? false,
+    gostos: dto.leisure
+      .filter((l) => !l.deleted)
+      .map((l) => ({
+        id: l.id,
+        nome: l.name,
+        icone: (l.icon ?? 'star') as NomeIconeArea,
+        ...(l.minutes != null && { min: l.minutes }),
+        ...(l.once && { uma: true }),
+        ...(l.lastDay && { ultimo: l.lastDay }),
+      })),
   };
 }
 
@@ -1001,7 +1014,7 @@ class Escrita {
       periodType: 'year',
       periodKey: ano,
       categoryId: o.area || null,
-      priority: null,
+      priority: o.prio ?? null,
       parentGoalId: null,
       continuedFromId: o.de ?? null,
       trackMode: o.como === 'passos' ? 'steps' : o.como === 'direcao' ? 'direction' : 'number',
@@ -1091,6 +1104,22 @@ class Escrita {
       this.por('reviews', { id: r?.id ?? uuidv7(), periodType: 'year', periodKey: ano, data });
     });
   }
+  gostos(depois: Gosto[]) {
+    const ficam = new Set(depois.map((g) => g.id));
+    for (const l of this.dto.leisure)
+      if (!l.deleted && !ficam.has(l.id)) this.por('leisure', { ...l, deleted: true });
+    for (const g of depois)
+      this.por('leisure', {
+        id: g.id,
+        name: g.nome,
+        icon: g.icone,
+        minutes: g.min ?? null,
+        once: !!g.uma,
+        lastDay: g.ultimo ?? null,
+        createdAt: this.achar('leisure', g.id)?.createdAt ?? this.ctx.agora,
+        deleted: false,
+      });
+  }
   /** O número do ano tem os seus próprios registros, para o que não vem de um objetivo do mês. */
   private numero(o: ObjAno, atual: boolean) {
     const gi = this.dto.items.find((i) => i.goalId === o.id && !i.removed);
@@ -1164,6 +1193,7 @@ export function mudancas(
   if (m.notas) e.notas(m.notas);
   if (m.fora) e.revisao(mesDe(ctx.dia), { ended: m.fora });
   if (m.decidido !== undefined) e.revisao(mesDe(ctx.dia), { decided: m.decidido });
+  if (m.gostos) e.gostos(m.gostos);
   if (m.tirar) e.tirar(...m.tirar);
   return { dto: e.dto, tarefas: e.tarefas, linhas: e.linhas };
 }

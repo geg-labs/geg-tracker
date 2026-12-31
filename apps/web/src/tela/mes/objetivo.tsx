@@ -9,7 +9,7 @@ import { id, type Item, type Obj } from './dados';
 import { DoAno } from './anual';
 import { DoAnoEscolha } from './do-ano';
 import type { FormaMedida } from './medida';
-import { Marca } from './pecas';
+import { Campo, Marca } from './pecas';
 
 const resumo = (i: Item) =>
   i.tipo === 'tarefa'
@@ -34,7 +34,11 @@ export function NovoObjetivo({
   const enviar = () => {
     if (!r?.titulo.trim()) return;
     const dia = janelaMes().dia;
-    criar({ ...r, titulo: r.titulo.trim(), itens: r.itens.map((i) => ({ ...i, desde: dia })) });
+    criar({
+      ...r,
+      titulo: r.titulo.trim(),
+      itens: r.itens.filter((i) => i.titulo.trim()).map((i) => ({ ...i, desde: dia })),
+    });
     setR(null);
   };
   return (
@@ -108,7 +112,19 @@ export function NovoObjetivo({
                 {r.itens.map((i) => (
                   <li key={i.id} style={{ '--cor': 'var(--geg-texto-2)' } as CSSProperties}>
                     <Marca i={i} />
-                    <span>{i.titulo}</span>
+                    {i.ref ? (
+                      <span>{i.titulo}</span>
+                    ) : (
+                      <Campo
+                        valor={i.titulo}
+                        rotulo={`Nome de ${i.titulo}`}
+                        mudar={(titulo) =>
+                          por({
+                            itens: r.itens.map((x) => (x.id === i.id ? { ...x, titulo } : x)),
+                          })
+                        }
+                      />
+                    )}
                     <small>{resumo(i)}</small>
                     <button
                       type="button"

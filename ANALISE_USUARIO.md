@@ -1020,4 +1020,13 @@ Funcionalidade **opcional**, ligada nas Configurações, para ter menos indecis�
   seção, com um coração, e concluir tira das duas. "Ver outras" virou um ícone ao lado do título, e "Minha lista" virou "Ver todas" na mesma
   linha: a própria lista cresce. Três posições para comparar: **uma embaixo da outra** (recomendada), lado a lado no computador, troca no título.
 - **Nomes para comparar**: Pra mim (o preferido até aqui), Meu momento, Me faz bem, Respiro, Só porque sim.
-- **Em aberto**: a posição e o nome; se o dia em que se fez fica registrado (proposta: sim, só para variar as sugestões, sem meta nem cobrança).
+- **Decidido (2026-12-31), no app**: **lado a lado** no computador e uma embaixo da outra no celular, com o nome **Pra mim** e a coluna das
+  tarefas igual à que já existia. É opcional: Configurações gerais, grupo Início, desligado por padrão. O dia da última vez fica guardado só
+  para variar as sugestões. Regras em DOMAIN §5.14; código em `tela/inicio/pra-mim.tsx`.
+
+## Objetivos: ajustes de 2026-12-31
+
+- Na janela de criar, os passos e os itens já adicionados podem ser **corrigidos ali mesmo**, e o cursor já abre no **título** (mês e ano).
+- **Mensal e anual trocam tocando no título** ("Objetivos do mês ⇄ Objetivos do ano"), e o painel do período ficou só com ano e meses. A
+  Revisão usa o mesmo título.
+- O **objetivo do ano tem prioridade**, ao criar e ao editar, e a lista segue essa ordem. Enquanto se edita, a linha não muda de lugar.

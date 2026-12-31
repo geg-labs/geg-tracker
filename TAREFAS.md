@@ -195,6 +195,11 @@ As duas opções editam pelo mesmo menu e têm o mesmo nome acessível; só muda
 a coluna de status sai da direita e o círculo vai para o início da linha ou fica depois da prioridade, conforme a
 preferência.
 
+### Pra mim (opcional)
+
+Com "Pra mim" ligado nas Configurações gerais, o menu da linha ganha **Pra mim** (coração) e o detalhe, o mesmo item em "Onde", que liga e
+desliga num toque. A tarefa marcada continua na lista e aparece também em Tempo livre, no Início (DOMAIN §5.14). Desligado, nada disso aparece.
+
 ### Dica da área e hover da linha
 
 - **Dica da área** (passar o mouse ou focar o ícone; Esc fecha): cartão claro no estilo do menu do DS, com o ícone

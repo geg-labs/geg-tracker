@@ -46,6 +46,7 @@ import {
   type Inicio as Dados,
   type Item,
 } from './grupos';
+import { PraMim, type LigarGostos } from './pra-mim';
 import './inicio.css';
 
 export interface PropsInicio {
@@ -57,6 +58,7 @@ export interface PropsInicio {
   forma: FormaDetalhe | FormaDetalheCel;
   prefs: Prefs;
   /** No alto de Hoje, quando houver. */ noTopo?: ReactNode;
+  /** A seção Pra mim, quando ligada. */ gostos?: LigarGostos;
 }
 
 type Parte = 'hoje' | 'semana' | 'replanejar' | 'tempo' | 'feitas';
@@ -81,6 +83,7 @@ interface P {
   planejar: (id: string, p: Plano | undefined) => void;
   /** Planeja e avisa, com desfazer. */
   mover: (t: Tarefa, dia: number) => void;
+  avisar: (txt: string, desfazer?: () => void) => void;
 }
 
 /** Tempo que a linha concluída fica na tela antes de ir para Feitas. */
@@ -698,12 +701,21 @@ function Semana({ p }: { p: P }) {
 
 /* ------------------------------------------------------------------ Tempo livre */
 const MAX_TEMPO = 8;
-function Tempo({ p }: { p: P }) {
+function Tempo({ p, gostos }: { p: P; gostos?: LigarGostos }) {
   const [min, setMin] = useState<number | null>(null);
   const [outro, setOutro] = useState(false);
   const cabem = p.d.sugestoes
     .filter(({ t }) => min == null || ehRapida(t, min))
     .slice(0, MAX_TEMPO);
+  const tarefas = cabem.length ? (
+    <Linhas xs={cabem} p={p} rotulo="Tarefas que cabem" fim={(t) => <MaisHoje t={t} p={p} />} />
+  ) : (
+    <Nada>
+      {min == null
+        ? 'Todas as tarefas abertas já têm um dia.'
+        : 'Nenhuma tarefa com estimativa cabe nesse tempo.'}
+    </Nada>
+  );
   const opcao = (v: number | null, texto: string) => (
     <button
       key={texto}
@@ -750,21 +762,29 @@ function Tempo({ p }: { p: P }) {
           </button>
         )}
       </div>
-      {cabem.length ? (
-        <Linhas xs={cabem} p={p} rotulo="Tarefas que cabem" fim={(t) => <MaisHoje t={t} p={p} />} />
+      {gostos ? (
+        <div className="pm-lado-a-lado">
+          <div className="pm-duas">
+            <PraMim
+              {...gostos}
+              celular={p.celular}
+              min={min}
+              linhas={p.linhas}
+              avisar={p.avisar}
+              tarefa={(t) => <Linhas xs={[{ t }]} p={p} rotulo={t.titulo} />}
+            />
+            <Secao titulo="Tarefas">{tarefas}</Secao>
+          </div>
+        </div>
       ) : (
-        <Nada>
-          {min == null
-            ? 'Todas as tarefas abertas já têm um dia.'
-            : 'Nenhuma tarefa com estimativa cabe nesse tempo.'}
-        </Nada>
+        tarefas
       )}
     </>
   );
 }
 
 /* ------------------------------------------------------------------ a tela */
-export function Inicio({ larg, linhas, acoes, extras, forma, prefs, noTopo }: PropsInicio) {
+export function Inicio({ larg, linhas, acoes, extras, forma, prefs, noTopo, gostos }: PropsInicio) {
   // Ao entrar no Início, sempre em Hoje.
   const [parte, setParte] = useState<Parte>('hoje');
   // Aberto pelo aviso de uma tarefa: já com ela.
@@ -823,6 +843,7 @@ export function Inicio({ larg, linhas, acoes, extras, forma, prefs, noTopo }: Pr
     criar: acoes.criar,
     saindo,
     planejar,
+    avisar: a.avisar,
     mover: (t, dia) => {
       planejar(t.id, { dia });
       a.avisar(dia === 0 ? 'Entrou no plano de hoje' : `Foi para ${nomeDia(dia)}`, () =>
@@ -871,7 +892,7 @@ export function Inicio({ larg, linhas, acoes, extras, forma, prefs, noTopo }: Pr
           {parte === 'hoje' && <Hoje key={diaAbs(0)} p={p} />}
           {parte === 'semana' && <Semana p={p} />}
           {parte === 'replanejar' && <Replanejar p={p} />}
-          {parte === 'tempo' && <Tempo p={p} />}
+          {parte === 'tempo' && <Tempo p={p} gostos={gostos} />}
           {parte === 'feitas' &&
             (d.feitas.length ? (
               <Linhas xs={d.feitas} p={p} rotulo="Feitas hoje" />

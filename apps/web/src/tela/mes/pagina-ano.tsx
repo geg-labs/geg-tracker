@@ -25,6 +25,7 @@ import {
   type ObjAno,
 } from './anual';
 import { fmt, pct, unidade } from './contas';
+import { Props as Chips, tarefaVazia } from './criador';
 import { id, type Item, type Obj } from './dados';
 import { Explorar, L_AREAS, medidoresArea, mesesDoAno, type Ver } from './explorar';
 import { habitosDe } from './habitos';
@@ -36,6 +37,7 @@ import {
   Gat,
   MaisAcoes,
   Par,
+  Prio,
   Quanto,
   SeletorArea,
   Trilho,
@@ -239,6 +241,13 @@ function Linha({
         )}
         <span className="mn-pct">
           {ano || v == null ? null : v >= 1 ? <Icone nome="check" tamanho={16} /> : pct(v)}
+          {edita && (
+            <Prio
+              p={o.prio ?? null}
+              titulo={o.titulo}
+              mudar={(prio) => mudar((x) => ({ ...x, prio }))}
+            />
+          )}
           {edita && (
             <MaisAcoes
               nome={o.titulo}
@@ -489,7 +498,12 @@ function Novo({
                 tamanho="pequeno"
                 desativado={!pronto}
                 aoPressionar={() => {
-                  criar({ ...r, titulo: r.titulo.trim(), un: r.un.trim() || 'vezes' });
+                  criar({
+                    ...r,
+                    titulo: r.titulo.trim(),
+                    passos: r.passos.filter((x) => x.titulo.trim()),
+                    un: r.un.trim() || 'vezes',
+                  });
                   setR(null);
                 }}
               >
@@ -515,16 +529,17 @@ function Novo({
               value={r.motivo ?? ''}
               onChange={(e) => por({ motivo: e.target.value })}
             />
-            <div>
-              <SeletorArea
-                area={r.area}
-                celular={false}
-                titulo={r.titulo || 'novo objetivo'}
-                mudar={(area) => por({ area })}
-              >
-                <span>{areaDe(r).nome}</span>
-              </SeletorArea>
-            </div>
+            <Chips
+              t={{ ...tarefaVazia(r.area), prio: r.prio ?? null }}
+              celular={false}
+              ids={['area', 'prio']}
+              mudar={(c) =>
+                por({
+                  ...(c.area != null && { area: c.area }),
+                  ...('prio' in c && { prio: c.prio }),
+                })
+              }
+            />
             <h4>Como você vai acompanhar</h4>
             <div role="radiogroup" aria-label="Como acompanhar">
               {COMO.map(([c, nome, ex]) => (
@@ -570,7 +585,15 @@ function Novo({
                   {r.passos.map((x) => (
                     <li key={x.id}>
                       <GlifoStatus s="todo" tam={16} />
-                      <span>{x.titulo}</span>
+                      <Campo
+                        valor={x.titulo}
+                        rotulo={`Passo ${x.titulo}`}
+                        mudar={(titulo) =>
+                          por({
+                            passos: r.passos.map((y) => (y.id === x.id ? { ...y, titulo } : y)),
+                          })
+                        }
+                      />
                       <span />
                       <button
                         type="button"

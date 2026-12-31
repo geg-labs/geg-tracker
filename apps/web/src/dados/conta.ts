@@ -5,7 +5,7 @@
  */
 import { addDays } from '@geg/domain';
 import type { PlanDto, TaskList } from '@geg/schemas';
-import type { Tarefa } from '../tela/dados';
+import type { Prioridade, Tarefa } from '../tela/dados';
 import type { Dados } from '../tela/mes/habitos';
 import { definirFonte } from '../tela/mes/historico';
 import { porPrio } from '../tela/mes/dados';
@@ -26,7 +26,16 @@ interface Rede {
 }
 type Tabela = keyof Linhas;
 /** Quem é citado vai antes de quem cita. */
-const ORDEM: Tabela[] = ['trackers', 'goals', 'targets', 'items', 'steps', 'entries', 'reviews'];
+const ORDEM: Tabela[] = [
+  'trackers',
+  'goals',
+  'targets',
+  'items',
+  'steps',
+  'entries',
+  'reviews',
+  'leisure',
+];
 const LOTE = 40;
 const ESPERA = 400;
 const DE_NOVO = 8000;
@@ -78,7 +87,7 @@ export class Conta {
   private enviando = false;
   private guardada: { dto: PlanDto; tarefas: Tarefa[]; v: Visao } | null = null;
   /** A ordem em que a tela deixou cada lista: mudar a prioridade não faz a linha pular. */
-  private ordem: Partial<Record<'objs' | 'jan', string[]>> = {};
+  private ordem: Partial<Record<'objs' | 'jan' | 'anos', string[]>> = {};
   private lida = Date.now();
 
   constructor(
@@ -101,10 +110,16 @@ export class Conta {
     const todas = [...tarefas, ...this.antigas.filter((t) => !ids.has(t.id))];
     definirFonte(fonteDe(this.dto, todas, ctx));
     const v = ver(this.dto, todas, ctx);
-    for (const k of ['objs', 'jan'] as const) {
+    const naOrdem = <T extends { id: string; prio?: Prioridade }>(
+      xs: T[],
+      k: 'objs' | 'jan' | 'anos',
+    ) => {
       const pos = new Map((this.ordem[k] ?? []).map((id, n) => [id, n]));
-      v[k] = porPrio(v[k]).sort((a, b) => (pos.get(a.id) ?? 1e6) - (pos.get(b.id) ?? 1e6));
-    }
+      return porPrio(xs).sort((a, b) => (pos.get(a.id) ?? 1e6) - (pos.get(b.id) ?? 1e6));
+    };
+    v.objs = naOrdem(v.objs, 'objs');
+    v.jan = naOrdem(v.jan, 'jan');
+    v.anos = [naOrdem(v.anos[0], 'anos'), naOrdem(v.anos[1], 'anos')];
     this.guardada = { dto: this.dto, tarefas, v };
     return v;
   }
@@ -114,6 +129,7 @@ export class Conta {
     const m = f(antes);
     if (m.objs) this.ordem.objs = m.objs.map((o) => o.id);
     if (m.jan) this.ordem.jan = m.jan.map((o) => o.id);
+    if (m.anos) this.ordem.anos = m.anos.flat().map((o) => o.id);
     const tarefas = this.l.tarefas();
     const r = mudancas({ dto: this.dto, tarefas, antigas: this.antigas }, this.ctx(), antes, m);
     this.dto = r.dto;
@@ -127,7 +143,7 @@ export class Conta {
 
   dados(): Dados {
     const v = this.visao();
-    type Lista = 'objs' | 'jan' | 'soltos' | 'anos' | 'esqueletos';
+    type Lista = 'objs' | 'jan' | 'soltos' | 'anos' | 'esqueletos' | 'gostos';
     const troca =
       <K extends Lista>(k: K) =>
       (f: Visao[K] | ((x: Visao[K]) => Visao[K])) =>
@@ -143,6 +159,7 @@ export class Conta {
       setSoltos: troca('soltos'),
       setAnos: troca('anos'),
       setEsqueletos: troca('esqueletos'),
+      setGostos: troca('gostos'),
       setPlano: por('plano'),
       setPlanoJan: por('planoJan'),
       setNotas: por('notas'),

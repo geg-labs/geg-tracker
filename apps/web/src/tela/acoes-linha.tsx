@@ -133,6 +133,13 @@ export function useAcoesLinha({
       avisar('Tarefa duplicada', () => acoes.excluir(nid));
     },
     abrir,
+    praMim: (id) => {
+      const era = !!acharTarefa(tarefas, id)?.t.lazer;
+      acoes.mudar(id, { lazer: !era });
+      avisar(era ? 'Saiu de Pra mim' : 'Aparece em Pra mim, em Tempo livre', () =>
+        acoes.mudar(id, { lazer: era }),
+      );
+    },
     pular: (id) => {
       acoes.mudar(id, { status: 'cancelled', fechada: 0 });
       avisar('Vez pulada', () => acoes.mudar(id, { status: 'todo', fechada: undefined }));

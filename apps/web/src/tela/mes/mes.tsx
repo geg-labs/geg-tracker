@@ -7,7 +7,7 @@ import { janelaMes, progressoObjetivo, type Situacao } from './ritmo';
 import { porPrio, type Obj } from './dados';
 import { media, pct } from './contas';
 import { LinhaAbas, NOME, Par, rotuloAba, Trilho } from './pecas';
-import { TopoPeriodo, type Alcance } from './periodo';
+import { TituloPeriodo, TopoPeriodo, type Alcance } from './periodo';
 import { ANO_ATUAL, DoAno } from './anual';
 import { ANO, diasDoMes, mesMin, nomeMes } from './historico';
 import { PaginaAno, type Vista } from './pagina-ano';
@@ -136,6 +136,7 @@ export function MesNovo({
     const f = (xs: Obj[]) => porPrio(xs.filter((o) => o.titulo.trim()));
     setObjs(f);
     setJan(f);
+    if (anual && editando) setAnos(([a, b]) => [porPrio(a), porPrio(b)]);
     setNovos(new Set());
     setSo(null);
     setAviso(null);
@@ -220,7 +221,7 @@ export function MesNovo({
                       : `Decidir ${mesMin(1)}`}
                   </h2>
                 ) : (
-                  <h2>Objetivos</h2>
+                  <TituloPeriodo nome="Objetivos" a={alcance} celular={celular} />
                 )}
                 {editando ? (
                   <Botao

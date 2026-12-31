@@ -65,6 +65,8 @@ export const TaskDto = z.object({
   deadline: Day.nullable(),
   recurrence: Recurrence.nullable(),
   reminder: TaskReminder.nullable(),
+  /** Aparece também em Pra mim, na aba Tempo livre. */
+  leisure: z.boolean(),
   archivedAt: Instant.nullable(),
   createdAt: Instant,
   updatedAt: Instant,
@@ -103,6 +105,7 @@ export const CreateTask = z.object({
   deadline: Day.nullable().optional(),
   recurrence: Recurrence.nullable().optional(),
   reminder: TaskReminder.nullable().optional(),
+  leisure: z.boolean().optional(),
   notes: z.array(NoteInput).max(200).optional(),
 });
 
@@ -125,6 +128,7 @@ export const UpdateTask = z
     /** Regra de repetição; `null` volta a ser tarefa comum (com as datas enviadas no mesmo pedido). */
     recurrence: Recurrence.nullable(),
     reminder: TaskReminder.nullable(),
+    leisure: z.boolean(),
     archived: z.boolean(),
   })
   .partial()

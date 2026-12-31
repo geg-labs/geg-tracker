@@ -25,6 +25,7 @@ const VAZIO = {
   goals: [],
   items: [],
   steps: [],
+  leisure: [],
   reviews: [],
 };
 const b = await chromium.launch();
@@ -106,9 +107,8 @@ async function abrir(tela, { dia, vazio } = {}) {
     assert.deepEqual(sobra, [], `${tela} ${dia} ${onde}: passa da largura`);
   };
   const periodo = async (t) => {
-    await p.locator('.nm-nome').click();
-    await p.getByRole('group', { name: 'Ver por' }).getByRole('button', { name: t }).click();
-    await p.keyboard.press('Escape');
+    const b = p.locator('.nm-titulo');
+    if (!(await b.getAttribute('aria-label')).endsWith(t)) await b.click();
   };
   const abas = async (onde) => {
     const n = await p.locator('.in-topo').getByRole('tab').count();
@@ -134,9 +134,9 @@ async function abrir(tela, { dia, vazio } = {}) {
     for (const t of ['Objetivos', 'Revisão']) {
       await ir(t);
       await abas(t);
-      await periodo('Anual');
+      await periodo('do ano');
       await abas(`${t} anual`);
-      await periodo('Mensal');
+      await periodo('do mês');
     }
   };
   const foto = async (nome) => {

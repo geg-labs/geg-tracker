@@ -33,7 +33,7 @@ import type { Destino } from '../app-shell';
 import { anual, janelasDeAno } from './anos';
 import { DentroDaArea, ListaAreas, TopoArea } from './areas';
 import { rotuloAba, Trilho, useTom, type IconeAba } from './pecas';
-import { TopoPeriodo, type Alcance } from './periodo';
+import { TituloPeriodo, TopoPeriodo, type Alcance } from './periodo';
 import { Adiadas, Fluxo, PassamDeMes, PlanoDoDia } from './planejar';
 import { Semana } from './semana';
 import './revisao.css';
@@ -576,7 +576,7 @@ export function Revisao({ larg, ...l }: Ligar & { larg: 'celular' | 'desktop' })
       <div className="tela-princ">
         <header className="in-topo">
           <div className="mn-titulo">
-            <h2>Revisão</h2>
+            <TituloPeriodo nome="Revisão" a={alcance} celular={celular} />
             <TopoPeriodo a={alcance} celular={celular} />
           </div>
           <Abas

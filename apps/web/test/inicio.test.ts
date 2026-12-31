@@ -3,6 +3,7 @@ import type { Tarefa } from '../src/tela/dados';
 import {
   diaEscolhido,
   duracao,
+  minhas,
   minutos,
   montarInicio,
   origem,
@@ -162,5 +163,20 @@ describe('Escolher o que fazer hoje (DOMAIN §5.9)', () => {
     expect(escolhido(T('Plano', { plano: { dia: 0 } }))).toBe(true);
     expect(escolhido(T('Feita', { plano: { dia: 0 }, status: 'done', fechada: 0 }))).toBe(true);
     expect(escolhido(T('Feita por fora', { status: 'done', fechada: 0 }))).toBe(false);
+  });
+});
+
+describe('Pra mim (DOMAIN §5.14)', () => {
+  it('as abertas marcadas, as de dentro de uma marcada e só a vez que já chegou', () => {
+    const vez = (dia: string) => ({ vez: { serie: 's', dia, modelo: 'Regar' }, lazer: true });
+    const ts = [
+      T('Marcada com dia', { lazer: true, plano: { dia: 3 } }),
+      T('Comum'),
+      T('Feita', { lazer: true, status: 'done', fechada: 0 }),
+      T('Mãe', { lazer: true, filhos: [T('Filha'), T('Filha feita', { status: 'done' })] }),
+      T('Vez de hoje', { ...vez('2026-12-16'), plano: { dia: 0 } }),
+      T('Vez de amanhã', { ...vez('2026-12-17'), plano: { dia: 1 } }),
+    ];
+    expect(minhas(ts).map((t) => t.titulo)).toEqual(['Marcada com dia', 'Filha', 'Vez de hoje']);
   });
 });
