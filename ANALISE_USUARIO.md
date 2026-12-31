@@ -999,7 +999,7 @@ ajustar. Decidido com o usuário: ao chegar o mês, o planejado **não entra soz
 - **Decidi ao levar para o app**: passo sem mês aparece em "Sem mês"; em "O que faltou", o passo também pode ser "Já foi feito"; se janeiro já
   tem um objetivo do mesmo anual, aceitar troca a meta dele em vez de criar outro; o mês que já começou também mostra o que falta decidir.
 
-## Tempo livre (ideia de 2026-12-30; protótipo em 2026-12-31)
+## Lazer (ideia de 2026-12-30; protótipo em 2026-12-31)
 
 Funcionalidade **opcional**, ligada nas Configurações, para ter menos indecisão no tempo livre e evitar ficar rolando o celular.
 
@@ -1012,4 +1012,8 @@ Funcionalidade **opcional**, ligada nas Configurações, para ter menos indecis�
     "Escolher por mim".
   - Nas três: primeiro o que não se faz há mais tempo; marcar que fez uma atividade só a manda para o fim da fila, uma tarefa sai.
   - A lista começa por ideias comuns para tocar. Uma tarefa entra pelas "Outras tarefas que cabem" (no app, também pelo menu dela).
-- **Em aberto**: qual versão; se o dia em que se fez fica registrado (proposta: sim, só para variar as sugestões, sem meta nem cobrança).
+- **Rodada 2**: o usuário corrigiu a ideia. É **lazer** (o que ele quer fazer para curtir), não tarefa. A aba "Tempo livre" fica como está, com as
+  tarefas que cabem; o Lazer é separado e não mistura tarefas. Um item pode ser de sempre ("Ler um livro") ou de uma vez só ("Conhecer o café
+  novo"). Duas opções de lugar: **aba própria** no Início (recomendada) ou dentro de Tempo livre, trocando entre as duas.
+- **Nome**: o usuário não gosta de "Lazer". Na demonstração, para comparar: **Curtir** (recomendado), Por gosto e Pra mim.
+- **Em aberto**: qual versão, onde fica e o nome; se o dia em que se fez fica registrado (proposta: sim, só para variar as sugestões, sem meta nem cobrança).
