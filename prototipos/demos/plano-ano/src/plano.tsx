@@ -174,12 +174,12 @@ function resumo({ p, le }: P, o: ObjAno, seco?: boolean) {
   }
   return `${fmt(feitoDe(p, o))} de ${fmt(total(p, o))}${o.un && !seco ? ` ${o.un}` : ''}`;
 }
-/** Em relance, a parte cumprida; o valor exato na dica e com o objetivo aberto. Ex.: 117 de 400 km → 29%. Montando o ano, o que falta distribuir. */
-function Quanto({ q, o, aberto }: { q: P; o: ObjAno | null; aberto: boolean }) {
+/** Em relance, a parte cumprida; o valor exato só na dica. Ex.: 117 de 400 km → 29%. Montando o ano, o que falta distribuir. */
+function Quanto({ q, o }: { q: P; o: ObjAno | null }) {
   if (!o) return <span className="pa-res" />;
   const exato = resumo(q, o);
   if (q.p.hoje < 0 || q.le) return <span className="pa-res">{exato}</span>;
-  return <span className="pa-res" title={exato}>{aberto && <small>{exato}</small>}<b>{Math.round((feitoDe(q.p, o) / Math.max(1, total(q.p, o))) * 100)}%</b></span>;
+  return <span className="pa-res"><span className="mn-dica" role="tooltip">{exato}</span><b>{Math.round((feitoDe(q.p, o) / Math.max(1, total(q.p, o))) * 100)}%</b></span>;
 }
 /** Reparte o que falta por igual nos meses que ainda vêm. Ex.: faltam 315 km em 9 meses → 35 em cada. */
 function repartir(q: P, o: ObjAno) {
@@ -290,7 +290,7 @@ function PorObjetivo(q: P) {
                 <IcArea a={areaDe(tomDe(p, o))} tam={17} />
                 <span className="mn-tit">{nome}</span>
                 {ab !== id && <Tira q={q} o={o} is={is} />}
-                <Quanto q={q} o={o} aberto={ab === id} />
+                <Quanto q={q} o={o} />
               </div>
               {ab === id && <div className="pa-dentro">{o?.meta ? <><Barras q={q} o={o} /><Falta q={q} o={o} /></> : <PassosEmLista q={q} o={o} is={is} />}</div>}
             </li>
@@ -302,13 +302,9 @@ function PorObjetivo(q: P) {
   );
 }
 
-/* ---------- computador · as mesmas doze colunas para barras e passos, só as bolas, com o nome ao apontar */
-/** Como ver os nomes: um por vez, os do objetivo, os do mês, ou todos com um botão. */
-export type Nomes = 'um' | 'objetivo' | 'mes' | 'botao';
-const doMes = (p: Plano, i: Int) => `${MESES[i.m]}${p.guardado && i.ini && i.ini.m !== i.m ? `, era ${MESES[i.ini.m]!.toLowerCase()}` : ''}`;
-const Dica = ({ t, sub }: { t: string; sub: string }) => <span className="mn-dica pa-dica" aria-hidden="true"><b>{t}</b><span>{sub}</span></span>;
+/* ---------- computador · as mesmas doze colunas para barras e passos, só as bolas; apontar mostra os passos do objetivo */
 /** Um círculo por passo. O adiado deixa um círculo tracejado; apontar para qualquer um dos dois acende o trecho entre eles. */
-function Bolas({ q, o, is, abrir, inteiro }: { q: P; o: ObjAno | null; is: Int[]; abrir: () => void; /** A dica traz todos os passos do objetivo. */ inteiro: boolean }) {
+function Bolas({ q, o, is, abrir }: { q: P; o: ObjAno | null; is: Int[]; abrir: () => void }) {
   const [cartao, setCartao] = useState<{ m: number; cima: boolean } | null>(null), [sobre, setSobre] = useState(-1);
   /** Abre onde o mouse entrou e fica parado ali; para cima quando não cabe embaixo. */
   const entrar = (e: MouseEvent<HTMLDivElement>) => {
@@ -320,10 +316,10 @@ function Bolas({ q, o, is, abrir, inteiro }: { q: P; o: ObjAno | null; is: Int[]
   const [a, b] = par ? [Math.min(par.ini!.m, par.m), Math.max(par.ini!.m, par.m)] : [0, 0];
   const aponta = (i: Int) => ({ onMouseEnter: () => setLiga(i.id), onMouseLeave: () => setLiga(null) });
   return (
-    <div className="pa-trilha" style={{ '--ate': ate } as CSSProperties} {...soltar(q, o ?? undefined)} {...(inteiro ? { onMouseEnter: entrar, onMouseLeave: () => setCartao(null) } : {})}>
+    <div className="pa-trilha" style={{ '--ate': ate } as CSSProperties} {...soltar(q, o ?? undefined)} onMouseEnter={entrar} onMouseLeave={() => setCartao(null)}>
       {cartao && is.length > 0 && (
         <span className="mn-dica pa-cartao" data-cima={cartao.cima ? '' : undefined} aria-hidden="true" style={cartao.m > 5 ? { right: `${((11 - cartao.m) / 12) * 100}%` } : { left: `${(cartao.m / 12) * 100}%` }}>
-          {[...is].sort((x, y) => x.m - y.m).map((i) => <span key={i.id} data-sobre={sobre === i.m ? '' : undefined}><i>{curto(i.m)}</i><No s={sitDe(q, i)} /><span>{i.txt}</span></span>)}
+          {[...is].sort((x, y) => x.m - y.m).map((i) => <span key={i.id} data-sobre={sobre === i.m ? '' : undefined}><i>{curto(i.m)}</i><No s={sitDe(q, i)} /><span className="pa-txt">{i.txt}{!le && <Mudou p={p} i={i} sohMes />}</span></span>)}
         </span>
       )}
       {par && <span className="pa-liga" aria-hidden="true" style={{ '--de': a / 12, '--a': b / 12 } as CSSProperties} />}
@@ -331,8 +327,8 @@ function Bolas({ q, o, is, abrir, inteiro }: { q: P; o: ObjAno | null; is: Int[]
         const xs = is.filter((i) => i.m === m), eram = foram.filter((i) => i.ini!.m === m), cabem = Math.max(0, 2 - eram.length);
         return (
           <div key={n} className="pa-cel" data-fim={m > 8 ? '' : undefined} data-passou={(m + 0.5) / 12 <= ate ? '' : undefined} onMouseEnter={() => setSobre(m)}>
-            {eram.slice(0, 1).map((i) => <span key={`e${i.id}`} className="pa-bola" data-par={liga === i.id ? '' : undefined} {...aponta(i)}><span className="pa-passo" data-s="era"><No s="era" /></span>{!inteiro && <Dica t={i.ini!.txt!} sub={`Foi para ${MESES[i.m]!.toLowerCase()}`} />}</span>)}
-            {xs.slice(0, cabem).map((i) => <span key={i.id} className="pa-bola" data-par={liga === i.id ? '' : undefined} {...aponta(i)}><Passo q={q} i={i} bola />{!inteiro && <Dica t={i.txt!} sub={doMes(p, i)} />}</span>)}
+            {eram.slice(0, 1).map((i) => <span key={`e${i.id}`} className="pa-bola" data-par={liga === i.id ? '' : undefined} {...aponta(i)}><span className="pa-passo" data-s="era"><No s="era" /></span></span>)}
+            {xs.slice(0, cabem).map((i) => <span key={i.id} className="pa-bola" data-par={liga === i.id ? '' : undefined} {...aponta(i)}><Passo q={q} i={i} bola /></span>)}
             {xs.length > cabem && <button type="button" className="pa-mais1" onClick={abrir} aria-label={`Ver mais ${xs.length - cabem} em ${n.toLowerCase()}`}>+{xs.length - cabem}</button>}
             {m >= p.hoje && !xs.length && !eram.length && <Mais q={q} o={o} m={m} classe="pa-vaga"><i><Icone nome="plus" tamanho={12} /></i></Mais>}
           </div>
@@ -356,18 +352,11 @@ function Trimestres({ q, o, is }: { q: P; o: ObjAno | null; is: Int[] }) {
     </div>
   );
 }
-/** Tudo o que há num mês, de todos os objetivos. */
-function CartaoDoMes({ q, m }: { q: P; m: number }) {
-  const { p } = q, tom = useTom(), xs = faixasDe(p).flatMap((o) => daFaixa(p, o).filter((i) => i.m === m));
-  return (
-    <span className="mn-dica pa-cartao" data-mes="" aria-hidden="true" style={m > 5 ? { right: `${((11 - m) / 12) * 100}%` } : { left: `${(m / 12) * 100}%` }}>
-      {xs.length ? xs.map((i) => <span key={i.id} style={tom({ area: areaInt(p, i).id })}><IcArea a={areaInt(p, i)} tam={15} /><span>{dizerSolto(p, i)}</span></span>) : <span>Nada planejado</span>}
-    </span>
-  );
-}
-function LinhaDoAno({ nomes, todos, ...q }: P & { nomes: Nomes; /** O botão abriu os nomes de todos. */ todos: boolean }) {
-  const [mesAberto, setMesAberto] = useState<number | null>(null);
+function LinhaDoAno(q: P) {
+  const [todos, setTodos] = useState(false);
   const { p, le } = q, tom = useTom(), [trocados, setTrocados] = useState<string[]>([]), caixa = useRef<HTMLDivElement>(null);
+  /** Os de quantidade não mudam com o botão. */
+  const objs = new Set(p.objs.filter((o) => o.meta).map((o) => o.id));
   /** As barras começam abertas; os passos, só com a linha. */
   const alternar = (id: string) => setTrocados((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
   useLayoutEffect(() => { const e = caixa.current!; e.style.setProperty('--topo', getComputedStyle(e.closest('.pa')!).paddingTop); }, []);
@@ -375,12 +364,11 @@ function LinhaDoAno({ nomes, todos, ...q }: P & { nomes: Nomes; /** O botão abr
     <>
       <div ref={caixa} className="pa-tl" style={{ '--h': p.hoje } as CSSProperties}>
         {p.hoje >= 0 && !le && <span className="pa-hoje" aria-hidden="true" />}
-        <div className="pa-tl-meses">{MESES.map((n, m) => nomes === 'mes'
-          ? <button key={n} type="button" className="nb" data-hoje={m === p.hoje ? '' : undefined} aria-label={`Ver ${n.toLowerCase()}`} onMouseEnter={() => setMesAberto(m)} onMouseLeave={() => setMesAberto(null)} onFocus={() => setMesAberto(m)} onBlur={() => setMesAberto(null)}>{curto(m)}</button>
-          : <span key={n} data-hoje={m === p.hoje ? '' : undefined}>{curto(m)}</span>)}
-          {mesAberto != null && <CartaoDoMes q={q} m={mesAberto} />}
+        <div className="pa-tl-meses">{MESES.map((n, m) => <span key={n} data-hoje={m === p.hoje ? '' : undefined}>{curto(m)}</span>)}
+          <button type="button" className="in-mais pa-todos" aria-pressed={todos} aria-label="Mostrar nomes" title={todos ? 'Esconder nomes' : 'Mostrar nomes'} onClick={() => { setTodos(!todos); setTrocados((x) => x.filter((id) => objs.has(id))); }}>
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={todos ? 'M4.500 2.500 8 6l3.500-3.500M4.500 13.500 8 10l3.500 3.500' : 'M4.500 6 8 2.500 11.500 6M4.500 10 8 13.500 11.500 10'} /></svg>
+          </button>
         </div>
-        {mesAberto != null && <span className="pa-hoje" data-ver="" style={{ '--h': mesAberto } as CSSProperties} aria-hidden="true" />}
         {faixasDe(p).map((o) => {
           const is = daFaixa(p, o), id = o?.id ?? 'soltas', nome = o?.titulo ?? 'Sem objetivo';
           const ab = trocados.includes(id) !== (!!o?.meta || todos), trocar = () => alternar(id);
@@ -390,12 +378,12 @@ function LinhaDoAno({ nomes, todos, ...q }: P & { nomes: Nomes; /** O botão abr
                 <button type="button" className="mn-seta" aria-expanded={ab} aria-label={`${ab ? 'Fechar' : 'Abrir'} ${nome}`} onClick={trocar}><Chev /></button>
                 <IcArea a={areaDe(tomDe(p, o))} tam={17} />
                 <span className="mn-tit" title={nome}>{nome}</span>
-                <Quanto q={q} o={o} aberto={ab} />
                 {o?.meta ? <Falta q={q} o={o} /> : <span />}
+                <Quanto q={q} o={o} />
               </div>
               {/* aberto, o desenho fechado sai: a lista toma o lugar da linha */}
               {o?.meta ? (ab ? <Barras q={q} o={o} /> : <Tira q={q} o={o} is={is} />)
-                : !ab ? <Bolas q={q} o={o} is={is} abrir={trocar} inteiro={nomes === 'objetivo'} />
+                : !ab ? <Bolas q={q} o={o} is={is} abrir={trocar} />
                 : <Trimestres q={q} o={o} is={is} />}
             </section>
           );
@@ -459,8 +447,8 @@ function useTopo() {
   return raiz;
 }
 const nada = () => {};
-export function PlanoAno({ p, mudar, celular, nomes }: { p: Plano; mudar: P['mudar']; celular: boolean; nomes: Nomes }) {
-  const [aba, setAba] = useState('plano'), [le, setLe] = useState(false), [todos, setTodos] = useState(false);
+export function PlanoAno({ p, mudar, celular }: { p: Plano; mudar: P['mudar']; celular: boolean }) {
+  const [aba, setAba] = useState('plano'), [le, setLe] = useState(false);
   const [vistas, setVistas] = useState<string[]>([]), sobras = p.ints.filter((i) => p.hoje > 0 && i.m === p.hoje - 1 && !i.fora && !cumprido(i) && !vistas.includes(i.id));
   const raiz = useTopo();
   const montar = p.hoje < 0, q: P = { p: le ? inicial(p) : p, mudar, celular, le, pend: sobras.map((i) => i.o) };
@@ -475,7 +463,7 @@ export function PlanoAno({ p, mudar, celular, nomes }: { p: Plano; mudar: P['mud
           <div className="mn-titulo"><h2>Objetivos</h2><TopoPeriodo celular={celular} a={{ anual: true, mes: 0, ano: 1, meses: [0, 1], anos: [1, 1], irMes: nada, irAno: nada }} /></div>
           <div className="ab-lin">
             <Abas rotulo="Partes do ano" valor={aba} aoMudar={setAba} abas={[{ valor: 'objetivos', rotulo: 'Objetivos' }, { valor: 'plano', rotulo: 'Plano' }, ...(montar ? [] : [{ valor: 'numeros', rotulo: celular ? 'Números' : 'Estatísticas' }])]} />
-            {!celular && aba === 'plano' && <span className="ab-fim">{nomes === 'botao' && <button type="button" className="in-txt pa-ini" aria-pressed={todos} onClick={() => setTodos(!todos)}>{todos ? 'Esconder nomes' : 'Mostrar nomes'}</button>}{acao}</span>}
+            {!celular && aba === 'plano' && <span className="ab-fim">{acao}</span>}
           </div>
         </header>
         <div className="tela-lista in-corpo pa">
@@ -484,7 +472,7 @@ export function PlanoAno({ p, mudar, celular, nomes }: { p: Plano; mudar: P['mud
               {celular && <div className="pa-topo">{acao}</div>}
               {le && <p className="pa-aviso">Plano inicial, como você guardou.</p>}
               {!le && <Sobras {...q} xs={sobras} ver={(x) => setVistas((v) => [...v, x])} />}
-              {celular ? <PorObjetivo {...q} /> : <LinhaDoAno {...q} nomes={nomes} todos={nomes === 'botao' && todos} key={`${todos}`} />}
+              {celular ? <PorObjetivo {...q} /> : <LinhaDoAno {...q} />}
             </>
           )}
         </div>

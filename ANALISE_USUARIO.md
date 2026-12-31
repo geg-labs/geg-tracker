@@ -981,10 +981,11 @@ ajustar. Decidido com o usuário: ao chegar o mês, o planejado **não entra soz
 - **Adiado tem desenho próprio** (rodada 2): tracejado é sempre o plano inicial. O passo deixa um círculo onde estava; a barra que mudou mostra a altura antiga.
 - **Computador: só as bolas** (escolhido nas rodadas 4 e 5), numa linha reta com um pontinho em cada mês vazio.
 - **Aberto, em trimestres** (escolhido na rodada 5): quatro colunas no lugar da linha, que não se repete. No celular, a lista.
-- **Ver os nomes de uma vez** (rodada 6, **a escolher**): 1 um por vez, ao apontar a bola; 2 o objetivo inteiro, ao apontar a linha;
-  3 o mês inteiro, ao apontar o nome do mês; 4 um botão que mostra os nomes de todos. Recomendado: 4 junto com 3.
+- **Ver os nomes de uma vez** (escolhido na rodada 6): apontar para a linha mostra todos os passos do objetivo, e um botão mostra os nomes
+  de todos. O botão é só um ícone na linha dos meses, depois de Dez (rodada 7): com texto, o canto do alto ficava pesado.
 - **Sem arco** (rodada 4): o adiado deixa só o círculo tracejado; apontar para ele ou para o novo acende o trecho entre os dois.
-- **Porcentagem no lugar do valor** (rodada 4): 117 de 400 km vira **29%**; o valor exato aparece ao apontar ou com o objetivo aberto.
+- **Porcentagem no lugar do valor** (rodadas 4 e 7): 117 de 400 km vira **29%**, sozinha à direita da linha do objetivo; o valor exato
+  aparece só ao apontar para ela.
 - **Decidir sem animação própria** (rodada 4): só as transições que o app já tem.
 - **Mesmas peças do app** (rodada 3): linha de objetivo do Progresso, seções, marca de escolher e rodapé do Início.
 - **Decidir o mês** (interface aprovada na rodada 2; **quando aparece, a validar**): aceitar, ajustar ou descartar, com o item indo para a lista do mês. Proposta: aparece a

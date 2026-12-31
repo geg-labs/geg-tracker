@@ -215,9 +215,7 @@
 
 /* ---------- rodada 4: três versões no computador; sem arco e sem animação própria */
 .pa-res { display: inline-flex; align-items: baseline; gap: 9px; font-variant-numeric: tabular-nums; }
-.pa-res small { font-size: 12.5px; font-weight: 400; color: var(--geg-texto-2); }
-.mn .pa-tl .pa-cab { grid-template-columns: 16px 24px auto minmax(0, 1fr) auto; gap: 0 9px; }
-.pa-cab .pa-res { color: var(--geg-texto-2); }
+.mn .pa-tl .pa-cab { grid-template-columns: 16px 24px minmax(0, 1fr) auto auto; gap: 0 9px; }
 .pa-cab .pa-falta { margin: 0; }
 .pa-trilha { padding-top: 6px; }
 .pa-cel { display: flex; align-items: flex-start; gap: 3px; min-height: 24px; }
@@ -228,11 +226,6 @@
 .mn .pa-bola .pa-passo { position: relative; z-index: 3; display: block; }
 .mn .pa-bola button.pa-passo { cursor: grab; }
 .pa-bola[data-par] .pa-no, .pa-bola:hover .pa-no { box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor) 20%, transparent); }
-.mn .pa-dica { top: calc(100% + 9px); bottom: auto; left: -9px; translate: none; gap: 1px; width: max-content; min-width: 0; max-width: 260px; }
-.mn [data-fim] .pa-dica { left: auto; right: -9px; }
-.pa-dica b { font-size: 13px; font-weight: 600; color: var(--geg-texto); }
-.pa-bola:hover > .pa-dica, .pa-bola:has(:focus-visible) > .pa-dica { opacity: 1; visibility: visible; }
-.pa-bola:has([aria-expanded='true']) > .pa-dica { visibility: hidden; }
 .mn .pa-mais1 { position: relative; z-index: 2; padding: 0 3px; border: 0; background: var(--geg-superficie); color: var(--geg-texto-2); font: inherit; font-size: 12px; font-weight: 600; line-height: 17px; cursor: pointer; }
 .mn .pa-mais1:hover { color: var(--geg-texto); }
 /* aberto por trimestre */
@@ -267,10 +260,11 @@
 .pa-cartao .pa-no svg { width: 9px; height: 9px; color: var(--geg-superficie); }
 .pa-cartao [data-sobre] { font-weight: 650; }
 .pa-trilha:has([aria-expanded='true']) > .pa-cartao { display: none; }
-.mn .pa-tl-meses > button { min-height: 22px; padding: 0 0 0 8px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: default; }
-.mn .pa-tl-meses > button[data-hoje] { font-weight: 700; color: var(--geg-primaria); }
-.mn .pa-tl-meses > button:is(:hover, :focus-visible) { color: var(--geg-texto); }
-.mn .pa-cartao[data-mes] { top: calc(100% + 2px); }
-.pa-hoje[data-ver] { background: color-mix(in srgb, var(--geg-texto) 5%, transparent); }
-.ab-fim:has(> * + *) { display: flex; gap: 22px; }
 .pa-cartao > span > i { flex: none; }
+.mn .pa-todos { position: absolute; top: 4px; right: 0; width: 28px; height: 28px; }
+.pa-res { position: relative; justify-self: end; justify-content: flex-end; min-width: 40px; }
+.mn .pa-res > .mn-dica { left: auto; right: 0; translate: none; width: max-content; min-width: 0; }
+@media (hover: hover) { .pa-res:hover > .mn-dica { opacity: 1; visibility: visible; } }
+.mn .pa-cartao .pa-txt { font-size: 13px; }
+.mn .pa-cartao .pa-txt .pa-veio { display: inline-flex; margin: 0 0 0 7px; font-weight: 500; }
+.mn .pa-cab > .pa-res { grid-column: 5; }
