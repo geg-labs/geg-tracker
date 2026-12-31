@@ -12,7 +12,7 @@ interface Grupo {
   nome: string;
   perguntas: Pergunta[];
 }
-const textos = (celular: boolean, editar: string): Grupo[] => [
+const textos = (celular: boolean): Grupo[] => [
   {
     nome: 'Primeiros passos',
     perguntas: [
@@ -127,9 +127,16 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
       {
         p: 'Como crio um hábito?',
         r: [
-          `Em Hábitos, ${editar} e depois em "Hábito".`,
+          'Em Hábitos, toque em "Novo hábito", no fim da lista.',
           'Escolha como ele conta: "Sim ou não", "Meta por dia" (2 litros de água) ou "Só anotar" (páginas lidas).',
           'Diga quantos dias no mês você quer cumprir e toque em "Criar".',
+        ],
+      },
+      {
+        p: 'Como mudo ou paro um hábito?',
+        r: [
+          'Abra o hábito: o nome, a meta, o objetivo, o lembrete e o ícone mudam ali mesmo.',
+          'Para parar sem perder o histórico, use "Arquivar", nos três pontos. Ele fica em "Arquivados", no fim da lista.',
         ],
       },
       {
@@ -271,7 +278,7 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
         p: 'Como peço para ser avisado?',
         r: [
           'Na tarefa, abra "Lembrete", diga a hora e escolha o dia. Se a data da tarefa mudar, o aviso muda junto.',
-          `No hábito, ${editar}, abra "Lembrete" e diga a hora e os dias da semana. No dia em que ele já foi feito, o aviso não toca.`,
+          'Abra o hábito, toque em "Lembrete" e diga a hora e os dias da semana. No dia em que ele já foi feito, o aviso não toca.',
         ],
       },
       {
@@ -337,10 +344,7 @@ export function Ajuda({
   voltar: () => void;
   origem: string;
 }) {
-  const grupos = textos(
-      celular,
-      celular ? 'toque nos três pontos, em "Editar"' : 'toque em "Editar"',
-    ),
+  const grupos = textos(celular),
     t = celular ? (x: string) => x : noPc;
   return (
     <div className="cfg cfg-ajuda" data-celular={celular ? '' : undefined}>

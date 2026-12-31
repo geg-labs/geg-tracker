@@ -490,7 +490,6 @@ export const IrRevisao = ({ de, ir }: { de: string; ir: () => void }) => (
 interface Acoes {
   de: string;
   ir: () => void;
-  editar?: () => void;
   celular: boolean;
   /** O Plano só com as bolas, sem os nomes. */ compacto?: {
     ligado: boolean;
@@ -511,7 +510,6 @@ export function LinhaAbas({
   children,
   de,
   ir,
-  editar,
   ordem,
   compacto,
   celular,
@@ -523,11 +521,6 @@ export function LinhaAbas({
       <span className="ab-fim">
         {!celular ? (
           <>
-            {editar && (
-              <button type="button" className="in-txt" onClick={editar}>
-                Editar
-              </button>
-            )}
             {compacto && (
               <button
                 type="button"
@@ -580,9 +573,6 @@ export function LinhaAbas({
           <Menu
             gatilho={<BotaoIcone icone="more" rotulo="Mais ações da página" tamanhoIcone={19} />}
             itens={[
-              ...(editar
-                ? [{ rotulo: 'Editar', icone: 'edit' as const, aoPressionar: editar }]
-                : []),
               ...(compacto
                 ? [
                     {

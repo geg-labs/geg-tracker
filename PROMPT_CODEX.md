@@ -63,7 +63,7 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
   `e2e/pra-mim.mjs`. Junto: prioridade no objetivo do ano, passos editáveis ao criar e título que troca mês e ano. No site desde 2026-12-31.
 - **Objetivos do ano** (2026-12-31): prioridade na linha, ordem por prioridade ou manual (arrastar), edição direto em Progresso e vários meses ao
   adicionar no Plano. No site, com o Plano compacto. Depois:
-  mensais também sem Editar e "Outro em abril" no Plano, no branch até o sim para o site.
+  mensais também sem Editar e "Outro em abril" no Plano, no site. Hábitos também sem Editar, no branch até o sim para o site.
 - Calendário do app (`CampoData`) no lugar do seletor de data nativo; ícone próprio de repetir.
 - Protótipos em validação, cada um com as versões lado a lado (regra: escolha visual vira versões, não pergunta):
 

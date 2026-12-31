@@ -128,7 +128,7 @@ function Fatos({ i, mes, verAno }: { i: Item; mes: number; verAno: () => void })
               ['Sequência', textoSeq(s.atual, s.un)],
               ['Melhor', textoSeq(s.melhor, s.un)],
             ] as [string, string][])),
-        ['Meta', `${i.feito} de ${i.compromisso} dias`],
+        ['Feito', `${i.feito} de ${i.compromisso} dias`],
       ];
   if (!mes && i.compromisso && d.falta > 0)
     linhas.push(['Para cumprir', d.cabe ? ritmoQueFalta(i, i.livre) : 'não cabe mais']);
@@ -360,7 +360,14 @@ function EmLinha({
   verAno,
   aberto,
   abrir,
-}: Linha & { aberto: boolean; abrir: () => void }) {
+  ajustes,
+  tirar,
+}: Linha & {
+  aberto: boolean;
+  abrir: () => void;
+  ajustes: ReactNode;
+  tirar: (como: 'arquivar' | 'excluir') => void;
+}) {
   const tom = useTom(),
     { i } = h,
     { dia } = janelaMes();
@@ -381,7 +388,7 @@ function EmLinha({
         data-fechado={mes ? '' : undefined}
         onClick={(e) =>
           !(e.target as HTMLElement).closest(
-            'button:not(.hb-nome), .rg-caixa, .geg-menu, .painel, .folha, .folha-veu',
+            'button:not(.hb-nome), input, textarea, .rg-caixa, .geg-menu, .painel, .folha, .folha-veu',
           ) && abrir()
         }
       >
@@ -394,18 +401,42 @@ function EmLinha({
         ) : (
           <Hoje h={h} celular={celular} mudar={mudar} />
         )}
-        <button
-          type="button"
-          className="mn-nome hb-nome"
-          aria-expanded={aberto}
-          aria-label={`${aberto ? 'Fechar' : 'Abrir'} ${i.titulo}`}
-        >
-          <span className="mn-tit">
-            {i.titulo}
-            <Chev />
+        {aberto && !mes ? (
+          <span className="mn-nome">
+            <span className="mn-tit hb-tit">
+              <Campo
+                exige
+                quebra={celular}
+                valor={i.titulo}
+                rotulo={`Nome de ${i.titulo}`}
+                mudar={(titulo) => mudar((x) => ({ ...x, titulo }))}
+              />
+              <button
+                type="button"
+                className="hb-fecha"
+                aria-expanded
+                aria-label={`Fechar ${i.titulo}`}
+                onClick={abrir}
+              >
+                <Chev />
+              </button>
+            </span>
+            <Resto h={h} mes={mes} celular={celular} />
           </span>
-          <Resto h={h} mes={mes} celular={celular} />
-        </button>
+        ) : (
+          <button
+            type="button"
+            className="mn-nome hb-nome"
+            aria-expanded={aberto}
+            aria-label={`${aberto ? 'Fechar' : 'Abrir'} ${i.titulo}`}
+          >
+            <span className="mn-tit">
+              {i.titulo}
+              <Chev />
+            </span>
+            <Resto h={h} mes={mes} celular={celular} />
+          </button>
+        )}
         <span className="hb-dias">
           <ReguaDias i={i} mes={mes} mudar={celular || mes ? undefined : mudar} />
         </span>
@@ -431,6 +462,13 @@ function EmLinha({
                     },
                   ]),
               { rotulo: 'Ver o ano', icone: 'chart', aoPressionar: verAno },
+              { rotulo: 'Arquivar', icone: 'box', aoPressionar: () => tirar('arquivar') },
+              {
+                rotulo: 'Excluir',
+                icone: 'trash',
+                perigo: true,
+                aoPressionar: () => tirar('excluir'),
+              },
             ]}
           />
         )}
@@ -439,6 +477,7 @@ function EmLinha({
         <div className="hb-dentro">
           <Calendario i={i} mes={mes} marcar={tocar} sel={mes ? null : sel} />
           <Fatos i={i} mes={mes} verAno={verAno} />
+          {!mes && (celular || !editor) && ajustes}
           {editor &&
             (celular ? (
               <FolhaDia
@@ -456,15 +495,14 @@ function EmLinha({
     </li>
   );
 }
-/** Editar: nome, ícone, meta e objetivo no lugar, como em Editar do Mês. */
-function LinhaEdita({
+/** No hábito aberto, o que se ajusta: meta, objetivo, área, lembrete e ícone. O nome edita na própria linha. */
+function Ajustes({
   h,
   objs,
   celular,
   mudar,
   mover,
   areaPor,
-  tirar,
 }: {
   h: Hab;
   objs: Obj[];
@@ -472,18 +510,159 @@ function LinhaEdita({
   mudar: Linha['mudar'];
   mover: (oid: string | null) => void;
   areaPor: (a: string) => void;
-  tirar: (como: 'arquivar' | 'excluir') => void;
 }) {
-  const tom = useTom(),
-    { i, o } = h;
+  const { i, o } = h;
   const por = (c: Partial<Item>) => mudar((x) => ({ ...x, ...c }));
-  return (
-    <li className="hb-ed" style={tom({ area: h.area })}>
+  const meta = (n: number) =>
+    mudar((x) => {
+      const v = Math.min(diasDoMes(0).dias, n),
+        orig = x.antes ?? x.compromisso;
+      return { ...x, compromisso: v, antes: v === orig ? undefined : orig };
+    });
+  const linhas: [string, ReactNode][] = [
+    i.livre
+      ? [
+          'Total no mês',
+          <>
+            <Campo
+              numero
+              valor={i.compromisso ? String(i.compromisso) : ''}
+              dica="sem total"
+              rotulo={`Total no mês de ${i.titulo}`}
+              mudar={(x) => por({ compromisso: Number(x) })}
+            />{' '}
+            {i.unidade}
+          </>,
+        ]
+      : [
+          'Meta do mês',
+          <>
+            <Campo
+              numero
+              exige
+              valor={i.compromisso ? String(i.compromisso) : ''}
+              rotulo={`Meta de ${i.titulo}`}
+              mudar={(x) => meta(Number(x))}
+            />{' '}
+            dias
+          </>,
+        ],
+    ...(i.antes != null && !i.livre
+      ? ([
+          [
+            `Era ${fmt(i.antes)}`,
+            <button
+              key="v"
+              type="button"
+              className="nb mn-volta"
+              aria-label={`Voltar a meta de ${i.titulo} para ${fmt(i.antes)}`}
+              onClick={() => meta(i.antes!)}
+            >
+              Voltar
+            </button>,
+          ],
+        ] as [string, ReactNode][])
+      : []),
+    ...(i.porDia && !i.livre
+      ? ([
+          [
+            'Por dia',
+            <>
+              <Campo
+                numero
+                exige
+                valor={i.porDia.meta ? String(i.porDia.meta) : ''}
+                rotulo={`Meta do dia de ${i.titulo}`}
+                mudar={(x) =>
+                  mudar((y) => comLog({ ...y, porDia: { ...y.porDia!, meta: Number(x) } }, y.log))
+                }
+              />{' '}
+              {i.porDia.un}
+            </>,
+          ],
+        ] as [string, ReactNode][])
+      : []),
+    [
+      'Objetivo',
+      <Painel
+        rotulo={`Objetivo de ${i.titulo}`}
+        titulo="Objetivo"
+        largura={280}
+        alinhar="direita"
+        folha={celular}
+        gatilho={
+          <Gat className="hb-obj" aria-label={`Objetivo de ${i.titulo}: ${o?.titulo ?? 'nenhum'}`}>
+            <span>{o?.titulo ?? 'Nenhum'}</span>
+            <Icone nome="chevd" tamanho={12} />
+          </Gat>
+        }
+      >
+        {(f) => (
+          <>
+            <Op
+              rotulo="Sem objetivo"
+              radio
+              marcado={!o}
+              aoPressionar={() => {
+                mover(null);
+                f();
+              }}
+            />
+            {objs.map((x) => (
+              <Op
+                key={x.id}
+                inicio={<IcArea a={areaDe(x)} />}
+                rotulo={x.titulo}
+                radio
+                marcado={x.id === o?.id}
+                aoPressionar={() => {
+                  mover(x.id);
+                  f();
+                }}
+              />
+            ))}
+          </>
+        )}
+      </Painel>,
+    ],
+    ...(o
+      ? []
+      : ([
+          [
+            'Área',
+            <SeletorArea area={h.area} titulo={i.titulo} celular={celular} mudar={areaPor}>
+              <span>{areaDe({ area: h.area }).nome}</span>
+            </SeletorArea>,
+          ],
+        ] as [string, ReactNode][])),
+    [
+      'Lembrete',
+      <Painel
+        rotulo={`Lembrete de ${i.titulo}`}
+        titulo="Lembrete"
+        largura={368}
+        alinhar="direita"
+        folha={celular}
+        gatilho={
+          <Gat
+            className="hb-obj"
+            aria-label={`Lembrete de ${i.titulo}: ${i.lembrete ? resumoHabito(i.lembrete) : 'nenhum'}`}
+          >
+            <span>{i.lembrete ? resumoHabito(i.lembrete) : 'Nenhum'}</span>
+            <Icone nome="chevd" tamanho={12} />
+          </Gat>
+        }
+      >
+        {() => <OpsLembreteHabito r={i.lembrete} aoMudar={(lembrete) => por({ lembrete })} />}
+      </Painel>,
+    ],
+    [
+      'Ícone',
       <Painel
         rotulo={`Ícone de ${i.titulo}`}
         titulo="Ícone"
         largura={300}
-        alinhar="esquerda"
+        alinhar="direita"
         folha={celular}
         gatilho={
           <Gat
@@ -504,137 +683,20 @@ function LinhaEdita({
             }}
           />
         )}
-      </Painel>
-      <span className="mn-tit">
-        <Campo
-          valor={i.titulo}
-          rotulo={`Nome de ${i.titulo}`}
-          mudar={(titulo) => por({ titulo })}
-        />
-      </span>
-      <span className="mn-it-nome hb-metas">
-        <small>
-          {i.livre ? (
-            <span>
-              <Campo
-                numero
-                valor={i.compromisso ? String(i.compromisso) : ''}
-                dica="sem total"
-                rotulo={`Total no mês de ${i.titulo}`}
-                mudar={(x) => por({ compromisso: Number(x) })}
-              />{' '}
-              {i.unidade} no mês
-            </span>
-          ) : (
-            <span>
-              <Campo
-                numero
-                valor={i.compromisso ? String(i.compromisso) : ''}
-                rotulo={`Meta de ${i.titulo}`}
-                mudar={(x) =>
-                  por({
-                    compromisso: Math.min(diasDoMes(0).dias, Number(x)),
-                    antes: i.antes ?? i.compromisso,
-                  })
-                }
-              />{' '}
-              dias no mês
-            </span>
-          )}
-          {i.porDia && !i.livre && (
-            <span>
-              <Campo
-                numero
-                valor={i.porDia.meta ? String(i.porDia.meta) : ''}
-                rotulo={`Meta do dia de ${i.titulo}`}
-                mudar={(x) =>
-                  mudar((y) => comLog({ ...y, porDia: { ...y.porDia!, meta: Number(x) } }, y.log))
-                }
-              />{' '}
-              {i.porDia.un} por dia
-            </span>
-          )}
-        </small>
-      </span>
-      <span className="hb-onde">
-        <Painel
-          rotulo={`Objetivo de ${i.titulo}`}
-          titulo="Objetivo"
-          largura={280}
-          alinhar="esquerda"
-          folha={celular}
-          gatilho={
-            <Gat
-              className="hb-obj"
-              aria-label={`Objetivo de ${i.titulo}: ${o?.titulo ?? 'nenhum'}`}
-            >
-              <span>{o?.titulo ?? 'Sem objetivo'}</span>
-              <Icone nome="chevd" tamanho={12} />
-            </Gat>
-          }
-        >
-          {(f) => (
-            <>
-              <Op
-                rotulo="Sem objetivo"
-                radio
-                marcado={!o}
-                aoPressionar={() => {
-                  mover(null);
-                  f();
-                }}
-              />
-              {objs.map((x) => (
-                <Op
-                  key={x.id}
-                  inicio={<IcArea a={areaDe(x)} />}
-                  rotulo={x.titulo}
-                  radio
-                  marcado={x.id === o?.id}
-                  aoPressionar={() => {
-                    mover(x.id);
-                    f();
-                  }}
-                />
-              ))}
-            </>
-          )}
-        </Painel>
-        <Painel
-          rotulo={`Lembrete de ${i.titulo}`}
-          titulo="Lembrete"
-          largura={368}
-          alinhar="esquerda"
-          folha={celular}
-          gatilho={
-            <Gat
-              className="hb-obj"
-              aria-label={`Lembrete de ${i.titulo}: ${i.lembrete ? resumoHabito(i.lembrete) : 'nenhum'}`}
-            >
-              <Icone nome="bell" tamanho={13} />
-              <span>{i.lembrete ? resumoHabito(i.lembrete) : 'Lembrete'}</span>
-            </Gat>
-          }
-        >
-          {() => <OpsLembreteHabito r={i.lembrete} aoMudar={(lembrete) => por({ lembrete })} />}
-        </Painel>
-        {!o && <SeletorArea area={h.area} titulo={i.titulo} celular={celular} mudar={areaPor} />}
-      </span>
-      <Menu
-        gatilho={
-          <BotaoIcone
-            className="mn-mais"
-            icone="more"
-            rotulo={`Mais ações de ${i.titulo}`}
-            tamanhoIcone={17}
-          />
-        }
-        itens={[
-          { rotulo: 'Arquivar', icone: 'box', aoPressionar: () => tirar('arquivar') },
-          { rotulo: 'Excluir', icone: 'trash', perigo: true, aoPressionar: () => tirar('excluir') },
-        ]}
-      />
-    </li>
+      </Painel>,
+    ],
+  ];
+  return (
+    <div className="hb-fatos hb-ajustes">
+      <dl>
+        {linhas.map(([a, b]) => (
+          <div key={a}>
+            <dt>{a}</dt>
+            <dd>{b}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
@@ -658,8 +720,8 @@ export function Habitos({
     setFoco(id);
     setParte('ano');
   };
-  const [editando, setEditando] = useState(false);
-  const [criando, setCriando] = useState(false);
+  const [criando, setCriando] = useState(false),
+    [verArquivados, setVerArquivados] = useState(false);
   const [aberto, setAberto] = useState<string | null>(null);
   const [aviso, setAviso] = useState<{ txt: string; desfazer: () => void; n: number } | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
@@ -703,6 +765,72 @@ export function Habitos({
       );
     else setSoltos((xs) => [...xs, { ...h.i, area: h.area }]);
   };
+  const tirar = (i: Item, como: 'arquivar' | 'excluir') => {
+    setAviso((a) => ({
+      txt: `${i.titulo} foi ${como === 'arquivar' ? 'arquivado' : 'excluído'}`,
+      desfazer: () => {
+        dados.voltar(i);
+        setObjs(objs);
+        setSoltos(soltos);
+      },
+      n: (a?.n ?? 0) + 1,
+    }));
+    trocar(i.id, () => null);
+    dados.tirar(i, como);
+  };
+  /** No fim da lista: criar e os arquivados. */
+  const pe = (
+    <>
+      {criando ? (
+        <Criador
+          tipo="habito"
+          area=""
+          celular={celular}
+          forma={medida}
+          criar={(i, area) => setSoltos((xs) => [...xs, { ...i, area }])}
+          fechar={() => setCriando(false)}
+        />
+      ) : (
+        <button type="button" className="cr-linha mn-nova" onClick={() => setCriando(true)}>
+          <span className="cr-mais">
+            <Icone nome="plus" tamanho={16} />
+          </span>
+          Novo hábito
+        </button>
+      )}
+      {dados.arquivados.length > 0 && (
+        <section className="ao-sobra" aria-label="Arquivados">
+          <button
+            type="button"
+            className="nb hb-arq"
+            aria-expanded={verArquivados}
+            onClick={() => setVerArquivados(!verArquivados)}
+          >
+            <Chev />
+            Arquivados <small>{dados.arquivados.length}</small>
+          </button>
+          {verArquivados && (
+            <ul className="ao-lista">
+              {dados.arquivados.map((i) => (
+                <li key={i.id}>
+                  <IconeDeArea nome={iconeDe(i)} tamanho={16} estilo="contorno" />
+                  <span>{i.titulo}</span>
+                  <button
+                    type="button"
+                    className="ao-levar"
+                    aria-label={`Trazer ${i.titulo} de volta`}
+                    onClick={() => dados.voltar(i)}
+                  >
+                    Voltar
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+    </>
+  );
   const revisar = () => {
     ligar.mudar({ mes: parte === 'ano' ? 0 : Math.max(-MESES, mes) });
     ligar.abrir('habitos');
@@ -720,157 +848,52 @@ export function Habitos({
         <div className="tela-princ">
           <header className="in-topo">
             <div className="mn-titulo">
-              <h2>{editando ? 'Editar hábitos' : 'Hábitos'}</h2>
-              {editando ? (
-                <Botao
-                  tamanho="pequeno"
-                  aoPressionar={() => {
-                    setEditando(false);
-                    setCriando(false);
-                    setAviso(null);
-                  }}
-                >
-                  Pronto
-                </Botao>
+              <h2>Hábitos</h2>
+              {parte === 'ano' ? (
+                <b className="nm-ano">{HOJE.getFullYear()}</b>
               ) : (
-                <>
-                  {parte === 'ano' ? (
-                    <b className="nm-ano">{HOJE.getFullYear()}</b>
-                  ) : (
-                    <TopoPeriodo
-                      celular={celular}
-                      a={{
-                        anual: false,
-                        mes,
-                        ano: 0,
-                        meses: [-ANO - 12 * ANTES, 0],
-                        anos: [0, 0],
-                        irMes: (m) => {
-                          setMes(m);
-                          setAviso(null);
-                        },
-                      }}
-                    />
-                  )}
-                </>
+                <TopoPeriodo
+                  celular={celular}
+                  a={{
+                    anual: false,
+                    mes,
+                    ano: 0,
+                    meses: [-ANO - 12 * ANTES, 0],
+                    anos: [0, 0],
+                    irMes: (m) => {
+                      setMes(m);
+                      setAviso(null);
+                    },
+                  }}
+                />
               )}
             </div>
-            {!editando && (
-              <LinhaAbas
-                de="dos hábitos"
-                ir={revisar}
-                celular={celular}
-                editar={() => setEditando(true)}
-              >
-                <Abas
-                  rotulo="Partes dos hábitos"
-                  valor={parte}
-                  aoMudar={(v) => {
-                    setParte(v as 'mes' | 'ano');
-                    setFoco(null);
-                    setAviso(null);
-                  }}
-                  abas={(
-                    [
-                      ['mes', 'Mês', 'cal'],
-                      ['ano', 'Ano', 'mapa'],
-                    ] as const
-                  ).map(([valor, nome, icone]) => ({
-                    valor,
-                    rotulo: rotuloAba({ celular, ativa: valor === parte, nome, icone }),
-                  }))}
-                />
-              </LinhaAbas>
-            )}
+            <LinhaAbas de="dos hábitos" ir={revisar} celular={celular}>
+              <Abas
+                rotulo="Partes dos hábitos"
+                valor={parte}
+                aoMudar={(v) => {
+                  setParte(v as 'mes' | 'ano');
+                  setFoco(null);
+                  setAviso(null);
+                }}
+                abas={(
+                  [
+                    ['mes', 'Mês', 'cal'],
+                    ['ano', 'Ano', 'mapa'],
+                  ] as const
+                ).map(([valor, nome, icone]) => ({
+                  valor,
+                  rotulo: rotuloAba({ celular, ativa: valor === parte, nome, icone }),
+                }))}
+              />
+            </LinhaAbas>
           </header>
-          <div className="tela-lista in-corpo" key={editando ? 'e' : `${parte}`}>
-            {editando ? (
-              <>
-                <ul className="mn-lista" aria-label="Hábitos">
-                  {todos.map((h) => (
-                    <LinhaEdita
-                      key={h.i.id}
-                      h={h}
-                      objs={objs}
-                      celular={celular}
-                      mudar={mudar(h.i.id)}
-                      mover={(oid) => mover(h, oid)}
-                      areaPor={(area) => trocar(h.i.id, (x) => ({ ...x, area }))}
-                      tirar={(como) => {
-                        setAviso((a) => ({
-                          txt: `${h.i.titulo} foi ${como === 'arquivar' ? 'arquivado' : 'excluído'}`,
-                          desfazer: () => {
-                            dados.voltar(h.i);
-                            setObjs(objs);
-                            setSoltos(soltos);
-                          },
-                          n: (a?.n ?? 0) + 1,
-                        }));
-                        trocar(h.i.id, () => null);
-                        dados.tirar(h.i, como);
-                      }}
-                    />
-                  ))}
-                </ul>
-                {criando ? (
-                  <Criador
-                    tipo="habito"
-                    area=""
-                    celular={celular}
-                    forma={medida}
-                    criar={(i, area) => setSoltos((xs) => [...xs, { ...i, area }])}
-                    fechar={() => setCriando(false)}
-                  />
-                ) : (
-                  <div className="mn-add">
-                    <button type="button" className="nb" onClick={() => setCriando(true)}>
-                      <Icone nome="plus" tamanho={14} />
-                      Hábito
-                    </button>
-                  </div>
-                )}
-                {dados.arquivados.length > 0 && (
-                  <section className="ao-sobra" aria-label="Arquivados">
-                    <h4>Arquivados</h4>
-                    <ul className="ao-lista">
-                      {dados.arquivados.map((i) => (
-                        <li key={i.id}>
-                          <IconeDeArea nome={iconeDe(i)} tamanho={16} estilo="contorno" />
-                          <span>{i.titulo}</span>
-                          <button
-                            type="button"
-                            className="ao-levar"
-                            aria-label={`Trazer ${i.titulo} de volta`}
-                            onClick={() => dados.voltar(i)}
-                          >
-                            Voltar
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-              </>
-            ) : !todos.length ? (
+          <div className="tela-lista in-corpo" key={parte}>
+            {!todos.length && parte === 'mes' ? (
               <>
                 <p className="ao-vazio">Nenhum hábito ainda.</p>
-                {criando ? (
-                  <Criador
-                    tipo="habito"
-                    area=""
-                    celular={celular}
-                    forma={medida}
-                    criar={(i, area) => setSoltos((xs) => [...xs, { ...i, area }])}
-                    fechar={() => setCriando(false)}
-                  />
-                ) : (
-                  <div className="mn-add">
-                    <button type="button" className="nb" onClick={() => setCriando(true)}>
-                      <Icone nome="plus" tamanho={14} />
-                      Hábito
-                    </button>
-                  </div>
-                )}
+                {pe}
               </>
             ) : parte === 'ano' ? (
               <Ano
@@ -919,11 +942,23 @@ export function Habitos({
                       celular={celular}
                       mudar={mudar(h.i.id)}
                       verAno={verAno(h.i.id)}
+                      tirar={(como) => tirar(h.i, como)}
+                      ajustes={
+                        <Ajustes
+                          h={h}
+                          objs={objs}
+                          celular={celular}
+                          mudar={mudar(h.i.id)}
+                          mover={(oid) => mover(h, oid)}
+                          areaPor={(area) => trocar(h.i.id, (x) => ({ ...x, area }))}
+                        />
+                      }
                       aberto={aberto === h.i.id}
                       abrir={() => setAberto(aberto === h.i.id ? null : h.i.id)}
                     />
                   ))}
                 </ul>
+                {!mes && pe}
               </>
             )}
           </div>

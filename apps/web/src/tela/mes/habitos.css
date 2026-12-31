@@ -446,14 +446,7 @@
   rx: 2px;
 }
 
-/* editar */
-.hb-ed {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 210px 330px 30px;
-  align-items: center;
-  gap: 0 10px;
-  min-height: 50px;
-}
+/* ajustes do hábito aberto */
 .mn .hb-ic {
   display: grid;
   place-items: center;
@@ -464,21 +457,6 @@
 }
 .mn .hb-ic:hover {
   background: color-mix(in srgb, currentColor 14%, transparent);
-}
-.hb-metas small {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  font-size: 13px;
-}
-.mn .hb-metas small > span + span::before {
-  content: none;
-}
-.hb-onde {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
 }
 .mn .hb-obj {
   display: flex;
@@ -502,6 +480,69 @@
 .mn .hb-obj:hover {
   background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
   color: var(--geg-texto);
+}
+.hb-tit {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.mn .hb-tit .mn-campo {
+  min-width: 0;
+  margin-block: -5px;
+  max-width: calc(100% - 12px);
+}
+.mn .hb-fecha {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: -4px 0 -4px 4px;
+  color: var(--geg-texto-2);
+}
+.hb-fecha svg {
+  rotate: 90deg;
+}
+.hb-ajustes dt {
+  flex: none;
+}
+.hb-ajustes dd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  min-width: 0;
+}
+.mn .hb-ajustes .mn-campo {
+  min-width: 34px;
+  margin: 0;
+  padding: 3px 8px;
+  background: color-mix(in srgb, var(--geg-texto) 6%, transparent);
+  font-weight: 600;
+  text-align: center;
+}
+.mn .hb-ajustes :is(.hb-obj, .mn-area) {
+  height: 32px;
+  margin-right: -8px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--geg-texto);
+}
+.mn .hb-ajustes .hb-ic {
+  height: 32px;
+  margin-right: -8px;
+}
+.mn .hb-arq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-weight: 600;
+  color: var(--geg-texto-2);
+}
+.hb-arq[aria-expanded='true'] > svg {
+  rotate: 90deg;
 }
 .hb .mn-criador {
   margin: 8px 0;
@@ -540,7 +581,7 @@
 .mn.hb[data-larg='celular'] .mn-reg.hb-lin .mn-tit {
   padding-right: 0 !important;
 }
-.mn.hb[data-larg='celular'] .mn-reg.hb-lin .mn-tit svg {
+.mn.hb[data-larg='celular'] .mn-reg.hb-lin .hb-nome .mn-tit svg {
   display: none;
 }
 .hb[data-larg='celular'] .hb-dentro {
@@ -569,16 +610,8 @@
 .hb[data-larg='celular'] .mn-criador {
   margin: 8px 0;
 }
-.hb[data-larg='celular'] .hb-ed {
-  grid-template-columns: 36px minmax(0, 1fr) 30px;
-  padding: 8px 0;
-}
-.hb[data-larg='celular'] .hb-ed > .hb-metas {
-  grid-area: 2 / 2 / auto / -1;
-}
-.hb[data-larg='celular'] .hb-ed > .hb-onde {
-  grid-area: 3 / 2 / auto / -1;
-  margin-left: -8px;
+[data-larg='celular'] .hb-ajustes dl > div {
+  min-height: 42px;
 }
 
 /* janela estreita: o nome e a conta em cima, os dias embaixo, sem o cabeçalho dos dias */
