@@ -854,6 +854,12 @@ class Escrita {
     const era = this.x.itemTarefa(t, gi, mes);
     if (!era) return;
     if (i.titulo !== era.titulo) this.tarefas = mudarTarefa(this.tarefas, id, { titulo: i.titulo });
+    const { prio, prazo, plano, tempo } = i;
+    const igualA = (a: unknown, b: unknown) =>
+      JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+    const mudou = { prio: prio ?? null, prazo, plano, tempo };
+    if ((Object.keys(mudou) as (keyof typeof mudou)[]).some((k) => !igualA(mudou[k], era[k])))
+      this.tarefas = mudarTarefa(this.tarefas, id, mudou);
     if (!era.subs && i.status && i.status !== era.status)
       this.tarefas = mudarTarefa(this.tarefas, id, estado(i.status, i.log[0]?.[0]));
     for (const s of i.subs ?? []) {

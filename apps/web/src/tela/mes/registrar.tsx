@@ -22,6 +22,7 @@ import {
   type Registro,
 } from './dados';
 import { diasDoMes } from './historico';
+import { PropsItem, useEditarItem } from './item-props';
 import { arrastarLinha, Pega } from '../arrastar';
 import {
   acoesMover,
@@ -34,6 +35,7 @@ import {
   Gat,
   MaisAcoes,
   Par,
+  Prio,
   Quanto,
   Regua,
   semMeta,
@@ -311,6 +313,7 @@ function Ajustar({
           </span>
         </label>
       )}
+      {i.tipo === 'tarefa' && <PropsItem i={i} celular={celular} mudar={mudar} />}
       {i.tipo !== 'tarefa' && (
         <div className="pa-campo">
           <span>Meta do mês</span>
@@ -457,10 +460,20 @@ export function LinhaRegistro({
     ) : (
       conta(i)
     );
+  const ed = useEditarItem(i, celular, mudar),
+    arrasto = arrastarLinha(i.id, celular, mover);
   return (
-    <li style={tom} {...arrastarLinha(i.id, celular, mover)}>
+    <li
+      style={tom}
+      {...arrasto}
+      ref={(li) => {
+        arrasto.ref(li);
+        ed.linha.current = li;
+      }}
+    >
       <div
         className="mn-reg"
+        onClick={celular ? undefined : ed.clicar}
         data-tipo={i.tipo}
         data-dentro=""
         data-ok={v >= 1 ? '' : undefined}
@@ -577,7 +590,14 @@ export function LinhaRegistro({
         <span className="mn-conta">
           {simples && !celular && <AtalhosStatus s={st} titulo={i.titulo} aoMudar={por} />}
           {i.tipo === 'tarefa' ? (
-            quanto
+            <>
+              {quanto}
+              <Prio
+                p={i.prio ?? null}
+                titulo={i.titulo}
+                mudar={(prio) => mudar((x) => ({ ...x, prio }))}
+              />
+            </>
           ) : (
             <Painel
               rotulo={`Meta de ${i.titulo}`}
@@ -604,6 +624,7 @@ export function LinhaRegistro({
           />
         )}
       </div>
+      {ed.props}
       {aberta && (
         <ul className="mn-subs">
           {i.subs!.map((s, n) => {

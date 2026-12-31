@@ -170,6 +170,7 @@ const textos = (celular: boolean): Grupo[] => [
         r: [
           'Abra o objetivo: o nome, o motivo, a área e a prioridade mudam ali mesmo.',
           'Toque na conta de um item, como "7 de 20 dias", para mudar a meta. Vale a nova, e a antiga fica guardada.',
+          'Para a prioridade de uma tarefa, toque no número (ou no traço) no fim da linha dela. Para prazo, dia e tempo, clique na linha; no celular, toque no nome.',
           'Um item com progresso pode ser criado sem o número: toque em "Definir meta" quando souber. Até lá, ele não entra na porcentagem.',
           'Para mudar a ordem de objetivos e itens, arraste a linha; no celular, segure e mova.',
           'Para excluir, use os três pontos na linha do objetivo.',

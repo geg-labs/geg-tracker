@@ -7,6 +7,7 @@ import { Chip } from '../criar';
 import type { HabitReminder } from '@geg/schemas';
 import { areaPorId, type Tarefa } from '../dados';
 import { useProps, type IdProp } from '../detalhe';
+import { useFora } from '../fora';
 import { OpsLembreteHabito, resumoHabito } from '../lembrete';
 import { IconeDeArea } from '../icones';
 import { janelaMes } from './ritmo';
@@ -55,6 +56,8 @@ export function Props({
     </div>
   );
 }
+/** O que a tarefa de um objetivo tem para mudar: o mesmo na criação e depois, na linha. */
+export const PROPS_TAREFA: IdProp[] = ['prio', 'prazo', 'plano', 'tempo'];
 export const tarefaVazia = (area = ''): Tarefa => ({
   id: 'rascunho',
   titulo: '',
@@ -88,6 +91,7 @@ export function Criador({
   fechar,
   celular,
   forma,
+  noObjetivo,
 }: {
   tipo: TipoNovo;
   area: string;
@@ -95,10 +99,12 @@ export function Criador({
   fechar: () => void;
   celular: boolean;
   forma: FormaMedida;
+  /** A área é a do objetivo. */ noObjetivo?: boolean;
 }) {
   const hab = tipo === 'habito',
     restam = useContext(Restam);
-  const campo = useRef<HTMLInputElement>(null);
+  const campo = useRef<HTMLInputElement>(null),
+    caixa = useRef<HTMLDivElement>(null);
   const [t, setT] = useState(() => tarefaVazia(area));
   /** `undefined`: ainda não escolheu, vale o que estiver escrito no nome. */
   const [m, setM] = useState<Medida | null | undefined>(undefined);
@@ -158,8 +164,22 @@ export function Criador({
     setLembrete(undefined);
     campo.current?.focus();
   };
+  // Clicar fora fecha; o que já tem nome é criado antes.
+  useFora(caixa, true, () => {
+    if (t.titulo.trim()) {
+      if (!pronto) return;
+      enviar();
+    }
+    fechar();
+  });
+  const ids: IdProp[] = [
+    ...(noObjetivo ? [] : (['area'] as const)),
+    // Hábito e item com progresso não têm prazo nem prioridade próprios.
+    ...(hab || med ? [] : PROPS_TAREFA),
+  ];
   return (
     <div
+      ref={caixa}
       className="cr cr--linha mn-criador"
       role="group"
       aria-label={NOMES[tipo][1]}
@@ -207,12 +227,7 @@ export function Criador({
         </button>
       </div>
       <Como m={med} por={setM} celular={celular} dia={hab} forma={forma} />
-      <Props
-        t={t}
-        mudar={mudar}
-        celular={celular}
-        ids={hab ? ['area'] : ['area', 'prio', 'prazo', 'plano', 'tempo']}
-      >
+      <Props t={t} mudar={mudar} celular={celular} ids={ids}>
         {hab && (
           <>
             {!med?.livre && (
@@ -307,6 +322,7 @@ export function Adicionar({
     return (
       <Criador
         key={tipo}
+        noObjetivo
         tipo={tipo}
         area={area}
         criar={criar}

@@ -23,3 +23,9 @@
 
 .pagina .controles { flex-wrap: wrap; gap: 10px 20px; height: auto; }
 .pagina .controles > * { flex: 0 1 auto; flex-wrap: wrap; width: auto; max-width: 100%; }
+
+.testar { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 28px; margin: 12px 0 4px; padding: 0; list-style: none; }
+.testar li { display: grid; align-content: start; gap: 3px; font-size: 14px; line-height: 1.45; }
+.testar span { color: var(--geg-texto-2); }
+.pagina .variante-texto { max-width: none; }
+.molduras figure:last-child { order: -1; }

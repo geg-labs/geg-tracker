@@ -311,6 +311,23 @@ describe('objetivos do mês', () => {
     expect(m.tarefas[0]).toMatchObject({ status: 'done', fechada: 0 });
     m.tarefas = [{ ...m.tarefas[0]!, status: 'todo', fechada: undefined }];
     expect(m.d().objs[0]!.itens[0]!.feito).toBe(0);
+    // Prioridade, prazo, dia e tempo mudam pelo objetivo depois de criada.
+    m.d().setObjs((xs) =>
+      xs.map((o) => ({
+        ...o,
+        itens: o.itens.map((i) => ({ ...i, prio: 1 as const, prazo: 3, plano: { dia: 1 } })),
+      })),
+    );
+    expect(m.tarefas[0]).toMatchObject({ prio: 1, prazo: 3, plano: { dia: 1 }, status: 'todo' });
+    expect(m.d().objs[0]!.itens[0]).toMatchObject({ prio: 1, prazo: 3 });
+    m.d().setObjs((xs) =>
+      xs.map((o) => ({
+        ...o,
+        itens: o.itens.map((i) => ({ ...i, prio: null, prazo: undefined })),
+      })),
+    );
+    expect(m.tarefas[0]!.prio).toBeNull();
+    expect(m.tarefas[0]!.prazo).toBeUndefined();
     // Tirar do objetivo não apaga a tarefa.
     m.d().setObjs([]);
     expect(m.tarefas).toHaveLength(1);

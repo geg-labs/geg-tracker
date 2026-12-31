@@ -14,6 +14,9 @@ import type { Item, Obj } from '../../src/tela/mes/dados';
 import { IrRevisao } from '../../src/tela/mes/pecas';
 import { REV, Revisao, type Ligar, type Rev } from '../../src/tela/mes/revisao';
 import type { Anos } from '../../src/tela/mes/anual';
+import type { Ordem } from '../../src/tela/mes/dados';
+import { ordenarAnos } from '../../src/tela/mes/anual';
+import { naOrdem } from '../../src/tela/mes/dados';
 import { semPlano, type Esqueletos } from '../../src/tela/mes/esqueleto';
 import type { Plano } from '../../src/tela/mes/agenda';
 import { AMOSTRA, ANOS, DEZEMBRO, JANEIRO, NOTAS, PLANO, SOLTOS } from './amostra';
@@ -59,13 +62,15 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
   const [rev, setRev] = useState<Rev>(REV);
   const [anos, setAnos] = useState<Anos>(ANOS);
   const [esqueletos, setEsqueletos] = useState<Esqueletos>([semPlano(), semPlano()]);
+  const [ordAno, setOrdAno] = useState<Ordem>('prioridade'), [ordMes, setOrdMes] = useState<Ordem>('prioridade');
+  const doMes = (xs: Obj[]) => (ordMes === 'manual' ? naOrdem(xs) : xs);
   const dados: Dados = {
-    objs, setObjs, soltos, setSoltos, jan, setJan, anos, setAnos, esqueletos, setEsqueletos, plano, setPlano, planoJan, setPlanoJan, notas, setNotas, fora, setFora, decidido, setDecidido, arquivados,
+    objs: doMes(objs), setObjs, soltos, setSoltos, jan: doMes(jan), setJan, anos: ordenarAnos(anos, ordAno), setAnos, esqueletos, setEsqueletos, plano, setPlano, planoJan, setPlanoJan, notas, setNotas, fora, setFora, decidido, setDecidido, arquivados,
     tirar: (i, como) => { if (como === 'arquivar') setArquivados((xs) => [...xs, i]); },
     voltar: (i) => { setArquivados((xs) => xs.filter((x) => x.id !== i.id)); setSoltos((xs) => [...xs.filter((x) => x.id !== i.id), i]); },
   };
   const mudarRev = (m: Partial<Rev>) => setRev((r) => ({ ...r, ...m }));
-  const ligar = (ir: (d: Destino) => void): Ligar => ({ dados, rev, mudar: mudarRev, ir, abrir: (aba, ver) => { setRev((r) => ({ ...r, aba, ver: ver ? { ...r.ver, [aba]: ver } : r.ver })); ir('revisao'); } });
+  const ligar = (ir: (d: Destino) => void): Ligar => ({ dados, ordem: { ano: { modo: ordAno, mudar: setOrdAno }, mes: { modo: ordMes, mudar: setOrdMes } }, rev, mudar: mudarRev, ir, abrir: (aba, ver) => { setRev((r) => ({ ...r, aba, ver: ver ? { ...r.ver, [aba]: ver } : r.ver })); ir('revisao'); } });
   return (
     <App
       larg={larg}
@@ -89,17 +94,27 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
   );
 }
 
+const TESTAR: [string, string][] = [
+  ['Clicar fora fecha', 'Em Objetivos, toque em “+ Tarefa” e clique em outro lugar. Vazio, fecha. Com nome escrito, cria e fecha. Vale também para hábitos e Tarefas.'],
+  ['Prioridade da tarefa', 'Abra um objetivo e toque no traço ou no número no fim da linha da tarefa.'],
+  ['Prazo, dia e tempo', 'Clique na linha da tarefa: os botões da criação abrem embaixo dela. Clique fora para fechar. No celular, em Progresso, toque no nome.'],
+  ['Número para depois', 'Em Mês seguinte, “Livro 1” ainda não tem páginas. Toque em “Definir”, ou crie outro item com progresso sem escrever o número.'],
+  ['Mover', 'Arraste objetivos, itens e hábitos; no celular, segure antes. Os três pontos também movem.'],
+  ['Objetivo do ano', 'Dentro do objetivo do mês, a linha agora diz a qual objetivo do ano ele está ligado.'],
+  ['Hábito com o ícone da área', 'Em Hábitos, crie um: o ícone vem da área. Para outro, abra o hábito e use “Usar outro ícone”.'],
+  ['Mesmo hover em tudo', 'Passe o mouse pelas linhas de Início, Tarefas, Hábitos, Objetivos e Revisão.'],
+];
+
 function Pagina() {
-  const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'claro' }));
+  const [cfg, setCfg] = useState<Config>(() => ({ ...configDe(DEFAULT_PREFERENCES), tema: 'escuro' }));
   const mudar = (m: Partial<Config>) => setCfg((c) => ({ ...c, ...m }));
   return (
     <GegProvider perfil={PERFIL} tema={cfg.tema} className="pagina">
       <header className="topo">
-        <p className="sobre">GEG Tracker · Hábitos (rodada 8), Objetivos (rodada 16), Revisão (rodada 14)</p>
-        <h1>Hábitos, Objetivos e Revisão, com os mesmos dados</h1>
+        <h1>Mudanças para avaliar</h1>
         <p>
-          Hoje é quarta, 16 de dezembro nesta amostra. Os objetivos são de exemplo: nada aqui é salvo. Troque de tela
-          pelo menu do aparelho: o que você marca em Hábitos aparece em Objetivos e na Revisão.
+          O app com tudo o que mudou desde o que está no site, em celular e computador. Hoje é quarta, 16 de dezembro
+          nesta amostra; nada do que você fizer aqui é salvo.
         </p>
       </header>
       <div className="controles">
@@ -115,11 +130,12 @@ function Pagina() {
       </div>
       <section className="variante">
         <div className="variante-texto">
-          <h2>Onde olhar</h2>
-          <p><b>Controles do gráfico</b>: em Revisão, toque em um número para trocar o gráfico. A lista de áreas muda só o gráfico.</p>
-          <p><b>Áreas</b>: em Revisão, a lista mostra os números de cada área; toque em uma para ver o que há dentro.</p>
-          <p><b>Mês e ano</b>: à direita do título; toque no nome para escolher Mensal ou Anual e ir direto a um período.</p>
-          <p><b>Como foi o mês</b>: em Objetivos, aba Mês seguinte, botão Decidir janeiro. A resposta aparece em Revisão › Áreas, ao abrir uma área.</p>
+          <h2>O que testar</h2>
+          <ol className="testar">
+            {TESTAR.map(([t, x]) => (
+              <li key={t}><b>{t}</b><span>{x}</span></li>
+            ))}
+          </ol>
         </div>
         <div className="molduras">
           <figure>

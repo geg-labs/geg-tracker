@@ -5,9 +5,10 @@ import { IcArea } from '../controles';
 import { contam, progressoItem, progressoObjetivo, type Situacao } from './ritmo';
 import { Adicionar } from './criador';
 import { porNoLugar, type Item, type Obj } from './dados';
-import { arrastarLinha, arrastavel, Pega } from '../arrastar';
+import { arrastarLinha, Pega } from '../arrastar';
 import { detalhe, esperado, fmt, media, pct } from './contas';
 import { mesMin } from './historico';
+import { useEditarItem } from './item-props';
 import type { FormaMedida } from './medida';
 import { LinhaRegistro, type MudarItem } from './registrar';
 import { DoAno } from './anual';
@@ -114,35 +115,52 @@ function LinhaItem({
       </span>,
     );
   }
+  const ed = useEditarItem(i, celular, mudar),
+    arrasto = arrastarLinha(i.id, celular, mover);
   return (
-    <li className="mn-item" {...arrastavel(i.id, 0, celular, (v) => mover(i.id, v))}>
-      <Marca i={i} />
-      <span className="mn-it-nome">
-        <span>
-          <Campo
-            valor={i.titulo}
-            rotulo={`Nome de ${i.titulo}`}
-            mudar={(titulo) => mudar((x) => ({ ...x, titulo }))}
-          />
-          <Extras i={i} />
+    <li
+      {...arrasto}
+      ref={(li) => {
+        arrasto.ref(li);
+        ed.linha.current = li;
+      }}
+    >
+      <div className="mn-item" data-aberto={ed.aberto ? '' : undefined} onClick={ed.clicar}>
+        <Marca i={i} />
+        <span className="mn-it-nome">
+          <span>
+            <Campo
+              valor={i.titulo}
+              rotulo={`Nome de ${i.titulo}`}
+              mudar={(titulo) => mudar((x) => ({ ...x, titulo }))}
+            />
+            <Extras i={i} />
+          </span>
+          {partes.length > 0 && (
+            <small>
+              {partes.map((x, k) => (
+                <span key={k}>{x}</span>
+              ))}
+            </small>
+          )}
         </span>
-        {partes.length > 0 && (
-          <small>
-            {partes.map((x, k) => (
-              <span key={k}>{x}</span>
-            ))}
-          </small>
+        {numero || (
+          <Prio
+            p={i.prio ?? null}
+            titulo={i.titulo}
+            mudar={(prio) => mudar((x) => ({ ...x, prio }))}
+          />
         )}
-      </span>
-      {numero || <span />}
-      <MaisAcoes
-        nome={i.titulo}
-        acoes={[
-          ...acoesMover(o.itens, i.id, mover),
-          { rotulo: 'Remover do objetivo', icone: 'x', aoPressionar: tirar },
-        ]}
-      />
-      {!celular && <Pega fora />}
+        <MaisAcoes
+          nome={i.titulo}
+          acoes={[
+            ...acoesMover(o.itens, i.id, mover),
+            { rotulo: 'Remover do objetivo', icone: 'x', aoPressionar: tirar },
+          ]}
+        />
+        {!celular && <Pega fora />}
+      </div>
+      {ed.props}
     </li>
   );
 }

@@ -17,6 +17,7 @@ import { createPortal } from 'react-dom';
 import { Botao, BotaoIcone, Icone } from '@geg-labs/react';
 import { uuidv7 } from '@geg/schemas';
 import { AREAS, COM_OBJETIVOS, type Tarefa } from './dados';
+import { useFora } from './fora';
 import { ComJanela, IcArea, Painel } from './controles';
 import { useProps, type D, type IdProp } from './detalhe';
 import type { Heranca } from './visoes';
@@ -188,24 +189,6 @@ export function Criar({
     () => (aberto && modo === 'pop' ? observarEncaixe(caixa.current) : undefined),
     [aberto, modo],
   );
-  // Linha e painel: clicar fora com o campo vazio fecha.
-  useEffect(() => {
-    if (!aberto || modo === 'folha') return;
-    const fora = (e: MouseEvent) => {
-      const x = e.target as HTMLElement;
-      if (
-        caixa.current?.contains(x) ||
-        x.closest('.painel, .cr-barra, .janela-veu') ||
-        titulo.trim()
-      )
-        return;
-      setAberto(false);
-      setEditando(null);
-    };
-    document.addEventListener('mousedown', fora);
-    return () => document.removeEventListener('mousedown', fora);
-  }, [aberto, modo, titulo, setAberto]);
-
   const fechar = () => {
     setAberto(false);
     setTitulo('');
@@ -231,6 +214,13 @@ export function Criar({
     limpar();
     campo.current?.focus({ preventScroll: true });
   };
+  // Clicar fora fecha, e o que já tem título é criado; sem o prazo que a visão pede, continua aberto com o aviso.
+  useFora(caixa, aberto && modo !== 'folha', () => {
+    const x = titulo.trim();
+    if (x && falta) return setAviso(true);
+    if (x) criar({ ...t, id: uuidv7(), titulo: x });
+    fechar();
+  });
   const tecla = (e: KE) => {
     if (e.key === 'Escape') {
       e.stopPropagation();

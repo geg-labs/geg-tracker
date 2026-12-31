@@ -13,7 +13,7 @@ import { IcArea, Op, Painel } from '../controles';
 import { AREAS, areaPorId, SEM_AREA, type Prioridade } from '../dados';
 import { Ic, IconeDeArea, type NomeIconeApp, type NomeIconeArea } from '../icones';
 import { janelaMes, progressoItem, type Situacao } from './ritmo';
-import { IndicadorPrio, SeletorPrio } from '../prioridade';
+import { SeletorPrio } from '../prioridade';
 import { GlifoStatus } from '../status';
 import { DIAS, HOJE, INICIO_SEMANA } from '../visoes';
 import { forte, metaDia, noDiaD, statusDoItem, tomDia, type Item, type Ordem } from './dados';
@@ -294,21 +294,15 @@ export const Marca = ({ i }: { i: Item }) =>
       <IconeDeArea nome={iconeDe(i)} tamanho={16} estilo="contorno" />
     </span>
   );
-/** O que a tarefa traz de Tarefas: prioridade e prazo. */
+/** O prazo que a tarefa traz de Tarefas. */
 export function Extras({ i }: { i: Item }) {
-  if (i.prio == null && i.prazo == null) return null;
-  const d =
-    i.prazo == null
-      ? null
-      : new Date(HOJE.getFullYear(), HOJE.getMonth(), HOJE.getDate() + i.prazo);
+  if (i.prazo == null) return null;
+  const d = new Date(HOJE.getFullYear(), HOJE.getMonth(), HOJE.getDate() + i.prazo);
   return (
     <span className="mn-extras">
-      {i.prio != null && <IndicadorPrio p={i.prio} />}
-      {d && (
-        <small>
-          até {d.getDate()} {d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}
-        </small>
-      )}
+      <small>
+        até {d.getDate()} {d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}
+      </small>
     </span>
   );
 }

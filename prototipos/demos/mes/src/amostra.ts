@@ -21,7 +21,10 @@ export const ANOS: Anos = [[
   base({ titulo: 'Mudar de área na empresa', area: 'carreira', como: 'passos', passos: [passo('Terminar o curso de planilhas', 7), passo('Portfólio atualizado', 9), passo('Conversar com a liderança'), passo('Candidatura enviada')] }),
   base({ titulo: 'Conversar em inglês sem travar', area: 'estudos', como: 'direcao', motivo: 'Viajar e trabalhar sem depender de tradução.' }),
   base({ titulo: 'Estar mais com a família', area: 'pessoas', como: 'direcao', motivo: 'Ver quem eu gosto mais do que nas festas.' }),
-], []];
+], [
+  base({ titulo: 'Ler 12 livros', area: 'estudos', meta: 12, un: 'livros' }),
+  base({ titulo: 'Ter um ambiente organizado', area: 'casa', como: 'passos', passos: [passo('Rodízio de organização do quarto')] }),
+]];
 
 /** Os mensais de cada objetivo do ano. */
 const MENSAIS: Record<string, string[]> = {
@@ -64,6 +67,14 @@ export const SOLTOS: Item[] = [
 ];
 const baseDe = (t: string) => DEZEMBRO.flatMap((o) => o.itens).find((i) => i.titulo === t);
 export const JANEIRO: Obj[] = comAnual(PROXIMO_EXEMPLO.map(obj)).map((o) => ({ ...o, continua: DEZEMBRO.find((x) => x.titulo === o.continua)?.id, leva: o.continua ? ('resto' as const) : undefined, itens: o.itens.map((i) => ({ ...i, base: baseDe(i.titulo) })) }));
+/** O caso que abriu esta rodada: tarefas para priorizar depois e um item que ainda não tem número. */
+const tarefa = (titulo: string, prio: Item['prio'] = null): Item => ({ id: novo(), titulo, tipo: 'tarefa', feito: 0, compromisso: 1, log: [], prio, status: 'todo' });
+const livro = (titulo: string, compromisso = 0): Item => ({ id: novo(), titulo, tipo: 'quantidade', feito: 0, compromisso, unidade: 'páginas', log: [] });
+JANEIRO.unshift(
+  { id: novo(), titulo: 'Ler 12 livros: 2 livros', area: 'estudos', prio: 2, anual: ANOS[1]![0]!.id, itens: [tarefa('Escolher os livros', 3), livro('Livro 1'), livro('Livro 2', 280)] },
+  { id: novo(), titulo: 'Estruturar rodízio de organização do quarto', area: 'casa', prio: null, anual: ANOS[1]![1]!.id, itens: [tarefa('Levantar o que pode entrar no rodízio'), tarefa('Definir o que entra no rodízio')] },
+);
+DEZEMBRO.push({ id: novo(), titulo: 'Organizar a leitura', area: 'estudos', prio: 3, itens: [tarefa('Separar os livros parados', 2), tarefa('Escolher o próximo'), livro('Terminar o romance')] });
 
 
 /** Agenda de exemplo, feita no dia 10: dois treinos e uma corrida ficaram para trás. */

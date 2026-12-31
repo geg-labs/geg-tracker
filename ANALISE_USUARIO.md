@@ -1056,3 +1056,8 @@ Pedido do usuário: o mesmo componente se comporta igual em toda tela (hover, mo
 - **Variáveis**: cantos (eram 13 valores diferentes) e hovers (eram 8 intensidades) saem de `tela/base.css`. Linhas de Início, Tarefas,
   Hábitos, Objetivos, Revisão e Áreas têm o mesmo hover, na cor da área.
 - **Item com progresso**: a marca é o anel de "Com progresso", no lugar do gráfico; a meta fica na mesma linha do nome.
+- **Editar a tarefa do objetivo**: a prioridade fica no fim da linha, como nos objetivos; clicar na linha abre prazo, dia e tempo com os
+  botões da criação. Antes, isso só era gravado ao criar.
+- **Clicar fora** fecha a criação em Objetivos, Hábitos e Tarefas; o que já tem nome é criado.
+- **Item com progresso** não oferece mais prioridade, prazo, dia e tempo: só tarefas guardam isso, e a escolha se perdia.
+- Página para avaliar tudo junto: <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> (`prototipos/demos/mes`).

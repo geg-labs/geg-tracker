@@ -76,4 +76,7 @@ O mesmo elemento tem a mesma forma e reage igual em toda tela. As variáveis fic
 - **Linha de lista**: entra na lista de seletores de `base.css`; ganha hover na cor da área, canto e respiro sem CSS próprio.
 - **Mover**: `tela/arrastar.tsx` mais "Mover para cima/baixo" (`acoesMover`) no "…". Lista que a pessoa ordena usa os dois.
 - **Mais ações**: `MaisAcoes`. **Texto editável no lugar**: `Campo`. **Data**: `CampoData`. **Criação**: `Criador`.
+- **Clicar fora**: `useFora` (`tela/fora.ts`). Vazio, fecha; com nome escrito, cria e fecha; com um menu aberto, fecha só o menu.
+- **Editar depois de criar**: os botões da criação (`Props`) abrem embaixo da linha (`mes/item-props.tsx`). O que se escolhe ao criar
+  sempre se muda depois, no mesmo formato.
 - **Marca do item**: `Marca` (círculo de tarefa, anel de progresso, ícone da área no hábito).
