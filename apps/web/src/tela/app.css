@@ -1,3 +1,4 @@
+@import './base.css';
 /* Só layout e componentes locais; cores vêm das variáveis --geg-*. */
 body {
   margin: 0;
@@ -60,7 +61,7 @@ body {
   min-height: 44px;
   padding: 4px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: none;
   color: inherit;
   font: inherit;
@@ -68,7 +69,7 @@ body {
   cursor: pointer;
 }
 .comparar-linha:hover {
-  background: color-mix(in srgb, var(--geg-texto) 4%, transparent);
+  background: var(--hover);
 }
 .comparar-linha[aria-pressed='true'] {
   background: var(--geg-superficie);
@@ -135,7 +136,7 @@ body {
 .moldura {
   background: var(--geg-superficie);
   border: 1px solid var(--geg-contorno);
-  border-radius: 14px;
+  border-radius: var(--raio-g);
   padding: 6px 10px;
   box-sizing: border-box;
 }
@@ -253,7 +254,7 @@ body {
   color: inherit;
   font: inherit;
   cursor: pointer;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   user-select: none;
@@ -351,7 +352,7 @@ body {
   height: 20px;
   min-width: 20px;
   padding: 0 5px;
-  border-radius: 5px;
+  border-radius: var(--raio-p);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -361,7 +362,7 @@ body {
   font-weight: 700;
 }
 .pr[data-e='pilula'] {
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   padding: 0 9px 0 8px;
   font-size: 12.5px;
   font-weight: 600;
@@ -375,7 +376,7 @@ body {
 .pr-gatilho {
   min-width: 26px;
   height: 26px;
-  border-radius: 7px;
+  border-radius: var(--raio-p);
 }
 .pr-gatilho:hover .pr {
   box-shadow: inset 0 0 0 1px var(--geg-contorno-forte);
@@ -486,7 +487,7 @@ body {
 .lista[data-destaque='fundo'] .ln[data-s='doing'] {
   --pad: 6px;
   background: color-mix(in srgb, var(--fz-suave) 70%, transparent);
-  border-radius: 8px;
+  border-radius: var(--raio);
   border-bottom-color: transparent;
   margin-inline: -6px;
   padding-right: 6px;
@@ -532,7 +533,7 @@ body {
 
 /* status · A · Pílula (aprovado) */
 .st-gatilho--pilula {
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
 }
 .st-gatilho--pilula:hover .st-pilula {
   box-shadow: inset 0 0 0 1px var(--geg-contorno-forte);
@@ -543,7 +544,7 @@ body {
   gap: 6px;
   height: 22px;
   padding: 0 9px 0 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -724,7 +725,7 @@ button.ln-exp {
   padding: 0;
   background: none;
   color: var(--geg-texto-2);
-  border-radius: 6px;
+  border-radius: var(--raio-p);
   cursor: pointer;
   position: relative;
 }
@@ -734,7 +735,7 @@ button.ln-exp::after {
   inset: -8px -4px;
 }
 button.ln-exp:hover {
-  background: color-mix(in srgb, var(--geg-texto) 8%, transparent);
+  background: var(--hover);
   color: var(--geg-texto);
 }
 button.ln-exp svg {
@@ -783,7 +784,7 @@ button.ln-exp[aria-expanded='true'] svg {
 .st-derivado {
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   cursor: default;
 }
 .st-derivado[data-e='compacto'] {
@@ -799,7 +800,7 @@ button.ln-exp[aria-expanded='true'] svg {
 .lista[data-fok='neutro'] .ln[data-s='done'],
 .lista[data-fok='verde'] .ln[data-s='done'] {
   --pad: 4px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   border-bottom-color: transparent;
   margin-inline: -4px;
   padding-right: 4px;
@@ -843,7 +844,7 @@ button.ln-exp[aria-expanded='true'] svg {
   background: var(--geg-superficie);
   color: var(--geg-texto);
   border: var(--geg-borda-superficie);
-  border-radius: calc(var(--geg-raio-cartao) + 2px);
+  border-radius: var(--raio-g);
   box-shadow: var(--geg-sombra-menu);
   pointer-events: none;
   animation: geg-aparece var(--geg-mov-micro, 0.12s) linear both;
@@ -892,11 +893,7 @@ button.ln-exp[aria-expanded='true'] svg {
     border-bottom-color: transparent;
     margin-inline: -6px;
     padding-right: 6px;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--ln-hover, var(--geg-neutro-tonal)) 38%, transparent);
-  }
-  .geg-app[data-tema='escuro'] .ln:hover {
-    background: color-mix(in srgb, var(--ln-hover, var(--geg-neutro-tonal)) 30%, transparent);
+    border-radius: var(--raio);
   }
 }
 
@@ -964,7 +961,7 @@ details.prefs[open] {
 /* o contorno do teclado fica dentro da aba: a fila de abas corta o que sai dela */
 .geg-app .geg-abas button:focus-visible {
   outline-offset: -2px;
-  border-radius: 7px;
+  border-radius: var(--raio-p);
 }
 .ctl-linha--abas {
   align-items: flex-end;
@@ -997,7 +994,7 @@ details.prefs[open] {
   font-weight: 700;
   color: var(--geg-texto-2);
   background: var(--geg-neutro-tonal);
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   padding: 2px 7px;
   font-variant-numeric: tabular-nums;
 }
@@ -1140,12 +1137,12 @@ details.prefs[open] {
   font-weight: 800;
   padding: 4px 6px;
   margin-left: calc(var(--recuo-titulo, 50px) - 6px);
-  border-radius: 8px;
+  border-radius: var(--raio);
   cursor: pointer;
 }
 .seletor-visao:hover,
 .seletor-visao[aria-expanded='true'] {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .seletor-visao svg {
   color: var(--geg-texto-2);
@@ -1207,7 +1204,7 @@ details.prefs[open] {
   gap: 7px;
   height: 34px;
   padding: 0 6px 0 11px;
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: var(--geg-superficie-2);
   border: 1px solid var(--geg-foco);
   box-shadow: 0 0 0 1px var(--geg-foco);
@@ -1237,7 +1234,7 @@ details.prefs[open] {
   cursor: pointer;
 }
 .busca-x:hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .busca-cancelar {
   flex: none;
@@ -1278,7 +1275,7 @@ details.prefs[open] {
   background: var(--geg-superficie);
   color: var(--geg-texto);
   border: var(--geg-borda-superficie);
-  border-radius: calc(var(--geg-raio-cartao) + 2px);
+  border-radius: var(--raio-painel);
   box-shadow: var(--geg-sombra-menu);
   transform-origin: top right;
   text-align: left;
@@ -1319,7 +1316,7 @@ details.prefs[open] {
   padding-bottom: 14px;
   background: var(--geg-superficie);
   color: var(--geg-texto);
-  border-radius: 18px 18px 0 0;
+  border-radius: var(--raio-folha) var(--raio-folha) 0 0;
   box-shadow: 0 -8px 30px rgb(0 0 0 / 0.25);
 }
 .folha-alca {
@@ -1389,7 +1386,7 @@ details.prefs[open] {
   padding: 0 10px;
   border: 0;
   background: none;
-  border-radius: 8px;
+  border-radius: var(--raio-op, var(--raio));
   color: var(--geg-texto);
   font: inherit;
   font-size: 13.5px;
@@ -1400,7 +1397,7 @@ details.prefs[open] {
 }
 .op:hover,
 .op:focus-visible {
-  background: var(--op-hover, var(--geg-neutro-tonal));
+  background: var(--op-hover, var(--hover));
   outline: none;
 }
 .op-ini {
@@ -1565,7 +1562,7 @@ details.prefs[open] {
   padding: 7px 2px 6px;
   border: 0;
   background: none;
-  border-radius: 10px;
+  border-radius: var(--raio);
   font: inherit;
   font-size: 11.5px;
   font-weight: 600;
@@ -1578,7 +1575,7 @@ details.prefs[open] {
   transition: box-shadow 120ms;
 }
 .fg-area:hover {
-  background: var(--op-hover, var(--geg-neutro-tonal));
+  background: var(--op-hover, var(--hover));
 }
 .fg-area[aria-pressed='true'] {
   color: var(--geg-texto);
@@ -1598,7 +1595,7 @@ details.prefs[open] {
   border: 0;
   background: none;
   padding: 3px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   cursor: pointer;
   display: grid;
 }
@@ -1606,10 +1603,10 @@ details.prefs[open] {
   height: 26px;
   min-width: 26px;
   font-size: 13.5px;
-  border-radius: 6px;
+  border-radius: var(--raio-p);
 }
 .fg-quadro:hover {
-  background: var(--op-hover, var(--geg-neutro-tonal));
+  background: var(--op-hover, var(--hover));
 }
 .fg-quadro .pr {
   transition:
@@ -1629,7 +1626,7 @@ details.prefs[open] {
   gap: 6px;
   height: 32px;
   padding: 0 10px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   border: 1px solid var(--geg-contorno);
   background: none;
   color: var(--geg-texto);
@@ -1663,7 +1660,7 @@ details.prefs[open] {
   gap: 6px;
   height: 26px;
   padding: 0 2px 0 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: var(--geg-neutro-tonal);
   font-size: 12.5px;
   font-weight: 600;
@@ -1685,7 +1682,7 @@ details.prefs[open] {
   cursor: pointer;
 }
 .ativo button:hover {
-  background: color-mix(in srgb, var(--geg-texto) 10%, transparent);
+  background: var(--hover);
   color: var(--geg-texto);
 }
 .ativos-limpar {
@@ -1711,7 +1708,7 @@ details.prefs[open] {
   padding: 0 5px;
   margin-left: 2px;
   box-sizing: border-box;
-  border-radius: 9px;
+  border-radius: var(--raio);
   background: var(--geg-primaria);
   color: var(--geg-sobre-primaria);
   font-size: 11px;
@@ -1732,7 +1729,7 @@ details.prefs[open] {
   height: 16px;
   padding: 0 4px;
   box-sizing: border-box;
-  border-radius: 8px;
+  border-radius: var(--raio);
   display: grid;
   place-items: center;
   background: var(--geg-primaria);
@@ -1762,7 +1759,7 @@ details.prefs[open] {
   display: inline-flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   background: var(--geg-neutro-tonal);
 }
 .seg-ic button {
@@ -1770,7 +1767,7 @@ details.prefs[open] {
   height: 30px;
   border: 0;
   background: none;
-  border-radius: 7px;
+  border-radius: var(--raio-p);
   color: var(--geg-texto-2);
   display: grid;
   place-items: center;
@@ -1871,10 +1868,10 @@ details.prefs[open] {
   font-weight: 700;
   cursor: pointer;
   padding: 4px 8px;
-  border-radius: 8px;
+  border-radius: var(--raio);
 }
 .vazio button:hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .ctl-linha--abas .busca {
   top: 0;
@@ -1883,29 +1880,15 @@ details.prefs[open] {
 }
 
 .fg-status:hover {
-  background: var(--op-hover, var(--geg-neutro-tonal));
+  background: var(--op-hover, var(--hover));
 }
 .op[aria-expanded] > svg {
   color: var(--geg-texto-2);
 }
-/* raio concêntrico: linha de opção = raio do painel − margem interna */
-.painel {
-  --raio-op: calc(var(--geg-raio-cartao) + 2px - 6px);
-}
-.folha {
-  --raio-op: 10px;
-}
-.op {
-  border-radius: var(--raio-op, 8px);
-}
 
-/* hover tingido discreto, igual ao da tabela (38% no claro, 30% no escuro) */
+/* hover tingido discreto, igual ao da tabela */
 :is(.op, .fg-area, .fg-quadro, .fg-status)[style*='--op-hover']:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--op-hover) 38%, transparent);
-}
-.geg-app[data-tema='escuro']
-  :is(.op, .fg-area, .fg-quadro, .fg-status)[style*='--op-hover']:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--op-hover) 30%, transparent);
+  background: color-mix(in srgb, var(--op-hover) var(--hover-linha), transparent);
 }
 
 /* ---------------------------------------------------------------- componente 8a: detalhe da tarefa */
@@ -1991,7 +1974,7 @@ details.prefs[open] {
   border-bottom-color: transparent;
   margin-inline: -6px;
   padding-right: 6px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   /* a mesma intensidade do hover: só diz qual tarefa está no detalhe */
   background: color-mix(in srgb, var(--ln-hover, var(--geg-neutro-tonal)) 38%, transparent);
 }
@@ -2039,7 +2022,7 @@ details.prefs[open] {
   transform: translate(-50%, -50%);
   width: 560px;
   max-height: 88%;
-  border-radius: calc(var(--geg-raio-cartao) + 6px);
+  border-radius: var(--raio-janela);
   box-shadow: var(--geg-sombra-menu);
   border: var(--geg-borda-superficie);
 }
@@ -2080,7 +2063,7 @@ details.prefs[open] {
   font-size: 15px;
   font-weight: 700;
   padding: 6px 8px 6px 2px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   cursor: pointer;
 }
 .dtc-voltar svg {
@@ -2152,7 +2135,7 @@ details.prefs[open] {
   font-weight: 600;
   color: var(--geg-texto-2);
   padding: 4px 8px 4px 2px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   cursor: pointer;
 }
 .dt-mae svg {
@@ -2165,7 +2148,7 @@ details.prefs[open] {
   white-space: nowrap;
 }
 .dt-mae:hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
   color: var(--geg-texto);
 }
 .dt-acoes {
@@ -2192,12 +2175,12 @@ details.prefs[open] {
   line-height: 1.25;
   padding: 4px 6px;
   margin: 2px -6px 6px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   outline: none;
   width: calc(100% + 12px);
 }
 .dt-titulo:hover {
-  background: color-mix(in srgb, var(--geg-texto) 4%, transparent);
+  background: var(--hover);
 }
 .dt-titulo:focus {
   background: var(--geg-superficie-2);
@@ -2226,7 +2209,7 @@ details.prefs[open] {
   font-size: 12px;
   font-weight: 700;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: var(--geg-primaria-suave);
   color: var(--geg-sobre-primaria-suave);
 }
@@ -2243,7 +2226,7 @@ details.prefs[open] {
   min-width: 0;
   height: 32px;
   border: 1px solid var(--geg-contorno);
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: var(--geg-superficie-2);
   color: var(--geg-texto);
   font: inherit;
@@ -2266,7 +2249,7 @@ details.prefs[open] {
   height: 32px;
   box-sizing: border-box;
   border: 1px solid var(--geg-contorno);
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: var(--geg-superficie-2);
   color: var(--geg-texto);
   font: inherit;
@@ -2295,7 +2278,7 @@ details.prefs[open] {
   height: 26px;
   padding: 0 10px;
   border: 1px solid var(--geg-contorno);
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: none;
   color: var(--geg-texto-2);
   font: inherit;
@@ -2305,7 +2288,7 @@ details.prefs[open] {
 }
 .dp-dur-at:hover {
   color: var(--geg-texto);
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .dp-dur-at[aria-pressed='true'] {
   color: var(--geg-sobre-primaria-suave);
@@ -2435,7 +2418,7 @@ details.prefs[open] {
   font-weight: 700;
   color: var(--geg-primaria-texto);
   background: var(--geg-neutro-tonal);
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   padding: 1px 7px;
   margin-right: 4px;
 }
@@ -2531,7 +2514,7 @@ details.prefs[open] {
   width: 20px;
   height: 20px;
   margin-left: 2px;
-  border-radius: 6px;
+  border-radius: var(--raio-p);
   color: var(--geg-texto-2);
   opacity: 0.7;
   cursor: help;
@@ -2540,7 +2523,7 @@ details.prefs[open] {
 .trav-ic:hover,
 .trav-ic:focus-visible {
   opacity: 1;
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .trav-ic:focus-visible {
   box-shadow: 0 0 0 2px var(--geg-foco);
@@ -2564,7 +2547,7 @@ details.prefs[open] {
   height: 26px;
   padding: 0 10px 0 8px;
   border: 1px dashed var(--geg-contorno-forte);
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: none;
   color: var(--geg-texto-2);
   font: inherit;
@@ -2576,7 +2559,7 @@ details.prefs[open] {
 .db-mais[aria-expanded='true'] {
   color: var(--geg-texto);
   border-style: solid;
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .db {
   display: grid;
@@ -2624,7 +2607,7 @@ details.prefs[open] {
   min-height: 60px;
   padding: 9px 11px;
   border: 1px solid var(--db-borda, transparent);
-  border-radius: 12px;
+  border-radius: var(--raio-g);
   background: var(--db-fundo);
   color: var(--geg-texto);
   font: inherit;
@@ -2720,7 +2703,7 @@ button.dt-pramim {
   align-items: flex-start;
   gap: 4px;
   padding: 4px 12px 6px 4px;
-  border-radius: 12px;
+  border-radius: var(--raio-g);
   background: var(--nt-fundo);
 }
 .nt[data-tipo='nota'] {
@@ -2782,7 +2765,7 @@ button.dt-pramim {
   height: 28px;
   padding: 0 10px 0 8px;
   border: 1px solid var(--geg-contorno);
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: none;
   color: var(--geg-texto-2);
   font: inherit;
@@ -2834,7 +2817,6 @@ button.dt-pramim {
 /* menus: o hover acompanha o raio do menu, com um respiro da borda (proposta ao DS: item de menu com recuo) */
 .geg-menu {
   padding: 6px;
-  --raio-op: calc(var(--geg-raio-cartao) + 2px - 6px);
 }
 .geg-menu .geg-menu-item {
   border-radius: var(--raio-op);
@@ -2877,7 +2859,7 @@ button.dt-pramim {
 }
 .cr-linha:hover {
   color: var(--geg-texto);
-  background: color-mix(in srgb, var(--geg-texto) 3%, transparent);
+  background: var(--hover);
 }
 .cr-linha:hover .cr-mais {
   color: var(--geg-primaria-texto);
@@ -2885,7 +2867,7 @@ button.dt-pramim {
 .cr-linha:focus-visible {
   outline: 2px solid var(--geg-foco);
   outline-offset: -2px;
-  border-radius: 8px;
+  border-radius: var(--raio);
 }
 .cr {
   display: grid;
@@ -2898,7 +2880,7 @@ button.dt-pramim {
 .cr--linha {
   padding: 0 8px 10px var(--recuo-titulo, 22px);
   background: color-mix(in srgb, var(--geg-texto) 2.5%, transparent);
-  border-radius: 12px;
+  border-radius: var(--raio-g);
 }
 .cr-campo {
   display: flex;
@@ -2964,7 +2946,7 @@ button.dt-pramim {
   position: relative;
   width: 28px;
   height: 16px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: var(--geg-contorno-forte);
   transition: background-color 180ms ease;
 }
@@ -2991,7 +2973,7 @@ button.dt-pramim {
 .cr-varias:focus-visible {
   outline: 2px solid var(--geg-foco);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: var(--raio-p);
 }
 .cr-chips {
   display: flex;
@@ -3009,7 +2991,7 @@ button.dt-pramim {
   height: 28px;
   padding: 0 10px 0 8px;
   border: 1px solid var(--geg-contorno);
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: var(--geg-superficie);
   color: var(--geg-texto);
   font: inherit;
@@ -3036,7 +3018,7 @@ button.dt-pramim {
 }
 .cr-chip:hover,
 .cr-chip[aria-expanded='true'] {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
   border-style: solid;
   color: var(--geg-texto);
 }
@@ -3097,7 +3079,7 @@ button.dt-pramim {
   width: 40px;
   height: 40px;
   border: 1px solid var(--geg-contorno);
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: var(--geg-superficie-2);
   color: var(--geg-primaria-texto);
   box-shadow: 0 3px 10px rgb(0 0 0 / 0.18);
@@ -3145,7 +3127,7 @@ button.dt-pramim {
   font-size: 15px;
   font-weight: 700;
   padding: 6px 8px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   cursor: pointer;
 }
 .cr-voltar svg {
@@ -3232,7 +3214,7 @@ button.dt-pramim {
   --pad: 6px;
   margin-inline: -6px;
   padding-right: 6px;
-  border-radius: 12px;
+  border-radius: var(--raio-g);
   border-bottom-color: transparent;
   background: var(--geg-superficie);
   box-shadow: 0 6px 22px rgb(0 0 0 / 0.28);
@@ -3251,7 +3233,7 @@ button.dt-pramim {
   border-bottom-color: transparent;
   margin-inline: -6px;
   padding-right: 6px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: color-mix(in srgb, var(--ln-hover, var(--geg-neutro-tonal)) 38%, transparent);
 }
 .geg-app[data-tema='escuro'] .ln[data-menu]:not(.ln--erguida) {
@@ -3292,7 +3274,7 @@ button.cm-novasub:hover .cr-mais {
 button.cm-novasub:focus-visible {
   outline: 2px solid var(--geg-foco);
   outline-offset: -2px;
-  border-radius: 8px;
+  border-radius: var(--raio);
 }
 .cm-novasub .cr-mais {
   width: 20px;
@@ -3331,7 +3313,7 @@ button.cm-novasub:focus-visible {
   max-width: calc(100% - 32px);
   box-sizing: border-box;
   padding: 6px 6px 6px 14px;
-  border-radius: 12px;
+  border-radius: var(--raio-g);
   background: var(--geg-texto);
   color: var(--geg-superficie);
   font-size: 13.5px;
@@ -3484,7 +3466,7 @@ button.cm-novasub:focus-visible {
   border-bottom-color: transparent;
   margin-inline: -6px;
   padding-right: 6px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: color-mix(in srgb, var(--ln-hover, var(--geg-neutro-tonal)) 55%, transparent);
 }
 .geg-app[data-tema='escuro'] .ln[data-sel] {
@@ -3516,7 +3498,7 @@ button.cm-novasub:focus-visible {
   background: var(--geg-superficie);
   color: var(--geg-texto);
   border: var(--geg-borda-superficie);
-  border-radius: 14px;
+  border-radius: var(--raio-g);
   box-shadow: var(--geg-sombra-menu);
 }
 .geg-app[data-tema='claro'] .lt {
@@ -3549,11 +3531,11 @@ button.cm-novasub:focus-visible {
   font-size: 13px;
   font-weight: 700;
   padding: 6px 8px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   cursor: pointer;
 }
 .lt-todas:hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .lt-acoes {
   display: flex;
@@ -3571,7 +3553,7 @@ button.cm-novasub:focus-visible {
   height: 34px;
   padding: 0 10px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--raio);
   background: none;
   color: var(--geg-texto);
   font: inherit;
@@ -3585,7 +3567,7 @@ button.cm-novasub:focus-visible {
 }
 .lt-acao:hover:not(:disabled),
 .lt-acao[aria-expanded='true'] {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .lt-acao:disabled {
   opacity: 0.45;
@@ -3682,7 +3664,7 @@ button.cm-novasub:focus-visible {
   container: geg-tela / inline-size;
   background: var(--geg-superficie);
   border: 1px solid var(--geg-contorno);
-  border-radius: 14px;
+  border-radius: var(--raio-g);
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -3765,7 +3747,7 @@ button.cm-novasub:focus-visible {
   height: 34px;
   padding: 0 10px 0 6px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--raio);
   background: none;
   color: var(--geg-primaria-texto);
   font: inherit;
@@ -3781,7 +3763,7 @@ button.cm-novasub:focus-visible {
   transform: scaleX(-1);
 }
 .cfg-voltar:hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .cfg-voltar:focus-visible,
 .cfg-op:focus-visible {
@@ -3799,7 +3781,7 @@ button.cm-novasub:focus-visible {
   align-content: start;
   padding: 8px;
   border: 1px solid var(--geg-contorno);
-  border-radius: 12px;
+  border-radius: var(--raio-g);
   background: none;
   color: var(--geg-texto);
   font: inherit;
@@ -3811,7 +3793,7 @@ button.cm-novasub:focus-visible {
     background-color 150ms ease;
 }
 .cfg-op:hover {
-  background: color-mix(in srgb, var(--geg-texto) 3%, transparent);
+  background: var(--hover);
 }
 .cfg-op[aria-checked='true'] {
   border-color: var(--geg-primaria);
@@ -3820,7 +3802,7 @@ button.cm-novasub:focus-visible {
 .cfg-previa {
   display: block;
   min-width: 0;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: var(--geg-fundo);
   padding: 4px 10px;
   overflow: hidden;
@@ -3837,7 +3819,7 @@ button.cm-novasub:focus-visible {
 .cfg-op-rot small {
   margin-left: auto;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: var(--geg-neutro-tonal);
   color: var(--geg-texto-2);
   font-size: 11px;
@@ -3906,7 +3888,7 @@ button.cm-novasub:focus-visible {
   position: relative;
   display: flex;
   height: 84px;
-  border-radius: 6px;
+  border-radius: var(--raio-p);
   border: 1px solid var(--geg-contorno);
   background: var(--geg-superficie);
   overflow: hidden;
@@ -3917,7 +3899,7 @@ button.cm-novasub:focus-visible {
   width: 54px;
   height: 96px;
   margin-inline: auto;
-  border-radius: 9px;
+  border-radius: var(--raio);
 }
 .esq-corpo {
   flex: 1;
@@ -4025,7 +4007,7 @@ button.cm-novasub:focus-visible {
   justify-self: start;
   height: 24px;
   padding: 0 10px 0 6px;
-  border-radius: 7px;
+  border-radius: var(--raio-p);
   font-size: 12px;
   font-weight: 600;
   color: var(--geg-texto-2);
@@ -4101,7 +4083,7 @@ button.cm-novasub:focus-visible {
   right: 27%;
   top: 14%;
   bottom: 14%;
-  border-radius: 5px;
+  border-radius: var(--raio-p);
   border: 1px solid var(--geg-primaria);
   background: color-mix(in srgb, var(--geg-primaria) 26%, var(--geg-superficie));
 }
@@ -4137,7 +4119,7 @@ button.cm-novasub:focus-visible {
   right: 0;
   bottom: 0;
   height: 44%;
-  border-radius: 7px 7px 0 0;
+  border-radius: var(--raio-p) var(--raio-p) 0 0;
   border-top: 1px solid var(--geg-primaria);
   background: color-mix(in srgb, var(--geg-primaria) 26%, var(--geg-superficie));
 }
@@ -4149,7 +4131,7 @@ button.cm-novasub:focus-visible {
   height: 52px;
   margin-block: 4px;
   padding: 0 12px;
-  border-radius: 6px;
+  border-radius: var(--raio-p);
   box-sizing: border-box;
 }
 .esq-tema[data-t='claro'] {
@@ -4219,7 +4201,7 @@ button.cm-novasub:focus-visible {
   gap: 12px;
   padding: 0 6px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--raio);
   background: none;
   color: var(--geg-texto);
   font: inherit;
@@ -4228,7 +4210,7 @@ button.cm-novasub:focus-visible {
   transition: background-color 150ms ease;
 }
 .cfg-linha-cab:hover {
-  background: color-mix(in srgb, var(--geg-texto) 4%, transparent);
+  background: var(--hover);
 }
 .cfg-linha-cab:focus-visible {
   outline: 2px solid var(--geg-foco);
@@ -4296,7 +4278,7 @@ button.cm-novasub:focus-visible {
   place-items: center;
   width: 18px;
   height: 18px;
-  border-radius: 6px;
+  border-radius: var(--raio-p);
   box-shadow: inset 0 0 0 1.5px var(--geg-contorno-forte);
 }
 .ag-item[aria-checked='true'] > span {
@@ -4398,7 +4380,7 @@ html {
   height: 36px;
   box-sizing: border-box;
   border: 1px solid var(--geg-contorno);
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: var(--geg-superficie-2);
   color: var(--geg-texto);
   font: inherit;
@@ -4431,7 +4413,7 @@ html {
   background: var(--geg-superficie);
   color: var(--geg-texto);
   border: var(--geg-borda-superficie);
-  border-radius: calc(var(--geg-raio-cartao) + 8px);
+  border-radius: var(--raio-janela);
   box-shadow: var(--geg-sombra-menu);
   outline: none;
   animation: geg-entra 200ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
@@ -4443,7 +4425,7 @@ html {
 .janela-veu[data-larg='celular'] .janela {
   width: 100%;
   height: 100%;
-  border-radius: 18px 18px 0 0;
+  border-radius: var(--raio-folha) var(--raio-folha) 0 0;
   animation: a-folha 240ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 .janela-cab {
@@ -4486,7 +4468,7 @@ html {
   gap: 12px;
   margin: 2px 0 4px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--raio-g);
   background: var(--geg-primaria-suave);
   color: var(--geg-sobre-primaria-suave);
 }
@@ -4526,7 +4508,7 @@ html {
 .rp-escolhas {
   display: grid;
   border: 1px solid var(--geg-contorno);
-  border-radius: 12px;
+  border-radius: var(--raio-g);
   overflow: hidden;
 }
 .rp-escolhas .rp-escolha + .rp-escolha {
@@ -4581,7 +4563,7 @@ html {
   align-items: stretch;
   height: 36px;
   border: 1px solid var(--geg-contorno);
-  border-radius: 10px;
+  border-radius: var(--raio);
   overflow: hidden;
   background: var(--geg-superficie-2);
 }
@@ -4595,7 +4577,7 @@ html {
   cursor: pointer;
 }
 .rp-estepe button:hover:not(:disabled) {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .rp-estepe button:disabled {
   opacity: 0.35;
@@ -4664,7 +4646,7 @@ html {
 .rp-grade button {
   height: 34px;
   border-color: transparent;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: none;
 }
 .rp-grade .rp-grade-ult {
@@ -4680,10 +4662,10 @@ html {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .rp-meses button {
-  border-radius: 8px;
+  border-radius: var(--raio);
 }
 :is(.rp-sem, .rp-grade, .rp-meses) button:hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 :is(.rp-sem, .rp-grade, .rp-meses) button:is([aria-pressed='true'], [aria-checked='true']) {
   background: var(--geg-primaria);
@@ -4710,7 +4692,7 @@ html {
   height: 40px;
   box-sizing: border-box;
   border: 1px solid var(--geg-contorno);
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: var(--geg-superficie-2);
   color: var(--geg-texto);
   font: inherit;
@@ -4727,7 +4709,7 @@ html {
   height: 28px;
   padding: 0 10px;
   border: 1px dashed var(--geg-contorno-forte);
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: none;
   color: var(--geg-texto);
   font: inherit;
@@ -4736,7 +4718,7 @@ html {
   cursor: pointer;
 }
 .rp-var:hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .rp-previa {
   margin: 0;
@@ -4761,7 +4743,7 @@ html {
   gap: 8px;
   padding: 12px;
   border: 1px solid var(--geg-contorno);
-  border-radius: 14px;
+  border-radius: var(--raio-g);
 }
 .cal-cab {
   display: flex;
@@ -4778,7 +4760,7 @@ html {
   width: 30px;
   height: 30px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: none;
   color: var(--geg-texto-2);
   cursor: pointer;
@@ -4787,7 +4769,7 @@ html {
   transform: rotate(180deg);
 }
 .cal-cab button:hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .cal-grade {
   display: grid;
@@ -4816,7 +4798,7 @@ html {
   cursor: default;
 }
 .cal-dia:not(:disabled):hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .cal-dia[data-passado] {
   color: var(--geg-texto-2);
@@ -4843,7 +4825,7 @@ html {
   display: grid;
   margin-top: 12px;
   border: 1px solid var(--geg-contorno);
-  border-radius: 14px;
+  border-radius: var(--raio-g);
   overflow: hidden;
 }
 .rp-li + .rp-li {
@@ -4864,7 +4846,7 @@ html {
   cursor: pointer;
 }
 .rp-li-cab:hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .rp-li-ic {
   display: grid;
@@ -4872,7 +4854,7 @@ html {
   flex: none;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: var(--geg-primaria-suave);
   color: var(--geg-sobre-primaria-suave);
 }
@@ -4907,7 +4889,7 @@ html {
   padding-left: 14px;
 }
 .rp-li-corpo .rp-escolhas {
-  border-radius: 10px;
+  border-radius: var(--raio);
 }
 .rp-rodas {
   display: flex;
@@ -4928,7 +4910,7 @@ html {
   scroll-snap-type: y mandatory;
   padding: 72px 0;
   box-sizing: border-box;
-  border-radius: 12px;
+  border-radius: var(--raio-g);
   background: var(--geg-superficie-2);
   mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
   scrollbar-width: none;
@@ -4937,7 +4919,7 @@ html {
   height: 36px;
   scroll-snap-align: center;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: none;
   color: var(--geg-texto-2);
   font: inherit;
@@ -4979,7 +4961,7 @@ html {
   height: 40px;
   padding: 0 12px;
   border: 1px solid var(--geg-contorno);
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: var(--geg-superficie-2);
   color: var(--geg-texto);
   font: inherit;
@@ -5005,7 +4987,7 @@ html {
   color: var(--geg-texto-2);
 }
 .cd-gat:hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .cd-gat:focus-visible {
   outline: none;
@@ -5024,7 +5006,7 @@ html {
   margin: 4px 0 8px;
   padding: 12px 14px;
   border: 1px solid var(--geg-contorno);
-  border-radius: 12px;
+  border-radius: var(--raio-g);
   background: none;
   color: var(--geg-texto);
   font: inherit;
@@ -5042,7 +5024,7 @@ html {
   font-size: 13px;
 }
 .cfg-outra:hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .cfg-outra:focus-visible {
   outline: 2px solid var(--geg-foco);
@@ -5059,7 +5041,7 @@ html {
   gap: 6px;
   padding: 4px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--raio-g);
   background: none;
   color: var(--geg-texto-2);
   font: inherit;
@@ -5075,7 +5057,7 @@ html {
   grid-template-columns: 30% minmax(0, 1fr);
   width: 100%;
   height: 56px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   overflow: hidden;
   background: var(--geg-superficie);
   box-shadow: 0 0 0 1px var(--geg-contorno);
@@ -5111,7 +5093,7 @@ html {
   justify-self: end;
   width: 34px;
   height: 14px;
-  border-radius: 7px;
+  border-radius: var(--raio-p);
   background: var(--c);
   color: #fff;
 }
@@ -5132,7 +5114,7 @@ html {
 /* andar pelo teclado: o destaque é da linha inteira, e não só do título */
 .ln:has(.ln-abrir:focus-visible) {
   box-shadow: inset 0 0 0 2px var(--geg-foco);
-  border-radius: 8px;
+  border-radius: var(--raio);
 }
 .ln .ln-abrir:focus-visible {
   outline: none;

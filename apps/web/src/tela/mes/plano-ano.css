@@ -67,7 +67,7 @@
   min-height: 40px;
   padding: 0 11px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--raio);
   background: color-mix(in srgb, var(--geg-texto) 5%, transparent);
   color: inherit;
   font: inherit;
@@ -227,7 +227,7 @@
   box-sizing: border-box;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: none;
   color: inherit;
   font: inherit;
@@ -304,7 +304,7 @@
   max-width: 54px;
   margin: 0;
   padding: 4px 5px;
-  border-radius: 6px;
+  border-radius: var(--raio-p);
   background: none;
   font-size: 13px;
   font-weight: 600;
@@ -318,7 +318,7 @@
   margin-left: -4px;
 }
 .mn .pa-val .mn-campo:is(:hover, :focus) {
-  background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
+  background: var(--hover);
 }
 /* números grandes: o feito em cima, o planejado embaixo */
 [data-larg='desktop'] .pa-cols[data-longo] li {
@@ -519,7 +519,7 @@
   position: absolute;
   inset: 0 auto 0 calc(var(--h) / 12 * 100%);
   width: calc(100% / 12);
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: color-mix(in srgb, var(--geg-primaria) 6%, transparent);
   pointer-events: none;
 }
@@ -592,7 +592,7 @@
   position: absolute;
   inset: calc(var(--meio) - var(--alt) / 2) 0 auto;
   height: var(--alt);
-  border-radius: 12px;
+  border-radius: var(--raio-g);
   pointer-events: none;
 }
 .pa-trilha::before {
@@ -882,7 +882,7 @@
   min-height: 36px;
   padding: 0 9px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: none;
   color: var(--geg-texto-2);
   font: inherit;
@@ -892,7 +892,7 @@
 }
 .mn .pa-acao:hover {
   color: var(--geg-texto);
-  background: color-mix(in srgb, var(--geg-texto) 6%, transparent);
+  background: var(--hover);
 }
 .dm-acoes {
   display: flex;

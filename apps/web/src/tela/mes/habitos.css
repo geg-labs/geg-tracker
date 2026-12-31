@@ -109,7 +109,7 @@
 }
 .hb-dentro .mn-cal [data-d] {
   height: 34px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   font-size: 13px;
 }
 .hb-fatos dl {
@@ -289,7 +289,7 @@
   position: relative;
   display: block;
   height: 26px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   overflow: hidden;
   background: color-mix(in srgb, var(--cor) 16%, transparent);
 }
@@ -452,7 +452,7 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--raio);
   color: var(--cor);
 }
 .mn .hb-ic:hover {
@@ -465,7 +465,7 @@
   max-width: 200px;
   height: 32px;
   padding: 0 8px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   font-size: 13px;
   color: var(--geg-texto-2);
 }
@@ -478,7 +478,7 @@
   white-space: nowrap;
 }
 .mn .hb-obj:hover {
-  background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
+  background: var(--hover);
   color: var(--geg-texto);
 }
 .hb-tit {
@@ -597,7 +597,7 @@
 }
 .hb[data-larg='celular'] .hb-dentro .mn-cal [data-d] {
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   font-size: 12.5px;
 }
 [data-larg='celular'] .hb-fatos dl,

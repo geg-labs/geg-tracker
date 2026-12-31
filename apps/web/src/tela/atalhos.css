@@ -37,7 +37,7 @@
   box-sizing: border-box;
   min-width: 24px;
   padding: 3px 7px;
-  border-radius: 6px;
+  border-radius: var(--raio-p);
   background: color-mix(in srgb, var(--geg-texto) 9%, transparent);
   font: 600 12px/18px var(--geg-fonte-corpo, inherit);
   font-family: inherit;
@@ -50,7 +50,7 @@
   overflow: auto;
   padding: 18px 24px 6px;
   border: var(--geg-borda-superficie);
-  border-radius: calc(var(--geg-raio-cartao) + 6px);
+  border-radius: var(--raio-janela);
   background: var(--geg-superficie);
   box-shadow: var(--geg-sombra-menu);
   outline: none;

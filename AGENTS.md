@@ -37,6 +37,8 @@ Leia os documentos antes de propor ou alterar algo.
 9. **Nada de interface visual antes do design system do geg-labs** (ver DESIGN.md), salvo decisão explícita
    do usuário.
 10. **Não adicione bibliotecas ou abstrações sem necessidade clara.** Justifique novas dependências no PR.
+11. **Cantos, hovers e peças são os do app**: use as variáveis de `apps/web/src/tela/base.css` e as peças compartilhadas (DESIGN.md)
+    antes de criar algo novo.
 
 ## Convenções
 

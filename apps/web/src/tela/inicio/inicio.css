@@ -74,14 +74,14 @@
 .in-prog > span {
   width: 110px;
   height: 5px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   overflow: hidden;
   background: var(--geg-trilho, var(--geg-contorno));
 }
 .in-prog i {
   display: block;
   height: 100%;
-  border-radius: 9px;
+  border-radius: var(--raio);
   background: var(--geg-primaria);
   transition: width 0.4s;
 }
@@ -175,11 +175,11 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   color: var(--geg-texto-2);
 }
 .in .in-mais:hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
   color: var(--geg-texto);
 }
 
@@ -326,7 +326,7 @@
   min-width: 126px;
   min-height: 34px;
   padding: 0 10px 0 12px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   font-size: 13.5px;
   font-weight: 600;
   color: var(--geg-texto-2);
@@ -359,7 +359,7 @@
   content: '';
   position: absolute;
   inset: 0 -8px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   pointer-events: none;
   animation: in-lampejo 1s both;
 }
@@ -402,7 +402,7 @@
 .in-dias > section {
   min-width: 0;
   padding: 4px 9px 12px;
-  border-radius: 10px;
+  border-radius: var(--raio);
 }
 .in-dias > section + section {
   position: relative;
@@ -449,14 +449,11 @@
   gap: 6px;
   margin-inline: -4px;
   padding: 5px 4px;
-  border-radius: 7px;
+  border-radius: var(--raio-p);
   transition: opacity 0.3s;
 }
 .in-dias li[draggable] {
   cursor: grab;
-}
-.in-dias li:hover {
-  background: var(--geg-neutro-tonal);
 }
 .in .in-dias li button {
   font-size: 12.5px;
@@ -491,7 +488,7 @@
   place-items: center;
   min-height: 32px;
   padding: 0 10px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   font-size: 13.5px;
   font-weight: 600;
   color: var(--geg-texto-2);
@@ -509,7 +506,7 @@
   align-items: center;
   gap: 5px;
   padding: 0 10px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   font-size: 13.5px;
 }
 .in-tempos input {
@@ -550,7 +547,7 @@
   left: calc(50% + 3px);
   min-width: 15px;
   padding: 0 4px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   box-shadow: 0 0 0 2px var(--geg-superficie);
   background: color-mix(in srgb, var(--geg-texto) 14%, var(--geg-superficie));
   color: var(--geg-texto);

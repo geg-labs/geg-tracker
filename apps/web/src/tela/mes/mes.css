@@ -102,7 +102,7 @@
   gap: 7px;
   min-height: 32px;
   padding: 0 9px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   font-size: 13px;
   font-weight: 600;
   color: var(--geg-texto-2);
@@ -137,13 +137,13 @@
   position: relative;
   display: block;
   height: 7px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   background: color-mix(in srgb, var(--geg-texto) 10%, transparent);
 }
 .mn-trilho > :is(i, s, u) {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 9px;
+  border-radius: var(--raio);
   background: var(--cor, var(--geg-primaria));
   transition: width 0.4s;
 }
@@ -179,7 +179,7 @@
   max-width: 290px;
   box-sizing: border-box;
   padding: 9px 12px;
-  border-radius: 10px;
+  border-radius: var(--raio-g);
   background: var(--geg-superficie);
   border: var(--geg-borda-superficie);
   box-shadow: var(--geg-sombra-menu);
@@ -265,7 +265,7 @@
   align-items: center;
   margin-inline: -6px;
   padding-inline: 6px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   transition: background-color 0.12s linear;
 }
 .mn-ln {
@@ -275,12 +275,6 @@
   cursor: pointer;
 }
 @media (hover: hover) {
-  .mn :is(.mn-ln, .mn-reg):hover {
-    background: color-mix(in srgb, var(--ln-hover) 38%, transparent);
-  }
-  .geg-app[data-tema='escuro'] .mn :is(.mn-ln, .mn-reg):hover {
-    background: color-mix(in srgb, var(--ln-hover) 30%, transparent);
-  }
 }
 .mn-tit {
   font-weight: 600;
@@ -427,13 +421,13 @@
   max-width: 100%;
   margin: 0 -8px;
   padding: 5px 8px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   text-overflow: ellipsis;
   cursor: text;
 }
 .mn .mn-campo:hover,
 .mn .mn-campo:focus {
-  background: color-mix(in srgb, var(--geg-texto) 4%, transparent);
+  background: var(--hover);
 }
 .mn .mn-campo:focus {
   box-shadow: 0 0 0 1px var(--geg-foco);
@@ -446,14 +440,14 @@
   min-width: 30px;
   margin: 0;
   padding: 2px 6px;
-  border-radius: 6px;
+  border-radius: var(--raio-p);
   background: color-mix(in srgb, var(--geg-texto) 6%, transparent);
   font-weight: 650;
   color: var(--geg-texto);
   text-align: center;
 }
 .mn .mn-it-nome small .mn-campo:focus {
-  background: color-mix(in srgb, var(--geg-texto) 4%, transparent);
+  background: var(--hover);
 }
 .mn-it-nome small .mn-campo + .mn-campo {
   font-weight: 400;
@@ -468,7 +462,7 @@
   height: 30px;
   margin-left: -4px;
   padding: 0 4px;
-  border-radius: 7px;
+  border-radius: var(--raio-p);
 }
 .mn-ln .mn-area {
   justify-content: center;
@@ -477,7 +471,7 @@
   padding: 0;
 }
 .mn .mn-area:hover {
-  background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
+  background: var(--hover);
 }
 .mn-it-nome small .in-txt {
   min-height: 0;
@@ -491,11 +485,11 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: 7px;
+  border-radius: var(--raio-p);
   color: var(--geg-texto-2);
 }
 .mn .mn-x:hover {
-  background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
+  background: var(--hover);
   color: var(--geg-texto);
 }
 @media (hover: hover) {
@@ -776,7 +770,7 @@
   left: 50%;
   translate: -50%;
   padding: 3px 8px;
-  border-radius: 7px;
+  border-radius: var(--raio-p);
   background: var(--geg-texto);
   color: var(--geg-superficie);
   font-size: 12px;
@@ -797,7 +791,7 @@
   align-items: baseline;
   gap: 14px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--raio);
   box-shadow: inset 0 0 0 1px var(--geg-contorno-forte);
 }
 .mn-quanto label:focus-within {
@@ -839,7 +833,7 @@
   height: 42px;
   border: 0;
   padding: 0;
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
   color: var(--geg-texto);
   font: inherit;
@@ -913,7 +907,7 @@
 }
 .mn-graf svg {
   display: block;
-  border-radius: 8px;
+  border-radius: var(--raio);
   outline-offset: 2px;
   touch-action: pan-y;
 }
@@ -977,7 +971,7 @@
   display: grid;
   gap: 1px;
   padding: 8px 11px;
-  border-radius: 10px;
+  border-radius: var(--raio-g);
   background: var(--geg-superficie);
   border: var(--geg-borda-superficie);
   box-shadow: var(--geg-sombra-menu);
@@ -1017,7 +1011,7 @@
   height: 32px;
   padding: 0 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--raio);
   outline: 0;
   background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
   color: var(--geg-texto);
@@ -1047,12 +1041,12 @@
   gap: 4px;
   height: 32px;
   padding: 0 8px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   font-weight: 700;
   color: var(--geg-texto);
 }
 .md-un:hover {
-  background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
+  background: var(--hover);
 }
 .md-como {
   display: flex;
@@ -1075,7 +1069,7 @@
   gap: 7px;
   height: 32px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   font-size: 13.5px;
   font-weight: 600;
   color: var(--geg-texto-2);
@@ -1109,7 +1103,7 @@
   max-width: 230px;
   padding: 8px 11px;
   border: var(--geg-borda-superficie);
-  border-radius: 9px;
+  border-radius: var(--raio-g);
   background: var(--geg-superficie);
   box-shadow: var(--geg-sombra-menu);
   color: var(--geg-texto-2);
@@ -1138,12 +1132,12 @@
   height: 32px;
   margin-left: -8px;
   padding: 0 8px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   font-size: 13.5px;
   font-weight: 600;
 }
 .md-tipo:hover {
-  background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
+  background: var(--hover);
 }
 .md-op {
   display: grid;
@@ -1153,11 +1147,11 @@
   width: 100%;
   box-sizing: border-box;
   padding: 9px 10px;
-  border-radius: 8px;
+  border-radius: var(--raio);
 }
 .md-op:hover,
 .md-op[aria-checked='true'] {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .md-op > svg {
   margin-top: 2px;
@@ -1192,7 +1186,7 @@
   margin: 2px 6px 6px;
   padding: 0 10px;
   border: 1px solid var(--geg-contorno);
-  border-radius: 8px;
+  border-radius: var(--raio);
   outline: 0;
   background: none;
   color: var(--geg-texto);
@@ -1222,11 +1216,11 @@
   flex: none;
   width: 28px;
   height: 28px;
-  border-radius: 7px;
+  border-radius: var(--raio-p);
   color: var(--geg-texto-2);
 }
 .md-fecha:hover {
-  background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
+  background: var(--hover);
 }
 /* criar objetivo */
 .mnj {
@@ -1295,7 +1289,7 @@
   margin: 0 -8px;
   padding: 5px 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--raio);
   outline: 0;
   background: none;
   color: inherit;
@@ -1303,7 +1297,7 @@
   text-overflow: ellipsis;
 }
 .ob-itens .mn-campo:is(:hover, :focus) {
-  background: color-mix(in srgb, var(--geg-texto) 4%, transparent);
+  background: var(--hover);
 }
 .ob-itens .mn-campo:focus {
   box-shadow: 0 0 0 1px var(--geg-foco);
@@ -1317,7 +1311,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 7px;
+  border-radius: var(--raio-p);
   color: var(--geg-texto-2);
 }
 .ob-itens .cr--linha {
@@ -1381,7 +1375,7 @@
 .ag-dias i {
   display: block;
   height: 24px;
-  border-radius: 6px;
+  border-radius: var(--raio-p);
   background: var(--fraco);
   transition: background 0.14s;
 }
@@ -1448,7 +1442,7 @@
 .mn-chave i {
   width: 14px;
   height: 6px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   background: var(--geg-texto-2);
 }
 .mn-chave i[data-ate] {
@@ -1575,7 +1569,7 @@
   gap: 12px;
   padding: 8px 12px;
   border: var(--geg-borda-superficie);
-  border-radius: 11px;
+  border-radius: var(--raio-g);
   background: var(--geg-superficie);
   box-shadow: var(--geg-sombra-menu);
   font-size: 13px;
@@ -1634,7 +1628,7 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   background: var(--fraco);
   font-size: 12px;
   font-weight: 700;
@@ -1800,7 +1794,7 @@
 .mn .mn-it-nome > span > .mn-campo {
   margin: 0 -5px;
   padding: 1px 5px;
-  border-radius: 6px;
+  border-radius: var(--raio-p);
 }
 .mn-it-nome:has(> span > .mn-campo) {
   gap: 4px;
@@ -1839,7 +1833,7 @@
     left: 50%;
     translate: -50%;
     padding: 3px 8px;
-    border-radius: 7px;
+    border-radius: var(--raio-p);
     background: var(--geg-texto);
     color: var(--geg-superficie);
     font-size: 12px;
@@ -1925,7 +1919,7 @@
   justify-content: flex-end;
   gap: 2px;
   min-height: 40px;
-  border-radius: 6px;
+  border-radius: var(--raio-p);
   outline-offset: 2px;
 }
 .ag-carga > .ag-dias > span > b {
@@ -2174,7 +2168,7 @@
 }
 [data-larg='celular'] .ag-dias i {
   height: 28px;
-  border-radius: 5px;
+  border-radius: var(--raio-p);
 }
 [data-larg='celular'] .ag-dias > [data-semana]:not(:first-child) {
   margin-left: 5px;
@@ -2217,7 +2211,7 @@
 .mn[data-larg='celular'] .ag-letras button {
   width: 27px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--raio);
 }
 .mn[data-larg='celular'] .ag-balao {
   gap: 8px;
@@ -2306,7 +2300,7 @@
   min-height: 40px;
   margin-left: -8px;
   padding: 0 8px;
-  border-radius: 10px;
+  border-radius: var(--raio);
   font: inherit;
   letter-spacing: inherit;
   white-space: nowrap;
@@ -2316,14 +2310,14 @@
   color: var(--geg-texto-2);
 }
 .mn .nm-titulo:hover {
-  background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
+  background: var(--hover);
 }
 .mn .nm-seta {
   display: grid;
   place-items: center;
   width: 32px;
   height: 36px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   color: var(--geg-texto-2);
 }
 .nm-seta[data-d='-1'] svg {
@@ -2348,7 +2342,7 @@
 }
 .mn .nm-seta:not(:disabled):hover,
 .mn .nm-nome:hover {
-  background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
+  background: var(--hover);
   color: var(--geg-texto);
 }
 .mn .nm-nome {
@@ -2358,7 +2352,7 @@
 .mn .nm-nome {
   position: relative;
   height: 36px;
-  border-radius: 9px;
+  border-radius: var(--raio);
 }
 @container (max-width: 330px) {
   .ab-lin {
@@ -2480,7 +2474,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   color: color-mix(in srgb, var(--geg-texto) 42%, transparent);
 }
 .da-alvo::after {
@@ -2884,7 +2878,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   color: var(--geg-texto-2);
 }
 .pd-grade {
@@ -2895,7 +2889,7 @@
 }
 .pd .pd-grade button {
   min-height: 42px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   font-size: 14px;
   font-weight: 500;
 }
@@ -2903,7 +2897,7 @@
   text-transform: uppercase;
 }
 .pd button:not(:disabled):hover {
-  background: color-mix(in srgb, var(--geg-texto) 5%, transparent);
+  background: var(--hover);
 }
 .pd button:disabled {
   opacity: 0.35;
@@ -2941,7 +2935,7 @@
 .mn .cf button {
   min-height: 36px;
   padding: 0 12px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   font-size: 13.5px;
   font-weight: 600;
   color: var(--geg-texto-2);
@@ -2985,14 +2979,14 @@
   justify-items: end;
   margin: -4px -7px;
   padding: 4px 7px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   color: inherit;
   font: inherit;
   text-align: right;
   cursor: pointer;
 }
 .mn .mn-quanto:is(:hover, [aria-expanded='true']) {
-  background: color-mix(in srgb, var(--geg-texto) 6%, transparent);
+  background: var(--hover);
 }
 .mn-reg .mn-tit > .mn-campo {
   font-weight: inherit;

@@ -65,7 +65,7 @@
   display: grid;
   gap: 6px;
   min-width: 0;
-  border-radius: 8px;
+  border-radius: var(--raio);
   text-align: center;
 }
 .rv-cols small {
@@ -85,7 +85,7 @@
   width: min(100%, 44px);
   min-height: 2px;
   translate: -50%;
-  border-radius: 5px 5px 0 0;
+  border-radius: var(--raio-p) var(--raio-p) 0 0;
   background: color-mix(in srgb, var(--geg-texto) 17%, transparent);
   transition:
     height 0.35s,
@@ -245,7 +245,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  border-radius: 8px;
+  border-radius: var(--raio);
 }
 .ln-balao {
   z-index: 7;
@@ -335,10 +335,6 @@
   margin-left: -6px;
   padding: 0 6px;
 }
-.ex-lin button:hover {
-  background: var(--ln-hover, color-mix(in srgb, var(--geg-texto) 5%, transparent));
-  border-radius: 9px;
-}
 .ex-lin button > i {
   flex: none;
   width: 3px;
@@ -394,10 +390,7 @@
   min-height: 56px;
   margin: 0 -6px;
   padding: 6px;
-  border-radius: 10px;
-}
-.is button:hover {
-  background: var(--ln-hover, color-mix(in srgb, var(--geg-texto) 5%, transparent));
+  border-radius: var(--raio);
 }
 .is-ic {
   display: grid;
@@ -594,7 +587,7 @@
   box-sizing: border-box;
   width: 16px;
   height: 16px;
-  border-radius: 5px;
+  border-radius: var(--raio-p);
   background: color-mix(in srgb, var(--geg-texto) 13%, transparent);
 }
 .im [data-r='2'] {

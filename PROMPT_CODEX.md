@@ -51,6 +51,8 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
 **Feito** (branch `claude/sharp-lovelace-8e0ih2`; a `main` recebe o branch a cada etapa aprovada e faz o deploy em
 <https://geg-tracker.gabrielescorelguerra.workers.dev>, usuário do site: Tourinho):
 
+- **Padronização** (2026-12-31, no branch, espera o sim para o site): variáveis e hover únicos em `tela/base.css`, mover em todas as
+  listas, meta de item para depois, hábito com o ícone da área (ANALISE_USUARIO, "Padronizar o app"; DESIGN, "Variáveis e peças").
 - Tela Tarefas aprovada e no app web (etapa 3), com login, áreas e preferências.
 - **Recorrência completa**: domínio (DOMAIN §3, E18–E25), tela, editor Repetir aprovado (TAREFAS §8 item 10),
   API (ADR 24), sincronização no app e e2e.

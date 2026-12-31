@@ -1,0 +1,52 @@
+/* As medidas e reações que o app inteiro usa. Tela nova ou peça nova usa estas variáveis, nunca um valor solto (DESIGN.md). */
+.geg-app {
+  /* cantos: marca e etiqueta · botão, campo e linha · cartão, painel e aviso · folha do celular · pílula */
+  --raio-p: 6px;
+  --raio: 8px;
+  --raio-g: 12px;
+  --raio-folha: 18px;
+  /* o que flutua segue o cartão do design system; a opção dentro dele acompanha a curva */
+  --raio-painel: calc(var(--geg-raio-cartao) + 2px);
+  --raio-janela: calc(var(--geg-raio-cartao) + 8px);
+  --raio-pilula: 999px;
+  /* mouse em cima de botão, campo ou opção */
+  --hover: color-mix(in srgb, var(--geg-texto) 7%, transparent);
+  /* quanto da cor da área entra no fundo da linha com o mouse em cima */
+  --hover-linha: 38%;
+}
+.geg-app[data-tema='escuro'] {
+  --hover-linha: 30%;
+}
+/* 6px é o respiro entre a borda do menu e a opção */
+.geg-app :is(.painel, .geg-menu) {
+  --raio-op: calc(var(--raio-painel) - 6px);
+}
+/* Toda linha de lista reage igual, na cor da área (--ln-hover) ou no neutro. */
+@media (hover: hover) {
+  .geg-app
+    :is(
+      .ln,
+      .mn-ln,
+      .mn-reg,
+      .mn-item,
+      .ar-linha,
+      .dt-sub,
+      .ao-lista > li,
+      .in-dias li,
+      .ex-lin button,
+      .is button
+    ):hover {
+    background: color-mix(
+      in srgb,
+      var(--ln-hover, var(--geg-neutro-tonal)) var(--hover-linha),
+      transparent
+    );
+    border-radius: var(--raio);
+  }
+  /* as linhas sem recuo próprio ganham um respiro dos dois lados, para o fundo não encostar no texto */
+  .geg-app :is(.ar-linha, .dt-sub, .ao-lista > li),
+  .mn[data-larg='desktop'] .mn-lista .mn-item {
+    margin-inline: -6px;
+    padding-inline: 6px;
+  }
+}

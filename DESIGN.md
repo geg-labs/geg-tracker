@@ -59,3 +59,21 @@
 - O Android (etapa 3b) reaproveita o mesmo build web; não há versão React Native da interface.
 - Componentes de visualização próprios (heatmap, barras, ritmo, sparkline) usam apenas tokens, para
   que possam ser promovidos ao DS.
+
+## Variáveis e peças compartilhadas (2026-12-31)
+
+O mesmo elemento tem a mesma forma e reage igual em toda tela. As variáveis ficam em `apps/web/src/tela/base.css`, e um teste
+(`test/padrao.test.ts`) recusa valor solto.
+
+| Variável | Uso |
+|---|---|
+| `--raio-p` (6) · `--raio` (8) · `--raio-g` (12) | etiqueta e marca · botão, campo e linha · cartão, aviso e balão |
+| `--raio-painel` · `--raio-op` · `--raio-janela` | menu e painel · opção dentro deles · janela (seguem o cartão do design system) |
+| `--raio-folha` (18) · `--raio-pilula` | folha do celular · pílula |
+| `--hover` | mouse em cima de botão, campo ou opção |
+| `--hover-linha` | quanto da cor da área (`--ln-hover`) entra no fundo da linha |
+
+- **Linha de lista**: entra na lista de seletores de `base.css`; ganha hover na cor da área, canto e respiro sem CSS próprio.
+- **Mover**: `tela/arrastar.tsx` mais "Mover para cima/baixo" (`acoesMover`) no "…". Lista que a pessoa ordena usa os dois.
+- **Mais ações**: `MaisAcoes`. **Texto editável no lugar**: `Campo`. **Data**: `CampoData`. **Criação**: `Criador`.
+- **Marca do item**: `Marca` (círculo de tarefa, anel de progresso, ícone da área no hábito).

@@ -34,7 +34,7 @@
   position: relative;
   z-index: 5;
   transition: none;
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: var(--geg-superficie);
   box-shadow: 0 4px 18px rgb(0 0 0 / 0.26);
 }

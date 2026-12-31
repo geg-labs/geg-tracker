@@ -84,7 +84,7 @@ html:has(.app-raiz) {
   height: 36px;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: none;
   cursor: pointer;
 }
@@ -99,7 +99,7 @@ html:has(.app-raiz) {
   box-sizing: border-box;
   padding: 0 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: none;
   color: var(--geg-texto);
   font: inherit;
@@ -109,11 +109,11 @@ html:has(.app-raiz) {
   cursor: text;
 }
 .ar-nome:hover {
-  background: color-mix(in srgb, var(--geg-texto) 4%, transparent);
+  background: var(--hover);
 }
 .ar-nome:focus {
   outline: none;
-  background: color-mix(in srgb, var(--geg-texto) 4%, transparent);
+  background: var(--hover);
   box-shadow: 0 0 0 1px var(--geg-foco);
 }
 .ar-estado {
@@ -202,7 +202,7 @@ html:has(.app-raiz) {
   z-index: 100;
   max-width: min(480px, calc(100vw - 32px));
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: var(--raio-g);
   background: var(--geg-texto);
   color: var(--geg-superficie);
   font-size: 13.5px;

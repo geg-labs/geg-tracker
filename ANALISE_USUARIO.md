@@ -1053,3 +1053,6 @@ Pedido do usuário: o mesmo componente se comporta igual em toda tela (hover, mo
 - **Meta para depois**: o item com progresso pode ser criado só com o nome; a linha mostra "Definir meta" (DOMAIN §3, GoalItem).
 - **Hábito usa o ícone da área**, e a criação não pergunta mais. "Usar outro ícone" fica nos ajustes do hábito. Os que tinham a chama, que
   era o padrão antigo, passam para o da área; os que tinham outro ícone escolhido continuam com ele.
+- **Variáveis**: cantos (eram 13 valores diferentes) e hovers (eram 8 intensidades) saem de `tela/base.css`. Linhas de Início, Tarefas,
+  Hábitos, Objetivos, Revisão e Áreas têm o mesmo hover, na cor da área.
+- **Item com progresso**: a marca é o anel de "Com progresso", no lugar do gráfico; a meta fica na mesma linha do nome.

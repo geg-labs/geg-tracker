@@ -8,7 +8,7 @@
   gap: 8px;
   height: 36px;
   padding: 0 10px;
-  border-radius: 9px;
+  border-radius: var(--raio);
   background: color-mix(in srgb, var(--geg-texto) 6%, transparent);
   color: var(--geg-texto-2);
 }
@@ -41,14 +41,14 @@
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--raio);
   background: none;
   color: var(--geg-texto-2);
   cursor: pointer;
 }
 .si-grade button:hover {
   color: var(--geg-texto);
-  background: color-mix(in srgb, var(--geg-texto) 7%, transparent);
+  background: var(--hover);
 }
 .si-grade button[aria-checked='true'] {
   color: var(--si-tom, var(--geg-texto));
@@ -69,7 +69,7 @@
   z-index: 200;
   translate: -50% calc(-100% - 5px);
   padding: 4px 9px;
-  border-radius: 7px;
+  border-radius: var(--raio-p);
   background: var(--geg-texto);
   color: var(--geg-superficie);
   font-size: 12.5px;

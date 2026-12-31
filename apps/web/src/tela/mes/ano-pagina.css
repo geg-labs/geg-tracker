@@ -85,7 +85,7 @@
   min-height: 36px;
   padding: 0 9px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: none;
   color: var(--geg-texto-2);
   font: inherit;
@@ -95,7 +95,7 @@
 }
 .ao-mais:hover {
   color: var(--geg-texto);
-  background: color-mix(in srgb, var(--geg-texto) 6%, transparent);
+  background: var(--hover);
 }
 .ao-sobra {
   max-width: 560px;
@@ -147,7 +147,7 @@
   padding: 0 9px;
   margin-left: -9px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: none;
   color: inherit;
   font: inherit;
@@ -156,7 +156,7 @@
   cursor: pointer;
 }
 .ao-form .mn-area:hover {
-  background: var(--geg-neutro-tonal);
+  background: var(--hover);
 }
 .ao-como {
   display: grid;
