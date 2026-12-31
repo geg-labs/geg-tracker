@@ -685,7 +685,7 @@
   cursor: pointer;
 }
 .mn .pa-mais1:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 .mn .pa-vaga {
   position: absolute;
@@ -952,9 +952,6 @@
   margin-left: auto;
   color: var(--geg-texto-2);
   transition: translate 0.18s;
-}
-.dm-hora:hover svg:last-child {
-  translate: 3px;
 }
 
 /* ---------- compacto: uma linha fina por objetivo, sem os nomes */

@@ -41,9 +41,6 @@
   color: var(--geg-texto-2);
   transition: translate 0.15s;
 }
-.rv-ir:hover svg {
-  translate: 3px;
-}
 .rv-sem .rv-col {
   height: 84px;
   margin-top: 32px;
@@ -418,7 +415,7 @@
   color: var(--geg-texto-2);
 }
 .mn .is-mais:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 
 /* objetivos */
@@ -728,7 +725,7 @@
   font-weight: 600;
   color: var(--geg-texto-2);
 }
-.mn .ex-graf :is(.ex-per, .ex-mets) :is(button:hover, [aria-pressed='true']) {
+.mn .ex-graf :is(.ex-per, .ex-mets) [aria-pressed='true'] {
   color: var(--geg-texto);
 }
 .mn .ex-graf :is(.ex-per, .ex-mets) [aria-pressed='true'] {
@@ -801,7 +798,7 @@
   font-weight: 600;
 }
 .ar button:hover .nome {
-  color: var(--geg-primaria-texto);
+  color: var(--hover-texto);
 }
 .ar b {
   font-size: 17px;
@@ -840,7 +837,7 @@
   color: var(--geg-texto-2);
 }
 .mn .ar-topo button:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 .ar-topo button > :first-child {
   rotate: 180deg;

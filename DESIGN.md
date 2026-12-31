@@ -71,6 +71,8 @@ O mesmo elemento tem a mesma forma e reage igual em toda tela. As variáveis fic
 | `--raio-painel` · `--raio-op` · `--raio-janela` | menu e painel · opção dentro deles · janela (seguem o cartão do design system) |
 | `--raio-folha` (18) · `--raio-pilula` | folha do celular · pílula |
 | `--hover` | mouse em cima de botão, campo ou opção |
+| `--hover-texto` | mouse em cima de texto solto: aba, link, "+ Tarefa" |
+| `--hover-tom` | mouse em cima do que já é colorido: o fundo é a própria cor |
 | `--hover-linha` | quanto da cor da área (`--ln-hover`) entra no fundo da linha |
 
 - **Linha de lista**: entra na lista de seletores de `base.css`; ganha hover na cor da área, canto e respiro sem CSS próprio.
@@ -82,6 +84,8 @@ O mesmo elemento tem a mesma forma e reage igual em toda tela. As variáveis fic
   O detalhe mostra em Onde o objetivo ligado (a subtarefa mostra o da mãe); tocar nele abre Objetivos naquele objetivo.
 - **Cabeçalho da tela**: `Topo` e `LinhaTopo` (`tela/topo.tsx`). As alturas do título e das abas são fixas (`--topo-titulo`,
   `--topo-abas`), e a lista começa no mesmo ponto em toda tela. Nenhuma tela monta o próprio `header`.
+- **Hover**: uma reação por tipo. Linha: tom da área. Ícone, botão, campo e opção: fundo `--hover`. Texto solto: `--hover-texto`, sem
+  sublinhado e sem seta que anda (o que já está na cor principal vai para a do texto). Colorido: `--hover-tom`.
 - **Remover e Excluir**: Remover tira daqui (`×`, neutro; ao lado de um item, `BotaoRemover`). Excluir apaga (lixeira vermelha, por
   último no "…"). Não se usa "Tirar" nem outro sinônimo.
 - **Título de seção**: `--texto-secao`. **Regra geral de botão** nas telas de `mes/` não tem peso (`:where`): a classe da peça vale mais.

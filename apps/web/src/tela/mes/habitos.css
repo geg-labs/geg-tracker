@@ -283,7 +283,7 @@
   font-weight: 600;
 }
 .dq-pular:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 .dq-barra {
   position: relative;
@@ -393,8 +393,7 @@
   color: var(--geg-texto-2);
 }
 .mn .an-meses button:not(:disabled):hover {
-  color: var(--geg-texto);
-  text-decoration: underline;
+  color: var(--hover-texto);
 }
 .an-meses button:disabled {
   opacity: 0.55;
@@ -456,7 +455,7 @@
   color: var(--cor);
 }
 .mn .hb-ic:hover {
-  background: color-mix(in srgb, currentColor 14%, transparent);
+  background: var(--hover-tom);
 }
 .mn .hb-obj {
   display: flex;

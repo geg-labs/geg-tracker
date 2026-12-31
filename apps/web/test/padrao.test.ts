@@ -38,4 +38,16 @@ describe('padrão visual', () => {
     expect(achar(/<header className="(in-topo|tela-nome|cabeca)"/, 'topo.tsx')).toEqual([]);
     expect(achar(/["'`>]\s*Tirar\b/, 'ajuda.tsx')).toEqual([]);
   });
+  it('texto solto reage igual em toda tela', () => {
+    const soltos: string[] = [];
+    for (const f of readdirSync(raiz, { recursive: true }) as string[]) {
+      if (!f.endsWith('.css')) continue;
+      for (const m of readFileSync(join(raiz, f), 'utf8').matchAll(
+        /([^{};]*:hover[^{}]*)\{([^{}]*)\}/g,
+      ))
+        if (/text-decoration: underline|translate: 3px/.test(m[2]!) && !m[1]!.includes('.ag-obj'))
+          soltos.push(`${f}: ${m[1]!.trim()}`);
+    }
+    expect(soltos).toEqual([]);
+  });
 });

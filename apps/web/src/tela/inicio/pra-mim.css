@@ -39,7 +39,7 @@
   color: var(--geg-texto-2);
 }
 .in .pm-lado:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 .pm-lado small {
   margin-left: 3px;
@@ -127,7 +127,7 @@
   color: var(--geg-texto-2);
 }
 .in .pm-mais:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 .pm-forma {
   display: grid;

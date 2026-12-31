@@ -74,8 +74,7 @@
   margin-left: -4px;
 }
 .mn .ao-ir:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--hover-texto);
 }
 .mn .ao-mais,
 .ao-mais {
@@ -109,8 +108,7 @@
   color: var(--geg-primaria);
 }
 .ao-levar:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--geg-texto);
 }
 .ao-vazio {
   padding: 20px 0;
@@ -156,7 +154,7 @@
   cursor: pointer;
 }
 .ao-form .mn-area:hover {
-  background: var(--hover);
+  background: color-mix(in srgb, var(--cor) 14%, transparent);
 }
 .ao-como {
   display: grid;

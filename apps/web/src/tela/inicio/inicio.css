@@ -90,7 +90,7 @@
   white-space: nowrap;
 }
 .in .in-txt:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 .in .in-sugerir {
   margin-top: 8px;
@@ -228,8 +228,11 @@
   color: var(--geg-texto-2);
   cursor: pointer;
 }
-.in .in-outras:is(:hover, [aria-expanded='true']) {
+.in .in-outras[aria-expanded='true'] {
   color: var(--geg-texto);
+}
+.in .in-outras:hover {
+  color: var(--hover-texto);
 }
 .in-outras small {
   font-size: 13px;
@@ -487,7 +490,7 @@
   color: var(--geg-texto-2);
 }
 .in .in-tempos button:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 .in .in-tempos button[aria-pressed='true'],
 .in-tempos label {

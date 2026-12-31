@@ -1073,3 +1073,5 @@ Pedido: "a barra de mês/ano em Hábitos, Principais/… em Tarefas parece numa 
 - **Botões de Objetivos, Hábitos e Revisão**: uma regra geral apagava a cor e o peso das peças compartilhadas. Ficou sem peso.
 - **Remover**: havia Tirar, Remover e Descartar para a mesma ação, vermelho no que não apaga e "×" sem reação. Regra no DESIGN.md.
 - **"Por que isso importa?"** saiu do objetivo do mês; fica no do ano. O que já estava escrito continua aparecendo.
+- **Hover** (pedido seguinte): texto solto ficava branco, laranja, sublinhado ou com a seta andando, e os ícones tinham três fundos. Agora é
+  uma reação por tipo, com variável e teste (DESIGN.md).

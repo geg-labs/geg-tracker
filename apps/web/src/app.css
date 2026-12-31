@@ -90,7 +90,7 @@ html:has(.app-raiz) {
 }
 .ar-marca:hover,
 .ar-marca[aria-expanded='true'] {
-  background: color-mix(in srgb, currentColor 14%, transparent);
+  background: var(--hover-tom);
 }
 .ar-nome {
   flex: 1;

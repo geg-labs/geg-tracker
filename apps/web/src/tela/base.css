@@ -9,7 +9,10 @@
   --raio-painel: calc(var(--geg-raio-cartao) + 2px);
   --raio-janela: calc(var(--geg-raio-cartao) + 8px);
   --raio-pilula: 999px;
-  /* mouse em cima de botão, campo ou opção */
+  /* mouse em cima, uma reação por tipo: texto solto muda de cor; ícone, botão, campo e opção ganham fundo; o que já é colorido
+     ganha o fundo da própria cor; linha de lista ganha o tom da área */
+  --hover-texto: var(--geg-primaria-texto);
+  --hover-tom: color-mix(in srgb, currentColor 14%, transparent);
   --hover: color-mix(in srgb, var(--geg-texto) 7%, transparent);
   /* quanto da cor da área entra no fundo da linha com o mouse em cima */
   --hover-linha: 38%;
@@ -136,4 +139,32 @@
 /* ferramentas ao lado das abas: a mesma cor em toda tela */
 .geg-app .topo-abas .geg-botao-icone {
   color: var(--geg-texto-2);
+}
+
+/* as peças do design system reagem como as do app */
+@media (hover: hover) {
+  .geg-app .geg-botao-icone:not(:disabled):hover {
+    background: var(--hover);
+    color: var(--geg-texto);
+  }
+  .geg-app .mn-seta:hover {
+    border-radius: var(--raio-p);
+    background: var(--hover);
+    color: var(--geg-texto);
+  }
+  .geg-app .geg-menu-item:is(:hover, :focus) {
+    background: var(--hover);
+  }
+  /* link que já está na cor principal volta para a do texto */
+  .geg-app .mn-decidir:hover {
+    color: var(--geg-texto);
+  }
+  .geg-app .rv-ir:hover {
+    color: var(--hover-texto);
+  }
+}
+:where(.geg-app) :where(button, a, [role='button']) {
+  transition:
+    background-color 0.14s,
+    color 0.14s;
 }

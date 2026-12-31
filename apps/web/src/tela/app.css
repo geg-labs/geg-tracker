@@ -269,7 +269,7 @@ body {
   height: 22px;
 }
 .st-gatilho--c:hover {
-  background: color-mix(in srgb, currentColor 8%, transparent);
+  background: var(--hover-tom);
 }
 .st-menu {
   min-width: 190px;
@@ -407,6 +407,7 @@ body {
   transition: opacity 0.12s;
 }
 .ln-atalho {
+  border-radius: var(--raio-p);
   display: grid;
   place-items: center;
   width: 28px;
@@ -418,6 +419,7 @@ body {
   cursor: pointer;
 }
 .ln-atalho:hover {
+  background: var(--hover);
   color: var(--geg-texto);
 }
 .ln-atalho svg {
@@ -1662,7 +1664,7 @@ details.prefs[open] {
   cursor: pointer;
 }
 .ativos-limpar:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 /* contadores */
 .ctr {
@@ -2823,7 +2825,7 @@ button.dt-pramim {
   background: var(--hover);
 }
 .cr-linha:hover .cr-mais {
-  color: var(--geg-primaria-texto);
+  color: var(--hover-texto);
 }
 .cr-linha:focus-visible {
   outline: 2px solid var(--geg-foco);
@@ -3227,10 +3229,10 @@ button.dt-pramim {
   transition: color 200ms ease;
 }
 button.cm-novasub:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 button.cm-novasub:hover .cr-mais {
-  color: var(--geg-primaria-texto);
+  color: var(--hover-texto);
 }
 button.cm-novasub:focus-visible {
   outline: 2px solid var(--geg-foco);

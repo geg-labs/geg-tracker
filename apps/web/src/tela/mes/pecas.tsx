@@ -458,6 +458,7 @@ export function SeletorArea({
   children?: ReactNode;
 }) {
   const a = areaDe({ area });
+  const tom = useTom();
   return (
     <Painel
       rotulo={`Área de ${titulo}`}
@@ -466,7 +467,12 @@ export function SeletorArea({
       alinhar="esquerda"
       folha={celular}
       gatilho={
-        <Gat className="mn-area" aria-label={`Área: ${a.nome}`} title="Trocar a área">
+        <Gat
+          className="mn-area"
+          style={tom({ area })}
+          aria-label={`Área: ${a.nome}`}
+          title="Trocar a área"
+        >
           <IcArea a={a} tam={17} />
           {children}
         </Gat>

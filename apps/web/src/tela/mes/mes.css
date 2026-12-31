@@ -98,7 +98,7 @@
   color: var(--geg-texto-2);
 }
 .mn-filtros button:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 .mn-filtros [aria-pressed='true'] {
   background: var(--geg-neutro-tonal);
@@ -461,7 +461,7 @@
   padding: 0;
 }
 .mn .mn-area:hover {
-  background: var(--hover);
+  background: color-mix(in srgb, var(--cor) 14%, transparent);
 }
 .mn-it-nome small .in-txt {
   min-height: 0;
@@ -500,7 +500,7 @@
   color: var(--geg-texto-2);
 }
 .mn-pe > .in-txt:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 .mn-pe {
   padding-left: 9px;
@@ -528,7 +528,7 @@
   gap: 6px;
 }
 .mn-add button:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 .mn-criador {
   flex: 1;
@@ -1814,9 +1814,6 @@
 .mn-decidir svg {
   transition: translate 0.18s;
 }
-.mn-decidir:hover svg {
-  translate: 3px;
-}
 /* agenda: o dia ao apontar, os painéis e os itens por dia */
 .ag-dias > button {
   position: relative;
@@ -2270,13 +2267,10 @@
   cursor: pointer;
 }
 .ir-rev:hover {
-  color: var(--geg-texto);
+  color: var(--hover-texto);
 }
 .ir-rev svg {
   transition: translate 0.15s;
-}
-.ir-rev:hover svg {
-  translate: 3px;
 }
 
 .nm {
@@ -2440,7 +2434,7 @@
   color: var(--geg-texto-2);
 }
 .da-gat:hover {
-  color: var(--geg-primaria-texto);
+  color: var(--hover-texto);
 }
 .ob-form .da {
   padding-left: 0;
@@ -2475,7 +2469,7 @@
   inset: -7px -6px;
 }
 :is(.mn, .mnj) .da-alvo:is(:hover, [aria-expanded='true']) {
-  color: var(--geg-primaria-texto);
+  color: var(--hover-texto);
 }
 .da-ficha {
   display: grid;
@@ -2568,7 +2562,7 @@
   cursor: pointer;
 }
 .da-ficha > button:hover {
-  color: var(--geg-primaria-texto);
+  color: var(--hover-texto);
 }
 [data-larg='celular'] .da-ficha {
   font-size: 14px;
@@ -2599,7 +2593,7 @@
   .mn :is(.ex-per, .ex-mets) button:not([aria-pressed='true']):hover,
   .mn .ir-rev:hover,
   .mn .ab-fim .in-txt:hover {
-    color: var(--geg-primaria-texto) !important;
+    color: var(--hover-texto) !important;
   }
 }
 
@@ -2657,7 +2651,7 @@
   white-space: nowrap;
 }
 .mn .ag-sug:hover {
-  color: var(--geg-primaria-texto);
+  color: var(--hover-texto);
 }
 .ag-dias i {
   position: relative;
