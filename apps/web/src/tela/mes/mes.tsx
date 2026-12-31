@@ -1,4 +1,5 @@
 /* Objetivos. Mensais: Progresso, Análise e Mês seguinte. Anuais: Progresso, Plano e Estatísticas. */
+import { Topo } from '../topo';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Abas, Botao } from '@geg-labs/react';
@@ -258,39 +259,46 @@ export function MesNovo({
         <AbrirTarefa value={lado.valor}>
           <div ref={raiz} className="tela in" data-larg={larg}>
             <div className="tela-princ mn" data-larg={larg}>
-              <header className="in-topo">
-                <div className="mn-titulo">
-                  {decidindo ? (
-                    <h2>Decidir {mesMin(1)}</h2>
-                  ) : (
-                    <TituloPeriodo nome="Objetivos" a={alcance} celular={celular} />
-                  )}
-                  {decidindo ? (
-                    <button
-                      type="button"
-                      className="in-txt"
-                      onClick={() => {
-                        arrumar();
-                        setDecidindo(false);
-                      }}
-                    >
-                      Voltar ao rascunho
-                    </button>
-                  ) : (
-                    <>
-                      {!celular &&
-                        (decidir ||
-                          (!anual && parte === 'analise' && (
-                            <span ref={setBarra} className="ob-acao mn-barra" />
-                          )))}
-                      <TopoPeriodo
-                        a={alcance}
-                        celular={celular}
-                        nota={rascunhoVivo ? 'rascunho' : undefined}
-                      />
-                    </>
-                  )}
-                </div>
+              <Topo
+                titulo={
+                  <>
+                    {decidindo ? (
+                      <h2>Decidir {mesMin(1)}</h2>
+                    ) : (
+                      <TituloPeriodo nome="Objetivos" a={alcance} celular={celular} />
+                    )}
+                  </>
+                }
+                lado={
+                  <>
+                    {decidindo ? (
+                      <button
+                        type="button"
+                        className="in-txt"
+                        onClick={() => {
+                          arrumar();
+                          setDecidindo(false);
+                        }}
+                      >
+                        Voltar ao rascunho
+                      </button>
+                    ) : (
+                      <>
+                        {!celular &&
+                          (decidir ||
+                            (!anual && parte === 'analise' && (
+                              <span ref={setBarra} className="ob-acao mn-barra" />
+                            )))}
+                        <TopoPeriodo
+                          a={alcance}
+                          celular={celular}
+                          nota={rascunhoVivo ? 'rascunho' : undefined}
+                        />
+                      </>
+                    )}
+                  </>
+                }
+              >
                 {decidindo ? null : (
                   <LinhaAbas
                     de="dos objetivos"
@@ -329,7 +337,7 @@ export function MesNovo({
                     )}
                   </LinhaAbas>
                 )}
-              </header>
+              </Topo>
               <div
                 className="tela-lista in-corpo"
                 key={decidindo ? 'dec' : anual ? `ano${vista}` : parte}

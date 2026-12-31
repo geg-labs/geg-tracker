@@ -13,6 +13,11 @@
   --hover: color-mix(in srgb, var(--geg-texto) 7%, transparent);
   /* quanto da cor da área entra no fundo da linha com o mouse em cima */
   --hover-linha: 38%;
+  /* título de seção dentro de uma tela */
+  --texto-secao: 15px;
+  /* cabeçalho das telas (tela/topo.tsx) */
+  --topo-titulo: 52px;
+  --topo-abas: 40px;
 }
 .geg-app[data-tema='escuro'] {
   --hover-linha: 30%;
@@ -58,4 +63,77 @@
     margin-inline: -6px;
     padding-inline: 6px;
   }
+}
+
+/* O cabeçalho de toda tela. As alturas são fixas: o conteúdo se centra nelas e nunca as empurra. */
+.topo-tit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--topo-titulo);
+}
+.topo-tit h2 {
+  margin: 0;
+  padding: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+.topo-abas {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  height: calc(var(--topo-abas) + 1px);
+  border-bottom: 1px solid var(--geg-contorno);
+}
+.topo-abas > .geg-abas {
+  flex: none;
+  height: var(--topo-abas);
+  padding-bottom: 0;
+  border: 0;
+}
+.topo-abas > .geg-abas button {
+  height: 100%;
+  min-height: 0;
+}
+.topo-abas > :not(.geg-abas) {
+  align-self: center;
+}
+/* no celular, o cabeçalho fica à vista ao rolar */
+.moldura--celular .cabeca {
+  position: sticky;
+  z-index: 6;
+  top: 0;
+  container-type: inline-size;
+  margin-inline: -10px;
+  padding-inline: 10px;
+  background: var(--geg-superficie);
+}
+/* o × que remove um item (tela/remover.tsx) */
+.geg-app .x-remover {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio);
+  background: none;
+  color: var(--geg-texto-2);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .geg-app .x-remover:hover {
+    background: var(--hover);
+    color: var(--geg-texto);
+  }
+}
+/* ferramentas ao lado das abas: a mesma cor em toda tela */
+.geg-app .topo-abas .geg-botao-icone {
+  color: var(--geg-texto-2);
 }

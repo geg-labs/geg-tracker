@@ -1,6 +1,7 @@
 /* Início (proposta Z, aprovada em 2026-12-22): a data, abas como as de Tarefas e uma parte de cada vez. As linhas, o
 menu, a criação, o calendário e o detalhe são os da tela Tarefas; aqui fica só o que ela não tem (progresso do plano,
 replanejar, semana e tempo livre). Eventos e hábitos entram quando tiverem dados na API. */
+import { LinhaTopo, Topo } from '../topo';
 import {
   useMemo,
   useRef,
@@ -298,7 +299,7 @@ function Escolher({ p, e, fechar }: { p: P; e: Escolha; fechar: () => void }) {
                 className="in-mais in-marca"
                 aria-pressed={noPlano.has(t.id)}
                 aria-label={`Fazer ${t.titulo} hoje`}
-                title={noPlano.has(t.id) ? 'Tirar de hoje' : 'Fazer hoje'}
+                title={noPlano.has(t.id) ? 'Remover de hoje' : 'Fazer hoje'}
                 onClick={() => alternar(t)}
               >
                 <Icone nome={noPlano.has(t.id) ? 'check' : 'plus'} tamanho={15} />
@@ -871,16 +872,17 @@ export function Inicio({ larg, linhas, acoes, extras, forma, prefs, noTopo, gost
       style={{ '--recuo-titulo': `${recuo}px` } as CSSProperties}
     >
       <div className="tela-princ">
-        <header className="in-topo">
-          <h2>{dataLonga(0)}</h2>
-          <Abas
-            rotulo="Partes do Início"
-            valor={parte}
-            aoMudar={(v) => setParte(v as Parte)}
-            // O DS tipa o rótulo como texto, mas aceita conteúdo (DESIGN_FEEDBACK).
-            abas={PARTES.map((x) => ({ valor: x[0], rotulo: rotulo(x) as unknown as string }))}
-          />
-        </header>
+        <Topo titulo={<h2>{dataLonga(0)}</h2>}>
+          <LinhaTopo>
+            <Abas
+              rotulo="Partes do Início"
+              valor={parte}
+              aoMudar={(v) => setParte(v as Parte)}
+              // O DS tipa o rótulo como texto, mas aceita conteúdo (DESIGN_FEEDBACK).
+              abas={PARTES.map((x) => ({ valor: x[0], rotulo: rotulo(x) as unknown as string }))}
+            />
+          </LinhaTopo>
+        </Topo>
         <div className="tela-lista in-corpo" key={parte}>
           {parte === 'hoje' && noTopo}
           {parte === 'hoje' && <Hoje key={diaAbs(0)} p={p} />}

@@ -1,3 +1,4 @@
+import { LinhaTopo } from '../topo';
 import {
   useContext,
   useState,
@@ -580,7 +581,7 @@ export function LinhaAbas({
   fim,
 }: Acoes & { children: ReactNode }) {
   return (
-    <div className="ab-lin">
+    <LinhaTopo>
       {children}
       <span className="ab-fim">
         {!celular ? (
@@ -658,7 +659,7 @@ export function LinhaAbas({
           />
         )}
       </span>
-    </div>
+    </LinhaTopo>
   );
 }
 /* Ícones de aba que o conjunto ainda não tem: quatro partes (Geral) e o mapa de dias (Ano). */

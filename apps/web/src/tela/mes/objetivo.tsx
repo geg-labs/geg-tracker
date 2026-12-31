@@ -1,4 +1,5 @@
 /* Criar um objetivo: uma janela com nome, motivo, área, prioridade e o que faz parte. */
+import { BotaoRemover } from '../remover';
 import { useContext, useState, type CSSProperties } from 'react';
 import { Botao, Icone } from '@geg-labs/react';
 import { Janela } from '../controles';
@@ -79,14 +80,6 @@ export function NovoObjetivo({
               value={r.titulo}
               onChange={(e) => por({ titulo: e.target.value })}
             />
-            <textarea
-              className="ob-mot"
-              rows={1}
-              aria-label="Motivo"
-              placeholder="Por que isso importa? (opcional)"
-              value={r.motivacao ?? ''}
-              onChange={(e) => por({ motivacao: e.target.value })}
-            />
             <Props
               t={{ ...tarefaVazia(r.area), prio: r.prio }}
               celular={false}
@@ -128,14 +121,10 @@ export function NovoObjetivo({
                       />
                     )}
                     <small>{resumo(i)}</small>
-                    <button
-                      type="button"
-                      className="nb"
-                      aria-label={`Tirar ${i.titulo}`}
-                      onClick={() => por({ itens: r.itens.filter((x) => x.id !== i.id) })}
-                    >
-                      <Icone nome="x" tamanho={14} />
-                    </button>
+                    <BotaoRemover
+                      nome={i.titulo}
+                      aoPressionar={() => por({ itens: r.itens.filter((x) => x.id !== i.id) })}
+                    />
                   </li>
                 ))}
               </ul>

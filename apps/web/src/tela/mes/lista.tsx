@@ -160,6 +160,21 @@ function LinhaItem({
     </li>
   );
 }
+/** O porquê fica no objetivo do ano. No do mês, só aparece o que já tinha sido escrito. */
+function Motivo({ o, mudar }: { o: Obj; mudar: (x: string) => void }) {
+  const [tinha] = useState(!!o.motivacao);
+  if (!tinha) return null;
+  return (
+    <p>
+      <Campo
+        valor={o.motivacao ?? ''}
+        dica="Por que isso importa?"
+        rotulo={`Motivo de ${o.titulo}`}
+        mudar={mudar}
+      />
+    </p>
+  );
+}
 
 export function Lista({
   objs,
@@ -309,14 +324,7 @@ export function Lista({
             </div>
             {ab && (
               <div className="mn-dentro">
-                <p>
-                  <Campo
-                    valor={o.motivacao ?? ''}
-                    dica="Por que isso importa?"
-                    rotulo={`Motivo de ${o.titulo}`}
-                    mudar={(motivacao) => mudarO(o.id, (x) => ({ ...x, motivacao }))}
-                  />
-                </p>
+                <Motivo o={o} mudar={(motivacao) => mudarO(o.id, (x) => ({ ...x, motivacao }))} />
                 {(plano || comAnuais) && (
                   <DoAnoEscolha
                     o={o}

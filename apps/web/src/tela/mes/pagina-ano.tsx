@@ -1,4 +1,5 @@
 /* Ano: os objetivos do ano, o plano de cada mês e as estatísticas. Fala de um ano só; comparar anos é da Revisão. */
+import { BotaoRemover } from '../remover';
 import { useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { Botao, Icone } from '@geg-labs/react';
 import { IcArea, Janela, Painel } from '../controles';
@@ -158,7 +159,7 @@ function Linha({
       o.como === 'numero'
         ? `${ano ? '' : `${fmt(feito)} de `}${fmt(o.meta)} ${o.un}`
         : o.como === 'passos'
-          ? `${ano ? '' : `${o.passos.filter((x) => x.mes != null).length} de `}${o.passos.length} passos`
+          ? `${ano ? '' : `${o.passos.filter((x) => x.mes != null).length} de `}${o.passos.length} ${o.passos.length === 1 ? 'passo' : 'passos'}`
           : ms.length
             ? `${ok} de ${ms.length} mensais cumpridos`
             : 'sem meta';
@@ -388,19 +389,15 @@ function Linha({
                       />
                     </span>
                     {x.mes != null && <small>{mesPorExtenso(x.mes)}</small>}
-                    <button
-                      type="button"
-                      className="nb md-fecha"
-                      aria-label={`Tirar ${x.titulo}`}
-                      onClick={() =>
+                    <BotaoRemover
+                      nome={x.titulo}
+                      aoPressionar={() =>
                         mudar(
                           (y) => ({ ...y, passos: y.passos.filter((z) => z.id !== x.id) }),
                           `${x.titulo} saiu dos passos`,
                         )
                       }
-                    >
-                      <Icone nome="x" tamanho={14} />
-                    </button>
+                    />
                   </li>
                 ))}
                 <li>
@@ -601,14 +598,10 @@ function Novo({
                         }
                       />
                       <span />
-                      <button
-                        type="button"
-                        className="nb"
-                        aria-label={`Tirar ${x.titulo}`}
-                        onClick={() => por({ passos: r.passos.filter((y) => y.id !== x.id) })}
-                      >
-                        <Icone nome="x" tamanho={14} />
-                      </button>
+                      <BotaoRemover
+                        nome={x.titulo}
+                        aoPressionar={() => por({ passos: r.passos.filter((y) => y.id !== x.id) })}
+                      />
                     </li>
                   ))}
                 </ul>

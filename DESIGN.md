@@ -80,4 +80,9 @@ O mesmo elemento tem a mesma forma e reage igual em toda tela. As variáveis fic
 - **Tarefa aberta**: `DetalheAoLado` (`tela/ao-lado.tsx`), o mesmo em Tarefas, Início e Objetivos: ao lado no computador, página no
   celular. A tarefa de um objetivo é uma tarefa como as outras: a linha dela (`LinhaDaTarefa`) abre o detalhe, sem edição própria.
   O detalhe mostra em Onde o objetivo ligado (a subtarefa mostra o da mãe); tocar nele abre Objetivos naquele objetivo.
+- **Cabeçalho da tela**: `Topo` e `LinhaTopo` (`tela/topo.tsx`). As alturas do título e das abas são fixas (`--topo-titulo`,
+  `--topo-abas`), e a lista começa no mesmo ponto em toda tela. Nenhuma tela monta o próprio `header`.
+- **Remover e Excluir**: Remover tira daqui (`×`, neutro; ao lado de um item, `BotaoRemover`). Excluir apaga (lixeira vermelha, por
+  último no "…"). Não se usa "Tirar" nem outro sinônimo.
+- **Título de seção**: `--texto-secao`. **Regra geral de botão** nas telas de `mes/` não tem peso (`:where`): a classe da peça vale mais.
 - **Marca do item**: `Marca` (círculo de tarefa, anel de progresso, ícone da área no hábito).

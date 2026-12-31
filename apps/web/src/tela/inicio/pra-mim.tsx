@@ -107,6 +107,7 @@ function Forma({ x, p, fechar }: { x?: Gosto; p: P; fechar: () => void }) {
           <Botao
             tamanho="pequeno"
             variante="fantasma"
+            neutro
             aoPressionar={() => {
               const antes = p.xs;
               p.por((xs) => xs.filter((y) => y.id !== x.id));
@@ -114,7 +115,7 @@ function Forma({ x, p, fechar }: { x?: Gosto; p: P; fechar: () => void }) {
               fechar();
             }}
           >
-            Tirar
+            Excluir
           </Botao>
         )}
         <Botao tamanho="pequeno" desativado={!nome} aoPressionar={salvar}>

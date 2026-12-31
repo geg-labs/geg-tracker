@@ -1,3 +1,4 @@
+import { Topo } from './topo';
 import {
   useEffect,
   useMemo,
@@ -398,11 +399,9 @@ function Tela({
       style={{ '--recuo-titulo': `${recuo}px` } as CSSProperties}
     >
       <div className="tela-princ" data-pos={base ? 'base' : undefined}>
-        <header className="tela-nome">
-          <h2>Tarefas</h2>
-          {noTitulo}
-        </header>
-        {!base && controles}
+        <Topo titulo={<h2>Tarefas</h2>} lado={noTitulo}>
+          {!base && controles}
+        </Topo>
         <div className="tela-lista">
           {total === 0 ? (
             <p className="vazio">

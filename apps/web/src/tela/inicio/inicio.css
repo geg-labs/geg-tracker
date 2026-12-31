@@ -17,13 +17,6 @@
   text-align: left;
   cursor: pointer;
 }
-.in-topo h2 {
-  padding: 16px 0 8px;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-}
 .in-aba {
   position: relative;
   display: flex;
@@ -54,7 +47,7 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--texto-secao);
   font-weight: 700;
 }
 .in-sec h3 small,
@@ -520,23 +513,9 @@
 }
 
 /* celular */
-.in[data-larg='celular'] .in-topo {
-  position: sticky;
-  z-index: 6;
-  top: 0;
-  margin-inline: -10px;
-  padding-inline: 10px;
-  background: var(--geg-superficie);
-}
-.in[data-larg='celular'] .in-topo h2 {
-  padding-block: 13px 12px;
-}
 .in[data-larg='celular'] .geg-abas {
   justify-content: space-between;
   gap: 0;
-}
-.in[data-larg='celular'] .geg-abas button {
-  min-height: 40px;
 }
 .in[data-larg='celular'] .in-aba {
   min-width: 44px;

@@ -111,9 +111,9 @@ async function abrir(tela, { dia, vazio } = {}) {
     if (!(await b.getAttribute('aria-label')).endsWith(t)) await b.click();
   };
   const abas = async (onde) => {
-    const n = await p.locator('.in-topo').getByRole('tab').count();
+    const n = await p.locator('.cabeca').getByRole('tab').count();
     for (let k = 0; k < n; k++) {
-      await p.locator('.in-topo').getByRole('tab').nth(k).click();
+      await p.locator('.cabeca').getByRole('tab').nth(k).click();
       await ver(`${onde} ${k}`);
       // Revisão › Áreas: a lista abre uma área, mesmo sem nada nela.
       if (await p.getByRole('region', { name: 'Áreas', exact: true }).count()) {

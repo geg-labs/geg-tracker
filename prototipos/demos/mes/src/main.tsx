@@ -107,6 +107,8 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
 }
 
 const TESTAR: [string, string][] = [
+  ['Abas na mesma altura', 'Troque de tela na navegação: título, abas e começo da lista não se mexem mais.'],
+  ['Remover e Excluir', 'Remover tira dali, com “×” neutro. Excluir apaga, com lixeira vermelha.'],
   ['Clicar fora fecha', 'Em Objetivos, toque em “+ Tarefa” e clique em outro lugar. Vazio, fecha. Com nome escrito, cria e fecha. Vale também para hábitos e Tarefas.'],
   ['Prioridade da tarefa', 'Abra um objetivo e toque no traço ou no número no fim da linha da tarefa.'],
   ['Tarefa do objetivo', 'Clique na linha da tarefa: abre o mesmo detalhe de Tarefas, ao lado; no celular, em página.'],

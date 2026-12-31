@@ -676,7 +676,7 @@ function EstiloBlocos({
                 className="db-bloco dt-pramim"
                 aria-pressed={!!t.lazer}
                 aria-label="Pra mim"
-                title={t.lazer ? 'Tirar de Pra mim' : 'Mostrar em Pra mim, em Tempo livre'}
+                title={t.lazer ? 'Remover de Pra mim' : 'Mostrar em Pra mim, em Tempo livre'}
                 onClick={() => mudar({ lazer: !t.lazer })}
               >
                 <span className="db-rot">
@@ -736,7 +736,7 @@ function BlocoNota({
         gatilho={
           <BotaoIcone
             icone={tp.icone}
-            rotulo={`${tp.rotulo}: mudar tipo ou remover`}
+            rotulo={`${tp.rotulo}: mudar tipo ou excluir`}
             tamanhoIcone={15}
             className="nt-ic"
           />
@@ -748,7 +748,7 @@ function BlocoNota({
             icone: x.icone,
             aoPressionar: () => mudar({ tipo: x.tipo }),
           })),
-          { rotulo: 'Remover', icone: 'trash' as NomeIcone, perigo: true, aoPressionar: remover },
+          { rotulo: 'Excluir', icone: 'trash' as NomeIcone, perigo: true, aoPressionar: remover },
         ]}
       />
       <div className="nt-corpo">
@@ -1299,7 +1299,7 @@ export function Detalhe({
             gatilho={<BotaoIcone icone="more" rotulo="Mais ações" tamanhoIcone={18} />}
             itens={[
               {
-                rotulo: 'Excluir tarefa',
+                rotulo: 'Excluir',
                 icone: 'trash',
                 perigo: true,
                 aoPressionar: () => {

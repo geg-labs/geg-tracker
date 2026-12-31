@@ -1062,3 +1062,14 @@ Pedido do usuário: o mesmo componente se comporta igual em toda tela (hover, mo
 - **Clicar fora** fecha a criação em Objetivos, Hábitos e Tarefas; o que já tem nome é criado.
 - **Item com progresso** não oferece mais prioridade, prazo, dia e tempo: só tarefas guardam isso, e a escolha se perdia.
 - Página para avaliar tudo junto: <https://claude.ai/artifact/AzhVfnFmGo8uWFU9LFRYGW> (`prototipos/demos/mes`).
+
+### Inconsistências entre as telas (2026-12-31)
+
+Pedido: "a barra de mês/ano em Hábitos, Principais/… em Tarefas parece numa altura diferente em cada".
+
+- **Causa**: cada tela montava o seu cabeçalho, e a altura vinha do conteúdo. Abas no computador: Início 57 px, Hábitos 59, Tarefas 68,
+  Objetivos 71 e Revisão 73. Objetivos e Revisão desceram 12 px quando o título virou botão (`b3c0c1b`). Agora o cabeçalho é um só, de altura
+  fixa: 58 em todas (52 no celular), e a lista começa em 103 (97).
+- **Botões de Objetivos, Hábitos e Revisão**: uma regra geral apagava a cor e o peso das peças compartilhadas. Ficou sem peso.
+- **Remover**: havia Tirar, Remover e Descartar para a mesma ação, vermelho no que não apaga e "×" sem reação. Regra no DESIGN.md.
+- **"Por que isso importa?"** saiu do objetivo do mês; fica no do ano. O que já estava escrito continua aparecendo.

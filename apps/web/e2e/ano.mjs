@@ -99,7 +99,7 @@ async function abrir(tela, dia, dto) {
         .getByRole('button', { name: nome })
         .locator('visible=true')
         .click(),
-    aba: (nome) => p.locator('.in-topo').getByRole('tab', { name: nome }).click(),
+    aba: (nome) => p.locator('.cabeca').getByRole('tab', { name: nome }).click(),
     async plano(proximo) {
       await this.ir('Objetivos');
       const t = p.locator('.nm-titulo');
@@ -292,7 +292,7 @@ async function montar(tela) {
     await p.locator('.pa-forma').getByRole('button', { name: 'Salvar' }).click();
     await ate(() => dto.steps.some((y) => y.title === 'Pedir opiniões' && y.month === '2027-01'));
     await p.locator('.pa-pega button').nth(1).click();
-    await B('Tirar').click();
+    await B('Remover').click();
     await ate(
       () => !dto.steps.some((y) => y.title === 'Pedir opiniões' && !y.dropped && !y.deleted),
     );
@@ -319,7 +319,7 @@ async function montar(tela) {
   await B('Ajustar Escolher os projetos').click();
   await x.foto('ajustar');
   await B('Cancelar').click();
-  await B('Descartar Escolher os projetos').click();
+  await B('Remover Escolher os projetos').click();
   await B(/^Descartados/).click();
   await B('Voltar', { exact: true }).last().click();
   await B('Aceitar Escolher os projetos').click();

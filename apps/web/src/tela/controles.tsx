@@ -789,7 +789,7 @@ function FiltrosAtivos({ f, mudar, cfg, objetivos }: PropsFiltro) {
         <span key={c.k} className="ativo">
           {c.ini}
           <span className="ativo-txt">{c.r}</span>
-          <button type="button" aria-label={`Tirar filtro ${c.r}`} onClick={c.tirar}>
+          <button type="button" aria-label={`Remover filtro ${c.r}`} onClick={c.tirar}>
             <Icone nome="x" tamanho={13} />
           </button>
         </span>
@@ -1454,7 +1454,7 @@ export function Controles({
 
   return (
     <div className="ctl ctl--desktop">
-      <div className="ctl-linha ctl-linha--abas">
+      <div className="ctl-linha topo-abas">
         <Abas
           rotulo="Visualização"
           abas={VISOES}

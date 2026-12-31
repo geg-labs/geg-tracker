@@ -1,4 +1,5 @@
 /* Revisão, rodada 3: compara meses, áreas e hábitos entre si. O que é de um hábito ou de um dia só fica na página dele. */
+import { LinhaTopo, Topo } from '../topo';
 import type { ObjetivoDaTarefa } from '../ao-lado';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Abas, Icone } from '@geg-labs/react';
@@ -581,27 +582,36 @@ export function Revisao({ larg, ...l }: Ligar & { larg: 'celular' | 'desktop' })
   return (
     <div className="tela in mn hb" data-larg={larg}>
       <div className="tela-princ">
-        <header className="in-topo">
-          <div className="mn-titulo">
-            <TituloPeriodo nome="Revisão" a={alcance} celular={celular} />
-            <TopoPeriodo a={alcance} celular={celular} />
-          </div>
-          <Abas
-            rotulo="Partes da revisão"
-            valor={aba}
-            aoMudar={(v) =>
-              mudar({
-                aba: v as AbaRevisao,
-                // A aba Áreas sempre começa pela lista.
-                ver: { ...rev.ver, areas: { ...rev.ver.areas, sel: [] } },
-              })
-            }
-            abas={ABAS.map(([valor, nome, icone]) => ({
-              valor,
-              rotulo: rotuloAba({ celular, ativa: valor === aba, nome, icone }),
-            }))}
-          />
-        </header>
+        <Topo
+          titulo={
+            <>
+              <TituloPeriodo nome="Revisão" a={alcance} celular={celular} />
+            </>
+          }
+          lado={
+            <>
+              <TopoPeriodo a={alcance} celular={celular} />
+            </>
+          }
+        >
+          <LinhaTopo>
+            <Abas
+              rotulo="Partes da revisão"
+              valor={aba}
+              aoMudar={(v) =>
+                mudar({
+                  aba: v as AbaRevisao,
+                  // A aba Áreas sempre começa pela lista.
+                  ver: { ...rev.ver, areas: { ...rev.ver.areas, sel: [] } },
+                })
+              }
+              abas={ABAS.map(([valor, nome, icone]) => ({
+                valor,
+                rotulo: rotuloAba({ celular, ativa: valor === aba, nome, icone }),
+              }))}
+            />
+          </LinhaTopo>
+        </Topo>
         <div
           className="tela-lista in-corpo"
           key={aba === 'areas' ? `areas/${rev.ver.areas?.sel?.[0] ?? ''}` : aba}

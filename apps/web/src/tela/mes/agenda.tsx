@@ -368,16 +368,14 @@ function Preencher({ l, c, a }: { l: LinhaAgenda; c: Comum; a: ReturnType<typeof
           </div>
           {agora && (
             <div className="grp">
-              <button
-                type="button"
-                className="op cm-perigo"
-                onClick={() => {
+              <Op
+                inicio={<Icone nome="x" tamanho={16} />}
+                rotulo="Remover da agenda"
+                aoPressionar={() => {
                   a.por(l, []);
                   fechar();
                 }}
-              >
-                <span className="op-txt">Tirar da agenda</span>
-              </button>
+              />
             </div>
           )}
         </>
@@ -429,7 +427,7 @@ function Quanto({
       <div className="grp">
         <Op
           inicio={<Icone nome="x" tamanho={16} />}
-          rotulo="Tirar este dia"
+          rotulo="Remover este dia"
           aoPressionar={() => {
             a.tocar(l, d);
             fechar();

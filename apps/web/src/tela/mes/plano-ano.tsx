@@ -221,7 +221,7 @@ export function Forma({
                 fechar();
               }}
             >
-              Tirar
+              Remover
             </Botao>
           )
         )}

@@ -1,4 +1,5 @@
 /* O que o plano do ano tem para um mês: nada entra sozinho; cada coisa se aceita, se ajusta ou se descarta. */
+import { BotaoRemover } from '../remover';
 import { useState } from 'react';
 import { Icone } from '@geg-labs/react';
 import { IcArea } from '../controles';
@@ -122,19 +123,14 @@ export function NoPlanoDoAno({
             </button>
           ) : (
             <span className="dm-acoes">
-              <button
-                type="button"
-                className="in-mais"
-                aria-label={`Descartar ${nome}`}
-                title="Descartar"
-                onClick={() => {
+              <BotaoRemover
+                nome={nome}
+                aoPressionar={() => {
                   setAjuste(null);
                   porInts((xs) => tirarInt(xs, i));
                   avisar(`${nome} saiu do plano`, volta);
                 }}
-              >
-                <Icone nome="x" tamanho={17} />
-              </button>
+              />
               <button
                 type="button"
                 className="in-mais"

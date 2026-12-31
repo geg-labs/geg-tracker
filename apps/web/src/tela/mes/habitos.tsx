@@ -1,5 +1,6 @@
 /* Hábitos: um toque marca hoje, a régua mostra o mês e abrir o hábito traz o calendário e a sequência.
 Hábitos dos objetivos e hábitos soltos na mesma lista; o que se marca aqui aparece no Mês. */
+import { Topo } from '../topo';
 import {
   useEffect,
   useRef,
@@ -884,28 +885,35 @@ export function Habitos({
     <Restam value={janelaMes().dias - janelaMes().dia + 1}>
       <div ref={raiz} className="tela in mn hb" data-larg={larg}>
         <div className="tela-princ">
-          <header className="in-topo">
-            <div className="mn-titulo">
-              <h2>Hábitos</h2>
-              {parte === 'ano' ? (
-                <b className="nm-ano">{HOJE.getFullYear()}</b>
-              ) : (
-                <TopoPeriodo
-                  celular={celular}
-                  a={{
-                    anual: false,
-                    mes,
-                    ano: 0,
-                    meses: [-ANO - 12 * ANTES, 0],
-                    anos: [0, 0],
-                    irMes: (m) => {
-                      setMes(m);
-                      setAviso(null);
-                    },
-                  }}
-                />
-              )}
-            </div>
+          <Topo
+            titulo={
+              <>
+                <h2>Hábitos</h2>
+              </>
+            }
+            lado={
+              <>
+                {parte === 'ano' ? (
+                  <b className="nm-ano">{HOJE.getFullYear()}</b>
+                ) : (
+                  <TopoPeriodo
+                    celular={celular}
+                    a={{
+                      anual: false,
+                      mes,
+                      ano: 0,
+                      meses: [-ANO - 12 * ANTES, 0],
+                      anos: [0, 0],
+                      irMes: (m) => {
+                        setMes(m);
+                        setAviso(null);
+                      },
+                    }}
+                  />
+                )}
+              </>
+            }
+          >
             <LinhaAbas de="dos hábitos" ir={revisar} celular={celular}>
               <Abas
                 rotulo="Partes dos hábitos"
@@ -926,7 +934,7 @@ export function Habitos({
                 }))}
               />
             </LinhaAbas>
-          </header>
+          </Topo>
           <div className="tela-lista in-corpo" key={parte}>
             {!todos.length && parte === 'mes' ? (
               <>

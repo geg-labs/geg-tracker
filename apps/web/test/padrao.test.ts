@@ -28,4 +28,14 @@ describe('padrão visual', () => {
     );
     expect(soltos).toEqual([]);
   });
+  it('um cabeçalho, um texto para remover', () => {
+    const telas = (readdirSync(raiz, { recursive: true }) as string[])
+      .filter((f) => f.endsWith('.tsx'))
+      .map((f) => [f, readFileSync(join(raiz, f), 'utf8')] as const);
+    const achar = (r: RegExp, menos: string) =>
+      telas.filter(([f, s]) => !f.endsWith(menos) && r.test(s)).map(([f]) => f);
+    // A altura do título e das abas é de tela/topo.tsx; "Tirar" vira Remover (sai daqui) ou Excluir (apaga).
+    expect(achar(/<header className="(in-topo|tela-nome|cabeca)"/, 'topo.tsx')).toEqual([]);
+    expect(achar(/["'`>]\s*Tirar\b/, 'ajuda.tsx')).toEqual([]);
+  });
 });

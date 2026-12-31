@@ -923,28 +923,9 @@ details.prefs[open] {
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
-.tela-nome {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-/* o mesmo título de Início */
-.tela-nome h2 {
-  margin: 0;
-  padding: 16px 0 8px;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-}
-.moldura--celular .tela-nome h2 {
-  padding-top: 10px;
-}
 .ctl {
   display: grid;
   gap: 8px;
-  padding: 4px 0 6px;
 }
 .ctl-linha {
   display: flex;
@@ -962,18 +943,6 @@ details.prefs[open] {
 .geg-app .geg-abas button:focus-visible {
   outline-offset: -2px;
   border-radius: var(--raio-p);
-}
-.ctl-linha--abas {
-  align-items: flex-end;
-  border-bottom: 1px solid var(--geg-contorno);
-}
-.ctl-linha--abas .geg-abas {
-  border-bottom: 0;
-  flex: 1;
-  min-width: 0;
-}
-.ctl-linha--abas .ctl-acoes {
-  padding-bottom: 4px;
 }
 .ctl-acoes {
   margin-left: auto;
@@ -1114,12 +1083,8 @@ details.prefs[open] {
   box-sizing: border-box;
   scrollbar-width: thin;
 }
-.ctl--celular {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: var(--geg-superficie);
-  padding-top: 6px;
+.ctl--celular .ctl-linha {
+  height: calc(var(--topo-abas) + 1px);
 }
 .ctl-linha {
   position: relative;
@@ -1155,7 +1120,7 @@ details.prefs[open] {
 /* celular: os botões nunca passam da borda. O nome perde o recuo e, nas telas menores, a contagem (segue no
    rótulo acessível e na lista de visualizações) */
 .ctl--celular .seletor-visao {
-  margin-left: 0;
+  margin-left: -6px;
   max-width: 100%;
 }
 .ctl--celular .ctl-acoes {
@@ -1796,10 +1761,7 @@ details.prefs[open] {
 .ajuste .grp-nota {
   padding-inline: 6px;
 }
-.ctl-linha--abas .geg-abas {
-  flex: 0 1 auto;
-}
-.ctl-linha--abas > .geg-menu-ancora {
+.ctl-linha.topo-abas > .geg-menu-ancora {
   align-self: center;
   margin-left: 4px;
 }
@@ -1873,7 +1835,7 @@ details.prefs[open] {
 .vazio button:hover {
   background: var(--hover);
 }
-.ctl-linha--abas .busca {
+.ctl-linha.topo-abas .busca {
   top: 0;
   bottom: -1px;
   transform: none;
@@ -2432,6 +2394,9 @@ details.prefs[open] {
   grid-template-rows: minmax(0, 1fr) auto;
 }
 .ctl--celular[data-pos='base'] {
+  position: sticky;
+  z-index: 5;
+  background: var(--geg-superficie);
   top: auto;
   bottom: 0;
   padding: 2px 0 10px;

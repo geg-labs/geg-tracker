@@ -66,7 +66,7 @@ await tecla('Escape');
 assert.equal(await painel.count(), 0);
 await p.getByRole('heading', { name: 'Configurações gerais' }).waitFor();
 await tecla('Escape');
-await p.locator('.in-topo').waitFor();
+await p.locator('.cabeca').waitFor();
 
 passo('N de outra tela abre a criação; o que se escreve não vira atalho');
 await tecla('3', 'n');

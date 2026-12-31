@@ -4,7 +4,7 @@
 }
 .rv h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--texto-secao);
   font-weight: 700;
 }
 .rv-num {
@@ -667,9 +667,6 @@
 [data-larg='celular'] .im h3 > small {
   display: block;
   margin: 2px 0 0;
-}
-.mn[data-larg='desktop'] .in-topo > .geg-abas {
-  margin-top: 3px;
 }
 
 /* linhas de como se planeja: ícone da área, nome e o número à direita */
