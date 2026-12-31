@@ -188,6 +188,7 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
         r: [
           'Em Objetivos, toque no título da página para trocar o mês pelo ano.',
           'Crie o objetivo e escolha como acompanhar: um número, passos ou só a direção.',
+          'Abra o objetivo para mudar o nome, a meta e os passos. Arraste para pôr na sua ordem, ou ordene por prioridade.',
           'Ao editar um objetivo do mês, ligue-o ao do ano para ele contar.',
         ],
       },
@@ -195,6 +196,7 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
         p: 'Como planejo o ano mês a mês?',
         r: [
           'Em Objetivos, no ano, abra a aba Plano. Escreva quanto fazer em cada mês ou adicione passos.',
+          'Ao adicionar, marque quantos meses quiser: o mesmo entra em cada um.',
           'Quando estiver bom, toque em "Guardar o plano". Ele fica guardado para você comparar depois.',
           'Mudar o plano durante o ano não muda o inicial.',
         ],

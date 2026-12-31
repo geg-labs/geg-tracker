@@ -156,6 +156,7 @@ Notas da tarefa em blocos, na ordem em que o usuário as deixou. Substituem o an
 | `period_type`, `period_key` | `month` + `2026-01`, ou `year` + `2026` |
 | `category_id?`, `priority?` | prioridade como a da tarefa (0–4 ou vazia), independente dela: não sobrescreve a das tarefas |
 | `parent_goal_id?` | mensal derivado de anual |
+| `sort_order?` | só no anual: lugar na ordem manual; vazio vai para o fim, na ordem em que nasceu. A lista é por prioridade ou manual (preferência `yearGoalOrder`) |
 | `track_mode?` | só no anual: `number` (número a alcançar), `steps` (etapas em `goal_steps`) ou `direction` (rumo, sem conta) |
 | `continued_from_id?` | objetivo do período anterior que este continua (cadeia) |
 | `status` | `planned` / `active` / `closed` |
@@ -410,6 +411,8 @@ datas e dos registros, então mudar o prazo leva o aviso junto e concluir o tira
 O que se pretende em cada mês. É intenção, não registro: nunca entra no progresso. Regra pura em `packages/domain/src/yearplan.ts`.
 - Cada linha de `goal_steps` é um **passo** (`title`) ou uma **parte do número** do objetivo (`amount`), com o mês em `month` (vazio: ainda
   sem mês). Pode não ter objetivo do ano: é só daquele mês, e aí tem área própria (`category_id`).
+- **Vários meses de uma vez**: ao adicionar, o mesmo passo ou valor entra em cada mês marcado, um item por mês, que muda ou sai sozinho. O
+  valor vale para cada mês, sem dividir, e soma ao que o mês já tem. Ex.: 20 km em jan e mar, com mar já em 10 → jan 20, mar 30.
 - **Plano inicial**: ao guardar, cada linha com mês copia mês, valor e texto para `initial`, e a revisão do ano guarda o dia e as metas.
   Acontece uma vez e não muda mais. O que sai do plano depois fica marcado (`dropped`) e continua no inicial; o que entra depois é "novo".
 - **Quanto já tem mês**: mês fechado conta o feito; os seguintes, o planejado; o de hoje, o maior dos dois (E38).

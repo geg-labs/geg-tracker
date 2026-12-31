@@ -45,6 +45,7 @@ import {
 } from './pecas';
 import type { Esqueletos } from './esqueleto';
 import { PlanoDoAno } from './plano-ano';
+import { arrastarObjetivo, Pega } from '../arrastar';
 import './ano-pagina.css';
 
 export type Vista = 'objetivos' | 'plano' | 'numeros';
@@ -60,7 +61,7 @@ export interface Props {
   esqueletos: Esqueletos;
   setEsqueletos: Dispatch<SetStateAction<Esqueletos>>;
   /** Lugar do botão do Plano, na linha das abas. */ topo: HTMLElement | null;
-  editando: boolean;
+  /** Arrastado para o lugar de outro. */ mover: (id: string, de: string) => void;
   celular: boolean;
   larg: 'celular' | 'desktop';
   verMes: () => void;
@@ -127,7 +128,7 @@ function Linha({
   fs,
   aberto,
   abrir,
-  edita,
+  vizinhos,
   mudar,
   tirar,
   p,
@@ -136,7 +137,7 @@ function Linha({
   fs: Faixa[];
   aberto: boolean;
   abrir: () => void;
-  edita: boolean;
+  /** O de cima e o de baixo. */ vizinhos: (string | undefined)[];
   mudar: (f: (o: ObjAno) => ObjAno, aviso?: string) => void;
   tirar: () => void;
   p: Props;
@@ -147,6 +148,8 @@ function Linha({
     ms = fs.filter((f) => f.dono === o.id),
     ok = ms.filter((f) => f.v >= 1).length;
   const [texto, setTexto] = useState('');
+  /** No celular, o primeiro toque abre; aberto, o nome e a área editam ali mesmo. */
+  const editaNome = !celular || aberto;
   const feito = feitoNoAno(o, objs),
     conta =
       o.como === 'numero'
@@ -185,7 +188,7 @@ function Linha({
   const vindo = vivos(o, objs),
     somar = o.como === 'numero' && !vindo.length && !ano;
   return (
-    <li style={tom(o)}>
+    <li style={tom(o)} {...arrastarObjetivo(o.id, celular, p.mover)}>
       <div
         className="mn-ln"
         onClick={(e) =>
@@ -203,7 +206,8 @@ function Linha({
         >
           <Chev />
         </button>
-        {edita ? (
+        {!celular && <Pega />}
+        {editaNome ? (
           <SeletorArea
             area={o.area}
             celular={celular}
@@ -214,8 +218,9 @@ function Linha({
           <IcArea a={areaDe(o)} tam={17} />
         )}
         <span className="mn-tit">
-          {edita ? (
+          {editaNome ? (
             <Campo
+              exige
               valor={o.titulo}
               rotulo={`Nome de ${o.titulo}`}
               mudar={(titulo) => mudar((x) => ({ ...x, titulo }))}
@@ -241,45 +246,54 @@ function Linha({
         )}
         <span className="mn-pct">
           {ano || v == null ? null : v >= 1 ? <Icone nome="check" tamanho={16} /> : pct(v)}
-          {edita && (
-            <Prio
-              p={o.prio ?? null}
-              titulo={o.titulo}
-              mudar={(prio) => mudar((x) => ({ ...x, prio }))}
-            />
-          )}
-          {edita && (
+          <Prio
+            p={o.prio ?? null}
+            titulo={o.titulo}
+            mudar={(prio) => mudar((x) => ({ ...x, prio }))}
+          />
+          {editaNome && (
             <MaisAcoes
               nome={o.titulo}
-              acoes={[{ rotulo: 'Excluir', icone: 'trash', perigo: true, aoPressionar: tirar }]}
+              acoes={[
+                ...(['Mover para cima', 'Mover para baixo'] as const).flatMap((rotulo, k) => {
+                  const v = vizinhos[k];
+                  return v
+                    ? [
+                        {
+                          rotulo,
+                          aoPressionar: () => p.mover(o.id, v),
+                        },
+                      ]
+                    : [];
+                }),
+                { rotulo: 'Excluir', icone: 'trash', perigo: true, aoPressionar: tirar },
+              ]}
             />
           )}
         </span>
       </div>
       {aberto && (
         <div className="mn-dentro ao-dentro">
-          {edita ? (
-            <p>
-              <Campo
-                valor={o.motivo ?? ''}
-                dica="Por que isso importa?"
-                rotulo={`Motivo de ${o.titulo}`}
-                mudar={(motivo) => mudar((x) => ({ ...x, motivo }))}
-              />
-            </p>
-          ) : (
-            o.motivo && <p>{o.motivo}</p>
-          )}
-          {edita && o.como === 'numero' && (
+          <p>
+            <Campo
+              valor={o.motivo ?? ''}
+              dica="Por que isso importa?"
+              rotulo={`Motivo de ${o.titulo}`}
+              mudar={(motivo) => mudar((x) => ({ ...x, motivo }))}
+            />
+          </p>
+          {o.como === 'numero' && (
             <p>
               Meta:{' '}
               <Campo
                 numero
+                exige
                 valor={o.meta ? String(o.meta) : ''}
                 rotulo={`Meta de ${o.titulo}`}
                 mudar={(x) => mudar((y) => ({ ...y, meta: Number(x) }))}
               />{' '}
               <Campo
+                exige
                 valor={o.un}
                 rotulo={`Unidade de ${o.titulo}`}
                 mudar={(un) => mudar((y) => ({ ...y, un }))}
@@ -287,7 +301,7 @@ function Linha({
             </p>
           )}
           <div className="ao-partes">
-            {o.como === 'numero' && !ano && !edita && (
+            {o.como === 'numero' && !ano && (
               <div>
                 <Trajetoria o={o} objs={objs} />
                 <p className="ao-nota">
@@ -343,7 +357,7 @@ function Linha({
               <ul className="ao-lista" aria-label={`Passos de ${o.titulo}`}>
                 {o.passos.map((x) => (
                   <li key={x.id}>
-                    {edita || ano || x.viaMes ? (
+                    {ano || x.viaMes ? (
                       <GlifoStatus s={x.mes != null ? 'done' : 'todo'} tam={16} />
                     ) : (
                       <button
@@ -364,57 +378,52 @@ function Linha({
                       </button>
                     )}
                     <span>
-                      {edita ? (
-                        <Campo
-                          valor={x.titulo}
-                          rotulo={`Passo ${x.titulo}`}
-                          mudar={(titulo) =>
-                            mudar((y) => ({
-                              ...y,
-                              passos: y.passos.map((z) => (z.id === x.id ? { ...z, titulo } : z)),
-                            }))
-                          }
-                        />
-                      ) : (
-                        x.titulo
-                      )}
-                    </span>
-                    {edita ? (
-                      <button
-                        type="button"
-                        className="nb md-fecha"
-                        aria-label={`Tirar ${x.titulo}`}
-                        onClick={() =>
-                          mudar((y) => ({ ...y, passos: y.passos.filter((z) => z.id !== x.id) }))
+                      <Campo
+                        exige
+                        valor={x.titulo}
+                        rotulo={`Passo ${x.titulo}`}
+                        mudar={(titulo) =>
+                          mudar((y) => ({
+                            ...y,
+                            passos: y.passos.map((z) => (z.id === x.id ? { ...z, titulo } : z)),
+                          }))
                         }
-                      >
-                        <Icone nome="x" tamanho={14} />
-                      </button>
-                    ) : (
-                      <small>{x.mes != null ? mesPorExtenso(x.mes) : ''}</small>
-                    )}
+                      />
+                    </span>
+                    {x.mes != null && <small>{mesPorExtenso(x.mes)}</small>}
+                    <button
+                      type="button"
+                      className="nb md-fecha"
+                      aria-label={`Tirar ${x.titulo}`}
+                      onClick={() =>
+                        mudar(
+                          (y) => ({ ...y, passos: y.passos.filter((z) => z.id !== x.id) }),
+                          `${x.titulo} saiu dos passos`,
+                        )
+                      }
+                    >
+                      <Icone nome="x" tamanho={14} />
+                    </button>
                   </li>
                 ))}
-                {edita && (
-                  <li>
-                    <Icone nome="plus" tamanho={14} />
-                    <input
-                      aria-label={`Novo passo em ${o.titulo}`}
-                      placeholder="Novo passo"
-                      value={texto}
-                      onChange={(e) => setTexto(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && texto.trim()) {
-                          mudar((y) => ({ ...y, passos: [...y.passos, novoPasso(texto.trim())] }));
-                          setTexto('');
-                        }
-                      }}
-                    />
-                  </li>
-                )}
+                <li>
+                  <Icone nome="plus" tamanho={14} />
+                  <input
+                    aria-label={`Novo passo em ${o.titulo}`}
+                    placeholder="Novo passo"
+                    value={texto}
+                    onChange={(e) => setTexto(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && texto.trim()) {
+                        mudar((y) => ({ ...y, passos: [...y.passos, novoPasso(texto.trim())] }));
+                        setTexto('');
+                      }
+                    }}
+                  />
+                </li>
               </ul>
             )}
-            {!edita && ms.length > 0 && (
+            {ms.length > 0 && (
               <div>
                 <h4>Nos meses</h4>
                 <ul className="ao-lista">
@@ -443,7 +452,7 @@ function Linha({
               </div>
             )}
           </div>
-          {!!ano && ANO === 11 && !edita && (
+          {!!ano && ANO === 11 && (
             <button type="button" className="nb ao-mais" onClick={criarMensal}>
               <Icone nome="plus" tamanho={14} />
               Criar em {mesMin(1)}
@@ -726,10 +735,9 @@ function Numeros({ p, fs }: { p: Props; fs: Faixa[] }) {
 }
 
 export function PaginaAno(p: Props) {
-  const { ano, objs, anos, setAnos, editando, celular, avisar } = p,
+  const { ano, objs, anos, setAnos, celular, avisar } = p,
     lista = anos[ano]!;
-  const vista = editando ? 'objetivos' : p.vista,
-    { aberto, setAberto } = p;
+  const { vista, aberto, setAberto } = p;
   const fs = useMemo(() => (ano ? [] : faixasDe(objs, lista)), [ano, objs, lista]);
   const [recem, setRecem] = useState<string | null>(null);
   const novo = (
@@ -769,19 +777,21 @@ export function PaginaAno(p: Props) {
           avisar={avisar}
           recem={recem}
           novo={novo}
+          mover={p.mover}
+          priorizar={(x, prio) => por((xs) => xs.map((o) => (o.id === x ? { ...o, prio } : o)))}
         />
       ) : vista === 'numeros' ? (
         <Numeros p={p} fs={fs} />
       ) : (
         <>
           <ul className="mn-lista" aria-label={`Objetivos de ${ANO_ATUAL + ano}`}>
-            {lista.map((o) => (
+            {lista.map((o, k) => (
               <Linha
                 key={o.id}
                 o={o}
                 fs={fs}
                 p={p}
-                edita={editando}
+                vizinhos={[lista[k - 1]?.id, lista[k + 1]?.id]}
                 aberto={aberto === o.id}
                 abrir={() => setAberto(aberto === o.id ? null : o.id)}
                 mudar={(f, aviso) => {
@@ -796,7 +806,7 @@ export function PaginaAno(p: Props) {
             ))}
           </ul>
           {novo}
-          {sobra.length > 0 && !editando && (
+          {sobra.length > 0 && (
             <section className="ao-sobra" aria-label={`De ${ANO_ATUAL}`}>
               <h4>Ainda em aberto em {ANO_ATUAL}</h4>
               <ul className="ao-lista">

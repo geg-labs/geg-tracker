@@ -1029,4 +1029,10 @@ Funcionalidade **opcional**, ligada nas Configurações, para ter menos indecis�
 - Na janela de criar, os passos e os itens já adicionados podem ser **corrigidos ali mesmo**, e o cursor já abre no **título** (mês e ano).
 - **Mensal e anual trocam tocando no título** ("Objetivos do mês ⇄ Objetivos do ano"), e o painel do período ficou só com ano e meses. A
   Revisão usa o mesmo título.
-- O **objetivo do ano tem prioridade**, ao criar e ao editar, e a lista segue essa ordem. Enquanto se edita, a linha não muda de lugar.
+- O **objetivo do ano tem prioridade**, vista e trocada na própria linha, em Progresso e no Plano.
+- **Ordem** por prioridade ou manual (ícone Ordenar; no celular, nos três pontos). Arrastar um objetivo, nas duas abas, passa para a manual,
+  com Desfazer. Na ordem por prioridade, os empatados seguem a manual.
+- **Sem modo Editar nos anuais**: nome, área, motivo, meta e passos editam ali mesmo em Progresso; excluir e mover ficam no "…". No celular,
+  o primeiro toque abre o objetivo, e aí o nome edita. Os mensais continuam com Editar até o usuário confirmar o mesmo para eles.
+- **Novo objetivo do ano** só em Progresso; no Plano aparece apenas quando o ano ainda está vazio.
+- A janela não rola nem "puxa" mais além do fim: só a lista rola.

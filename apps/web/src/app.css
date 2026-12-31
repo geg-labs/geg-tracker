@@ -9,8 +9,14 @@ body,
   min-height: 100dvh;
   padding: 0;
 }
+/* a janela não rola nem "puxa": quem rola é cada lista */
+html:has(.app-raiz) {
+  overscroll-behavior: none;
+}
 .app-raiz {
+  position: relative;
   height: 100dvh;
+  overflow: clip;
 }
 .aparelho,
 .aparelho--celular,

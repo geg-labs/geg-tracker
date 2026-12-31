@@ -61,6 +61,8 @@ Comece lendo "Onde paramos" em PROMPT_CODEX.md e me diga o que pretende fazer pr
   (contas); e2e em `e2e/ano.mjs`. O backup automático espera um sim.
 - **Pra mim** (2026-12-31, DOMAIN §5.14, ADR 33): opcional, ao lado das tarefas em Tempo livre; `tela/inicio/pra-mim.tsx`, e2e em
   `e2e/pra-mim.mjs`. Junto: prioridade no objetivo do ano, passos editáveis ao criar e título que troca mês e ano. No site desde 2026-12-31.
+- **Objetivos do ano** (2026-12-31): prioridade na linha, ordem por prioridade ou manual (arrastar), edição direto em Progresso e vários meses ao
+  adicionar no Plano. No branch; falta o sim para o site. Em aberto: tirar o Editar também dos mensais.
 - Calendário do app (`CampoData`) no lugar do seletor de data nativo; ícone próprio de repetir.
 - Protótipos em validação, cada um com as versões lado a lado (regra: escolha visual vira versões, não pergunta):
 

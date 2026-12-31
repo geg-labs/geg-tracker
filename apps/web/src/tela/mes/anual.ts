@@ -3,7 +3,7 @@ objetivos mensais ligados a ele aparecem como resumo, sem entrar na conta, para 
 import { createContext } from 'react';
 import type { Prioridade } from '../dados';
 import { HOJE } from '../visoes';
-import { id, type Obj } from './dados';
+import { id, porPrio, type Obj } from './dados';
 import { ANO, ANO_ATUAL, diasDoMes } from './historico';
 import { objetivosDe } from './objetivos-resumo';
 
@@ -20,6 +20,7 @@ export interface ObjAno {
   titulo: string;
   area: string;
   prio?: Prioridade;
+  /** Lugar na ordem manual. */ ordem?: number;
   motivo?: string;
   como: Como;
   meta: number;
@@ -30,6 +31,22 @@ export interface ObjAno {
 }
 /** Este ano e o próximo. */
 export type Anos = [ObjAno[], ObjAno[]];
+export type OrdemAnos = 'prioridade' | 'manual';
+/** Por prioridade, a empatada segue a ordem manual; o que nunca foi movido vai para o fim, na ordem em que nasceu. */
+export const ordenarAnos = (anos: Anos, modo: OrdemAnos): Anos =>
+  anos.map((xs) => {
+    const ys = [...xs].sort((a, b) => (a.ordem ?? 1e6) - (b.ordem ?? 1e6));
+    return modo === 'manual' ? ys : porPrio(ys);
+  }) as Anos;
+/** Põe um objetivo no lugar de outro, na ordem que está na tela. */
+export function porNoLugar(xs: ObjAno[], id: string, de: string): ObjAno[] {
+  const k = xs.findIndex((o) => o.id === de),
+    x = xs.find((o) => o.id === id);
+  if (!x || k < 0) return xs;
+  const ys = xs.filter((o) => o !== x);
+  ys.splice(k, 0, x);
+  return ys.map((o, ordem) => ({ ...o, ordem }));
+}
 
 const base = (o: Partial<ObjAno> & { titulo: string; area: string }): ObjAno => ({
   id: id(),

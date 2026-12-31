@@ -135,6 +135,7 @@ planRoutes.get('/', async (c) => {
       parentGoalId: g.parentGoalId,
       continuedFromId: g.continuedFromId,
       trackMode: g.trackMode,
+      sortOrder: g.sortOrder,
       createdAt: g.createdAt,
       deleted: false,
     })),

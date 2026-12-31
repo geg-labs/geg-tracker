@@ -1,3 +1,4 @@
+import type { OrdemAnos } from './anual';
 import {
   useContext,
   useState,
@@ -347,6 +348,7 @@ export function Campo({
   classe = '',
   foco,
   numero,
+  exige,
 }: {
   valor: string;
   mudar: (v: string) => void;
@@ -355,14 +357,17 @@ export function Campo({
   classe?: string;
   foco?: boolean;
   numero?: boolean;
+  /** Não fica em branco: apagar tudo e sair traz de volta o que estava. */ exige?: boolean;
 }) {
+  const [vazio, setVazio] = useState(false);
   return (
     <input
       className={`mn-campo ${classe}`}
       aria-label={rotulo}
       placeholder={dica}
       autoFocus={foco}
-      value={valor}
+      value={vazio ? '' : valor}
+      onBlur={() => setVazio(false)}
       inputMode={numero ? 'decimal' : undefined}
       onFocus={numero ? (e) => e.target.select() : undefined}
       onKeyDown={(e) => {
@@ -371,7 +376,12 @@ export function Campo({
           e.currentTarget.blur();
         }
       }}
-      onChange={(e) => mudar(numero ? e.target.value.replace(/\D/g, '') : e.target.value)}
+      onChange={(e) => {
+        const v = numero ? e.target.value.replace(/\D/g, '') : e.target.value,
+          nada = !!exige && (numero ? !Number(v) : !v.trim());
+        setVazio(nada);
+        if (!nada) mudar(v);
+      }}
     />
   );
 }
@@ -472,14 +482,23 @@ interface Acoes {
   ir: () => void;
   editar?: () => void;
   celular: boolean;
+  /** Como os objetivos do ano são ordenados. */ ordem?: {
+    modo: OrdemAnos;
+    mudar: (m: OrdemAnos) => void;
+  };
   /** No lugar do caminho para a Revisão, no computador. */ fim?: ReactNode;
 }
+const ORDENS: [OrdemAnos, string, string][] = [
+  ['prioridade', 'Por prioridade', 'Ordenar por prioridade'],
+  ['manual', 'Manual', 'Usar a minha ordem'],
+];
 /** As abas da página, com Editar e o caminho para a Revisão no fim da linha. */
 export function LinhaAbas({
   children,
   de,
   ir,
   editar,
+  ordem,
   celular,
   fim,
 }: Acoes & { children: ReactNode }) {
@@ -494,6 +513,28 @@ export function LinhaAbas({
                 Editar
               </button>
             )}
+            {ordem && (
+              <Painel
+                rotulo="Ordenar"
+                largura={200}
+                alinhar="direita"
+                gatilho={<BotaoIcone icone="sort" rotulo="Ordenar" tamanhoIcone={18} />}
+              >
+                {(fechar) =>
+                  ORDENS.map(([v, rotulo]) => (
+                    <Op
+                      key={v}
+                      rotulo={rotulo}
+                      marcado={ordem.modo === v}
+                      aoPressionar={() => {
+                        ordem.mudar(v);
+                        fechar();
+                      }}
+                    />
+                  ))
+                }
+              </Painel>
+            )}
             {fim ?? <IrRevisao de={de} ir={ir} />}
           </>
         ) : (
@@ -502,6 +543,13 @@ export function LinhaAbas({
             itens={[
               ...(editar
                 ? [{ rotulo: 'Editar', icone: 'edit' as const, aoPressionar: editar }]
+                : []),
+              ...(ordem
+                ? ORDENS.filter(([v]) => v !== ordem.modo).map(([v, , mudar]) => ({
+                    rotulo: mudar,
+                    icone: 'sort' as const,
+                    aoPressionar: () => ordem.mudar(v),
+                  }))
                 : []),
               { rotulo: 'Ver na Revisão', icone: 'chart' as const, aoPressionar: ir },
             ]}

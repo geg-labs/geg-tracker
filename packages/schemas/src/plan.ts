@@ -65,6 +65,8 @@ export const GoalRow = z
     continuedFromId: Id.nullable(),
     /** Só no anual. */
     trackMode: z.enum(['number', 'steps', 'direction']).nullable(),
+    /** Lugar na ordem manual, só no anual. Quem não manda (APK antigo) deixa como estava. */
+    sortOrder: z.number().int().nullable().optional(),
     createdAt: Instant,
     deleted: z.boolean(),
   })

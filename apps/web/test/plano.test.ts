@@ -7,7 +7,14 @@ import { ErroApi } from '../src/dados/api';
 import type { Tarefa } from '../src/tela/dados';
 import { comLog, id, levar, marcarDia, pularDia, type Item, type Obj } from '../src/tela/mes/dados';
 import { FONTE, noMes, sequencia } from '../src/tela/mes/historico';
-import { feitoNoAno, porMes, type ObjAno } from '../src/tela/mes/anual';
+import {
+  feitoNoAno,
+  porMes,
+  type ObjAno,
+  ordenarAnos,
+  porNoLugar,
+  type OrdemAnos,
+} from '../src/tela/mes/anual';
 import {
   aceitar,
   aDecidir,
@@ -26,6 +33,7 @@ import {
   type Esqueleto,
   type Int,
   type PlanoVisto,
+  porNosMeses,
 } from '../src/tela/mes/esqueleto';
 import { fluxo } from '../src/tela/mes/planejar';
 import { progressoObjetivo } from '../src/tela/mes/ritmo';
@@ -467,15 +475,23 @@ describe('objetivos do ano', () => {
     const o = m.d().anos[0][0]!;
     expect(porMes(o, m.d().objs).slice(9)).toEqual([0, 30, 8]);
   });
-  it('a prioridade fica guardada e ordena, sem a linha pular enquanto se edita', async () => {
+  it('por prioridade ou na ordem que a pessoa arrastou', async () => {
     let m = mundo('2026-12-05');
-    m.d().setAnos([[doAno({ titulo: 'A' }), doAno({ titulo: 'B' })], []]);
-    m.d().setAnos(([a, b]) => [a.map((o) => (o.titulo === 'B' ? { ...o, prio: 1 } : o)), b]);
-    expect(m.d().anos[0].map((o) => o.titulo)).toEqual(['A', 'B']);
+    m.d().setAnos([['A', 'B', 'C'].map((titulo) => doAno({ titulo })), []]);
+    m.d().setAnos(([a, b]) => [a.map((o) => (o.titulo === 'C' ? { ...o, prio: 1 } : o)), b]);
+    const nomes = (modo: OrdemAnos) => ordenarAnos(m.d().anos, modo)[0].map((o) => o.titulo);
+    expect([nomes('prioridade'), nomes('manual')]).toEqual([
+      ['C', 'A', 'B'],
+      ['A', 'B', 'C'],
+    ]);
+    // Arrastar B para o lugar de C, na lista por prioridade: C, A, B → B, C, A.
+    const [xs] = ordenarAnos(m.d().anos, 'prioridade');
+    m.d().setAnos(([, b]) => [porNoLugar(xs, xs[2]!.id, xs[0]!.id), b]);
     m = await reabrir(m);
-    expect(m.d().anos[0].map((o) => [o.titulo, o.prio])).toEqual([
-      ['B', 1],
-      ['A', undefined],
+    m.d().setAnos(([a, b]) => [[...a, doAno({ titulo: 'Novo' })], b]);
+    expect([nomes('manual'), nomes('prioridade')]).toEqual([
+      ['B', 'C', 'A', 'Novo'],
+      ['C', 'B', 'A', 'Novo'],
     ]);
   });
   it('Pra mim guarda, muda e tira', async () => {
@@ -861,5 +877,22 @@ describe('plano do ano', () => {
     ints(m, 0, (xs) => xs.map((i) => ({ ...i, txt: 'Publicar o site' })));
     m = await reabrir(m);
     expect(m.servidor.steps[0]).toMatchObject({ month: null, doneDay: '2026-12-10' });
+  });
+});
+
+describe('adicionar em vários meses (DOMAIN §5.13)', () => {
+  it('um item por mês; o número soma ao que o mês já tem', () => {
+    const km = { id: 'km' } as ObjAno;
+    const dez = porNosMeses([], km, [2], { txt: '', n: 10 });
+    const xs = porNosMeses(dez, km, [2, 0], { txt: '', n: 20 });
+    expect(xs.map((i) => [i.m, i.n])).toEqual([
+      [2, 30],
+      [0, 20],
+    ]);
+    const ys = porNosMeses([], null, [8, 5], { txt: 'Revisar as contas' });
+    expect(ys.map((i) => [i.o, i.m, i.txt])).toEqual([
+      [null, 5, 'Revisar as contas'],
+      [null, 8, 'Revisar as contas'],
+    ]);
   });
 });

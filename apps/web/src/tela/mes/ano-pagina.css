@@ -237,3 +237,10 @@
   justify-content: flex-end;
   min-width: 34px;
 }
+
+/* mais ações do objetivo: no computador, ao apontar a linha */
+@media (hover: hover) {
+  .mn[data-larg='desktop'] .ao .mn-ln:not(:hover, :focus-within) .mn-mais {
+    opacity: 0;
+  }
+}

@@ -1,3 +1,4 @@
+/* global document */
 /**
  * Plano do ano contra um Worker local, com o plano guardado na memória do teste: montar em dezembro, guardar,
  * decidir janeiro e acompanhar em abril. Mesmas variáveis de `fluxo.mjs`.
@@ -24,7 +25,7 @@ const passo = (s) => console.log(`· ${s}`);
 /** O app grava pouco depois da mudança: espera o plano chegar ao que se quer. */
 const ate = async (o, que) => {
   for (let k = 0; k < 60; k++) {
-    if (o()) return;
+    if (await o()) return;
     await new Promise((r) => setTimeout(r, 100));
   }
   assert.fail(que);
@@ -130,6 +131,75 @@ async function abrir(tela, dia, dto) {
   };
 }
 
+/** Prioridade na linha, nome editado ali mesmo, e arrastar passa para a ordem manual. */
+async function ordenar(tela, { p, B, foto }) {
+  const nomes = () =>
+    p
+      .locator('.ao .mn-lista > li > .mn-ln')
+      .evaluateAll((ls) =>
+        ls.map(
+          (l) => l.querySelector('.mn-tit input')?.value ?? l.querySelector('.mn-tit').innerText,
+        ),
+      );
+  const [KM, SITE] = ['Correr 400 km', 'Montar o portfólio'];
+  const escolher = async (nome) => {
+    if (tela === 'pc') {
+      await B('Ordenar').click();
+      await p.getByRole('dialog', { name: 'Ordenar' }).getByText(nome).click();
+    } else {
+      await B('Mais ações da página').click();
+      await p
+        .getByText(nome === 'Manual' ? 'Usar a minha ordem' : 'Ordenar por prioridade')
+        .click();
+    }
+  };
+  await p
+    .locator('.ao .mn-lista > li')
+    .nth(1)
+    .getByRole('button', { name: /^Prioridade/ })
+    .click();
+  await p.getByText('Muito alta').click();
+  await ate(async () => (await nomes())[0] === SITE, 'por prioridade, o mais alto sobe');
+  await p.getByLabel(`Nome de ${SITE}`).fill('');
+  await p.getByLabel('Nome de ' + SITE).blur();
+  assert.deepEqual(await nomes(), [SITE, KM], 'o nome não fica em branco');
+  await foto('progresso-aberto');
+  await B(`Fechar ${SITE}`).click();
+  await foto('progresso');
+  if (tela === 'pc') {
+    const [de, para] = await Promise.all(
+      [1, 0].map((n) => p.locator('.ao .mn-lista > li > .mn-ln').nth(n).boundingBox()),
+    );
+    const cx = de.x + de.width * 0.45;
+    await p.mouse.move(cx, de.y + 20);
+    await p.mouse.down();
+    await p.mouse.move(cx, de.y - 5, { steps: 4 });
+    await foto('arrastando');
+    await p.mouse.move(cx, para.y + 5, { steps: 4 });
+    await p.mouse.up();
+  } else {
+    await B(`Abrir ${KM}`).click();
+    await B(`Mais ações de ${KM}`).click();
+    await p.getByText('Mover para cima').click();
+    await B(`Fechar ${KM}`).click();
+  }
+  await ate(async () => (await nomes())[0] === KM, 'arrastado, fica na ordem manual');
+  await p.getByText('Agora na sua ordem').waitFor();
+  await escolher('Por prioridade');
+  await ate(async () => (await nomes())[0] === SITE, 'volta a ser por prioridade');
+  await escolher('Manual');
+  await ate(async () => (await nomes())[0] === KM, 'a ordem manual ficou guardada');
+  await escolher('Por prioridade');
+  // A janela não rola: só a lista.
+  assert.equal(
+    await p.evaluate(() => {
+      document.documentElement.scrollTop = 50;
+      return document.documentElement.scrollTop;
+    }),
+    0,
+  );
+}
+
 async function montar(tela) {
   const dto = vazio();
   let x = await abrir(tela, '2026-12-30', dto);
@@ -145,28 +215,46 @@ async function montar(tela) {
     }
     await B('Criar objetivo').click();
   };
+  /** Só neste mês, venha ou não marcado o de onde se abriu. */
+  const noMes = async (mes) => {
+    const ms = p.locator('.pa-forma .pd-grade button');
+    for (const x of await ms.all())
+      if (
+        ((await x.getAttribute('aria-label')) === mes) !==
+        ((await x.getAttribute('aria-pressed')) === 'true')
+      )
+        await x.click();
+  };
   await objetivo('Correr 400 km', /número/i, '400', 'km');
   // O que acabou de nascer já vem aberto, para distribuir.
   await B('Fechar Correr 400 km').waitFor();
   await B('Dividir nos meses livres').click();
   assert.equal(await p.getByLabel('Correr 400 km em janeiro').inputValue(), '34');
+  // Com objetivos no ano, criar é em Progresso; o Plano só distribui.
+  assert.equal(await B('Novo objetivo do ano').count(), 0);
+  await x.aba('Progresso');
   await objetivo('Montar o portfólio', /passos/i);
+  await ordenar(tela, x);
+  await x.aba('Plano');
+  await x.foto('plano-fechado');
+  if (tela !== 'pc') await B('Abrir Montar o portfólio').click();
   await B(/^Adicionar em Montar o portfólio/)
     .first()
     .click();
   await p.getByLabel('O que você pretende').fill('Escolher os projetos');
-  await p.locator('.pa-forma').getByRole('button', { name: 'janeiro' }).click();
+  await noMes('janeiro');
   await B('Salvar').click();
   await B(/^Adicionar em Montar o portfólio/)
     .first()
     .click();
   await p.getByLabel('O que você pretende').fill('Publicar o site');
-  await p.locator('.pa-forma').getByRole('button', { name: 'março' }).click();
+  await noMes('março');
   await B('Salvar').click();
   await B('Adicionar ao plano').click();
   await B('Nenhum, é só deste mês').click();
   await p.getByLabel('O que você pretende').fill('Renovar o passaporte');
   await p.locator('.pa-forma').getByRole('button', { name: 'junho' }).click();
+  await p.locator('.pa-forma').getByRole('button', { name: 'setembro' }).click();
   await x.foto('forma');
   await B('Salvar').click();
   await x.foto('montar');
@@ -174,7 +262,7 @@ async function montar(tela) {
   await B('Ver o plano inicial').waitFor();
   await ate(
     () =>
-      dto.steps.length === 15 &&
+      dto.steps.length === 16 &&
       dto.steps.every((s) => s.initial?.month === s.month) &&
       dto.reviews.some((r) => r.data.yearPlan),
     'o plano inicial foi guardado inteiro',

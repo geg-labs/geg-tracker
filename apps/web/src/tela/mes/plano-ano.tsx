@@ -15,7 +15,7 @@ import { Botao, Icone, Menu } from '@geg-labs/react';
 import { IcArea, Op, Painel } from '../controles';
 import { NOMES_MES, mesPorExtenso, progressoAno, type ObjAno } from './anual';
 import { fmt, pct, unidade } from './contas';
-import { id, type Obj } from './dados';
+import type { Obj } from './dados';
 import {
   comNumero,
   comPlanejado,
@@ -26,6 +26,7 @@ import {
   intsDe,
   planejado,
   planoVisto,
+  porNosMeses,
   semMes,
   sobras,
   temNumero,
@@ -34,7 +35,9 @@ import {
   type Int,
   type PlanoVisto,
 } from './esqueleto';
-import { areaDe, Campo, Chev, Gat, useTom } from './pecas';
+import { arrastarObjetivo, Pega } from '../arrastar';
+import type { Prioridade } from '../dados';
+import { areaDe, Campo, Chev, Gat, Prio, useTom } from './pecas';
 import './plano-ano.css';
 
 const DOZE = Array.from({ length: 12 }, (_, m) => m);
@@ -55,6 +58,8 @@ export interface Q {
   /** Vendo o plano inicial: nada muda. */ le: boolean;
   /** Objetivos com algo a decidir do mês que fechou. */ pend: (string | null)[];
   mensais: Obj[];
+  mover: (id: string, de: string) => void;
+  priorizar: (id: string, p: Prioridade) => void;
 }
 const objDe = (p: PlanoVisto, i: Int) => p.objs.find((o) => o.id === i.o);
 
@@ -82,7 +87,8 @@ export function Forma({
   const [dono, setDono] = useState<ObjAno | null>(
     i ? (objs.find((x) => x.id === i.o) ?? null) : (o ?? null),
   );
-  const [mes, setMes] = useState(m);
+  /** Ao criar, quantos meses quiser; ao mudar, um só. */
+  const [meses, setMeses] = useState(m == null ? [] : [m]);
   const [v, setV] = useState(i ? String(i.n ?? i.txt) : '');
   const [escolhido, setEscolhido] = useState(!!i || o !== undefined);
   if (!escolhido)
@@ -108,25 +114,23 @@ export function Forma({
     );
   const num = temNumero(dono),
     n = Number(v.replace(',', '.'));
-  const vale = num ? n > 0 : !!v.trim();
+  const vale = (num ? n > 0 : !!v.trim()) && (!!i || meses.length > 0);
   const salvar = () => {
     if (!vale) return;
     const val = num ? { n, txt: '' } : { txt: v.trim() };
-    por((xs) => {
-      if (i)
-        return xs.map((x) => {
+    if (!i) por((xs) => porNosMeses(xs, dono, meses, val));
+    else {
+      const mes = meses[0] ?? null;
+      por((xs) =>
+        xs.map((x) => {
           if (x.id !== i.id) return x;
           const y: Int = { ...x, ...val, m: mes };
           // Noutro mês, o objetivo mensal que nasceu dele já não é este.
           if (mes !== x.m) delete y.obj;
           return y;
-        });
-      // Um mês tem uma parte só do número: escrever de novo soma ao que já está lá.
-      const ja = num && xs.find((x) => x.o === dono.id && x.m === mes && x.n != null && !x.fora);
-      return ja
-        ? xs.map((x) => (x === ja ? { ...x, n: x.n! + n } : x))
-        : [...xs, { id: id(), o: dono?.id ?? null, m: mes, feito: false, ini: null, ...val }];
-    });
+        }),
+      );
+    }
     fechar();
   };
   return (
@@ -151,19 +155,21 @@ export function Forma({
             aria-label={num ? `Quantos ${dono.un}` : 'O que você pretende'}
             onChange={(e) => setV(num ? e.target.value.replace(/[^\d.,]/g, '') : e.target.value)}
           />
-          {num && dono.un}
+          {num && (meses.length > 1 ? `${dono.un} em cada mês` : dono.un)}
         </span>
       </label>
       <div className="pd">
-        <div className="pd-grade" role="group" aria-label="Mês">
+        <div className="pd-grade" role="group" aria-label={i ? 'Mês' : 'Meses'}>
           {DOZE.map((k) => (
             <button
               key={k}
               type="button"
               aria-label={mesPorExtenso(k)}
-              aria-pressed={k === mes}
+              aria-pressed={meses.includes(k)}
               disabled={k < hoje && k !== m}
-              onClick={() => setMes(k)}
+              onClick={() =>
+                setMeses(i ? [k] : meses.includes(k) ? meses.filter((x) => x !== k) : [...meses, k])
+              }
             >
               {curto(k)}
             </button>
@@ -288,7 +294,14 @@ function Mais({
       }
     >
       {(fechar) => (
-        <Forma objs={q.p.objs} hoje={q.p.hoje} por={q.por} o={o} m={m} fechar={fechar} />
+        <Forma
+          objs={q.p.objs}
+          hoje={q.p.hoje}
+          por={q.por}
+          o={o}
+          m={classe === 'pa-vaga' ? m : null}
+          fechar={fechar}
+        />
       )}
     </Painel>
   );
@@ -442,6 +455,12 @@ function Quanto({ q, o }: { q: Q; o: ObjAno | null }) {
     </span>
   );
 }
+const DoObjetivo = ({ q, o }: { q: Q; o: ObjAno | null }) =>
+  o && !q.le ? (
+    <span className="pa-prio">
+      <Prio p={o.prio ?? null} titulo={o.titulo} mudar={(x) => q.priorizar(o.id, x)} />
+    </span>
+  ) : null;
 function Falta({ q, o }: { q: Q; o: ObjAno }) {
   const f = semMes(q.p, o);
   if (f <= 0 || q.le || q.pend.includes(o.id)) return null;
@@ -650,10 +669,17 @@ function PorObjetivo({ q, ab, setAb }: { q: Q; ab: string[]; setAb: (ids: string
           aberto = ab.includes(chave),
           trocar = () => setAb(aberto ? [] : [chave]);
         return (
-          <li key={chave} style={tom(tomDe(p, o))}>
+          <li
+            key={chave}
+            style={tom(tomDe(p, o))}
+            {...(o && !q.le && arrastarObjetivo(o.id, true, q.mover))}
+          >
             <div
               className="mn-ln"
-              onClick={(e) => !(e.target as HTMLElement).closest('button') && trocar()}
+              onClick={(e) =>
+                !(e.target as HTMLElement).closest('button, .geg-menu, .folha, .folha-veu') &&
+                trocar()
+              }
             >
               <button
                 type="button"
@@ -668,6 +694,7 @@ function PorObjetivo({ q, ab, setAb }: { q: Q; ab: string[]; setAb: (ids: string
               <span className="mn-tit">{nome}</span>
               {!aberto && <Tira q={q} o={o} is={is} />}
               <Quanto q={q} o={o} />
+              <DoObjetivo q={q} o={o} />
             </div>
             {aberto && (
               <div className="pa-dentro">
@@ -901,10 +928,17 @@ function LinhaDoAno({ q, ab, setAb }: { q: Q; ab: string[]; setAb: (ids: string[
           aberto = ab.includes(chave),
           trocar = () => setAb(aberto ? ab.filter((x) => x !== chave) : [...ab, chave]);
         return (
-          <section key={chave} aria-label={nome} style={tom(tomDe(p, o))}>
+          <section
+            key={chave}
+            aria-label={nome}
+            style={tom(tomDe(p, o))}
+            {...(o && !le && arrastarObjetivo(o.id, false, q.mover))}
+          >
             <div
               className="mn-ln pa-cab"
-              onClick={(e) => !(e.target as HTMLElement).closest('button, .painel') && trocar()}
+              onClick={(e) =>
+                !(e.target as HTMLElement).closest('button, .painel, .geg-menu') && trocar()
+              }
             >
               <button
                 type="button"
@@ -915,12 +949,14 @@ function LinhaDoAno({ q, ab, setAb }: { q: Q; ab: string[]; setAb: (ids: string[
               >
                 <Chev />
               </button>
+              {o && !le && <Pega />}
               <IcArea a={areaDe(tomDe(p, o))} tam={17} />
               <span className="mn-tit" title={nome}>
                 {nome}
               </span>
               {temNumero(o) && <Falta q={q} o={o} />}
               <Quanto q={q} o={o} />
+              <DoObjetivo q={q} o={o} />
             </div>
             {/* Aberto, o desenho fechado sai: a lista toma o lugar da linha. */}
             {temNumero(o) ? (
@@ -1028,6 +1064,8 @@ export function PlanoDoAno({
   avisar,
   recem,
   novo,
+  mover,
+  priorizar,
 }: {
   /** 0 é este ano; 1, o próximo. */ k: 0 | 1;
   objs: ObjAno[];
@@ -1039,7 +1077,9 @@ export function PlanoDoAno({
   /** Lugar do botão no cabeçalho, no computador. */ topo: HTMLElement | null;
   avisar: (txt: string, desfazer: () => void) => void;
   /** O objetivo que acabou de ser criado aparece aberto. */ recem: string | null;
-  /** Criar um objetivo do ano. */ novo: ReactNode;
+  /** Criar um objetivo do ano: aqui, só enquanto não há nenhum. */ novo: ReactNode;
+  mover: Q['mover'];
+  priorizar: Q['priorizar'];
 }) {
   const [le, setLe] = useState(false),
     [abertos, setAbertos] = useState<string[]>([]);
@@ -1056,6 +1096,8 @@ export function PlanoDoAno({
     le: ve,
     pend: faltou.map((i) => i.o),
     mensais,
+    mover,
+    priorizar,
   };
   const agir = (i: Int, como: Acao) => {
     const o = objs.find((x) => x.id === i.o),
@@ -1131,7 +1173,7 @@ export function PlanoDoAno({
           Adicionar ao plano
         </Mais>
       )}
-      {!ve && novo}
+      {!ve && !objs.length && novo}
     </div>
   );
 }

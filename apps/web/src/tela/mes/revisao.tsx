@@ -1,4 +1,5 @@
 /* Revisão, rodada 3: compara meses, áreas e hábitos entre si. O que é de um hábito ou de um dia só fica na página dele. */
+import type { OrdemAnos } from './anual';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Abas, Icone } from '@geg-labs/react';
 import { IcArea } from '../controles';
@@ -64,6 +65,10 @@ export interface Ligar {
   /** Objetivos abre já decidindo o mês seguinte: veio do Início. */ decidir?: {
     ja: boolean;
     abriu: () => void;
+  };
+  /** Como os objetivos do ano são ordenados. */ ordem?: {
+    modo: OrdemAnos;
+    mudar: (m: OrdemAnos) => void;
   };
   /** A Revisão abriu: traz o que mudou no servidor. */ chegou?: () => void;
 }

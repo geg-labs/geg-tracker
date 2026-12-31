@@ -8,7 +8,7 @@ import { porPrio, type Obj } from './dados';
 import { media, pct } from './contas';
 import { LinhaAbas, NOME, Par, rotuloAba, Trilho } from './pecas';
 import { TituloPeriodo, TopoPeriodo, type Alcance } from './periodo';
-import { ANO_ATUAL, DoAno } from './anual';
+import { DoAno, porNoLugar, type Anos } from './anual';
 import { ANO, diasDoMes, mesMin, nomeMes } from './historico';
 import { PaginaAno, type Vista } from './pagina-ano';
 import type { Ligar } from './revisao';
@@ -136,7 +136,6 @@ export function MesNovo({
     const f = (xs: Obj[]) => porPrio(xs.filter((o) => o.titulo.trim()));
     setObjs(f);
     setJan(f);
-    if (anual && editando) setAnos(([a, b]) => [porPrio(a), porPrio(b)]);
     setNovos(new Set());
     setSo(null);
     setAviso(null);
@@ -162,12 +161,13 @@ export function MesNovo({
     }));
   };
   const rascunhoVivo = seguinte && !decidido,
-    editar = (anual ? vista === 'objetivos' : parte === 'progresso')
-      ? () => {
-          arrumar();
-          setEditando(true);
-        }
-      : undefined;
+    editar =
+      !anual && parte === 'progresso'
+        ? () => {
+            arrumar();
+            setEditando(true);
+          }
+        : undefined;
   /** O mês seguinte só é do outro ano em dezembro. */
   const anoSeguinte = ANO === 11 ? 1 : 0;
   const irMes = (m: number) => {
@@ -216,9 +216,7 @@ export function MesNovo({
               <div className="mn-titulo">
                 {editando || decidindo ? (
                   <h2>
-                    {editando
-                      ? `Editar ${anual ? ANO_ATUAL + ano : mesMin(0)}`
-                      : `Decidir ${mesMin(1)}`}
+                    {editando ? 'Editar' : 'Decidir'} {mesMin(editando ? 0 : 1)}
                   </h2>
                 ) : (
                   <TituloPeriodo nome="Objetivos" a={alcance} celular={celular} />
@@ -260,17 +258,18 @@ export function MesNovo({
                 )}
               </div>
               {editando ? (
-                !anual && (
-                  <p className="mn-aviso">
-                    O mês já começou: se você mudar uma meta, vale a nova, e a antiga fica guardada.
-                  </p>
-                )
+                <p className="mn-aviso">
+                  O mês já começou: se você mudar uma meta, vale a nova, e a antiga fica guardada.
+                </p>
               ) : decidindo ? null : (
                 <LinhaAbas
                   de="dos objetivos"
                   ir={revisar}
                   celular={celular}
                   editar={editar}
+                  ordem={
+                    anual && vista !== 'numeros' && anos[ano]!.length > 1 ? ligar.ordem : undefined
+                  }
                   fim={anual && vista === 'plano' ? <span ref={setDoPlano} /> : undefined}
                 >
                   {anual ? (
@@ -389,7 +388,19 @@ export function MesNovo({
                     soltos={ligar.dados.soltos}
                     anos={anos}
                     setAnos={setAnos}
-                    editando={editando}
+                    mover={(x, y) => {
+                      const mudou = ligar.ordem?.modo === 'prioridade';
+                      setAnos(
+                        (v) =>
+                          v.map((xs, k) => (k === ano ? porNoLugar(anos[k]!, x, y) : xs)) as Anos,
+                      );
+                      if (!mudou) return;
+                      ligar.ordem!.mudar('manual');
+                      avisar('Agora na sua ordem', () => {
+                        setAnos(anos);
+                        ligar.ordem!.mudar('prioridade');
+                      });
+                    }}
                     celular={celular}
                     larg={larg}
                     verMes={() => {

@@ -141,10 +141,25 @@ export function arrastavel(
       const li = e.currentTarget;
       const em = e.target as HTMLElement;
       // Uma subtarefa dentro desta cuida de si mesma.
-      if (e.button !== 0 || solta || em.closest('li') !== li) return;
+      if (e.button !== 0 || solta || em.closest(li.tagName) !== li) return;
       const fora = em.closest(FORA);
       if (fora && li.contains(fora)) return;
       comecar(e, li, e.pointerType !== 'mouse', mover, menu);
+    },
+  };
+}
+
+/** O objetivo inteiro anda, puxado só pela linha do nome: dentro dele o arrasto é dos passos. */
+export function arrastarObjetivo(
+  id: string,
+  celular: boolean,
+  mover: (id: string, vizinha: string) => void,
+) {
+  const a = arrastavel(id, 0, celular, (v) => mover(id, v));
+  return {
+    ...a,
+    onPointerDown: (e: PE<HTMLElement>) => {
+      if ((e.target as HTMLElement).closest('.mn-ln')) a.onPointerDown(e);
     },
   };
 }

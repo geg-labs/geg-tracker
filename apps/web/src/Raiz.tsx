@@ -29,6 +29,7 @@ import { App } from './tela/App';
 import type { Largura } from './tela/linhas';
 import { Habitos } from './tela/mes/habitos';
 import { horaDeDecidir, HoraDeDecidir } from './tela/mes/do-plano';
+import { ordenarAnos, type OrdemAnos } from './tela/mes/anual';
 import { MesNovo } from './tela/mes/mes';
 import { IrRevisao } from './tela/mes/pecas';
 import { REV, Revisao, type Ligar, type Rev } from './tela/mes/revisao';
@@ -292,8 +293,16 @@ export function Raiz() {
   /** O Início pediu para decidir o mês seguinte: Objetivos abre já nisso. */
   const decidirJa = useRef(false);
   /** O que Hábitos, Objetivos e Revisão dividem; `ir` troca de tela. */
+  const ordemAnos = (cfg?.prefs.ordemAnos ?? 'prioridade') as OrdemAnos;
   const ligar = (ir: (d: Destino) => void): Ligar => ({
-    dados: conta.current!.dados(),
+    dados: {
+      ...conta.current!.dados(),
+      anos: ordenarAnos(conta.current!.visao().anos, ordemAnos),
+    },
+    ordem: {
+      modo: ordemAnos,
+      mudar: (m) => setCfg((c) => (c ? { ...c, prefs: { ...c.prefs, ordemAnos: m } } : c)),
+    },
     rev,
     mudar: mudarRev,
     chegou: () => void conta.current?.atualizar(2000),

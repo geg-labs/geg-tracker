@@ -223,3 +223,21 @@ export function aceitar(
   };
   return [[...lista, novo], novo.id];
 }
+
+/** O mesmo em cada mês escolhido, um item por mês. O número soma ao que o mês já tem: um mês guarda uma parte só. */
+export function porNosMeses(
+  xs: Int[],
+  o: ObjAno | null,
+  meses: number[],
+  val: { txt: string; n?: number },
+): Int[] {
+  return [...meses]
+    .sort((a, b) => a - b)
+    .reduce((ys, m) => {
+      const ja =
+        val.n != null && ys.find((x) => x.o === o?.id && x.m === m && x.n != null && !x.fora);
+      return ja
+        ? ys.map((x) => (x === ja ? { ...x, n: x.n! + val.n! } : x))
+        : [...ys, { id: id(), o: o?.id ?? null, m, feito: false, ini: null, ...val }];
+    }, xs);
+}

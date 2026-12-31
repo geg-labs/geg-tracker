@@ -358,10 +358,16 @@
 
 /* ---------- celular: por objetivo */
 .mn[data-larg='celular'] .pa-lista .mn-ln {
-  grid-template-columns: 16px 24px minmax(0, 1fr) auto;
+  grid-template-columns: 16px 24px minmax(0, 1fr) auto auto;
 }
 .mn[data-larg='celular'] .pa-lista .pa-tira {
-  grid-area: 2 / 3 / auto / span 2;
+  grid-area: 2 / 3 / auto / -1;
+}
+.mn[data-larg='celular'] .pa-lista .pa-res {
+  grid-area: 1 / 4;
+}
+.mn[data-larg='celular'] .pa-lista .pa-prio {
+  grid-area: 1 / 5;
 }
 .pa-dentro {
   padding: 4px 0 16px;
@@ -518,7 +524,7 @@
   border-top: 1px solid color-mix(in srgb, var(--geg-contorno) 70%, transparent);
 }
 .mn .pa-tl .pa-cab {
-  grid-template-columns: 16px 24px minmax(0, 1fr) auto auto;
+  grid-template-columns: 16px 24px minmax(0, 1fr) auto auto 40px;
   gap: 0 9px;
 }
 .mn .pa-cab > .pa-res {

@@ -252,6 +252,8 @@ export const goals = sqliteTable(
     outcomeNote: text('outcome_note'),
     /** Só no anual: como ele anda. `number` tem um GoalItem próprio; `steps`, as linhas de `goal_steps`. */
     trackMode: text('track_mode', { enum: ['number', 'steps', 'direction'] }),
+    /** Lugar na ordem manual dos anuais; nulo vai para o fim, na ordem em que nasceu. */
+    sortOrder: integer('sort_order'),
     deletedAt: integer('deleted_at'),
     ...timestamps,
   },

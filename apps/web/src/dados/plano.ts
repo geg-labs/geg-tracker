@@ -357,6 +357,7 @@ class Indice {
         .map((s) => ({ id: s.id, titulo: s.title, ...this.feitoEm(s) })),
     };
     if (g.priority != null) o.prio = g.priority;
+    if (g.sortOrder != null) o.ordem = g.sortOrder;
     if (g.motivation) o.motivo = g.motivation;
     if (g.continuedFromId) o.de = g.continuedFromId;
     return o;
@@ -1018,6 +1019,7 @@ class Escrita {
       parentGoalId: null,
       continuedFromId: o.de ?? null,
       trackMode: o.como === 'passos' ? 'steps' : o.como === 'direcao' ? 'direction' : 'number',
+      sortOrder: o.ordem ?? null,
       createdAt: this.achar('goals', o.id)?.createdAt ?? this.ctx.agora,
       deleted: false,
     });
