@@ -15,14 +15,8 @@ import { useAcoesLinha, useTeclaNova, type AcoesTela } from '../acoes-linha';
 import { COLUNAS_PADRAO, IcArea, Painel } from '../controles';
 import { Criar } from '../criar';
 import { areaPorId, ehRapida, type Plano, type Tarefa } from '../dados';
-import {
-  acharTarefa,
-  Detalhe,
-  RecipienteDetalhe,
-  type Acoes,
-  type FormaDetalhe,
-  type FormaDetalheCel,
-} from '../detalhe';
+import { acharTarefa, type Acoes, type FormaDetalhe, type FormaDetalheCel } from '../detalhe';
+import { DetalheAoLado } from '../ao-lado';
 import { tonsDaArea } from '../areas';
 import { No, type Ctx, type Largura, type Mudar, type Prefs } from '../linhas';
 import { OpcoesPlano } from '../menu-linha';
@@ -901,28 +895,17 @@ export function Inicio({ larg, linhas, acoes, extras, forma, prefs, noTopo, gost
             ))}
         </div>
       </div>
-      <RecipienteDetalhe
+      <DetalheAoLado
+        achada={a.achada}
+        tarefas={linhas}
+        acoes={acoes}
         forma={forma}
-        aberto={!!a.achada}
+        prefs={prefs}
+        abrir={a.abrir}
         fechar={a.fechar}
-        rotulo={a.achada?.t.titulo ?? ''}
         ancora={a.ancora}
         voltar="Início"
-      >
-        {a.achada && (
-          <Detalhe
-            t={a.achada.t}
-            mae={a.achada.mae}
-            tarefas={linhas}
-            acoes={acoes}
-            abrir={a.abrir}
-            fechar={a.fechar}
-            celular={celular}
-            forma={forma}
-            cor={prefs.fazendo}
-          />
-        )}
-      </RecipienteDetalhe>
+      />
       {a.camadas()}
     </div>
   );

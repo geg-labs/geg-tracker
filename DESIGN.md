@@ -77,6 +77,7 @@ O mesmo elemento tem a mesma forma e reage igual em toda tela. As variáveis fic
 - **Mover**: `tela/arrastar.tsx` mais "Mover para cima/baixo" (`acoesMover`) no "…". Lista que a pessoa ordena usa os dois.
 - **Mais ações**: `MaisAcoes`. **Texto editável no lugar**: `Campo`. **Data**: `CampoData`. **Criação**: `Criador`.
 - **Clicar fora**: `useFora` (`tela/fora.ts`). Vazio, fecha; com nome escrito, cria e fecha; com um menu aberto, fecha só o menu.
-- **Editar depois de criar**: os botões da criação (`Props`) abrem embaixo da linha (`mes/item-props.tsx`). O que se escolhe ao criar
-  sempre se muda depois, no mesmo formato.
+- **Tarefa aberta**: `DetalheAoLado` (`tela/ao-lado.tsx`), o mesmo em Tarefas, Início e Objetivos: ao lado no computador, página no
+  celular. A tarefa de um objetivo é uma tarefa como as outras: a linha dela (`LinhaDaTarefa`) abre o detalhe, sem edição própria.
+  O detalhe mostra em Onde o objetivo ligado (a subtarefa mostra o da mãe); tocar nele abre Objetivos naquele objetivo.
 - **Marca do item**: `Marca` (círculo de tarefa, anel de progresso, ícone da área no hábito).

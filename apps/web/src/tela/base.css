@@ -21,6 +21,15 @@
 .geg-app :is(.painel, .geg-menu) {
   --raio-op: calc(var(--raio-painel) - 6px);
 }
+/* A tarefa que está aberta no detalhe fica com o mesmo fundo do hover. */
+.geg-app :is(.ln, .mn-item, .mn-reg)[data-aberta] {
+  background: color-mix(
+    in srgb,
+    var(--ln-hover, var(--geg-neutro-tonal)) var(--hover-linha),
+    transparent
+  );
+  border-radius: var(--raio);
+}
 /* Toda linha de lista reage igual, na cor da área (--ln-hover) ou no neutro. */
 @media (hover: hover) {
   .geg-app

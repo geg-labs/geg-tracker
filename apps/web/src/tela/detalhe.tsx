@@ -67,6 +67,7 @@ import {
   ateFimDoMes,
   rotuloPrazo,
 } from './visoes';
+import type { ObjetivoDaTarefa } from './ao-lado';
 import { observarDicas } from './encaixe';
 import { Ic, type NomeIconeApp } from './icones';
 
@@ -574,6 +575,44 @@ function Mostrar({ d, n }: { d: D; c: Ctx; n?: ReactNode }) {
   );
 }
 
+interface DoObjetivo {
+  /** O objetivo de que ela faz parte. */ objetivo?: ObjetivoDaTarefa;
+  verObjetivo?: (o: ObjetivoDaTarefa) => void;
+}
+/** O objetivo da tarefa, com a área dele. Tocar leva até ele. */
+function BlocoObjetivo({
+  objetivo: o,
+  verObjetivo,
+}: Required<Pick<DoObjetivo, 'objetivo'>> & DoObjetivo) {
+  const dentro = (
+    <>
+      <span className="db-rot">
+        <Ic nome="alvo" tamanho={13} />
+        Objetivo
+      </span>
+      <span className="db-val">
+        <IcArea a={areaPorId(o.area) ?? SEM_AREA} />
+        <span className="dp-quebra">{o.titulo}</span>
+      </span>
+    </>
+  );
+  return verObjetivo ? (
+    <button
+      type="button"
+      className="db-bloco db-objetivo"
+      title="Ver em Objetivos"
+      aria-label={`Objetivo: ${o.titulo}. Ver em Objetivos`}
+      onClick={() => verObjetivo(o)}
+    >
+      {dentro}
+    </button>
+  ) : (
+    <div className="db-bloco db-objetivo" data-parado="">
+      {dentro}
+    </div>
+  );
+}
+
 /** Blocos: propriedades agrupadas pelo que respondem (agora · quando · onde), em blocos tocáveis. */
 function EstiloBlocos({
   por,
@@ -581,13 +620,15 @@ function EstiloBlocos({
   c,
   t,
   mudar,
+  objetivo,
+  verObjetivo,
 }: {
   por: Record<IdProp, D>;
   alvo: D;
   c: Ctx;
   t: Tarefa;
   mudar: (campo: Partial<Tarefa>) => void;
-}) {
+} & DoObjetivo) {
   const praMim = useContext(ComPraMim);
   const grupos: [string, D[]][] = [
     ['Agora', [por.status, por.prio]],
@@ -626,6 +667,9 @@ function EstiloBlocos({
                 </span>
               </Campo>
             ))}
+            {nome === 'Onde' && objetivo && (
+              <BlocoObjetivo objetivo={objetivo} verObjetivo={verObjetivo} />
+            )}
             {nome === 'Onde' && praMim && (
               <button
                 type="button"
@@ -1202,6 +1246,8 @@ export function Detalhe({
   celular,
   forma,
   cor,
+  objetivo,
+  verObjetivo,
 }: {
   t: Tarefa;
   mae?: Tarefa;
@@ -1212,7 +1258,7 @@ export function Detalhe({
   celular: boolean;
   forma: string;
   cor: string;
-}) {
+} & DoObjetivo) {
   const m = (campo: Partial<Tarefa>) => acoes.mudar(t.id, campo);
   const c: Ctx = { celular };
   const { por, alvo, area, ta, prog, temFilhos } = useProps(t, mae, tarefas, m);
@@ -1272,7 +1318,15 @@ export function Detalhe({
       <Titulo valor={t.titulo} modelo={t.vez?.modelo} aoMudar={(titulo) => m({ titulo })} />
 
       <div className="dt-props-box">
-        <EstiloBlocos por={por} alvo={alvo} c={c} t={t} mudar={m} />
+        <EstiloBlocos
+          por={por}
+          alvo={alvo}
+          c={c}
+          t={t}
+          mudar={m}
+          objetivo={objetivo}
+          verObjetivo={verObjetivo}
+        />
       </div>
 
       {!t.repete && (

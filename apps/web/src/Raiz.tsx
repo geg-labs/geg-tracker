@@ -32,6 +32,8 @@ import { horaDeDecidir, HoraDeDecidir } from './tela/mes/do-plano';
 import { ordenarAnos } from './tela/mes/anual';
 import { naOrdem, type Ordem } from './tela/mes/dados';
 import { MesNovo } from './tela/mes/mes';
+import type { ObjetivoDaTarefa } from './tela/ao-lado';
+import { objetivoDaTarefa } from './tela/mes/ligacao';
 import { IrRevisao } from './tela/mes/pecas';
 import { REV, Revisao, type Ligar, type Rev } from './tela/mes/revisao';
 import type { Destino } from './tela/app-shell';
@@ -293,6 +295,8 @@ export function Raiz() {
   const mudarRev = (m: Partial<Rev>) => setRev((r) => ({ ...r, ...m }));
   /** O Início pediu para decidir o mês seguinte: Objetivos abre já nisso. */
   const decidirJa = useRef(false);
+  /** O objetivo que se pediu para ver a partir de uma tarefa. */
+  const verObj = useRef<ObjetivoDaTarefa | undefined>(undefined);
   /** O que Hábitos, Objetivos e Revisão dividem; `ir` troca de tela. */
   const ordemDe = (k: 'ordemAnos' | 'ordemMes') => ({
     modo: (cfg?.prefs[k] ?? 'prioridade') as Ordem,
@@ -314,6 +318,7 @@ export function Raiz() {
       mudar: mudarRev,
       chegou: () => void conta.current?.atualizar(2000),
       ir,
+      ver: { objetivo: verObj.current, viu: () => void (verObj.current = undefined) },
       decidir: { ja: decidirJa.current, abriu: () => void (decidirJa.current = false) },
       abrir: (aba, ver) => {
         setRev((r) => ({ ...r, aba, ver: ver ? { ...r.ver, [aba]: ver } : r.ver }));
@@ -400,6 +405,10 @@ export function Raiz() {
           gostos={{
             xs: conta.current!.visao().gostos,
             por: (f) => conta.current!.dados().setGostos(f),
+          }}
+          objetivos={{
+            de: (id) => objetivoDaTarefa(conta.current!.dados(), id),
+            ver: (o) => void (verObj.current = o),
           }}
           noInicio={(ir) =>
             horaDeDecidir(conta.current!.dados()) && (

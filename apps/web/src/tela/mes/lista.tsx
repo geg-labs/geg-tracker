@@ -8,7 +8,6 @@ import { porNoLugar, type Item, type Obj } from './dados';
 import { arrastarLinha, Pega } from '../arrastar';
 import { detalhe, esperado, fmt, media, pct } from './contas';
 import { mesMin } from './historico';
-import { useEditarItem } from './item-props';
 import type { FormaMedida } from './medida';
 import { LinhaRegistro, type MudarItem } from './registrar';
 import { DoAno } from './anual';
@@ -20,9 +19,11 @@ import {
   Chev,
   conta,
   Extras,
+  LinhaDaTarefa,
   MaisAcoes,
   Marca,
   NOME,
+  NomeDaTarefa,
   Par,
   Prio,
   semMeta,
@@ -115,25 +116,21 @@ function LinhaItem({
       </span>,
     );
   }
-  const ed = useEditarItem(i, celular, mudar),
-    arrasto = arrastarLinha(i.id, celular, mover);
   return (
-    <li
-      {...arrasto}
-      ref={(li) => {
-        arrasto.ref(li);
-        ed.linha.current = li;
-      }}
-    >
-      <div className="mn-item" data-aberto={ed.aberto ? '' : undefined} onClick={ed.clicar}>
+    <li {...arrastarLinha(i.id, celular, mover)}>
+      <LinhaDaTarefa i={i} className="mn-item">
         <Marca i={i} />
         <span className="mn-it-nome">
           <span>
-            <Campo
-              valor={i.titulo}
-              rotulo={`Nome de ${i.titulo}`}
-              mudar={(titulo) => mudar((x) => ({ ...x, titulo }))}
-            />
+            {contavel ? (
+              <Campo
+                valor={i.titulo}
+                rotulo={`Nome de ${i.titulo}`}
+                mudar={(titulo) => mudar((x) => ({ ...x, titulo }))}
+              />
+            ) : (
+              <NomeDaTarefa i={i} />
+            )}
             <Extras i={i} />
           </span>
           {partes.length > 0 && (
@@ -159,8 +156,7 @@ function LinhaItem({
           ]}
         />
         {!celular && <Pega fora />}
-      </div>
-      {ed.props}
+      </LinhaDaTarefa>
     </li>
   );
 }
@@ -221,6 +217,7 @@ export function Lista({
             key={o.id}
             style={tom(o)}
             data-aberto={ab ? '' : undefined}
+            data-obj={o.id}
             {...arrastarLinha(o.id, celular, mover)}
           >
             <div

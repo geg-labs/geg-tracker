@@ -14,6 +14,7 @@ import { AREAS, areaPorId, SEM_AREA, type Prioridade } from '../dados';
 import { Ic, IconeDeArea, type NomeIconeApp, type NomeIconeArea } from '../icones';
 import { janelaMes, progressoItem, type Situacao } from './ritmo';
 import { SeletorPrio } from '../prioridade';
+import { AbrirTarefa } from '../ao-lado';
 import { GlifoStatus } from '../status';
 import { DIAS, HOJE, INICIO_SEMANA } from '../visoes';
 import { forte, metaDia, noDiaD, statusDoItem, tomDia, type Item, type Ordem } from './dados';
@@ -294,6 +295,39 @@ export const Marca = ({ i }: { i: Item }) =>
       <IconeDeArea nome={iconeDe(i)} tamanho={16} estilo="contorno" />
     </span>
   );
+/** A linha de um item. Se ele é uma tarefa, clicar nela abre o detalhe, como em Tarefas. */
+export function LinhaDaTarefa({
+  i,
+  children,
+  ...resto
+}: { i: Item } & ComponentProps<'div'> & { [k: `data-${string}`]: string | undefined }) {
+  const { aberta, abrir } = useContext(AbrirTarefa),
+    id = i.ref ?? i.id;
+  if (i.tipo !== 'tarefa') return <div {...resto}>{children}</div>;
+  return (
+    <div
+      {...resto}
+      data-id={id}
+      data-aberta={aberta === id ? '' : undefined}
+      onClick={(e) => {
+        const x = (e.target as HTMLElement).closest(
+          'button, input, .painel, .geg-menu, .folha, .folha-veu',
+        );
+        if (!x || !e.currentTarget.contains(x)) abrir(id);
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+export const NomeDaTarefa = ({ i }: { i: Item }) => {
+  const { abrir } = useContext(AbrirTarefa);
+  return (
+    <button type="button" className="ln-abrir" onClick={() => abrir(i.ref ?? i.id)}>
+      {i.titulo}
+    </button>
+  );
+};
 /** O prazo que a tarefa traz de Tarefas. */
 export function Extras({ i }: { i: Item }) {
   if (i.prazo == null) return null;

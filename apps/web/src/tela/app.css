@@ -1976,10 +1976,6 @@ details.prefs[open] {
   padding-right: 6px;
   border-radius: var(--raio);
   /* a mesma intensidade do hover: só diz qual tarefa está no detalhe */
-  background: color-mix(in srgb, var(--ln-hover, var(--geg-neutro-tonal)) 38%, transparent);
-}
-.geg-app[data-tema='escuro'] .ln[data-aberta] {
-  background: color-mix(in srgb, var(--ln-hover, var(--geg-neutro-tonal)) 30%, transparent);
 }
 /* recipientes */
 .dtc {

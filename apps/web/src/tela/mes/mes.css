@@ -1457,24 +1457,16 @@
 .mn-lista[data-modo='plano'] .mn-item {
   grid-template-columns: 20px minmax(0, 1fr) auto 30px;
 }
-/* a tarefa aberta para editar: os botões começam onde começa o nome */
-.it-props {
-  padding: 2px 0 10px 32px;
-  animation: mn-abre 0.2s;
-}
-/* os atalhos, a conta e a prioridade numa linha só */
-.mn-reg[data-tipo='tarefa'][data-dentro] > .mn-conta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-[data-reg] .it-props {
-  padding-left: 66px;
-}
 .mn-item .st-ancora,
 .mn-item > .geg-menu-ancora:has(.pr-gatilho) {
   justify-self: end;
+}
+.mn [data-id] {
+  cursor: pointer;
+}
+.mn .ln-abrir {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .mn-it-meta {
   display: inline-flex;
@@ -2099,6 +2091,16 @@
 .mn[data-larg='celular'] .mn-reg > .mn-conta {
   grid-area: 1 / 4;
   line-height: 22px;
+}
+/* a tarefa tem o … no celular, no mesmo lugar do objetivo */
+.mn[data-larg='celular'] .mn-reg[data-tipo='tarefa'][data-dentro] {
+  grid-template-columns: 16px 34px minmax(0, 1fr) auto 30px;
+}
+.mn[data-larg='celular'] .mn-reg[data-tipo='tarefa'][data-dentro] > .mn-nome {
+  grid-area: 1 / 3;
+}
+.mn[data-larg='celular'] .mn-reg[data-tipo='tarefa'][data-dentro] > .geg-menu-ancora {
+  grid-area: 1 / 5;
 }
 .mn[data-larg='celular'] .mn-reg > .mn-sem {
   display: none;
@@ -2993,6 +2995,13 @@
 .mn-reg[data-dentro]:has(> .geg-menu-ancora > .mn-mais) {
   grid-template-columns: 14px 34px minmax(0, 1fr) calc(44% - 19px) 128px 30px;
 }
+/* sem barra, o nome fica com o lugar dela */
+.mn[data-larg='desktop'] .mn-reg[data-dentro]:has(> .mn-sem) > .mn-nome {
+  grid-column: 3 / 5;
+}
+.mn[data-larg='desktop'] .mn-reg[data-dentro] > .mn-sem {
+  display: none;
+}
 .mn .mn-quanto {
   display: grid;
   justify-items: end;
@@ -3050,4 +3059,17 @@ textarea.mn-campo {
 /* a margem do campo não entra na conta do que cabe */
 .mn .da-tit .mn-campo {
   max-width: calc(100% + 16px);
+}
+/* prioridade e atalhos da tarefa no meio da linha do nome */
+.mn-reg[data-tipo='tarefa'] > .mn-conta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.mn-reg[data-tipo='tarefa'] > .mn-conta > .st-ancora {
+  display: flex;
+}
+/* com o detalhe ao lado sobra menos largura: a barra cede para o nome */
+.tela:has(> .dtc--lateral) .mn-reg[data-dentro]:has(> .geg-menu-ancora > .mn-mais) {
+  grid-template-columns: 14px 34px minmax(0, 1fr) 22% 128px 30px;
 }

@@ -1,6 +1,7 @@
 /* Registrar um item no objetivo aberto: o controle à esquerda, os dias ou a barra, e a conta. */
 import { useContext, useState, type CSSProperties } from 'react';
 import { Icone } from '@geg-labs/react';
+import { AbrirTarefa } from '../ao-lado';
 import { Op, Painel } from '../controles';
 import type { Status } from '../dados';
 import { janelaMes, progressoItem } from './ritmo';
@@ -22,7 +23,6 @@ import {
   type Registro,
 } from './dados';
 import { diasDoMes } from './historico';
-import { PropsItem, useEditarItem } from './item-props';
 import { arrastarLinha, Pega } from '../arrastar';
 import {
   acoesMover,
@@ -33,7 +33,9 @@ import {
   conta,
   Extras,
   Gat,
+  LinhaDaTarefa,
   MaisAcoes,
+  NomeDaTarefa,
   Par,
   Prio,
   Quanto,
@@ -313,7 +315,6 @@ function Ajustar({
           </span>
         </label>
       )}
-      {i.tipo === 'tarefa' && <PropsItem i={i} celular={celular} mudar={mudar} />}
       {i.tipo !== 'tarefa' && (
         <div className="pa-campo">
           <span>Meta do mês</span>
@@ -382,6 +383,7 @@ export function LinhaRegistro({
 }) {
   const tom = useTom()(o);
   const [aberta, setAberta] = useState(false);
+  const { abrir } = useContext(AbrirTarefa);
   const { dia } = janelaMes();
   const mudar = (f: (x: Item) => Item, aviso?: string) => item(o.id, i.id, f, aviso);
   const v = progressoItem(i),
@@ -425,7 +427,9 @@ export function LinhaRegistro({
   const nome = (
     <>
       <span className="mn-tit">
-        {celular ? (
+        {i.tipo === 'tarefa' ? (
+          <NomeDaTarefa i={i} />
+        ) : celular ? (
           i.titulo
         ) : (
           <Campo
@@ -460,20 +464,11 @@ export function LinhaRegistro({
     ) : (
       conta(i)
     );
-  const ed = useEditarItem(i, celular, mudar),
-    arrasto = arrastarLinha(i.id, celular, mover);
   return (
-    <li
-      style={tom}
-      {...arrasto}
-      ref={(li) => {
-        arrasto.ref(li);
-        ed.linha.current = li;
-      }}
-    >
-      <div
+    <li style={tom} {...arrastarLinha(i.id, celular, mover)}>
+      <LinhaDaTarefa
+        i={i}
         className="mn-reg"
-        onClick={celular ? undefined : ed.clicar}
         data-tipo={i.tipo}
         data-dentro=""
         data-ok={v >= 1 ? '' : undefined}
@@ -558,15 +553,6 @@ export function LinhaRegistro({
           >
             {() => <CalendarioDias i={i} tom={tom} mudar={mudar} />}
           </Painel>
-        ) : i.tipo === 'tarefa' && celular ? (
-          <Painel
-            rotulo={`Mudar ${i.titulo}`}
-            titulo="Mudar"
-            folha
-            gatilho={<Gat className="mn-nome mn-abre">{nome}</Gat>}
-          >
-            {ajustar}
-          </Painel>
         ) : (
           <span className="mn-nome">{nome}</span>
         )}
@@ -614,7 +600,7 @@ export function LinhaRegistro({
             </Painel>
           )}
         </span>
-        {!celular && (
+        {(!celular || i.tipo === 'tarefa') && (
           <MaisAcoes
             nome={i.titulo}
             acoes={[
@@ -623,8 +609,7 @@ export function LinhaRegistro({
             ]}
           />
         )}
-      </div>
-      {ed.props}
+      </LinhaDaTarefa>
       {aberta && (
         <ul className="mn-subs">
           {i.subs!.map((s, n) => {
@@ -656,7 +641,11 @@ export function LinhaRegistro({
                     aoMudar={porS}
                   />
                 </span>
-                <span className="mn-tit">{s.titulo}</span>
+                <span className="mn-tit">
+                  <button type="button" className="ln-abrir" onClick={() => s.id && abrir(s.id)}>
+                    {s.titulo}
+                  </button>
+                </span>
                 <span className="mn-conta">
                   {!celular && <AtalhosStatus s={s.status} titulo={s.titulo} aoMudar={porS} />}
                 </span>

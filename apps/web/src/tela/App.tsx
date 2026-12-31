@@ -30,8 +30,6 @@ import { areaPorId, type Status, type Tarefa, moverIrma } from './dados';
 import { pendente, rotuloStatus } from './status';
 import { IconeEngrenagem } from './icones';
 import {
-  Detalhe,
-  RecipienteDetalhe,
   acharTarefa,
   adicionarSub,
   aplicar,
@@ -40,6 +38,7 @@ import {
   type FormaDetalhe,
   type FormaDetalheCel,
 } from './detalhe';
+import { DetalheAoLado, TarefasDaConta, type ObjetivoDaTarefa } from './ao-lado';
 import { useAcoesLinha, useTeclaNova, type AcoesTela } from './acoes-linha';
 import { Lista, type Ctx, type Largura, type Mudar, type Prefs } from './linhas';
 import { BarraLote, escolhidas, mover, type AplicarLote } from './lote';
@@ -378,27 +377,16 @@ function Tela({
     />
   );
   const detalhe = (
-    <RecipienteDetalhe
+    <DetalheAoLado
+      achada={achada}
+      tarefas={tarefas}
+      acoes={{ ...acoes, mudar: mudarT }}
       forma={forma}
-      aberto={!!achada}
+      prefs={prefs}
+      abrir={abrir}
       fechar={fechar}
-      rotulo={achada?.t.titulo ?? ''}
       ancora={ancora}
-    >
-      {achada && (
-        <Detalhe
-          t={achada.t}
-          mae={achada.mae}
-          tarefas={tarefas}
-          acoes={{ ...acoes, mudar: mudarT }}
-          abrir={abrir}
-          fechar={fechar}
-          celular={larg === 'celular'}
-          forma={forma}
-          cor={prefs.fazendo}
-        />
-      )}
-    </RecipienteDetalhe>
+    />
   );
   const recuo = prefs.status === 'compacto' && prefs.posCompacto === 'inicio' ? 52 : 22;
   return (
@@ -600,6 +588,7 @@ export function App({
   noTitulo,
   noInicio,
   gostos,
+  objetivos,
   destinoInicial,
 }: {
   larg: Largura;
@@ -626,6 +615,11 @@ export function App({
   noInicio?: (ir: (d: Destino) => void) => ReactNode;
   /** Pra mim, na aba Tempo livre; só aparece se estiver ligada nas Configurações. */
   gostos?: ComponentProps<typeof Inicio>['gostos'];
+  /** De que objetivo cada tarefa é, e como abri-lo. */
+  objetivos?: {
+    de: (id: string) => ObjetivoDaTarefa | undefined;
+    ver: (o: ObjetivoDaTarefa) => void;
+  };
   destinoInicial?: Destino;
 }) {
   const prefs = cfg.prefs as Prefs;
@@ -671,6 +665,26 @@ export function App({
     ...(celular ? { pos: cfg.posC, folhas: cfg.folhasC } : {}),
   };
   const forma: FormaDetalhe | FormaDetalheCel = celular ? 'pagina' : cfg.formaD;
+  /** As telas que mostram tarefas dividem as da conta. */
+  const comTarefas = (ir: (d: Destino) => void, tela: ReactNode) => (
+    <TarefasDaConta
+      value={{
+        tarefas: linhas,
+        acoes,
+        forma,
+        prefs,
+        objetivoDe: objetivos?.de,
+        verObjetivo:
+          objetivos &&
+          ((o) => {
+            objetivos.ver(o);
+            ir('mes');
+          }),
+      }}
+    >
+      {tela}
+    </TarefasDaConta>
+  );
   return (
     <ComPraMim.Provider value={praMim}>
       <div className="app-raiz" data-anim={prefs.anim}>
@@ -680,21 +694,23 @@ export function App({
           transicao={prefs.nav === 'cobrinha' ? 'cobrinha' : 'suave'}
           destaque={prefs.navFundo === 'fundo' ? 'neutro' : 'cor'}
           mes={mes}
-          telas={telas}
+          telas={telas?.mes ? { ...telas, mes: (ir) => comTarefas(ir, telas.mes!(ir)) } : telas}
           inicio={
             comInicio
-              ? (ir) => (
-                  <Inicio
-                    noTopo={noInicio?.(ir)}
-                    gostos={praMim ? gostos : undefined}
-                    larg={larg}
-                    linhas={linhas}
-                    acoes={acoes}
-                    forma={forma}
-                    extras={extras}
-                    prefs={prefs}
-                  />
-                )
+              ? (ir) =>
+                  comTarefas(
+                    ir,
+                    <Inicio
+                      noTopo={noInicio?.(ir)}
+                      gostos={praMim ? gostos : undefined}
+                      larg={larg}
+                      linhas={linhas}
+                      acoes={acoes}
+                      forma={forma}
+                      extras={extras}
+                      prefs={prefs}
+                    />,
+                  )
               : undefined
           }
           configuracoes={(voltar, escopo, outra, origem, ajuda) =>
@@ -716,27 +732,30 @@ export function App({
               />
             )
           }
-          tarefas={(abrirConfig, ir) => (
-            <Tela
-              key={`${larg}|${forma}`}
-              larg={larg}
-              opc={opc}
-              forma={forma}
-              add={celular ? cfg.addC : cfg.addD}
-              abrirConfig={abrirConfig}
-              noTitulo={noTitulo?.(ir)}
-              prefs={prefs}
-              tarefas={linhas}
-              acoes={acoes}
-              extras={extras}
-              subFim={cfg.subFim}
-              caixaHover={cfg.caixaHover}
-              cols={cfg.cols}
-              alternarCol={alternarCol}
-              principais={principais}
-              mudarPrincipais={mudarPrincipais}
-            />
-          )}
+          tarefas={(abrirConfig, ir) =>
+            comTarefas(
+              ir,
+              <Tela
+                key={`${larg}|${forma}`}
+                larg={larg}
+                opc={opc}
+                forma={forma}
+                add={celular ? cfg.addC : cfg.addD}
+                abrirConfig={abrirConfig}
+                noTitulo={noTitulo?.(ir)}
+                prefs={prefs}
+                tarefas={linhas}
+                acoes={acoes}
+                extras={extras}
+                subFim={cfg.subFim}
+                caixaHover={cfg.caixaHover}
+                cols={cfg.cols}
+                alternarCol={alternarCol}
+                principais={principais}
+                mudarPrincipais={mudarPrincipais}
+              />,
+            )
+          }
         />
       </div>
     </ComPraMim.Provider>

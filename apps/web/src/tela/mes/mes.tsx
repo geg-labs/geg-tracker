@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Abas, Botao } from '@geg-labs/react';
+import { AbrirTarefa, useTarefaAoLado } from '../ao-lado';
 import { Ic, type NomeIconeApp } from '../icones';
 import { janelaMes, progressoObjetivo, type Situacao } from './ritmo';
 import { porNoLugar, porPrio, type Obj, type Ordem } from './dados';
@@ -94,7 +95,9 @@ export function MesNovo({
       ligar.mudar({ mes: 0 });
       ligar.abrir('objetivos');
     };
-  const [parte, setParte] = useState<Parte>(ligar.decidir?.ja ? 'seguinte' : 'progresso');
+  const [parte, setParte] = useState<Parte>(
+    ligar.decidir?.ja || ligar.ver?.objetivo?.mes === 1 ? 'seguinte' : 'progresso',
+  );
   const [anual, setAnual] = useState(false),
     [ano, setAno] = useState(0),
     [guardada, setVista] = useState<Vista>('objetivos'),
@@ -127,9 +130,20 @@ export function MesNovo({
   const abriu = ligar.decidir?.abriu;
   // Só na chegada: voltar a Objetivos depois abre no Progresso.
   useEffect(() => abriu?.(), []);
-  const [novos, setNovos] = useState<Set<string>>(() => new Set());
+  /** O objetivo de uma tarefa, pedido no detalhe dela: chega aberto e à vista. */
+  const [visto] = useState(ligar.ver?.objetivo?.id);
+  const viu = ligar.ver?.viu;
+  useEffect(() => {
+    viu?.();
+    if (visto)
+      raiz.current?.querySelector(`[data-obj="${visto}"]`)?.scrollIntoView({ block: 'center' });
+  }, []);
+  const [novos, setNovos] = useState<Set<string>>(
+    () => new Set(ligar.ver?.objetivo ? [ligar.ver.objetivo.id] : []),
+  );
   const [aviso, setAviso] = useState<{ txt: string; desfazer: () => void; n: number } | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
+  const lado = useTarefaAoLado(raiz, 'Objetivos');
   const [ancora, setAncora] = useState<HTMLElement | null>(null);
   useEffect(() => setAncora(raiz.current?.closest<HTMLElement>('.moldura') ?? null), []);
   useEffect(() => {
@@ -241,284 +255,293 @@ export function MesNovo({
   return (
     <Restam value={diasNovos}>
       <Agenda value={plano ?? {}}>
-        <div ref={raiz} className="tela in mn" data-larg={larg}>
-          <div className="tela-princ">
-            <header className="in-topo">
-              <div className="mn-titulo">
-                {decidindo ? (
-                  <h2>Decidir {mesMin(1)}</h2>
-                ) : (
-                  <TituloPeriodo nome="Objetivos" a={alcance} celular={celular} />
-                )}
-                {decidindo ? (
-                  <button
-                    type="button"
-                    className="in-txt"
-                    onClick={() => {
-                      arrumar();
-                      setDecidindo(false);
-                    }}
-                  >
-                    Voltar ao rascunho
-                  </button>
-                ) : (
-                  <>
-                    {!celular &&
-                      (decidir ||
-                        (!anual && parte === 'analise' && (
-                          <span ref={setBarra} className="ob-acao mn-barra" />
-                        )))}
-                    <TopoPeriodo
-                      a={alcance}
-                      celular={celular}
-                      nota={rascunhoVivo ? 'rascunho' : undefined}
-                    />
-                  </>
-                )}
-              </div>
-              {decidindo ? null : (
-                <LinhaAbas
-                  de="dos objetivos"
-                  ir={revisar}
-                  celular={celular}
-                  compacto={
-                    anual && vista === 'plano' && anos[ano]!.length
-                      ? { ligado: compacto, mudar: verCompacto }
-                      : undefined
-                  }
-                  ordem={ordenavel ? ordem : undefined}
-                  fim={anual && vista === 'plano' ? <span ref={setDoPlano} /> : undefined}
-                >
-                  {anual ? (
-                    <Abas
-                      key="ano"
-                      rotulo="Partes do ano"
-                      valor={vista}
-                      aoMudar={(v) => setVista(v as Vista)}
-                      abas={DO_ANO.filter(([v]) => !ano || v !== 'numeros').map((x) => ({
-                        valor: x[0],
-                        rotulo: rotulo(x, vista),
-                      }))}
-                    />
+        <AbrirTarefa value={lado.valor}>
+          <div ref={raiz} className="tela in" data-larg={larg}>
+            <div className="tela-princ mn" data-larg={larg}>
+              <header className="in-topo">
+                <div className="mn-titulo">
+                  {decidindo ? (
+                    <h2>Decidir {mesMin(1)}</h2>
                   ) : (
-                    <Abas
-                      key="mes"
-                      rotulo="Partes do mês"
-                      valor={parte}
-                      aoMudar={(v) => {
-                        arrumar();
-                        setParte(v as Parte);
-                      }}
-                      abas={PARTES.map((x) => ({ valor: x[0], rotulo: rotulo(x, parte) }))}
-                    />
+                    <TituloPeriodo nome="Objetivos" a={alcance} celular={celular} />
                   )}
-                </LinhaAbas>
-              )}
-            </header>
-            <div
-              className="tela-lista in-corpo"
-              key={decidindo ? 'dec' : anual ? `ano${vista}` : parte}
-            >
-              <DoAno
-                value={{
-                  ano: seguinte ? anoSeguinte : 0,
-                  lista: anos[seguinte ? anoSeguinte : 0],
-                  objs,
-                  abrir: (x) => {
-                    arrumar();
-                    setAno(seguinte ? anoSeguinte : 0);
-                    setVista('objetivos');
-                    setDoAno(x);
-                    setAnual(true);
-                  },
-                }}
-              >
-                {celular && decidir && <div className="ob-decidir">{decidir}</div>}
-                {!anual && parte === 'progresso' && (
-                  <>
-                    {horaDeDecidir(ligar.dados) && (
-                      <HoraDeDecidir
-                        aoPressionar={() => {
+                  {decidindo ? (
+                    <button
+                      type="button"
+                      className="in-txt"
+                      onClick={() => {
+                        arrumar();
+                        setDecidindo(false);
+                      }}
+                    >
+                      Voltar ao rascunho
+                    </button>
+                  ) : (
+                    <>
+                      {!celular &&
+                        (decidir ||
+                          (!anual && parte === 'analise' && (
+                            <span ref={setBarra} className="ob-acao mn-barra" />
+                          )))}
+                      <TopoPeriodo
+                        a={alcance}
+                        celular={celular}
+                        nota={rascunhoVivo ? 'rascunho' : undefined}
+                      />
+                    </>
+                  )}
+                </div>
+                {decidindo ? null : (
+                  <LinhaAbas
+                    de="dos objetivos"
+                    ir={revisar}
+                    celular={celular}
+                    compacto={
+                      anual && vista === 'plano' && anos[ano]!.length
+                        ? { ligado: compacto, mudar: verCompacto }
+                        : undefined
+                    }
+                    ordem={ordenavel ? ordem : undefined}
+                    fim={anual && vista === 'plano' ? <span ref={setDoPlano} /> : undefined}
+                  >
+                    {anual ? (
+                      <Abas
+                        key="ano"
+                        rotulo="Partes do ano"
+                        valor={vista}
+                        aoMudar={(v) => setVista(v as Vista)}
+                        abas={DO_ANO.filter(([v]) => !ano || v !== 'numeros').map((x) => ({
+                          valor: x[0],
+                          rotulo: rotulo(x, vista),
+                        }))}
+                      />
+                    ) : (
+                      <Abas
+                        key="mes"
+                        rotulo="Partes do mês"
+                        valor={parte}
+                        aoMudar={(v) => {
                           arrumar();
-                          setParte('seguinte');
-                          setDecidindo(true);
+                          setParte(v as Parte);
                         }}
+                        abas={PARTES.map((x) => ({ valor: x[0], rotulo: rotulo(x, parte) }))}
                       />
                     )}
-                    <NoPlanoDoAno d={0} dados={ligar.dados} celular={celular} avisar={avisar} />
-                    {objs.length > 0 && (
-                      <div className="mn-topo">
-                        <Resumo objs={objs} />
-                        <div className="mn-filtros" role="group" aria-label="Filtrar por situação">
-                          <button
-                            type="button"
-                            className="mn-tudo"
-                            aria-pressed={tudo}
-                            onClick={() => setTudo(!tudo)}
+                  </LinhaAbas>
+                )}
+              </header>
+              <div
+                className="tela-lista in-corpo"
+                key={decidindo ? 'dec' : anual ? `ano${vista}` : parte}
+              >
+                <DoAno
+                  value={{
+                    ano: seguinte ? anoSeguinte : 0,
+                    lista: anos[seguinte ? anoSeguinte : 0],
+                    objs,
+                    abrir: (x) => {
+                      arrumar();
+                      setAno(seguinte ? anoSeguinte : 0);
+                      setVista('objetivos');
+                      setDoAno(x);
+                      setAnual(true);
+                    },
+                  }}
+                >
+                  {celular && decidir && <div className="ob-decidir">{decidir}</div>}
+                  {!anual && parte === 'progresso' && (
+                    <>
+                      {horaDeDecidir(ligar.dados) && (
+                        <HoraDeDecidir
+                          aoPressionar={() => {
+                            arrumar();
+                            setParte('seguinte');
+                            setDecidindo(true);
+                          }}
+                        />
+                      )}
+                      <NoPlanoDoAno d={0} dados={ligar.dados} celular={celular} avisar={avisar} />
+                      {objs.length > 0 && (
+                        <div className="mn-topo">
+                          <Resumo objs={objs} />
+                          <div
+                            className="mn-filtros"
+                            role="group"
+                            aria-label="Filtrar por situação"
                           >
-                            {tudo ? 'Fechar todos' : 'Abrir todos'}
-                          </button>
-                          {sits.map(({ s, n }) => (
                             <button
-                              key={s}
                               type="button"
-                              aria-pressed={filtro === s}
-                              onClick={() => setSo(filtro === s ? null : s)}
+                              className="mn-tudo"
+                              aria-pressed={tudo}
+                              onClick={() => setTudo(!tudo)}
                             >
-                              <i className="mn-ponto" data-sit={s} />
-                              {celular && s === 'abaixo' ? 'Abaixo' : NOME[s]} <small>{n}</small>
+                              {tudo ? 'Fechar todos' : 'Abrir todos'}
                             </button>
-                          ))}
+                            {sits.map(({ s, n }) => (
+                              <button
+                                key={s}
+                                type="button"
+                                aria-pressed={filtro === s}
+                                onClick={() => setSo(filtro === s ? null : s)}
+                              >
+                                <i className="mn-ponto" data-sit={s} />
+                                {celular && s === 'abaixo' ? 'Abaixo' : NOME[s]} <small>{n}</small>
+                              </button>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    )}
-                    <Lista
-                      key={`v${tudo}`}
-                      tudo={tudo}
+                      )}
+                      <Lista
+                        key={`v${tudo}`}
+                        tudo={tudo}
+                        mover={(x, y) =>
+                          reordenar(
+                            'mes',
+                            () => setObjs(() => porNoLugar(objs, x, y)),
+                            () => setObjs(objs),
+                          )
+                        }
+                        item={item}
+                        rotulo={`Objetivos de ${mesMin(0)}`}
+                        modo="ver"
+                        avisar={(txt) => avisar(txt, () => setObjs(objs))}
+                        objs={com.filter((x) => !filtro || x.sit === filtro).map((x) => x.o)}
+                        por={setObjs}
+                        forma={medida}
+                        celular={celular}
+                        novos={novos}
+                      />
+                      {!objs.length && (
+                        <p className="ao-vazio">Nenhum objetivo em {mesMin(0)} ainda.</p>
+                      )}
+                      <NovoObjetivo forma={medida} criar={criar(setObjs)} celular={celular} />
+                    </>
+                  )}
+                  {anual && (
+                    <PaginaAno
+                      key={ano}
+                      vista={vista}
+                      aberto={doAno}
+                      setAberto={setDoAno}
+                      ano={ano}
+                      objs={objs}
+                      soltos={ligar.dados.soltos}
+                      anos={anos}
+                      setAnos={setAnos}
+                      mover={(x, y) =>
+                        reordenar(
+                          'ano',
+                          () =>
+                            setAnos(
+                              (v) =>
+                                v.map((xs, k) =>
+                                  k === ano ? porNoLugar(anos[k]!, x, y) : xs,
+                                ) as Anos,
+                            ),
+                          () => setAnos(anos),
+                        )
+                      }
+                      celular={celular}
+                      larg={larg}
+                      verMes={() => {
+                        setAnual(false);
+                        setParte('progresso');
+                      }}
+                      avisar={avisar}
+                      esqueletos={ligar.dados.esqueletos}
+                      setEsqueletos={ligar.dados.setEsqueletos}
+                      topo={doPlano}
+                      compacto={compacto}
+                      verCompacto={verCompacto}
+                      emJaneiro={(o) => {
+                        const antes = jan;
+                        setJan((x) => [...x, o]);
+                        setAviso((a) => ({
+                          txt: `${o.titulo} entrou no rascunho de ${mesMin(1)}`,
+                          desfazer: () => setJan(antes),
+                          n: (a?.n ?? 0) + 1,
+                        }));
+                      }}
+                    />
+                  )}
+                  {!anual && parte === 'analise' && !objs.length && (
+                    <p className="ao-vazio">
+                      A análise aparece quando {mesMin(0)} tiver objetivos.
+                    </p>
+                  )}
+                  {!anual && parte === 'analise' && objs.length > 0 && (
+                    <Analise
+                      objs={objs}
+                      celular={celular}
+                      barra={barra}
+                      plano={plano}
+                      agendar={agendar}
+                    />
+                  )}
+                  {seguinte && (
+                    <Seguinte
+                      doPlano={
+                        <NoPlanoDoAno d={1} dados={ligar.dados} celular={celular} avisar={avisar} />
+                      }
+                      objs={objs}
+                      jan={jan}
+                      setJan={setJan}
                       mover={(x, y) =>
                         reordenar(
                           'mes',
-                          () => setObjs(() => porNoLugar(objs, x, y)),
-                          () => setObjs(objs),
+                          () => setJan(() => porNoLugar(jan, x, y)),
+                          () => setJan(jan),
                         )
                       }
-                      item={item}
-                      rotulo={`Objetivos de ${mesMin(0)}`}
-                      modo="ver"
-                      avisar={(txt) => avisar(txt, () => setObjs(objs))}
-                      objs={com.filter((x) => !filtro || x.sit === filtro).map((x) => x.o)}
-                      por={setObjs}
-                      forma={medida}
+                      medida={medida}
+                      decidindo={decidindo}
+                      notas={ligar.dados.notas}
+                      anotar={ligar.dados.setNotas}
+                      fora={ligar.dados.fora}
+                      setFora={ligar.dados.setFora}
                       celular={celular}
                       novos={novos}
+                      criar={criar(setJan)}
+                      plano={planoJan}
+                      agendar={setPlanoJan}
+                      pronto={() => {
+                        setDecidindo(false);
+                        setDecidido(true);
+                        setAviso((a) => ({
+                          txt: `${nomeMes(1)} decidido. Começa no dia 1º`,
+                          desfazer: () => setDecidido(false),
+                          n: (a?.n ?? 0) + 1,
+                        }));
+                      }}
                     />
-                    {!objs.length && (
-                      <p className="ao-vazio">Nenhum objetivo em {mesMin(0)} ainda.</p>
-                    )}
-                    <NovoObjetivo forma={medida} criar={criar(setObjs)} celular={celular} />
-                  </>
-                )}
-                {anual && (
-                  <PaginaAno
-                    key={ano}
-                    vista={vista}
-                    aberto={doAno}
-                    setAberto={setDoAno}
-                    ano={ano}
-                    objs={objs}
-                    soltos={ligar.dados.soltos}
-                    anos={anos}
-                    setAnos={setAnos}
-                    mover={(x, y) =>
-                      reordenar(
-                        'ano',
-                        () =>
-                          setAnos(
-                            (v) =>
-                              v.map((xs, k) =>
-                                k === ano ? porNoLugar(anos[k]!, x, y) : xs,
-                              ) as Anos,
-                          ),
-                        () => setAnos(anos),
-                      )
-                    }
-                    celular={celular}
-                    larg={larg}
-                    verMes={() => {
-                      setAnual(false);
-                      setParte('progresso');
-                    }}
-                    avisar={avisar}
-                    esqueletos={ligar.dados.esqueletos}
-                    setEsqueletos={ligar.dados.setEsqueletos}
-                    topo={doPlano}
-                    compacto={compacto}
-                    verCompacto={verCompacto}
-                    emJaneiro={(o) => {
-                      const antes = jan;
-                      setJan((x) => [...x, o]);
-                      setAviso((a) => ({
-                        txt: `${o.titulo} entrou no rascunho de ${mesMin(1)}`,
-                        desfazer: () => setJan(antes),
-                        n: (a?.n ?? 0) + 1,
-                      }));
-                    }}
-                  />
-                )}
-                {!anual && parte === 'analise' && !objs.length && (
-                  <p className="ao-vazio">A análise aparece quando {mesMin(0)} tiver objetivos.</p>
-                )}
-                {!anual && parte === 'analise' && objs.length > 0 && (
-                  <Analise
-                    objs={objs}
-                    celular={celular}
-                    barra={barra}
-                    plano={plano}
-                    agendar={agendar}
-                  />
-                )}
-                {seguinte && (
-                  <Seguinte
-                    doPlano={
-                      <NoPlanoDoAno d={1} dados={ligar.dados} celular={celular} avisar={avisar} />
-                    }
-                    objs={objs}
-                    jan={jan}
-                    setJan={setJan}
-                    mover={(x, y) =>
-                      reordenar(
-                        'mes',
-                        () => setJan(() => porNoLugar(jan, x, y)),
-                        () => setJan(jan),
-                      )
-                    }
-                    medida={medida}
-                    decidindo={decidindo}
-                    notas={ligar.dados.notas}
-                    anotar={ligar.dados.setNotas}
-                    fora={ligar.dados.fora}
-                    setFora={ligar.dados.setFora}
-                    celular={celular}
-                    novos={novos}
-                    criar={criar(setJan)}
-                    plano={planoJan}
-                    agendar={setPlanoJan}
-                    pronto={() => {
-                      setDecidindo(false);
-                      setDecidido(true);
-                      setAviso((a) => ({
-                        txt: `${nomeMes(1)} decidido. Começa no dia 1º`,
-                        desfazer: () => setDecidido(false),
-                        n: (a?.n ?? 0) + 1,
-                      }));
-                    }}
-                  />
-                )}
-                {celular && !anual && parte === 'analise' && (
-                  <div ref={setBarra} className="mn-barra mn-barra--pe" />
-                )}
-              </DoAno>
+                  )}
+                  {celular && !anual && parte === 'analise' && (
+                    <div ref={setBarra} className="mn-barra mn-barra--pe" />
+                  )}
+                </DoAno>
+              </div>
             </div>
+            {lado.detalhe}
+            {aviso &&
+              ancora &&
+              createPortal(
+                <div key={aviso.n} className="aviso-acao" role="status">
+                  <span>{aviso.txt}</span>
+                  <Botao
+                    variante="fantasma"
+                    tamanho="pequeno"
+                    aoPressionar={() => {
+                      aviso.desfazer();
+                      setAviso(null);
+                    }}
+                  >
+                    Desfazer
+                  </Botao>
+                </div>,
+                ancora,
+              )}
           </div>
-          {aviso &&
-            ancora &&
-            createPortal(
-              <div key={aviso.n} className="aviso-acao" role="status">
-                <span>{aviso.txt}</span>
-                <Botao
-                  variante="fantasma"
-                  tamanho="pequeno"
-                  aoPressionar={() => {
-                    aviso.desfazer();
-                    setAviso(null);
-                  }}
-                >
-                  Desfazer
-                </Botao>
-              </div>,
-              ancora,
-            )}
-        </div>
+        </AbrirTarefa>
       </Agenda>
     </Restam>
   );

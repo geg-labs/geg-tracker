@@ -191,11 +191,19 @@ await ok;
 await p.reload();
 await x.ir('Objetivos');
 await B(`Abrir ${OBJ}`).click();
-await p.getByLabel(`Nome de Tarefa ${s}`).waitFor();
+// A tarefa do objetivo abre no mesmo detalhe de Tarefas, que diz o objetivo e muda o prazo.
+await B(`Tarefa ${s}`, { exact: true }).click();
+assert.match(await p.locator('.dtc .db-objetivo').innerText(), new RegExp(OBJ));
+await B('Prazo: vazio').click();
+ok = p.waitForResponse((r) => r.url().includes('/tasks') && r.request().method() !== 'GET');
+await p.locator('.painel').getByText('Amanhã', { exact: true }).click();
+await ok;
 await x.foto('objetivo');
+await B('Fechar detalhe').click();
 assert.ok(
   await p.evaluate(
-    async (t) => (await (await fetch('/api/v1/tasks')).json()).tasks.some((y) => y.title === t),
+    async (t) =>
+      (await (await fetch('/api/v1/tasks')).json()).tasks.some((y) => y.title === t && y.deadline),
     `Tarefa ${s}`,
   ),
   'o item do objetivo é uma tarefa da conta',
@@ -244,7 +252,7 @@ await p.reload();
 await x.ir('Objetivos');
 await B(`Abrir ${OBJ}`).click();
 await p.getByLabel(`Nome de Ler 12 páginas ${s}`).waitFor();
-await p.getByLabel(`Nome de Tarefa ${s}`).waitFor();
+await B(`Tarefa ${s}`, { exact: true }).waitFor();
 await B(`Mais ações de ${OBJ}`).click();
 ok = salvo();
 await p.getByRole('menuitem', { name: 'Excluir' }).click();

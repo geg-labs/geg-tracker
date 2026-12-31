@@ -19,6 +19,9 @@ import { ordenarAnos } from '../../src/tela/mes/anual';
 import { naOrdem } from '../../src/tela/mes/dados';
 import { semPlano, type Esqueletos } from '../../src/tela/mes/esqueleto';
 import type { Plano } from '../../src/tela/mes/agenda';
+import { comObjetivos, daTarefa } from './juntar';
+import { objetivoDaTarefa } from '../../src/tela/mes/ligacao';
+import type { ObjetivoDaTarefa } from '../../src/tela/ao-lado';
 import { AMOSTRA, ANOS, DEZEMBRO, JANEIRO, NOTAS, PLANO, SOLTOS } from './amostra';
 import type { Config } from '../../src/tela/configuracoes';
 import { definirAreas, type Area, type Tarefa } from '../../src/tela/dados';
@@ -51,13 +54,21 @@ const PERFIL = { ...perfil, cabecalho: { estilo: 'neutro' }, cobrinha: { ...perf
 function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Config; mudar: (m: Partial<Config>) => void }) {
   const [principais, setPrincipais] = useState<ConfigPrincipais>(principaisDe(DEFAULT_PREFERENCES));
   // Fica acima das telas: marcar um hábito aqui muda o Mês, e vice-versa.
-  const [objs, setObjs] = useState<Obj[]>(DEZEMBRO);
-  const [jan, setJan] = useState<Obj[]>(JANEIRO);
+  const [objs0, setObjs0] = useState<Obj[]>(DEZEMBRO);
+  const [jan0, setJan0] = useState<Obj[]>(JANEIRO);
   const [plano, setPlano] = useState<Plano | null>(PLANO), [planoJan, setPlanoJan] = useState<Plano | null>(null);
   const [notas, setNotas] = useState(NOTAS), [fora, setFora] = useState<string[]>([]), [decidido, setDecidido] = useState(false);
   const [arquivados, setArquivados] = useState<Item[]>([]);
   const [soltos, setSoltos] = useState(SOLTOS);
-  const [tarefas, setTarefas] = useState(TAREFAS);
+  const [tarefas, setTarefas] = useState(() => comObjetivos(TAREFAS, [...DEZEMBRO, ...JANEIRO]));
+  const objs = daTarefa(objs0, tarefas), jan = daTarefa(jan0, tarefas);
+  const escrever = (agora: Obj[], por: (xs: Obj[]) => void) => (f: Obj[] | ((xs: Obj[]) => Obj[])) => {
+    const n = typeof f === 'function' ? f(agora) : f;
+    setTarefas((ts) => comObjetivos(ts, n));
+    por(n);
+  };
+  const setObjs = escrever(objs, setObjs0), setJan = escrever(jan, setJan0);
+  const [verObj, setVerObj] = useState<ObjetivoDaTarefa>();
   /** A Revisão guarda aba, mês, medida e filtro: os atalhos chegam na parte certa. */
   const [rev, setRev] = useState<Rev>(REV);
   const [anos, setAnos] = useState<Anos>(ANOS);
@@ -70,12 +81,13 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
     voltar: (i) => { setArquivados((xs) => xs.filter((x) => x.id !== i.id)); setSoltos((xs) => [...xs.filter((x) => x.id !== i.id), i]); },
   };
   const mudarRev = (m: Partial<Rev>) => setRev((r) => ({ ...r, ...m }));
-  const ligar = (ir: (d: Destino) => void): Ligar => ({ dados, ordem: { ano: { modo: ordAno, mudar: setOrdAno }, mes: { modo: ordMes, mudar: setOrdMes } }, rev, mudar: mudarRev, ir, abrir: (aba, ver) => { setRev((r) => ({ ...r, aba, ver: ver ? { ...r.ver, [aba]: ver } : r.ver })); ir('revisao'); } });
+  const ligar = (ir: (d: Destino) => void): Ligar => ({ dados, ver: { objetivo: verObj, viu: () => setVerObj(undefined) }, ordem: { ano: { modo: ordAno, mudar: setOrdAno }, mes: { modo: ordMes, mudar: setOrdMes } }, rev, mudar: mudarRev, ir, abrir: (aba, ver) => { setRev((r) => ({ ...r, aba, ver: ver ? { ...r.ver, [aba]: ver } : r.ver })); ir('revisao'); } });
   return (
     <App
       larg={larg}
       tarefas={tarefas}
       setTarefas={setTarefas}
+      objetivos={{ de: (id) => objetivoDaTarefa({ objs, jan }, id), ver: setVerObj }}
       noTitulo={(ir) => <IrRevisao de="das tarefas" ir={() => { mudarRev({ mes: 0 }); ligar(ir).abrir('tarefas'); }} />}
       cfg={cfg}
       mudar={mudar}
@@ -97,7 +109,8 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
 const TESTAR: [string, string][] = [
   ['Clicar fora fecha', 'Em Objetivos, toque em “+ Tarefa” e clique em outro lugar. Vazio, fecha. Com nome escrito, cria e fecha. Vale também para hábitos e Tarefas.'],
   ['Prioridade da tarefa', 'Abra um objetivo e toque no traço ou no número no fim da linha da tarefa.'],
-  ['Prazo, dia e tempo', 'Clique na linha da tarefa: os botões da criação abrem embaixo dela. Clique fora para fechar. No celular, em Progresso, toque no nome.'],
+  ['Tarefa do objetivo', 'Clique na linha da tarefa: abre o mesmo detalhe de Tarefas, ao lado; no celular, em página.'],
+  ['Objetivo no detalhe', 'Em Tarefas ou no Início, abra uma tarefa de objetivo: em Onde aparece o objetivo, e tocar nele leva até lá.'],
   ['Número para depois', 'Em Mês seguinte, “Livro 1” ainda não tem páginas. Toque em “Definir”, ou crie outro item com progresso sem escrever o número.'],
   ['Mover', 'Arraste objetivos, itens e hábitos; no celular, segure antes. Os três pontos também movem.'],
   ['Objetivo do ano', 'Dentro do objetivo do mês, a linha agora diz a qual objetivo do ano ele está ligado.'],
