@@ -482,6 +482,10 @@ interface Acoes {
   ir: () => void;
   editar?: () => void;
   celular: boolean;
+  /** O Plano só com as bolas, sem os nomes. */ compacto?: {
+    ligado: boolean;
+    mudar: (x: boolean) => void;
+  };
   /** Como os objetivos do ano são ordenados. */ ordem?: {
     modo: OrdemAnos;
     mudar: (m: OrdemAnos) => void;
@@ -499,6 +503,7 @@ export function LinhaAbas({
   ir,
   editar,
   ordem,
+  compacto,
   celular,
   fim,
 }: Acoes & { children: ReactNode }) {
@@ -511,6 +516,30 @@ export function LinhaAbas({
             {editar && (
               <button type="button" className="in-txt" onClick={editar}>
                 Editar
+              </button>
+            )}
+            {compacto && (
+              <button
+                type="button"
+                className="in-mais ab-compacto"
+                aria-pressed={compacto.ligado}
+                aria-label="Ver compacto"
+                title={compacto.ligado ? 'Ver com os nomes' : 'Ver compacto'}
+                onClick={() => compacto.mudar(!compacto.ligado)}
+              >
+                <svg
+                  viewBox="0 0 18 18"
+                  width="18"
+                  height="18"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  {[4, 9, 14].flatMap((y, k) =>
+                    [3.5, 9, 14.5].map((x, n) => (
+                      <circle key={`${x}${y}`} cx={x} cy={y} r={(k + n) % 2 ? 0.9 : 1.9} />
+                    )),
+                  )}
+                </svg>
               </button>
             )}
             {ordem && (
@@ -543,6 +572,15 @@ export function LinhaAbas({
             itens={[
               ...(editar
                 ? [{ rotulo: 'Editar', icone: 'edit' as const, aoPressionar: editar }]
+                : []),
+              ...(compacto
+                ? [
+                    {
+                      rotulo: compacto.ligado ? 'Ver com os nomes' : 'Ver compacto',
+                      icone: 'cal' as const,
+                      aoPressionar: () => compacto.mudar(!compacto.ligado),
+                    },
+                  ]
                 : []),
               ...(ordem
                 ? ORDENS.filter(([v]) => v !== ordem.modo).map(([v, , mudar]) => ({

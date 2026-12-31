@@ -197,6 +197,7 @@ const textos = (celular: boolean, editar: string): Grupo[] => [
         r: [
           'Em Objetivos, no ano, abra a aba Plano. Escreva quanto fazer em cada mês ou adicione passos.',
           'Ao adicionar, marque quantos meses quiser: o mesmo entra em cada um.',
+          'Para ver só as bolas e onde o ano está cheio, use "Ver compacto", no alto.',
           'Quando estiver bom, toque em "Guardar o plano". Ele fica guardado para você comparar depois.',
           'Mudar o plano durante o ano não muda o inicial.',
         ],

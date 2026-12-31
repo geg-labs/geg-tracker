@@ -955,3 +955,126 @@
 .dm-hora:hover svg:last-child {
   translate: 3px;
 }
+
+/* ---------- compacto: uma linha fina por objetivo, sem os nomes */
+.pa-cp {
+  --ic: 34px;
+  position: relative;
+  margin-bottom: 10px;
+}
+.pa-cp > .pa-hoje {
+  left: calc(var(--ic) + var(--h) / 12 * (100% - var(--ic)));
+  width: calc((100% - var(--ic)) / 12);
+}
+.pa-cp-meses {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin-left: var(--ic);
+  padding: 8px 0;
+  background: var(--geg-superficie);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--geg-texto-2);
+}
+.pa-cp-meses > span {
+  padding-left: 8px;
+}
+.pa-cp-meses small {
+  margin-left: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--geg-texto);
+  font-variant-numeric: tabular-nums;
+}
+.pa-cp-meses [data-hoje] {
+  font-weight: 700;
+  color: var(--geg-primaria-texto);
+}
+.pa-cp section {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--ic) minmax(0, 1fr);
+  align-items: center;
+  min-height: 34px;
+}
+.mn .pa-cp section > button {
+  display: grid;
+  place-items: center start;
+  height: 34px;
+  padding: 0 0 0 4px;
+  cursor: pointer;
+}
+.pa-cp .pa-trilha {
+  padding-top: 5px;
+}
+.pa-cp-tira {
+  position: relative;
+  display: block;
+}
+.pa-cp .pa-tira {
+  gap: 0;
+}
+.mn[data-larg='desktop'] .pa-cp .pa-tira i {
+  width: 34px;
+  margin-left: 8px;
+}
+.mn .pa-cp-tira > .mn-dica {
+  width: max-content;
+  min-width: 0;
+}
+@media (hover: hover) {
+  .pa-cp-tira:hover > .mn-dica {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+.pa-cartao > b {
+  font-size: 13px;
+  font-weight: 700;
+}
+[data-larg='celular'] .pa-cp {
+  --ic: 28px;
+}
+[data-larg='celular'] .pa-cp section {
+  min-height: 42px;
+}
+[data-larg='celular'] .pa-cp-meses > span {
+  display: grid;
+  justify-items: center;
+  padding: 0;
+}
+[data-larg='celular'] .pa-cp-meses small {
+  min-height: 16px;
+  margin: 0;
+}
+[data-larg='celular'] .pa-cp .pa-tira:not([data-nos]) i {
+  margin-inline: 3px;
+}
+/* mais de um no mesmo mês: a bola cresce e leva a conta */
+.pa-cp .pa-tira[data-nos] i[data-n] {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.pa-cp .pa-tira[data-nos] i[data-n]::before {
+  content: attr(data-n);
+}
+.pa-cp .pa-tira[data-nos] i[data-n][data-s='ok'] {
+  color: var(--geg-superficie);
+}
+.mn .ab-compacto {
+  width: 32px;
+  height: 32px;
+}
+.mn .ab-compacto[aria-pressed='true'] {
+  color: var(--geg-primaria-texto);
+}

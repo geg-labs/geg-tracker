@@ -577,8 +577,16 @@ function Tira({ q, o, is }: { q: Q; o: ObjAno | null; is: Int[] }) {
     return (
       <span className="pa-tira" data-nos="" aria-hidden="true">
         {DOZE.map((m) => {
-          const i = is.find((x) => x.m === m);
-          return <i key={m} data-s={i ? sitDe(q, i) : undefined} />;
+          const xs = is.filter((x) => x.m === m),
+            // Com mais de um no mês, só fica cheio quando todos foram feitos.
+            i = xs.find((x) => !x.feito) ?? xs[0];
+          return (
+            <i
+              key={m}
+              data-s={i ? sitDe(q, i) : undefined}
+              data-n={xs.length > 1 ? xs.length : undefined}
+            />
+          );
         })}
       </span>
     );
@@ -721,7 +729,19 @@ function PorObjetivo({ q, ab, setAb }: { q: Q; ab: string[]; setAb: (ids: string
 
 /* ------------------------------------------------------------------ computador */
 /** Um círculo por passo; apontar para a linha mostra os passos do objetivo, e para um adiado, o trecho entre os dois meses. */
-function Bolas({ q, o, is, abrir }: { q: Q; o: ObjAno | null; is: Int[]; abrir: () => void }) {
+function Bolas({
+  q,
+  o,
+  is,
+  abrir,
+  nome,
+}: {
+  q: Q;
+  o: ObjAno | null;
+  is: Int[];
+  abrir: () => void;
+  /** Na vista compacta, o nome do objetivo encabeça o cartão. */ nome?: string;
+}) {
   const { p, le } = q;
   const [cartao, setCartao] = useState<{ m: number; cima: boolean } | null>(null),
     [sobre, setSobre] = useState(-1),
@@ -752,7 +772,7 @@ function Bolas({ q, o, is, abrir }: { q: Q; o: ObjAno | null; is: Int[]; abrir: 
       onMouseEnter={entrar}
       onMouseLeave={() => setCartao(null)}
     >
-      {cartao && is.length > 0 && (
+      {cartao && (is.length > 0 || nome) && (
         <span
           className="mn-dica pa-cartao"
           data-cima={cartao.cima ? '' : undefined}
@@ -763,6 +783,7 @@ function Bolas({ q, o, is, abrir }: { q: Q; o: ObjAno | null; is: Int[]; abrir: 
               : { left: `${(cartao.m / 12) * 100}%` }
           }
         >
+          {nome && <b>{nome}</b>}
           {[...is]
             .sort((x, y) => (x.m ?? 12) - (y.m ?? 12))
             .map((i) => (
@@ -792,7 +813,7 @@ function Bolas({ q, o, is, abrir }: { q: Q; o: ObjAno | null; is: Int[]; abrir: 
       {DOZE.map((m) => {
         const xs = is.filter((i) => i.m === m),
           eram = foram.filter((i) => i.ini!.m === m),
-          cabem = eram.length ? 1 : 2;
+          cabem = (nome ? 3 : 2) - (eram.length ? 1 : 0);
         return (
           <div
             key={m}
@@ -981,6 +1002,72 @@ function LinhaDoAno({ q, ab, setAb }: { q: Q; ab: string[]; setAb: (ids: string[
   );
 }
 
+/* ------------------------------------------------------------------ compacto */
+/** Só as bolas, uma linha fina por objetivo, para ver onde o ano está cheio. O número no mês conta os passos dele. */
+function Compacto({ q, abrir }: { q: Q; abrir: (chave: string) => void }) {
+  const { p, le, celular } = q,
+    tom = useTom(),
+    faixas = faixasDe(p);
+  const passos = faixas.filter((o) => !temNumero(o)).flatMap((o) => intsDe(p, o));
+  return (
+    <div className="pa-cp" style={{ '--h': p.hoje } as CSSProperties}>
+      {p.hoje >= 0 && !le && <span className="pa-hoje" aria-hidden="true" />}
+      <div className="pa-cp-meses">
+        {DOZE.map((m) => {
+          const n = passos.filter((i) => i.m === m).length;
+          return (
+            <span
+              key={m}
+              data-hoje={m === p.hoje ? '' : undefined}
+              title={`${nomeDe(m)}: ${n} ${n === 1 ? 'passo' : 'passos'}`}
+            >
+              {celular ? curto(m)[0] : curto(m)}
+              <small>{n || ''}</small>
+            </span>
+          );
+        })}
+      </div>
+      {faixas.map((o) => {
+        const chave = o?.id ?? 'soltas',
+          nome = o?.titulo ?? 'Sem objetivo',
+          is = intsDe(p, o),
+          ir = () => abrir(chave);
+        return (
+          <section
+            key={chave}
+            aria-label={nome}
+            style={tom(tomDe(p, o))}
+            onClick={celular ? ir : undefined}
+          >
+            <button
+              type="button"
+              className="nb"
+              aria-label={`Abrir ${nome}`}
+              title={nome}
+              onClick={ir}
+            >
+              <IcArea a={areaDe(tomDe(p, o))} tam={16} />
+            </button>
+            {celular || temNumero(o) ? (
+              <span className="pa-cp-tira">
+                <Tira q={q} o={o} is={is} />
+                {!celular && (
+                  <span className="mn-dica" aria-hidden="true">
+                    <b>{nome}</b>
+                    <span>{exato(q, o!)}</span>
+                  </span>
+                )}
+              </span>
+            ) : (
+              <Bolas q={q} o={o} is={is} abrir={ir} nome={nome} />
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ o mês que fechou com algo faltando */
 type Acao = 'feito' | 'passar' | 'dividir' | 'meta' | 'deixar';
 function Sobras({ q, xs, agir }: { q: Q; xs: Int[]; agir: (i: Int, como: Acao) => void }) {
@@ -1070,6 +1157,8 @@ export function PlanoDoAno({
   novo,
   mover,
   priorizar,
+  compacto,
+  verCompacto,
 }: {
   /** 0 é este ano; 1, o próximo. */ k: 0 | 1;
   objs: ObjAno[];
@@ -1084,6 +1173,8 @@ export function PlanoDoAno({
   /** Criar um objetivo do ano: aqui, só enquanto não há nenhum. */ novo: ReactNode;
   mover: Q['mover'];
   priorizar: Q['priorizar'];
+  /** Só as bolas, sem os nomes. */ compacto: boolean;
+  verCompacto: (x: boolean) => void;
 }) {
   const [le, setLe] = useState(false),
     [abertos, setAbertos] = useState<string[]>([]);
@@ -1170,7 +1261,19 @@ export function PlanoDoAno({
       {acao && (celular ? <div className="pa-topo">{acao}</div> : topo && createPortal(acao, topo))}
       {ve && <p className="pa-aviso">Plano inicial, como você guardou.</p>}
       {!ve && <Sobras q={q} xs={faltou} agir={agir} />}
-      {celular ? <PorObjetivo {...partes} /> : <LinhaDoAno {...partes} />}
+      {compacto ? (
+        <Compacto
+          q={q}
+          abrir={(chave) => {
+            setAbertos([chave]);
+            verCompacto(false);
+          }}
+        />
+      ) : celular ? (
+        <PorObjetivo {...partes} />
+      ) : (
+        <LinhaDoAno {...partes} />
+      )}
       {!ve && (
         <Mais q={q} m={Math.max(0, q.p.hoje)} classe="ao-mais pa-solto">
           <Icone nome="plus" tamanho={14} />

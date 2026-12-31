@@ -1035,4 +1035,7 @@ Funcionalidade **opcional**, ligada nas Configurações, para ter menos indecis�
 - **Sem modo Editar nos anuais**: nome, área, motivo, meta e passos editam ali mesmo em Progresso; excluir e mover ficam no "…". No celular,
   o primeiro toque abre o objetivo, e aí o nome edita. Os mensais continuam com Editar até o usuário confirmar o mesmo para eles.
 - **Novo objetivo do ano** só em Progresso; no Plano aparece apenas quando o ano ainda está vazio.
+- **Plano compacto** (pedido do usuário): botão ao lado de Ordenar (no celular, nos três pontos). Uma linha fina por objetivo, só com as bolas e
+  o ícone da área, e quantos passos cada mês tem; o nome aparece ao passar o mouse, e tocar no ícone volta com o objetivo aberto. Fica
+  lembrado no aparelho.
 - A janela não rola nem "puxa" mais além do fim: só a lista rola.

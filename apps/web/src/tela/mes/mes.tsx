@@ -65,6 +65,7 @@ const PARTES: [Parte, string, NomeIconeApp][] = [
   ['analise', 'Análise', 'chart'],
   ['seguinte', 'Mês seguinte', 'seta'],
 ];
+const CHAVE_COMPACTO = 'geg-plano-compacto';
 export function MesNovo({
   larg,
   medida,
@@ -104,6 +105,22 @@ export function MesNovo({
   const [barra, setBarra] = useState<HTMLElement | null>(null);
   /** Lugar do botão do Plano, na linha das abas. */
   const [doPlano, setDoPlano] = useState<HTMLElement | null>(null);
+  /** O Plano só com as bolas; fica lembrado no aparelho. */
+  const [compacto, setCompacto] = useState(() => {
+    try {
+      return localStorage.getItem(CHAVE_COMPACTO) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const verCompacto = (x: boolean) => {
+    setCompacto(x);
+    try {
+      localStorage.setItem(CHAVE_COMPACTO, x ? '1' : '0');
+    } catch {
+      /* sem armazenamento: vale só agora */
+    }
+  };
   const [tudo, setTudo] = useState(false);
   const [editando, setEditando] = useState(false);
   const [so, setSo] = useState<Situacao | null>(null);
@@ -267,6 +284,11 @@ export function MesNovo({
                   ir={revisar}
                   celular={celular}
                   editar={editar}
+                  compacto={
+                    anual && vista === 'plano' && anos[ano]!.length
+                      ? { ligado: compacto, mudar: verCompacto }
+                      : undefined
+                  }
                   ordem={
                     anual && vista !== 'numeros' && anos[ano]!.length > 1 ? ligar.ordem : undefined
                   }
@@ -411,6 +433,8 @@ export function MesNovo({
                     esqueletos={ligar.dados.esqueletos}
                     setEsqueletos={ligar.dados.setEsqueletos}
                     topo={doPlano}
+                    compacto={compacto}
+                    verCompacto={verCompacto}
                     emJaneiro={(o) => {
                       const antes = jan;
                       setJan((x) => [...x, o]);

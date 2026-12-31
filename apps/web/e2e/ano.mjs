@@ -258,6 +258,20 @@ async function montar(tela) {
   await x.foto('forma');
   await B('Salvar').click();
   await x.foto('montar');
+  // Compacto: só as bolas, com a conta de passos do mês; tocar num objetivo volta para ele aberto.
+  const compacto = async () => {
+    if (tela === 'pc') return B('Ver compacto').click();
+    await B('Mais ações da página').click();
+    await p.getByText('Ver compacto').click();
+  };
+  await compacto();
+  await p.locator('.pa-cp').waitFor();
+  assert.equal(await p.locator('.pa .mn-tit').count(), 0);
+  assert.equal(await p.getByTitle('Março: 1 passo').count(), 1);
+  if (tela === 'pc') await p.locator('.pa-cp .pa-trilha').first().hover();
+  await x.foto('compacto');
+  await p.locator('.pa-cp').getByRole('button', { name: 'Abrir Montar o portfólio' }).click();
+  await B('Fechar Montar o portfólio').click();
   if (tela === 'pc') {
     // O painel de um mês que já tem algo cobre os círculos de baixo.
     await p.locator('.pa-pega button').first().click();

@@ -61,6 +61,8 @@ export interface Props {
   esqueletos: Esqueletos;
   setEsqueletos: Dispatch<SetStateAction<Esqueletos>>;
   /** Lugar do botão do Plano, na linha das abas. */ topo: HTMLElement | null;
+  compacto: boolean;
+  verCompacto: (x: boolean) => void;
   /** Arrastado para o lugar de outro. */ mover: (id: string, de: string) => void;
   celular: boolean;
   larg: 'celular' | 'desktop';
@@ -774,6 +776,8 @@ export function PaginaAno(p: Props) {
           mensais={objs}
           celular={celular}
           topo={p.topo}
+          compacto={p.compacto}
+          verCompacto={p.verCompacto}
           avisar={avisar}
           recem={recem}
           novo={novo}
