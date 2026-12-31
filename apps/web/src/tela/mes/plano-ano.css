@@ -26,7 +26,7 @@
 /* mudar ou criar */
 .pa-forma {
   display: grid;
-  gap: 14px;
+  gap: 10px;
   padding: 8px;
 }
 .pa-campo {
@@ -34,6 +34,23 @@
   gap: 5px;
   font-size: 13px;
   color: var(--geg-texto-2);
+}
+/* o nome do objetivo numa linha só, como título do que se escreve */
+.pa-dono {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding-bottom: 2px;
+  font-weight: 600;
+}
+.pa-dono > svg {
+  flex: none;
+}
+.pa-dono > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .pa-linha {
   display: flex;
@@ -55,8 +72,8 @@
   font: inherit;
 }
 .pa-linha input:focus {
-  outline: 2px solid var(--geg-foco);
-  outline-offset: -1px;
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--geg-foco);
 }
 .pa-linha input[data-num] {
   flex: 0 1 96px;
@@ -64,14 +81,27 @@
 .pa-forma .pd {
   padding: 0;
 }
+.pa-forma .pd-grade {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0;
+}
 .pa-forma .pd .pd-grade button {
+  min-height: 34px;
   padding: 0;
+  font-size: 13.5px;
   text-align: center;
 }
 .pa-fim {
   display: flex;
   justify-content: flex-end;
   gap: 6px;
+}
+.pa-forma:not([data-larga]) .pa-fim > :not(:last-child) {
+  margin: 0 auto 0 -8px;
+}
+[data-larg='celular'] .pa-forma .pd .pd-grade button {
+  min-height: 42px;
 }
 .pa-forma[data-larga] {
   gap: 10px;
@@ -623,6 +653,10 @@
 .pa-pega {
   position: relative;
   z-index: 1;
+}
+/* aberto, o painel do mês fica por cima dos círculos dos outros objetivos */
+.pa-pega:has(.painel) {
+  z-index: 40;
 }
 .mn .pa-bola .pa-passo {
   position: relative;

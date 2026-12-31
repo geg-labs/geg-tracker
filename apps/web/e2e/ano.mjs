@@ -258,6 +258,21 @@ async function montar(tela) {
   await x.foto('forma');
   await B('Salvar').click();
   await x.foto('montar');
+  if (tela === 'pc') {
+    // O painel de um mês que já tem algo cobre os círculos de baixo.
+    await p.locator('.pa-pega button').first().click();
+    const tapado = await p.locator('.pa .painel').evaluate((q) => {
+      const r = q.getBoundingClientRect(),
+        sobra = [];
+      for (let y = r.top + 12; y < r.bottom - 12; y += 6)
+        for (let x = r.left + 12; x < r.right - 12; x += 6)
+          if (!q.contains(document.elementFromPoint(x, y))) sobra.push([x, y]);
+      return sobra;
+    });
+    assert.deepEqual(tapado, [], 'nada passa por cima do painel');
+    await x.foto('mudar');
+    await p.keyboard.press('Escape');
+  }
   await B('Guardar o plano').click();
   await B('Ver o plano inicial').waitFor();
   await ate(

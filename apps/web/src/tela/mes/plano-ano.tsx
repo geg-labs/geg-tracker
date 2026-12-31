@@ -143,7 +143,10 @@ export function Forma({
       }}
     >
       <label className="pa-campo">
-        <span>{dono?.titulo ?? 'Sem objetivo'}</span>
+        <span className="pa-dono" title={dono?.titulo}>
+          {dono && <IcArea a={areaDe(dono)} tam={15} />}
+          <span>{dono?.titulo ?? 'Sem objetivo'}</span>
+        </span>
         <span className="pa-linha">
           <input
             autoFocus
@@ -196,6 +199,7 @@ export function Forma({
             <Botao
               tamanho="pequeno"
               variante="fantasma"
+              neutro
               aoPressionar={() => {
                 por((xs) => tirarInt(xs, i));
                 fechar();
