@@ -1075,3 +1075,8 @@ Pedido: "a barra de mês/ano em Hábitos, Principais/… em Tarefas parece numa 
 - **"Por que isso importa?"** saiu do objetivo do mês; fica no do ano. O que já estava escrito continua aparecendo.
 - **Hover** (pedido seguinte): texto solto ficava branco, laranja, sublinhado ou com a seta andando, e os ícones tinham três fundos. Agora é
   uma reação por tipo, com variável e teste (DESIGN.md).
+
+### Ícones específicos e escalas de cor (2027-01-02)
+
+- Pedido: ícones mais específicos ("tipo ovo", "livro", "espada"). Entraram 148 desenhos: 147 copiados do Lucide (licença ISC, em
+  `tela/icones-lucide.ts`, sem a biblioteca) e a pilha de livros, desenhada aqui. Valem em áreas, hábitos, Pra mim e widgets.
