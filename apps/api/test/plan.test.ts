@@ -20,6 +20,7 @@ const tracker = (p: object = {}) => ({
   step: null,
   reminder: { at: '21:00', weekdays: [1, 3] },
   sortOrder: null,
+  colorScale: null,
   createdAt: at,
   archivedAt: null,
   deleted: false,
@@ -126,6 +127,16 @@ describe('plano: hábitos, objetivos e revisão', () => {
     expect(p.steps).toEqual([step]);
     expect(p.entries).toEqual([e]);
     expect(p.reviews).toEqual([review]);
+  });
+
+  it('guarda a escala de cores do hábito, e uma tela antiga não a apaga', async () => {
+    const t = tracker(),
+      escala = async () => (await load(a)).trackers.find((x) => x.id === t.id)?.colorScale;
+    expect(await save(a, { trackers: [{ ...t, colorScale: 'green-red' }] })).toBe(204);
+    expect(await save(a, { trackers: [{ ...t, colorScale: undefined }] })).toBe(204);
+    expect(await escala()).toBe('green-red');
+    expect(await save(a, { trackers: [{ ...t, colorScale: null }] })).toBe(204);
+    expect(await escala()).toBeNull();
   });
 
   it('guarda o lugar do objetivo, do item e do hábito, e uma tela antiga não o apaga', async () => {

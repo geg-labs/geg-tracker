@@ -137,6 +137,7 @@ const textos = (celular: boolean): Grupo[] => [
         r: [
           'Abra o hábito: o nome, a meta, o objetivo e o lembrete mudam ali mesmo.',
           'O ícone é o da área. Para um só dele, abra o hábito e toque em "Usar outro ícone".',
+          'Se ele tem quantidade, "Cores dos dias" troca a cor da área por uma escala, como verde a vermelho.',
           'Para mudar a ordem, arraste a linha; no celular, segure e mova.',
           'Para parar sem perder o histórico, use "Arquivar", nos três pontos. Ele fica em "Arquivados", no fim da lista.',
         ],

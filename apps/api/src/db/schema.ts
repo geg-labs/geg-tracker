@@ -185,6 +185,8 @@ export const trackers = sqliteTable(
     reminder: text('reminder', { mode: 'json' }),
     /** Hábito: lugar na lista de hábitos; nulo vai para o fim. */
     sortOrder: integer('sort_order'),
+    /** Hábito com quantidade: escala de cores dos dias; nulo usa a cor da área. */
+    colorScale: text('color_scale'),
     archivedAt: integer('archived_at'),
     deletedAt: integer('deleted_at'),
     ...timestamps,

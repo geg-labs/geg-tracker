@@ -1,5 +1,5 @@
 /* O modelo da tela para hábitos e objetivos: cada item traz os registros do mês, e tudo o que aparece sai deles. */
-import { uuidv7, type HabitReminder } from '@geg/schemas';
+import { uuidv7, type ColorScale, type HabitReminder } from '@geg/schemas';
 import type { Duracao, Plano, Prioridade, Status } from '../dados';
 import { janelaMes, progressoItem, type JanelaMes } from './ritmo';
 import type { NomeIconeArea } from '../icones';
@@ -27,6 +27,7 @@ export interface Item extends ItemObjetivo {
     un: string;
     passo?: number;
   };
+  /** Hábito com quantidade: cores dos dias; sem ela, a da área. */ escala?: ColorScale;
   /** Hábito sem meta do dia: cada dia soma o que foi feito; `compromisso` é o total do mês, 0 se não houver. */ livre?: boolean;
   /** Amostra: um dia comum, para sortear os meses anteriores. */ tipico?: number;
   /** Hábito: dias pulados. Não contam e não quebram a sequência. */ pulos?: number[];
@@ -95,6 +96,20 @@ export const forte = (i: Item) => {
 };
 export const tomDia = (i: Item, q: number, max = forte(i)) =>
   `${Math.max(1, Math.ceil(Math.min(1, q / max) * 4)) * 25}%`;
+/** As escalas dos dias, do menor para o maior valor, em cinco cores que servem aos dois temas. */
+export const ESCALAS: [ColorScale, string, string[]][] = [
+  ['green-red', 'Verde a vermelho', ['#4fae6a', '#9cbd4f', '#e3c34a', '#e8954a', '#df6257']],
+  ['red-green', 'Vermelho a verde', ['#df6257', '#e8954a', '#e3c34a', '#9cbd4f', '#4fae6a']],
+  ['blue-orange', 'Azul a laranja', ['#5a9bdc', '#8fbfe0', '#d9cdb4', '#eba968', '#e07f3c']],
+  ['yellow-purple', 'Amarelo a roxo', ['#eed45c', '#eca862', '#e0837f', '#c576a8', '#a07bd0']],
+];
+/** Cor do dia numa escala: quinto a quinto da meta do dia ou, sem meta, do dia mais forte. Nada sem escala ou sem registro. */
+export const corDia = (i: Item, q: number, max = i.livre ? forte(i) : (i.porDia?.meta ?? 0)) => {
+  if (!i.escala || !i.porDia || q <= 0 || !max) return undefined;
+  return ESCALAS.find(([k]) => k === i.escala)?.[2][
+    Math.max(0, Math.ceil(Math.min(1, q / max) * 5 - 1e-9) - 1)
+  ];
+};
 export const noDiaD = (i: Item, d: number) => i.log.reduce((s, [x, q]) => s + (x === d ? q : 0), 0);
 /** A janela do ritmo do item: o mês, ou desde que ele foi criado. */
 export const janelaDe = (i: Item): JanelaMes => {

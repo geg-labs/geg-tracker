@@ -1080,3 +1080,6 @@ Pedido: "a barra de mês/ano em Hábitos, Principais/… em Tarefas parece numa 
 
 - Pedido: ícones mais específicos ("tipo ovo", "livro", "espada"). Entraram 148 desenhos: 147 copiados do Lucide (licença ISC, em
   `tela/icones-lucide.ts`, sem a biblioteca) e a pilha de livros, desenhada aqui. Valem em áreas, hábitos, Pra mim e widgets.
+- Pedido: escalas de cor definidas nos hábitos, "tipo de verde para vermelho passando por amarelo". Em hábito com quantidade, "Cores dos
+  dias" troca a cor da área por uma de quatro escalas, no mês, no calendário e no ano (DOMAIN, Tracker). Um dia de zero ainda não se registra.
+- Corrigido: "NaN%" na previsão de Objetivos › Análise quando a data do aparelho volta para antes da criação (relógio ou fuso).

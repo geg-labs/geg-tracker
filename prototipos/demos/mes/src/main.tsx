@@ -107,6 +107,8 @@ function Aparelho({ larg, cfg, mudar }: { larg: 'celular' | 'desktop'; cfg: Conf
 }
 
 const TESTAR: [string, string][] = [
+  ['Cores dos dias', 'Em Hábitos, abra Beber água, ou outro com quantidade, e troque "Cores dos dias".'],
+  ['Ícones novos', 'No mesmo lugar, "Usar outro ícone" e busque ovo, livro ou espada.'],
   ['Abas na mesma altura', 'Troque de tela na navegação: título, abas e começo da lista não se mexem mais.'],
   ['Hover', 'Passe o mouse: texto solto muda de cor, ícone e botão ganham fundo, linha ganha o tom da área.'],
   ['Remover e Excluir', 'Remover tira dali, com “×” neutro. Excluir apaga, com lixeira vermelha.'],

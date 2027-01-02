@@ -18,7 +18,16 @@ import { SeletorPrio } from '../prioridade';
 import { AbrirTarefa } from '../ao-lado';
 import { GlifoStatus } from '../status';
 import { DIAS, HOJE, INICIO_SEMANA } from '../visoes';
-import { forte, metaDia, noDiaD, statusDoItem, tomDia, type Item, type Ordem } from './dados';
+import {
+  corDia,
+  forte,
+  metaDia,
+  noDiaD,
+  statusDoItem,
+  tomDia,
+  type Item,
+  type Ordem,
+} from './dados';
 import { diasDoMes } from './historico';
 import { Agenda, diasDe } from './agenda';
 import { fmt, pct, unidade } from './contas';
@@ -128,10 +137,12 @@ export function Regua({
           m = metaDia(i),
           ok = q >= m;
         const pulado = i.pulos?.includes(d);
-        const n = i.livre && q > 0 ? tomDia(i, q, max) : undefined;
+        const n = i.livre && q > 0 ? tomDia(i, q, max) : undefined,
+          c = corDia(i, q, max || undefined);
         const p = {
           'data-n': n,
-          style: (n && ({ '--n': n } as CSSProperties)) || undefined,
+          'data-cor': c ? '' : undefined,
+          style: n || c ? ({ '--n': n, '--dia': c } as CSSProperties) : undefined,
           'data-pulado': pulado ? '' : undefined,
           'data-sel': sel === d ? '' : undefined,
           'data-ok': ok && !i.livre ? '' : undefined,
@@ -192,11 +203,13 @@ export function Calendario({
         const q = noDiaD(i, d),
           ok = q >= metaDia(i),
           pulado = i.pulos?.includes(d),
-          n = i.livre && q > 0 ? tomDia(i, q) : undefined;
+          n = i.livre && q > 0 ? tomDia(i, q) : undefined,
+          c = corDia(i, q);
         const p = {
           'data-d': d,
           'data-n': n,
-          style: (n && ({ '--n': n } as CSSProperties)) || undefined,
+          'data-cor': c ? '' : undefined,
+          style: n || c ? ({ '--n': n, '--dia': c } as CSSProperties) : undefined,
           'data-ok': ok && !i.livre ? '' : undefined,
           'data-parte': !ok && q > 0 ? '' : undefined,
           'data-pulado': pulado ? '' : undefined,

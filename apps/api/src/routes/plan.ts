@@ -105,6 +105,7 @@ planRoutes.get('/', async (c) => {
       step: t.step,
       reminder: (t.reminder as TrackerRow['reminder']) ?? null,
       sortOrder: t.sortOrder,
+      colorScale: (t.colorScale as TrackerRow['colorScale']) ?? null,
       createdAt: t.createdAt,
       archivedAt: t.archivedAt,
       deleted: false,

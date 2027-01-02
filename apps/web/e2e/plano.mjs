@@ -214,8 +214,9 @@ await x.foto('habito');
 await x.tudo();
 
 passo('no celular, com dados, em outro dia: o dia seguinte e o próximo mês');
+const daqui = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
 await Promise.all(
-  [undefined, '2027-01-01', '2027-02-03'].map(async (dia, k) => {
+  [undefined, daqui(1), daqui(32)].map(async (dia, k) => {
     const c = await abrir('cel', { dia });
     await c.tudo();
     if (!k) {

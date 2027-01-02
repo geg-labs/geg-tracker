@@ -1,5 +1,6 @@
 /* Hábitos: um toque marca hoje, a régua mostra o mês e abrir o hábito traz o calendário e a sequência.
 Hábitos dos objetivos e hábitos soltos na mesma lista; o que se marca aqui aparece no Mês. */
+import type { ColorScale } from '@geg/schemas';
 import { Topo } from '../topo';
 import {
   useEffect,
@@ -23,6 +24,7 @@ import { OpsLembreteHabito, resumoHabito } from '../lembrete';
 import { Criador, Restam } from './criador';
 import {
   comLog,
+  ESCALAS,
   girarDia,
   marcarDia,
   metaDia,
@@ -523,6 +525,7 @@ function Ajustes({
   areaPor: (a: string) => void;
 }) {
   const { i, o } = h;
+  const cor = (useTom()({ area: h.area }) as Record<string, string>)['--cor']!;
   const por = (c: Partial<Item>) => mudar((x) => ({ ...x, ...c }));
   const meta = (n: number) =>
     mudar((x) => {
@@ -667,6 +670,45 @@ function Ajustes({
         {() => <OpsLembreteHabito r={i.lembrete} aoMudar={(lembrete) => por({ lembrete })} />}
       </Painel>,
     ],
+    ...(i.porDia
+      ? ([
+          [
+            'Cores dos dias',
+            <Painel
+              rotulo={`Cores dos dias de ${i.titulo}`}
+              titulo="Cores dos dias"
+              largura={270}
+              alinhar="direita"
+              folha={celular}
+              gatilho={
+                <Gat
+                  className="hb-obj"
+                  aria-label={`Cores dos dias de ${i.titulo}: ${ESCALAS.find(([k]) => k === i.escala)?.[1] ?? 'da área'}`}
+                >
+                  {i.escala ? <Amostra escala={i.escala} cor={cor} /> : <span>Da área</span>}
+                  <Icone nome="chevd" tamanho={12} />
+                </Gat>
+              }
+            >
+              {(f) =>
+                [undefined, ...ESCALAS.map(([k]) => k)].map((k) => (
+                  <Op
+                    key={k ?? 'area'}
+                    rotulo={ESCALAS.find(([x]) => x === k)?.[1] ?? 'Da área'}
+                    extra={<Amostra escala={k} cor={cor} />}
+                    radio
+                    marcado={k === i.escala}
+                    aoPressionar={() => {
+                      por({ escala: k });
+                      f();
+                    }}
+                  />
+                ))
+              }
+            </Painel>,
+          ],
+        ] as [string, ReactNode][])
+      : []),
     [
       'Ícone',
       <Painel
@@ -720,6 +762,20 @@ function Ajustes({
         ))}
       </dl>
     </div>
+  );
+}
+
+/** As cinco cores, do menor para o maior valor; sem escala, os tons da área. O painel abre fora da linha: a cor vem junto. */
+function Amostra({ escala, cor }: { escala?: ColorScale; cor: string }) {
+  const cores =
+    ESCALAS.find(([k]) => k === escala)?.[2] ??
+    [20, 40, 60, 80, 100].map((n) => `color-mix(in srgb, ${cor} ${n}%, var(--geg-superficie))`);
+  return (
+    <span className="hb-escala" aria-hidden="true">
+      {cores.map((c) => (
+        <i key={c} style={{ '--c': c } as CSSProperties} />
+      ))}
+    </span>
   );
 }
 

@@ -9,6 +9,10 @@ import { HabitReminder } from './reminders';
 const Title = z.string().trim().max(200);
 const Quantity = z.number().finite().nonnegative();
 
+/** Cores dos dias de um hábito com quantidade, do menor para o maior valor. Sem ela, a cor da área. */
+export const COLOR_SCALES = ['green-red', 'red-green', 'blue-orange', 'yellow-purple'] as const;
+export type ColorScale = (typeof COLOR_SCALES)[number];
+
 export const TrackerRow = z.object({
   id: Id,
   categoryId: Id.nullable(),
@@ -22,6 +26,8 @@ export const TrackerRow = z.object({
   reminder: HabitReminder.nullable().optional(),
   /** Lugar na lista de hábitos. Ausente (telas antigas): fica como estava. */
   sortOrder: z.number().int().nullable().optional(),
+  /** Só no hábito. Ausente (telas antigas): fica como estava. */
+  colorScale: z.enum(COLOR_SCALES).nullable().optional(),
   /** Dia em que nasceu: antes dele não há o que cobrar. */
   createdAt: Instant,
   archivedAt: Instant.nullable(),

@@ -1,0 +1,1 @@
+ALTER TABLE `trackers` ADD `color_scale` text;

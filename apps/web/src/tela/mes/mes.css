@@ -1983,6 +1983,14 @@
 .mn-regua [data-sel]::after {
   display: none;
 }
+/* dia numa escala de cores (dados.ts, corDia) */
+.geg-app .mn .mn-regua [data-cor] i {
+  background: var(--dia);
+}
+.geg-app .mn .mn-cal [data-d][data-cor] {
+  background: var(--dia);
+  color: #1d1815;
+}
 /* dia com quantidade, sem meta: quanto mais, mais cor */
 .mn .mn-regua [data-n] i {
   background: color-mix(in srgb, var(--cor) var(--n), var(--geg-superficie));

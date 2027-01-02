@@ -7,7 +7,7 @@ import {
   type ItemObjetivo,
   type Objetivo,
 } from '../src/tela/mes/ritmo';
-import { ritmoQueFalta } from '../src/tela/mes/contas';
+import { esperado, noDia, ritmoQueFalta } from '../src/tela/mes/contas';
 import type { Item } from '../src/tela/mes/dados';
 import { definirHoje } from '../src/tela/visoes';
 
@@ -52,6 +52,10 @@ describe('Mês: ritmo dos itens (PRODUCT §7)', () => {
     expect(ritmoItem(I('habito', 2, 31, 'dias'), janelaMes()).frase).toBe(
       'Precisa de 7 dias por semana',
     );
+  });
+  it('item que entrou depois de hoje (a data do aparelho voltou) não quebra a previsão', () => {
+    const i = { ...I('quantidade', 0, 10), log: [], desde: 17 } as Item;
+    expect([esperado(i), noDia(i, 20)]).toEqual([0, 0]);
   });
   it('tarefa não tem previsão; feita é cumprida', () => {
     expect(ritmoItem(I('tarefa', 0, 1), janelaMes()).situacao).toBe('sem-previsao');

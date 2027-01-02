@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import { IconeDeArea } from '../icones';
 import { DIAS, INICIO_SEMANA } from '../visoes';
 import { fmt, unidade } from './contas';
-import { forte, tomDia, type Item } from './dados';
+import { corDia, forte, tomDia, type Item } from './dados';
 import type { Hab } from './habitos';
 import { ANO, anoDe, noMes, nomeMes, type DiaDoAno, noHab } from './historico';
 import { iconeDe, useTom } from './pecas';
@@ -25,6 +25,7 @@ function diz(i: Item, d: DiaDoAno) {
 function Mapa({ i, irMes }: { i: Item; irMes: (m: number) => void }) {
   const dias = useMemo(() => anoDe(i), [i]),
     max = forte(i);
+  const cor = (q: number) => corDia(i, q, i.livre ? max : undefined);
   const [em, setEm] = useState<number | null>(null);
   const vazio = (dias[0]!.dow - INICIO_SEMANA + 7) % 7,
     colunas = Math.ceil((dias.length + vazio) / 7);
@@ -79,7 +80,15 @@ function Mapa({ i, irMes }: { i: Item; irMes: (m: number) => void }) {
               rx={2.5}
               data-e={y.est}
               data-em={k === em ? '' : undefined}
-              style={i.livre && y.q ? ({ '--n': tomDia(i, y.q, max) } as CSSProperties) : undefined}
+              data-cor={cor(y.q) ? '' : undefined}
+              style={
+                y.q
+                  ? ({
+                      '--n': i.livre ? tomDia(i, y.q, max) : undefined,
+                      '--dia': cor(y.q),
+                    } as CSSProperties)
+                  : undefined
+              }
             />
           );
         })}

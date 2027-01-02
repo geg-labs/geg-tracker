@@ -10,6 +10,7 @@ import { Agenda, faltas, Balao, diasDe, nomeDia, textoFaltas } from './agenda';
 import { detalhe, esperado, fmt, pct, ritmoQueFalta, unidade } from './contas';
 import {
   comLog,
+  corDia,
   forte,
   girarDia,
   marcarDia,
@@ -188,7 +189,15 @@ export function Dia({
           </svg>
         </button>
       </div>
-      <span className="dq-barra" style={{ '--v': pct(v) } as CSSProperties}>
+      <span
+        className="dq-barra"
+        style={
+          {
+            '--v': pct(v),
+            ...(i.escala && q ? { '--cor': corDia(i, q, max) } : {}),
+          } as CSSProperties
+        }
+      >
         <i />
         {Array.from({ length: Math.max(0, partes - 1) }, (_, k) => (
           <s key={k} style={{ left: `${((k + 1) / partes) * 100}%` }} />

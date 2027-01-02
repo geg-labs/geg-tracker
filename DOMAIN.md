@@ -131,6 +131,7 @@ Notas da tarefa em blocos, na ordem em que o usuário as deixou. Substituem o an
 | `aggregation` | `sum` / `last` (valor diário = soma dos registros ou o último) |
 | `kind` | `habit` (tela Hábitos) / `progress` (a contagem de um item de objetivo, ex.: "10 aulas") |
 | `icon?`, `step?` | ícone próprio (vazio = o da área) e quanto cada toque registra |
+| `color_scale?` | só no hábito com quantidade: cores dos dias, do menor para o maior valor (vazio = a da área). Cada dia cai num dos cinco quintos da meta do dia ou, sem meta, do dia mais forte. Meta de 10: 2 → 1ª cor, 3 → 2ª, 10 ou mais → 5ª. Não muda nenhuma conta |
 | `archived_at?`, `deleted_at?` | trackers são permanentes; arquivar pausa |
 
 ### TrackerTarget (meta versionada)

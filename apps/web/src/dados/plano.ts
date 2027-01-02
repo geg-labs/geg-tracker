@@ -186,6 +186,7 @@ class Indice {
       unidade: habito && !livre ? 'dias' : un,
     };
     if (t.icon) i.icone = t.icon as NomeIconeArea;
+    if (t.colorScale) i.escala = t.colorScale;
     const daArea = (gi && this.goals.get(gi.goalId)?.categoryId) || t.categoryId;
     if (habito && daArea) i.daArea = daArea;
     if (t.reminder) i.lembrete = t.reminder;
@@ -885,6 +886,7 @@ class Escrita {
       valueType: habito && !i.porDia ? 'boolean' : 'number',
       kind: habito ? 'habit' : 'progress',
       icon: i.icone ?? null,
+      colorScale: i.escala ?? null,
       step: num(habito ? i.porDia?.passo : i.passo) || null,
       reminder: 'lembrete' in i ? (i.lembrete ?? null) : (ex?.reminder ?? null),
       sortOrder: i.ordemHab ?? ex?.sortOrder ?? null,

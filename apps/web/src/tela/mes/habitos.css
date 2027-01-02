@@ -415,6 +415,9 @@
 .an-mapa rect[data-e='feito'] {
   fill: color-mix(in srgb, var(--cor) var(--n, 100%), var(--geg-superficie));
 }
+.an-mapa rect[data-cor] {
+  fill: var(--dia);
+}
 .an-mapa rect[data-em] {
   stroke: var(--geg-texto);
   stroke-width: 1.5;
@@ -479,6 +482,18 @@
 .mn .hb-obj:hover {
   background: var(--hover);
   color: var(--geg-texto);
+}
+/* amostra de uma escala de cores */
+.hb-escala {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+.hb-escala i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--c);
 }
 .hb-tit {
   display: flex;

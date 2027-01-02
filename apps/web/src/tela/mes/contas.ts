@@ -25,9 +25,10 @@ Ex.: criado no dia 1º, hoje 16 de 31 → 52%. Criado hoje → 1 de 16 dias → 
 export function esperado(i: Item): number {
   const { dia, dias } = janelaMes(),
     d = i.desde ?? 1;
-  return (dia - d + 1) / (dias - d + 1);
+  return Math.max(0, dia - d + 1) / (dias - d + 1);
 }
-const porDia = (i: Item) => i.feito / (janelaMes().dia - (i.desde ?? 1) + 1);
+/** Ao menos um dia: se a data do aparelho volta (relógio, fuso), o item pode ter entrado depois de hoje. */
+const porDia = (i: Item) => i.feito / Math.max(1, janelaMes().dia - (i.desde ?? 1) + 1);
 /** O máximo que ainda dá: num hábito, um por dia que resta, com hoje se ainda não foi marcado. */
 const teto = (i: Item) =>
   i.tipo === 'habito' && !i.livre
